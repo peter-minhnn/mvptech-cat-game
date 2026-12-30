@@ -2,6 +2,8 @@
 
 .opening {
   background: #242242;
+  /* Match VT323's 0.4em advance while the fallback monospace face is visible. */
+  font-size-adjust: ch-width 0.4;
 }
 .logo {
   position: absolute;
@@ -51,29 +53,38 @@
   scale: 0.65;
 }
 .rain {
-  /* Start beyond the right edge so wind doesn't leave a dry corner. */
   --drift: 12dvh;
   position: absolute;
-  inset: 0 calc(-1 * var(--drift)) 0 0;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
-.rain i {
+.rain canvas {
   position: absolute;
-  top: -5dvh;
-  width: clamp(1px, 0.25dvh, 3px);
-  height: 2.6dvh;
-  background: #bad8ff;
-  box-shadow: -2px 5px #a0c5ff;
-  animation: fall 0.9s linear infinite;
+  top: 0;
+  left: 0;
+  width: calc(100% + 2 * var(--drift));
+  height: 200%;
+  animation: fall 1.54s linear infinite;
+}
+.rain canvas:nth-child(2) {
+  animation-duration: 1.13s;
+}
+.rain canvas:nth-child(3) {
+  animation-duration: 0.86s;
 }
 @keyframes fall {
+  from {
+    transform: translateY(-50%);
+  }
   to {
-    transform: translate(calc(-1 * var(--drift)), 106dvh);
+    transform: translateX(calc(-1 * var(--drift)));
   }
 }
-.still .rain {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  .rain {
+    display: none;
+  }
 }
 .kitten-hit {
   position: absolute;
@@ -233,7 +244,6 @@
 .name-field {
   display: flex;
   gap: var(--gap);
-  margin-bottom: 18px;
 }
 .name-field input {
   flex: 1;

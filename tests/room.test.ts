@@ -1,0 +1,184 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { adopt, advance, care, leave, newGame, remember, type Game } from "../src/game.ts"
+import { storyFor } from "../src/events.ts"
+import { catFrame } from "../src/pixels.ts"
+import {
+  canExplore,
+  followClue,
+  hangPhoto,
+  invitation,
+  momentAt,
+  outing,
+  personality,
+  photos,
+  sky,
+  spots,
+  steps,
+  visitRoom,
+  type Place,
+} from "../src/room.ts"
+import { restore } from "../src/save.ts"
+
+function home(origin = 0) {
+  const g = newGame()
+  adopt(g, origin, "Mít")
+  return g
+}
+
+function finish(g: Game, place: Place) {
+  visitRoom(g, place)
+  for (let i = 0; i < steps; i++) followClue(g)
+}
+
+test("Bản lưu cũ có tính cách ban đầu, chỉ thay đổi sau lần chăm thành công", () => {
+  for (const [origin, trait] of ["close", "timid", "playful"].entries()) {
+    const g = home(origin)
+    const old = restore(JSON.stringify(g), g.date).g.cat!
+    assert.equal(old.room, undefined)
+    assert.equal(personality(old), trait)
+  }
+  const g = home(1),
+    c = g.cat!
+  g.coins = 0
+  care(g, "food")
+  care(g, "treat")
+  assert.equal(g.cat?.habits, undefined)
+  g.coins = 100
+  care(g, "food")
+  care(g, "food")
+  care(g, "treat")
+  assert.equal(personality(c), "foodie")
+  assert.deepEqual(c.habits, ["foodie", "foodie"])
+  care(g, "play", true)
+  care(g, "play")
+  assert.equal(c.habits?.at(-1), "playful")
+  for (let i = 0; i < 12; i++) remember(c, "close")
+  assert.deepEqual(c.habits, Array(12).fill("close"))
+  assert.equal(personality(c), "close")
+  // The initial trait no longer breaks a tie after twelve interactions.
+  for (let i = 0; i < 6; i++) remember(c, "timid")
+  for (let i = 0; i < 6; i++) remember(c, "playful")
+  assert.equal(personality(c), "playful")
+})
+
+test("Tạm dừng khi chưa đón, đang ngủ, giận hoặc nằm viện. Cây cào cần mua trước", () => {
+  const g = home(2),
+    c = g.cat!
+  visitRoom(g, "window")
+  assert.equal(g.cat?.room, undefined)
+  c.signed = true
+  c.arrival = g.day
+  visitRoom(g, "scratch")
+  assert.equal(g.cat?.room, undefined)
+  visitRoom(g, "toy")
+  for (const blocked of [{ asleep: true }, { missed: 2 }, { deadline: 9 }]) {
+    Object.assign(c, { asleep: false, missed: 0, deadline: 0 }, blocked)
+    assert.equal(canExplore(c), false)
+    visitRoom(g, "plant")
+    followClue(g)
+    assert.deepEqual(c.room?.visit, { place: "toy", step: 0, moment: "ball" })
+    assert.deepEqual(restore(JSON.stringify({ ...g, panels: ["explore"] }), g.date).history, [])
+  }
+})
+
+test("Chơi dở vẫn tiếp tục đúng bước. Chơi lại trong ngày không cộng thêm hay thay đổi thư", () => {
+  const g = home(),
+    story = storyFor(g)
+  visitRoom(g, "window")
+  followClue(g)
+  visitRoom(g, "window")
+  followClue(g)
+  const { g: saved, history } = restore(JSON.stringify({ ...g, panels: ["explore"] }), g.date)
+  const c = saved.cat!
+  assert.deepEqual(history, ["explore"])
+  assert.equal(c.room?.visit?.step, 2)
+  assert.deepEqual(c.room?.photos, {})
+  followClue(saved)
+  followClue(saved)
+  assert.equal(c.room?.frame, "butterfly")
+  assert.deepEqual(c.habits, ["playful"])
+  const after = structuredClone(saved)
+  finish(saved, "window")
+  assert.deepEqual(saved, after)
+  assert.deepEqual(storyFor(saved), story)
+  assert.equal(c.bond, 0)
+  assert.equal(c.stamps, 0)
+  assert.equal(saved.coins, g.coins)
+  assert.deepEqual(c.tasks, [])
+})
+
+test("Gợi ý ưu tiên ảnh còn thiếu. Qua ngày giữ ảnh và thói quen, xóa lượt dở", () => {
+  const g = home(),
+    c = g.cat!
+  for (const place of spots) if (place !== "scratch") finish(g, place)
+  assert.equal(invitation(c, 1), undefined)
+  c.items.post = 1
+  assert.equal(invitation(c, 1), "scratch")
+  visitRoom(g, "scratch")
+  followClue(g)
+  const { g: next, history } = restore(JSON.stringify({ ...g, panels: ["explore"] }), g.date + 1)
+  assert.deepEqual(history, [])
+  assert.deepEqual(next.cat?.room?.explored, [])
+  assert.equal(next.cat?.room?.visit, undefined)
+  assert.deepEqual(next.cat?.room?.photos, c.room?.photos)
+  assert.deepEqual(next.cat?.habits, c.habits)
+  assert.ok(["window", "drawer", "scratch"].includes(invitation(next.cat!, 2)!))
+  advance(g, 1)
+  finish(g, "basket")
+  assert.equal(c.habits?.length, 6)
+  assert.equal(c.room?.photos.dream, 1)
+})
+
+test("Mở đủ 10 ảnh, chỉ treo ảnh đã có, giữ bộ ảnh khi bé chuyển nhà", () => {
+  const g = home(),
+    c = g.cat!
+  c.items.post = 1
+  finish(g, "toy")
+  hangPhoto(c, "visitor")
+  assert.equal(c.room?.frame, "ball")
+  for (const day of [1, 2, 3, 7]) {
+    g.day = day
+    for (const place of spots) finish(g, place)
+  }
+  assert.equal(photos.length, 10)
+  assert.deepEqual(Object.keys(c.room!.photos).sort(), [...photos].sort())
+  assert.equal(c.room?.photos.visitor, 7)
+  assert.equal(c.room?.photos.rain, 3)
+  assert.equal(c.log.filter((l) => l.text.startsWith("Ảnh mới")).length, 10)
+  hangPhoto(c, "visitor")
+  leave(g, "shelter")
+  assert.equal(g.album[0].cat.room?.frame, "visitor")
+  assert.deepEqual(g.album[0].cat.room?.photos, c.room?.photos)
+})
+
+test("Ánh sáng theo giờ, thời tiết và vị khách theo tuần cùng khớp với lộ trình của bé", () => {
+  assert.deepEqual(
+    [5, 6, 16, 17, 18, 19].map((h) => sky(1, h).light),
+    ["night", "day", "day", "sunset", "sunset", "night"],
+  )
+  for (let day = 1; day <= 30; day++) {
+    assert.equal(momentAt("window", day) === "rain", sky(day, 10).rain)
+    assert.equal(momentAt("window", day) === "visitor", day % 7 === 0)
+  }
+  const c = home().cat!
+  assert.equal(outing(c, sky(1, 12), 0), "basket")
+  assert.equal(outing(c, sky(6, 12), 0), "hide")
+  assert.equal(outing(c, sky(1, 20), 1), "dash")
+  c.items.post = 1
+  assert.equal(outing(c, sky(1, 12), 2), "scratch")
+  for (const trait of ["timid", "foodie", "playful"] as const) {
+    remember(c, trait)
+    assert.equal(outing(c, sky(1, 12), 0), { timid: "hide", foodie: "bowl", playful: "toy" }[trait])
+  }
+})
+
+test("Bước chân lặp sau sáu khung hình, tư thế thò đầu không làm thay đổi mèo đứng", () => {
+  assert.deepEqual(
+    Array.from({ length: 7 }, (_, i) => catFrame("walking", 100 * i).stride),
+    [0, 1, 2, 3, 4, 5, 0],
+  )
+  assert.notEqual(catFrame("peeking", 0).duck, catFrame("peeking", 600).duck)
+  assert.equal(catFrame("normal", 500).stride, 0)
+  assert.equal(catFrame("normal", 500).duck, 0)
+})

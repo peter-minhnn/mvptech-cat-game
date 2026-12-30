@@ -1,25 +1,27 @@
 import { useLayoutEffect, useRef } from "react"
-import { ink, paper, pixels } from "./pixels"
+import { ink, pixels } from "./pixels"
 
 // Scene units are virtual pixels. Keep the stage height fixed so a wider
 // window reveals more of the neighbourhood instead of stretching the kitten.
-export function Scene({ outside = false }: { outside?: boolean }) {
+export function Scene({ draw = drawStreet }: { draw?: typeof drawStreet }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useLayoutEffect(() => {
     const canvas = ref.current!
+    let renderedWidth = -1
     const render = () => {
       const width = Math.round((270 * canvas.clientWidth) / Math.max(1, canvas.clientHeight))
+      if (width === renderedWidth) return
+      renderedWidth = width
       canvas.width = width
       canvas.height = 270
       const ctx = canvas.getContext("2d")!
-      if (outside) drawStreet(ctx, width)
-      else drawRoom(ctx, width)
+      draw(ctx, width)
     }
     const observer = new ResizeObserver(render)
     observer.observe(canvas)
     render()
     return () => observer.disconnect()
-  }, [outside])
+  }, [draw])
   return <canvas className="scene" aria-hidden ref={ref} />
 }
 
@@ -30,7 +32,7 @@ function dice() {
     return Math.floor((seed / 2147483647) * n)
   }
 }
-function floor(ctx: CanvasRenderingContext2D, w: number, y: number, evening = false) {
+export function floor(ctx: CanvasRenderingContext2D, w: number, y: number, evening = false) {
   const { rect: r } = pixels(ctx),
     rnd = dice()
   const [gap, hi, lo, ...wood] = evening
@@ -47,7 +49,7 @@ function floor(ctx: CanvasRenderingContext2D, w: number, y: number, evening = fa
     }
   }
 }
-function plant(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, night = false) {
+export function plant(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, night = false) {
   const grid = pixels(ctx)
   const unit = (i: number) => Math.round(i * size)
   const r = (color: string, px: number, py: number, width: number, height: number) =>
@@ -75,87 +77,6 @@ function plant(ctx: CanvasRenderingContext2D, x: number, y: number, size: number
   r(pot, -6, -9, 12, 9)
   r(rim, -7, -10, 14, 3)
   ctx.restore()
-}
-
-export function drawRoom(ctx: CanvasRenderingContext2D, w: number) {
-  const { rect: r, ellipse: e, poly: p } = pixels(ctx)
-  const center = Math.round(w / 2)
-  const spread = Math.round(Math.min(112, w * 0.268))
-  const win = center - spread - 22,
-    shelf = center + spread - 20
-  r("#e7a69e", 0, 0, w, 180)
-  for (let i = 0; i < w; i += 16) {
-    r("#e19c95", i, 0, 8, 180)
-    for (let j = i % 32 ? 0 : 9; j < 180; j += 18) r("#f8c5b5", i + 5, j, 2, 2)
-  }
-  floor(ctx, w, 173)
-  r("#ffdbad", 0, 169, w, 4)
-  p("#fff0b447", [
-    [win, 173],
-    [win + 39, 173],
-    [win + 82, 253],
-    [win + 43, 253],
-  ])
-  ctx.save()
-  ctx.translate(0, w < 185 ? 6 : 0)
-  // A four-pane window, hills and a small plant on the sill.
-  r("#985438", win, 60, 48, 61)
-  r(paper, win + 1, 61, 46, 59)
-  r("#9cd3eb", win + 4, 64, 40, 51)
-  e("#fff6ad", win + 34, 72, 4, 5)
-  r("#fffdf5", win + 7, 73, 13, 3)
-  r("#fffdf5", win + 10, 71, 7, 3)
-  for (let j = 0; j < 40; j++) {
-    const hill = 94 + Math.round(Math.cos(j * 0.25) * 3)
-    r("#91c57d", win + 4 + j, hill, 1, 115 - hill)
-  }
-  r("#75ab61", win + 4, 105, 40, 10)
-  r(paper, win + 23, 62, 2, 54)
-  r(paper, win + 2, 88, 43, 2)
-  r("#b76e52", win - 2, 121, 52)
-  r(paper, win - 2, 117, 52, 4)
-  plant(ctx, win + 16, 117, 0.81)
-  ctx.restore()
-  // Shelf below the interactive pledge.
-  r("#a0593a", shelf - 4, 120, 49, 3)
-  const colors = ["#5278c4", "#f0c95c", "#ce5e49", "#548a52", "#8066b7"]
-  colors.forEach((col, i) => {
-    const x = shelf + i * 5,
-      h = [12, 10, 14, 9, 12][i]
-    r(col, x, 120 - h, 4, h)
-    r(paper, x + 1, 122 - h, 2)
-  })
-  plant(ctx, shelf + 36, 120, 0.58)
-  if (w >= 230) {
-    const x = win - 41
-    r("#945435", x - 5, 142, 50, 31)
-    for (const j of [144, 157]) {
-      r("#c67b50", x - 2, j, 44, 11)
-      r("#673f39", x + 17, j + 4, 6, 2)
-    }
-    plant(ctx, x + 7, 142, 1.35)
-    r("#f9db9a", x + 22, 137, 15, 5)
-    r("#956451", x + 21, 136, 16)
-    r("#dc6b59", x + 19, 132, 16, 4)
-    // Wicker basket and a blanket.
-    e("#9f5f44", shelf + 55, 168, 25, 12)
-    e("#bd7a47", shelf + 55, 166, 25, 11)
-    e("#78433a", shelf + 55, 163, 24, 7)
-    e("#f5d2a0", shelf + 55, 163, 20, 5)
-    r("#de826c", shelf + 55, 162, 17, 14)
-    r(paper, shelf + 55, 171, 17, 2)
-    r("#87453c", shelf + 66, 77, 26, 30)
-    r("#ffe1ae", shelf + 68, 79, 22, 26)
-    r("#a2d4d8", shelf + 70, 81, 18, 22)
-    e("#ffe68e", shelf + 82, 87, 3, 3)
-    p("#588856", [
-      [shelf + 70, 103],
-      [shelf + 70, 98],
-      [shelf + 79, 91],
-      [shelf + 88, 99],
-      [shelf + 88, 103],
-    ])
-  }
 }
 
 export function drawStreet(ctx: CanvasRenderingContext2D, w: number) {
@@ -197,7 +118,7 @@ export function drawStreet(ctx: CanvasRenderingContext2D, w: number) {
     r("#474777", i, y, 2, 144 - y)
   }
   // Distant buildings and lighted windows.
-  for (let i = -3; i < w;) {
+  for (let i = -3; i < w; ) {
     const size = 9 + rnd(18),
       y = 86 + rnd(32)
     r("#363866", i, y, size, 141 - y)
@@ -206,7 +127,7 @@ export function drawStreet(ctx: CanvasRenderingContext2D, w: number) {
       for (let j = y + 3; j < 134; j += 7) r(rnd(4) ? "#505383" : "#eeb984", x, j, 2, 3)
     i += size + 1
   }
-  for (let x = -28; x < w;) {
+  for (let x = -28; x < w; ) {
     const size = 24 + rnd(16),
       y = 102 + rnd(17)
     r("#242547", x, y, size, 150 - y)

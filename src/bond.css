@@ -1,0 +1,141 @@
+.bond-info,
+.bond-caption,
+.bond-list button,
+.bond-caption span,
+.bond-list b {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.bond-info {
+  gap: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.bond-info h3 {
+  margin-bottom: 0.2rem;
+}
+.bond-info .cat-art {
+  flex: none;
+  max-width: 25%;
+}
+.bond-list {
+  border-block: var(--px) solid var(--sand);
+}
+.bond-list button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.36rem 0.32rem;
+  gap: 0.55rem;
+  line-height: 1;
+  min-height: 48px;
+}
+.bond-list button + button {
+  border-top: 2px dashed var(--sand);
+}
+.bond-list .discovered {
+  background: #ffedb2;
+}
+.bond-list .seen svg {
+  color: var(--green);
+}
+.bond-list button:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.bond-list button:disabled svg,
+.bond-steps .later {
+  color: #b89e88;
+}
+.bond-list button > :last-child {
+  margin-left: auto;
+  flex: none;
+}
+.bond-list small {
+  font-size: 0.82rem;
+  margin-top: 0.13rem;
+}
+.bond-list b,
+.bond-caption {
+  color: var(--accent);
+  gap: 0.18rem;
+}
+.bond-list button:focus-visible,
+.bond-list button:not(:disabled):hover {
+  background: var(--sun);
+}
+.bond-caption {
+  justify-content: space-between;
+  font-size: 0.94rem;
+}
+.bond-picture {
+  position: relative;
+  border: var(--px) solid var(--ink);
+  margin-block: 0.55rem;
+}
+.bond-picture canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bond-picture button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bond-picture button:focus-visible {
+  box-shadow: inset 0 0 0 var(--px) var(--sun);
+}
+.bond-page p {
+  min-height: 3.24em;
+}
+@media (max-width: 400px) {
+  .bond-list button {
+    gap: 0.3rem;
+  }
+  .paper:has(.bond-page) > .actions:last-child {
+    gap: 9px;
+    padding-inline: 5px;
+  }
+  .bond-page + .actions button {
+    padding-inline: 9px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .sheet:has(.bond-page) {
+    width: min(93vw, 800px);
+    max-height: 94dvh;
+  }
+  .paper:has(.bond-page) {
+    gap: 0.4rem;
+    --pad: 13px;
+  }
+  .bond-page {
+    display: grid;
+    grid-template-columns: min(79dvh, 51%) 1fr;
+    column-gap: 14px;
+    align-items: center;
+    grid-template-rows: auto 1fr;
+  }
+  .bond-picture {
+    margin: 0;
+    grid-area: 1/1/3/2;
+  }
+  .bond-caption {
+    grid-column: 2;
+  }
+  .bond-page p {
+    font-size: 0.95rem;
+    min-height: 0;
+  }
+  .bond-page .bond-steps {
+    display: none;
+  }
+  .paper:has(.bond-page) > .actions:last-child {
+    padding-block: 6px 9px;
+  }
+  .paper:has(.bond-page) > .sheet-title {
+    padding-block: 1px;
+  }
+}

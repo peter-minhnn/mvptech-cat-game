@@ -1,7 +1,11 @@
+import type { RoomMemories } from "./room.ts"
+import type { Encounter, Milestone } from "./trust.ts"
+import type { Activity, Match } from "./play.ts"
+import { coatOf, defaultCoat, type Coat } from "./coats.ts"
+
 export const origins = [
   {
     title: "Nhặt ngoài đường",
-    short: "Bé mướp cam",
     name: "Bắp",
     desc: "Gầy, lông bết và tai có ve. Bé cần một nơi khô ấm.",
     costs: [
@@ -14,7 +18,6 @@ export const origins = [
   },
   {
     title: "Nhận nuôi ở trạm",
-    short: "Bé mướp xám",
     name: "Mướp",
     desc: "Sạch sẽ nhưng còn nhát. Bé cần thêm thời gian để tin bạn.",
     costs: [
@@ -26,7 +29,6 @@ export const origins = [
   },
   {
     title: "Mua mèo con",
-    short: "Bé lông trắng",
     name: "Bông",
     desc: "Khỏe mạnh, lông mượt và rất quậy. Ghé thăm mỗi ngày trong lúc chờ đón bé.",
     costs: [
@@ -52,16 +54,21 @@ export const candidates = [
 ] as const
 export type Task = "food" | "water" | "litter" | "brush" | "play" | "health" | "treat"
 export type Item = "pate" | "ball" | "wand" | "post"
+export type Trait = "close" | "playful" | "timid" | "foodie"
 type Entry = { day: number; text: string }
 export type Cat = {
   name: string
   origin: number
+  coat?: Coat
   arrival: number
   signed: boolean
   lastVisit: number
   tasks: Task[]
   bond: number
   stamps: number
+  firsts?: Partial<Record<Milestone, number>>
+  favoriteCheek?: "left" | "right"
+  encounter?: Encounter
   lives: number
   deadline: number
   greeted: number
@@ -77,12 +84,29 @@ export type Cat = {
   log: Entry[]
   interviews: number[]
   eventDone: number
+  choices?: Record<number, 0 | 1>
+  scooped?: number[]
+  habits?: Trait[]
+  pairGame?: { trait: Trait; step: number }
+  pairPhotos?: Partial<Record<Trait, number>>
+  mailPhoto?: Trait | null
+  room?: RoomMemories
+  match?: Match
+  records?: Partial<Record<Activity, number>>
   gifts: string[]
   items: Record<Item, number>
   reports: Report[]
 }
 export type Report = { days: number; litter: number; paid: number; unfed: number }
-type Memory = { cat: Cat; reason: "shelter" | "home" | "farewell"; left: number; owner?: string }
+export type Memory = { cat: Cat; reason: "shelter" | "home" | "farewell"; left: number; owner?: string }
+export type Shift = {
+  job: number
+  remaining: number
+  score: number
+  round: number
+  seed: number
+  started: boolean
+}
 export type Game = {
   day: number
   date: number
@@ -95,7 +119,10 @@ export type Game = {
   motion: boolean
   cat: Cat | null
   album: Memory[]
+  albumPage?: { left: number; week?: number }
   next: number
+  draft?: { origin: number; name: string; coat?: Coat; named?: boolean }
+  shift?: Shift
 }
 export function today(now = new Date()) {
   return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
@@ -115,6 +142,12 @@ export const newGame = (): Game => ({
   next: 1,
 })
 export const age = (g: Game) => (g.cat ? g.day - g.cat.arrival + 1 : 0)
+export function canExplore(c: Cat) {
+  return c.signed && !c.asleep && !c.deadline && c.missed < 2
+}
+export function canMeet(g: Game) {
+  return !!g.cat && canExplore(g.cat) && age(g) >= 7
+}
 export const level = (c: Cat) => levels.findLastIndex(([at]) => at <= c.bond)
 export const homeScore = (c: Cat) => 60 + level(c) * 10
 export const revivedCost = (c: Cat) => 500 + (8 - c.lives) * 250
@@ -124,10 +157,14 @@ export function adopt(g: Game, origin: number, name: string) {
   const route = origins[origin],
     price = route.costs[0][1]
   if (g.cat || g.day < g.next || (origin !== 0 && g.coins < price)) return
+  delete g.albumPage
   const pay = Math.min(g.coins, price)
   g.coins -= pay
+  const coat = g.draft?.origin === origin ? coatOf(g.draft) : defaultCoat(origin)
+  delete g.draft
   g.cat = {
     origin,
+    coat,
     name: name.trim() || route.name,
     arrival: g.day + (origin === 2 ? 4 : 0),
     lastVisit: 0,
@@ -163,6 +200,7 @@ export function adopt(g: Game, origin: number, name: string) {
 }
 export function leave(g: Game, reason: Memory["reason"], owner?: string) {
   if (!g.cat) return
+  delete g.albumPage
   g.album.unshift({ cat: g.cat, reason, left: g.day, owner })
   g.cat = null
   g.next = g.day + 7
@@ -204,6 +242,8 @@ export function hire(g: Game, days: number) {
 }
 export function advance(g: Game, days: number) {
   if (days <= 0) return
+  delete g.albumPage
+  delete g.shift
   const target = g.day + days
   while (g.day < target) {
     const c = g.cat
@@ -229,6 +269,14 @@ export function advance(g: Game, days: number) {
     g.shifts = 0
     g.limit = age(g) % 30 === 3 && c.signed ? 2 : 3
     c.tasks = []
+    delete c.pairGame
+    delete c.encounter
+    delete c.scooped
+    delete c.match
+    if (c.room) {
+      delete c.room.visit
+      c.room.explored = []
+    }
     c.asleep = false
     if (c.deadline && g.day >= c.deadline) {
       leave(g, g.kids ? "shelter" : "farewell")
@@ -306,7 +354,23 @@ export function payVet(g: Game, amount: number) {
   c.paid += pay
   log(g, "Trả " + pay + " xu cho phòng khám.")
 }
-export function care(g: Game, task: Task): string {
+export function remember(c: Cat, trait: Trait) {
+  c.habits = [...(c.habits ?? []).slice(-11), trait]
+}
+
+const prices = { food: 20, litter: 10 }
+export function remainingCare(g: Game) {
+  const c = g.cat
+  if (!c?.signed || c.deadline || c.sitterUntil >= g.day) return 0
+  return (c.tasks.includes("food") ? 0 : prices.food) + (c.tasks.includes("litter") ? 0 : prices.litter)
+}
+
+export function vetPayments(g: Game) {
+  const spare = Math.min(g.cat?.vetDue ?? 0, g.coins - remainingCare(g))
+  return spare > 50 ? [50, spare] : spare > 0 ? [spare] : []
+}
+
+export function care(g: Game, task: Task, gameWithToy = false): string {
   const c = g.cat!
   if (!c?.signed || c.deadline || c.asleep || c.tasks.includes(task)) return ""
   const wasDone = complete(c)
@@ -327,10 +391,13 @@ export function care(g: Game, task: Task): string {
     else g.coins -= 25
     if (c.missed === 2) c.missed = 0
   }
-  const price = c.sitterUntil >= g.day ? 0 : task === "food" ? 20 : task === "litter" ? 10 : 0
+  const price = c.sitterUntil < g.day && (task === "food" || task === "litter") ? prices[task] : 0
   if (g.coins < price) return "Chưa đủ xu. Thử làm một ca nhé!"
   g.coins -= price
   if (task === "litter") c.litter++
+  if (task === "brush") remember(c, "close")
+  if (task === "play") remember(c, gameWithToy ? "playful" : "close")
+  if (task === "treat" || (task === "food" && !c.tasks.length)) remember(c, "foodie")
   c.tasks.push(task)
   if (c.missed === 1 && essentials(c)) c.missed = 0
   if (!wasDone && complete(c)) {
@@ -382,6 +449,7 @@ export const jobs = [
 ] as const
 export function finishShift(g: Game, id: number) {
   if (g.shifts >= g.limit || g.cat?.asleep) return
+  delete g.shift
   g.shifts++
   g.coins += jobs[id][1]
   if (id === 5 && g.cat) g.cat.items.ball++

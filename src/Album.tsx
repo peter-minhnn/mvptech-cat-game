@@ -1,0 +1,282 @@
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { coatOf } from "./coats"
+import { type Memory } from "./game"
+import { albumSelection, selectPage } from "./albumPage"
+import { homePhoto, type HomePhoto } from "./homeMail"
+import { drawHomePhoto } from "./homePhotoArt"
+import { BookHeart, Camera, ChevronLeft, ChevronRight, Download, Heart, PawPrint } from "./icons"
+import { Notes } from "./Notes"
+import { ink, paper } from "./pixels"
+import { Signed } from "./PromiseText"
+import { personalities, photos } from "./room"
+import { Friend, Picture } from "./RoomPanels"
+import { Actions, CatImage, Sheet, useGame } from "./shared"
+import "./album.css"
+
+async function downloadPhoto(photo: HomePhoto, image: HTMLCanvasElement) {
+  const card = document.createElement("canvas")
+  card.width = 1024
+  card.height = 880
+  const ctx = card.getContext("2d")!
+  ctx.fillStyle = ink
+  ctx.fillRect(0, 0, 1024, 880)
+  ctx.fillStyle = paper
+  ctx.fillRect(8, 8, 1008, 864)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(image, 32, 32, 960, 544)
+  await document.fonts.load("48px VT323", "Tuần nhà mới")
+  ctx.fillStyle = "#ad413e"
+  ctx.font = "54px VT323"
+  ctx.fillText(photo.name + " · " + photo.title, 36, 638, 940)
+  ctx.font = "44px VT323"
+  ctx.fillStyle = ink
+  let row = "",
+    y = 692
+  for (const word of photo.text.split(" ")) {
+    const line = row ? row + " " + word : word
+    if (ctx.measureText(line).width > 940) {
+      ctx.fillText(row, 36, y)
+      row = word
+      y += 44
+    } else row = line
+  }
+  ctx.fillText(row, 36, y)
+  ctx.fillStyle = "#704657"
+  ctx.font = "39px VT323"
+  ctx.fillText("Mèo Ơi!   •   " + photo.from + "   •   Tuần " + photo.week, 36, 841, 940)
+  const link = document.createElement("a")
+  link.download =
+    "meo-oi-" + photo.name.replace(/[^\p{L}\p{N}-]+/gu, "-") + "-tuan-" + photo.week + ".png"
+  link.href = card.toDataURL()
+  link.click()
+}
+
+function Weekly({
+  photo,
+  total,
+  turn,
+  children,
+}: {
+  photo: HomePhoto
+  total: number
+  turn: (week: number) => void
+  children: ReactNode
+}) {
+  const [back, flip] = useState(false)
+  const [error, showError] = useState(false)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const { week } = photo
+  useLayoutEffect(() => {
+    drawHomePhoto(canvas.current!.getContext("2d")!, photo)
+  }, [photo])
+  function changeWeek(next: number) {
+    flip(false)
+    showError(false)
+    const sheet = canvas.current?.closest("dialog")
+    if (sheet) sheet.scrollTop = 0
+    turn(next)
+  }
+  return (
+    <>
+      <section className="new-mail" aria-label={"Ảnh từ nhà mới của " + photo.name}>
+        <div className="mail-head">
+          <span>
+            <Camera size={19} /> {photo.from}
+          </span>
+          <span>
+            Tuần {week} / {total}
+          </span>
+        </div>
+        <button
+          className="mail-print"
+          aria-expanded={back}
+          aria-label={back ? "Xem mặt trước" : "Lật ảnh xem kỷ vật"}
+          aria-describedby={back ? "mail-keepsakes" : "mail-title"}
+          onClick={() => flip(!back)}
+        >
+          <canvas ref={canvas} className="picture" width={240} height={136} hidden={back} />
+          {back && (
+            <span className="mail-back" id="mail-keepsakes">
+              <b>
+                <PawPrint size={20} /> {photo.name} · {personalities[photo.trait][0]}
+              </b>
+              {photo.details.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </span>
+          )}
+          <span className="mail-title">
+            <b id="mail-title">{photo.title}</b>
+            <small>
+              {back ? "Mặt trước" : "Lật ảnh"} <ChevronRight size={13} />
+            </small>
+          </span>
+        </button>
+        <p aria-live="polite">{photo.text}</p>
+        {error && <small role="alert">Chưa lưu được ảnh. Bạn thử lại nhé.</small>}
+      </section>
+      {children}
+      <Actions>
+        <button
+          className="soft"
+          disabled={week === 1}
+          aria-label="Tuần trước"
+          onClick={() => changeWeek(week - 1)}
+        >
+          <ChevronLeft size={17} />
+          Trước
+        </button>
+        <button
+          className="gold"
+          onClick={() => void downloadPhoto(photo, canvas.current!).catch(() => showError(true))}
+        >
+          <Download size={19} /> Lưu ảnh
+        </button>
+        <button
+          className="soft"
+          disabled={week === total}
+          aria-label="Tuần sau"
+          onClick={() => changeWeek(week + 1)}
+        >
+          Sau
+          <ChevronRight size={17} />
+        </button>
+      </Actions>
+    </>
+  )
+}
+
+function Archive({ memory }: { memory: Memory }) {
+  const c = memory.cat
+  const day = memory.left - c.arrival + 1
+  return (
+    <div className="archive">
+      {c.room && (
+        <div className="photo-grid">
+          {photos
+            .filter((id) => c.room?.photos[id])
+            .map((id) => (
+              <Picture key={id} coat={coatOf(c)} moment={id} />
+            ))}
+        </div>
+      )}
+      <Suspense fallback={<small>Đang lấy ảnh…</small>}>
+        {c.pairPhotos && <Friend mode="album" cat={c} />}
+        {day >= 14 && <Friend mode="reply" cat={c} day={day} />}
+      </Suspense>
+      <Signed cat={c} />
+      <Notes cat={c} />
+    </div>
+  )
+}
+
+function PastCat({ m }: { m: Memory }) {
+  const { g, meow } = useGame()
+  const [visit, show] = useState(false)
+  const remaining = Math.max(1, 7 - (g.day - m.left))
+  return (
+    <>
+      <div className="center">
+        <CatImage
+          coat={coatOf(m.cat)}
+          size={155}
+          sleep={m.reason === "farewell"}
+          pose={visit ? "happy" : undefined}
+        />
+        <p>
+          {m.reason === "home"
+            ? (m.owner || "Chủ mới") +
+              " sẽ gửi ảnh đầu tiên của " +
+              m.cat.name +
+              " sau " +
+              remaining +
+              " ngày nữa."
+            : m.reason === "shelter"
+              ? "Bé đang ở trạm cứu hộ."
+              : "Cảm ơn những ngày bên nhau."}
+        </p>
+      </div>
+      {m.reason === "shelter" && (
+        <button
+          className="soft"
+          onClick={() => {
+            show(true)
+            meow("happy")
+          }}
+        >
+          {visit ? "Bé nhận ra bạn rồi!" : "Ghé thăm bé"}
+        </button>
+      )}
+    </>
+  )
+}
+
+export default function Album() {
+  const { g, update } = useGame()
+  const { current, memory: m, total, week } = albumSelection(g)
+  const photo = useMemo(() => m && homePhoto(m, g.day, week), [m, g.day, week])
+  const [more, expand] = useState(false)
+  const tabs = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    tabs.current
+      ?.querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [m?.left])
+  const multiple = g.album.length + Number(current) > 1
+  const names = new Set(current ? [g.cat!.name] : [])
+  const repeated = new Set<string>()
+  for (const { cat } of g.album) {
+    if (names.has(cat.name)) repeated.add(cat.name)
+    names.add(cat.name)
+  }
+  function choose(left?: number, week?: number) {
+    expand(false)
+    update((s) => selectPage(s, left, week))
+  }
+  return (
+    <Sheet title={photo && !multiple ? "Ảnh của " + photo.name : "Album kỷ niệm"}>
+      {multiple && (
+        <div ref={tabs} className="album-tabs" role="group" aria-label="Chọn bé">
+          {current && (
+            <button className={!m ? "gold" : "soft"} aria-pressed={!m} onClick={() => choose()}>
+              <Heart size={17} fill="#f77e70" /> {g.cat!.name}
+            </button>
+          )}
+          {g.album.map((item) => (
+            <button
+              key={item.left}
+              className={item === m ? "gold" : "soft"}
+              aria-pressed={item === m}
+              onClick={() => choose(item.left)}
+            >
+              {item.cat.name}
+              {repeated.has(item.cat.name) && " · Ngày " + item.left}
+            </button>
+          ))}
+        </div>
+      )}
+      {!m &&
+        (current ? (
+          <Friend mode="album" cat={g.cat!} />
+        ) : (
+          <p>Ảnh, giấy hứa và nhật ký của những bé từng sống cùng bạn sẽ ở đây.</p>
+        ))}
+      {m &&
+        (photo ? (
+          <Weekly key={m.left} photo={photo} total={total} turn={(n) => choose(m.left, n)}>
+            <button className="album-archive" aria-expanded={more} onClick={() => expand(!more)}>
+              <BookHeart size={21} />
+              Những ngày bên {m.cat.name}
+              <ChevronRight size={18} />
+            </button>
+            {more && <Archive memory={m} />}
+          </Weekly>
+        ) : (
+          <>
+            <PastCat key={m.left} m={m} />
+            <Archive memory={m} />
+          </>
+        ))}
+    </Sheet>
+  )
+}

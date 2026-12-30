@@ -18,6 +18,45 @@ let context: AudioContext | undefined
 let track: Promise<AudioBuffer> | undefined
 let source: AudioBufferSourceNode | undefined
 let enabled = false
+let nativeOnly = false
+let nativeRain: HTMLAudioElement | undefined
+let nativeMeow: HTMLAudioElement | undefined
+let bell: GainNode | undefined
+
+// Safari can route Web Audio as ambient sound even when the context is running.
+// Request media playback only while the game is audible, then release the session.
+export function playbackSession(on: boolean) {
+  if (!on) {
+    bell?.disconnect()
+    bell = undefined
+  }
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (session) session.type = on ? "playback" : "auto"
+  } catch {
+    // The browser may expose a read-only session.
+  }
+}
+
+// A short metallic tap, using the context unlocked by the same user gesture.
+export function ringBell() {
+  const ctx = context
+  if (ctx?.state !== "running" || document.hidden) return
+  bell?.disconnect()
+  const out = (bell = ctx.createGain())
+  const t = ctx.currentTime
+  out.gain.setValueAtTime(0, t)
+  out.gain.linearRampToValueAtTime(0.045, t + 0.005)
+  out.gain.exponentialRampToValueAtTime(0.0001, t + 0.48)
+  out.connect(ctx.destination)
+  for (const hz of [1420, 3260]) {
+    const tone = ctx.createOscillator()
+    tone.frequency.value = hz
+    tone.connect(out)
+    tone.start(t)
+    tone.stop(t + 0.5)
+  }
+}
 
 const listeners = new Set<() => void>()
 export function onAudioChange(listener: () => void) {
@@ -25,7 +64,7 @@ export function onAudioChange(listener: () => void) {
   return () => listeners.delete(listener)
 }
 export function audioRunning() {
-  return context?.state === "running"
+  return nativeOnly || context?.state === "running"
 }
 function notifyAudioChange() {
   listeners.forEach((listener) => listener())
@@ -34,6 +73,7 @@ function notifyAudioChange() {
 // A blocked resume can stay pending until another resume runs inside a user gesture.
 // Never cache that promise across taps.
 export async function resumeAudio() {
+  if (nativeOnly) return
   try {
     if (!context || context.state === "closed") {
       source = undefined
@@ -43,9 +83,15 @@ export async function resumeAudio() {
     }
     const ctx = context
     if (ctx.state !== "running") await ctx.resume()
-    if (ctx === context && ctx.state === "running") return ctx
+    if (ctx === context && ctx.state === "running") {
+      notifyAudioChange()
+      return ctx
+    }
   } catch {
-    // A later gesture may be allowed to resume playback.
+    if ((!context || context.state === "closed") && typeof Audio !== "undefined") {
+      nativeOnly = true
+      notifyAudioChange()
+    }
   }
 }
 
@@ -68,6 +114,7 @@ async function loadRain(ctx: AudioContext) {
 export async function setRain(on: boolean) {
   enabled = on
   if (!on) {
+    nativeRain?.pause()
     source?.stop()
     source?.disconnect()
     source = undefined
@@ -75,7 +122,11 @@ export async function setRain(on: boolean) {
   }
   try {
     const ctx = await resumeAudio()
-    if (!ctx || !enabled || source) return
+    if (!enabled || source || (nativeRain && !nativeRain.paused)) return
+    if (!ctx) {
+      if (nativeOnly) await playRainFile()
+      return
+    }
     const buffer = await (track ??= loadRain(ctx))
     if (ctx !== context || !enabled || source) return
     const gain = ctx.createGain()
@@ -90,7 +141,16 @@ export async function setRain(on: boolean) {
     source = node
   } catch {
     track = undefined
+    if (enabled) await playRainFile()
   }
+}
+
+async function playRainFile() {
+  if (typeof Audio === "undefined") return
+  const rain = (nativeRain ??= new Audio("./sounds/rain.mp3"))
+  rain.loop = true
+  rain.volume = 0.55
+  await rain.play().catch(() => {})
 }
 
 export const voices = {
@@ -112,7 +172,13 @@ export function voiceFor(cat: Cat | null): Voice | null {
   return "normal"
 }
 
-type Call = { voice: Voice; idle: boolean; start: number; node?: AudioBufferSourceNode }
+type Call = {
+  voice: Voice
+  idle: boolean
+  start: number
+  node?: AudioBufferSourceNode
+  file?: HTMLAudioElement
+}
 let call: Call | undefined
 let sample: Promise<AudioBuffer> | undefined
 
@@ -150,17 +216,54 @@ export function startHomeMeows(voice: keyof typeof intervals) {
 
 // Time in the original recording, so the mouth follows changes in pitch and speed.
 export function meowTime() {
+  if (call?.file) return call.file.currentTime
   if (!call?.node) return -1
   return (call.node.context.currentTime - call.start) * voices[call.voice].rate
 }
 
 export function silenceMeow() {
   call?.node?.stop()
+  call?.file?.pause()
   call = undefined
 }
 
+async function playMeowFile(next: Call) {
+  if (call !== next || typeof Audio === "undefined") return
+  if (!nativeMeow) {
+    nativeMeow = new Audio()
+    nativeMeow.preload = "none"
+    nativeMeow.src = "./sounds/meow.mp3"
+  }
+  const file = nativeMeow
+  next.file = file
+  file.currentTime = 0
+  file.volume = voices[next.voice].volume
+  file.playbackRate = voices[next.voice].rate
+  file.onended = () => {
+    if (call === next) call = undefined
+  }
+  await file.play().catch(() => {
+    if (call === next) call = undefined
+  })
+}
+
+// A cold AudioContext can block the first frame even when autoplay is denied.
+// Try the actual greeting with no preloading. A touch can still unlock Web
+// Audio immediately, without waiting for this play() promise to settle.
+export async function autoGreet(voice: Voice) {
+  if (context || typeof Audio === "undefined") {
+    await resumeAudio()
+    return
+  }
+  if (call) return
+  const next: Call = { voice, start: 0, idle: false }
+  call = next
+  await playMeowFile(next)
+  if (call === next && !document.hidden) await resumeAudio()
+}
+
 export async function meowSound(voice: Voice, idle = false) {
-  if (call?.node?.context.state === "running" && call.voice === voice) {
+  if (call?.voice === voice && (call.node?.context.state === "running" || call.file?.paused === false)) {
     // Tapping the cat opens a panel. Keep the meow the player just heard.
     call.idle = false
     return
@@ -170,7 +273,11 @@ export async function meowSound(voice: Voice, idle = false) {
   call = next
   try {
     const ctx = await resumeAudio()
-    if (!ctx || call !== next) return
+    if (call !== next) return
+    if (!ctx) {
+      if (nativeOnly) await playMeowFile(next)
+      return
+    }
     const buffer = await (sample ??= loadSound(ctx, "meow"))
     if (ctx !== context || call !== next) return
     const gain = ctx.createGain()
@@ -188,8 +295,9 @@ export async function meowSound(voice: Voice, idle = false) {
     next.node = node
   } catch {
     sample = undefined
+    await playMeowFile(next)
   } finally {
     // A failed resume must not leave the scheduler waiting for a nonexistent call.
-    if (call === next && !next.node) call = undefined
+    if (call === next && !next.node && !next.file) call = undefined
   }
 }

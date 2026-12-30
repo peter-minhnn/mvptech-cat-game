@@ -1,0 +1,193 @@
+.paper:has(.kittens) {
+  --kitten-gap: clamp(7px, 1.4dvh, 14px);
+  gap: var(--kitten-gap);
+}
+.kittens {
+  display: grid;
+  gap: var(--kitten-gap);
+}
+.kitten-preview {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.25em 0.7em 0.25em 0;
+  background: repeating-linear-gradient(90deg, #f9dfbe 0 15px, #fbe5c6 15px 30px);
+  border-bottom: var(--px) solid #dea577;
+  line-height: 1.05;
+}
+.kitten-preview h3 {
+  color: #983539;
+  margin-bottom: 0.2em;
+}
+.kitten-preview p {
+  font-size: 0.89em;
+  text-wrap: pretty;
+}
+.kitten-seat {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  isolation: isolate;
+  padding-bottom: 5px;
+}
+.kitten-seat .cat-art {
+  width: min(95%, 17dvh);
+  translate: 5% 0;
+}
+.kitten-seat::before {
+  content: "";
+  position: absolute;
+  width: 86%;
+  height: 17%;
+  bottom: 2%;
+  z-index: -1;
+  background: #62b4aa;
+  box-shadow:
+    inset 0 0 0 var(--px) #438589,
+    inset 0 0 0 calc(1.5 * var(--px)) #fdf5ca;
+  border-radius: 50%;
+}
+.kitten-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(2 * var(--px));
+}
+.kitten-list button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 1px 6px;
+  background: #ffebcb;
+  border-bottom: var(--px) solid #deb486;
+  line-height: 1;
+  font-size: clamp(16px, 4.25vw, 21px);
+}
+.kitten-list button:nth-child(even) {
+  background: #f7ded3;
+  border-color: #d7a08c;
+}
+.kitten-list button[aria-pressed="true"] {
+  background: var(--sun);
+  border-color: var(--ochre);
+  box-shadow: inset 0 0 0 var(--px) var(--ink);
+}
+.kitten-list button > svg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #205d51;
+}
+.kitten-list button:hover:not([aria-pressed="true"]) {
+  background: #ffe3a3;
+}
+.kitten-list button:focus-visible {
+  background: #a4d7ee;
+}
+.kitten-list button > span {
+  display: block;
+  width: min(80%, 10dvh, 87px);
+  aspect-ratio: 112/64;
+  overflow: hidden;
+}
+.kitten-list .cat-art {
+  display: block;
+  width: 100%;
+  translate: 6% 0;
+}
+.sign-cat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+@media (max-width: 359px) {
+  .kitten-list button {
+    font-size: 15px;
+  }
+  .kitten-preview {
+    font-size: 0.9rem;
+  }
+}
+@media (max-height: 650px) {
+  .kitten-preview {
+    font-size: 0.88rem;
+  }
+  .kitten-seat .cat-art {
+    width: min(85%, 15dvh);
+  }
+  .kitten-list button {
+    padding-block: 4px;
+    gap: 2px;
+  }
+  .paper:has(.kittens) > footer:last-child,
+  .paper:has(.kittens) > form > .actions:last-child {
+    padding-block: 9px 13px;
+  }
+}
+@media (max-height: 510px) and (min-width: 540px) {
+  .sheet:has(.kittens) {
+    width: min(94vw, 780px);
+    --pad: 12px;
+  }
+  .paper:has(.kittens) {
+    gap: 6px;
+  }
+  .kittens {
+    grid-template-columns: 30% 1fr;
+    gap: 9px;
+  }
+  .kitten-preview {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    text-align: center;
+    padding: 3px 7px;
+  }
+  .kitten-preview p {
+    font-size: 16px;
+  }
+  .kitten-seat .cat-art {
+    width: 18dvh;
+  }
+  .kitten-list button {
+    flex-direction: row;
+    justify-content: start;
+    gap: 1px;
+    text-align: left;
+    padding: 3px 0;
+    font-size: 16px;
+  }
+  .kitten-list button > span {
+    width: 40%;
+    flex: none;
+  }
+  .kitten-list button > svg {
+    display: none;
+  }
+  .paper:has(.kittens) > small {
+    display: none;
+  }
+  .paper:has(.kittens) > footer:last-child {
+    padding-block: 5px 9px;
+  }
+  .paper:has(.kittens) .sheet-title {
+    padding-block: 3px;
+  }
+  .paper:has(.kittens) > form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+  .paper:has(.kittens) > form > .actions:last-child {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .paper:has(.kittens) .name-field {
+    width: 50%;
+  }
+}

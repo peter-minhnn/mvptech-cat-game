@@ -1,36 +1,12 @@
-import { catFrame, drawCat, type Pose } from "./pixels"
+import type { Coat } from "./coats"
+import { catFrame, drawCat, type Gesture, type Pose } from "./pixels"
 import { meowTime, type Voice } from "./audio"
-import { createContext, useContext, useRef, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useRef, useEffect, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, X, PawPrint, Coins } from "./icons"
 import type { Game } from "./game"
 
-export type Panel =
-  | "settings"
-  | "intro"
-  | "choose"
-  | "name"
-  | "sign"
-  | "promise"
-  | "work"
-  | "shop"
-  | "book"
-  | "heart"
-  | "vet"
-  | "sitter"
-  | "leave"
-  | "interview"
-  | "shelter"
-  | "album"
-  | "food"
-  | "brush"
-  | "clean"
-  | "play"
-  | "sleep"
-  | "report"
-  | "story"
-  | "help"
-  | "tomorrow"
-  | "newday"
+import type { Panel } from "./save"
+export type { Panel } from "./save"
 export type Context = {
   g: Game
   update: (fn: (s: Game) => void) => void
@@ -40,34 +16,50 @@ export type Context = {
   close: () => void
   panel: Panel
   meow: (voice?: Voice) => void
-  step: () => void
+  step: (days?: number) => void
+  toggleTrial: () => boolean
 }
 export const AppContext = createContext<Context>(null!)
 export const useGame = () => useContext(AppContext)
 
 export function CatImage({
-  origin,
+  coat,
   sleep = false,
   pose,
   gift,
   size,
   className = "",
   animated = false,
+  reaction,
+  follow,
+  stage,
 }: {
-  origin: number
+  coat: Coat
   sleep?: boolean
   pose?: Pose
   gift?: string
   size?: number
   className?: string
   animated?: boolean
+  reaction?: { gesture: Gesture }
+  follow?: { current: { look: number; walkingUntil: number } }
+  stage?: RefObject<HTMLCanvasElement | null>
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { g } = useGame()
   const state = sleep ? "sleeping" : (pose ?? "normal")
   useEffect(() => {
+    // While playing, the round clock drives this very same canvas.
+    if (stage) return
     const ctx = canvas.current!.getContext("2d")!
-    const paint = (ms = 0, meow = -1) => drawCat(ctx, origin, state, catFrame(state, ms, meow), gift)
+    const paint = (ms = reaction ? 400 : 0, meow = -1) => {
+      const tracking = follow?.current
+      const pose = tracking && tracking.walkingUntil > performance.now() ? "walking" : state
+      ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
+      const frame = catFrame(pose, ms, meow, reaction?.gesture)
+      if (tracking?.look && pose !== "walking") frame.look = tracking.look
+      drawCat(ctx, coat, pose, frame, gift)
+    }
     if (!animated || !g.motion) return paint()
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
     const start = performance.now()
@@ -88,10 +80,10 @@ export function CatImage({
       reduced.removeEventListener("change", sync)
       document.removeEventListener("visibilitychange", sync)
     }
-  }, [origin, state, gift, animated, g.motion])
+  }, [coat, state, gift, animated, g.motion, follow, stage, reaction])
   return (
     <canvas
-      ref={canvas}
+      ref={stage ?? canvas}
       width={112}
       height={112}
       aria-hidden
@@ -125,7 +117,23 @@ export function Sheet({
     const el = ref.current!
     el.showModal()
     el.scrollTop = 0
-    return () => el.close()
+    // Mobile keyboards can shrink only the visual viewport, leaving dvh unchanged.
+    const viewport = window.visualViewport
+    const fit = () => {
+      const inset =
+        viewport && viewport.scale === 1
+          ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+          : 0
+      el.style.setProperty("--keyboard", inset + "px")
+    }
+    fit()
+    viewport?.addEventListener("resize", fit)
+    viewport?.addEventListener("scroll", fit)
+    return () => {
+      viewport?.removeEventListener("resize", fit)
+      viewport?.removeEventListener("scroll", fit)
+      el.close()
+    }
   }, [panel])
   return (
     <dialog
@@ -141,8 +149,9 @@ export function Sheet({
       }}
     >
       <div className="paper">
-        <div className="sheet-title">
-          {["name", "sign", "shelter", "interview"].includes(panel) && !lock ? (
+        {/* Give showModal a neutral first focus target without adding a Tab stop. */}
+        <div className="sheet-title" tabIndex={-1}>
+          {["name", "sign", "coat", "shelter", "interview"].includes(panel) && !lock ? (
             <button className="plain" aria-label="Trở lại" onClick={back}>
               <ChevronLeft />
             </button>
@@ -183,5 +192,5 @@ export function Line({
   )
 }
 export function Actions({ children }: { children: ReactNode }) {
-  return <div className="actions">{children}</div>
+  return <footer className="actions">{children}</footer>
 }

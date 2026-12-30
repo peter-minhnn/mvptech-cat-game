@@ -1,11 +1,22 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { createRoot } from "react-dom/client"
 import { Volume2, VolumeX, Settings } from "./icons"
 import "@fontsource/vt323/400.css"
 import {
   audioRunning,
+  autoGreet,
   meowSound,
   onAudioChange,
+  playbackSession,
   resumeAudio,
   silenceMeow,
   setRain,
@@ -14,42 +25,32 @@ import {
 } from "./audio"
 import "./style.css"
 import "./home.css"
-import { newGame, today, sync, advance, age, type Game } from "./game"
+import { today, sync, advance, age, type Game } from "./game"
+import { loadGame, saveGame, switchTrial } from "./save"
 import { AppContext, type Panel } from "./shared"
-import { Onboarding, Opening } from "./Intro"
-import { Home, Panels } from "./Home"
-import { Work } from "./Work"
+import { Opening } from "./Intro"
 
-const storageKey = "meo-oi-v1"
-let readFailed = false
-function initialGame() {
-  try {
-    const data = localStorage.getItem(storageKey)
-    if (data) {
-      const game = JSON.parse(data) as Game
-      if (!Array.isArray(game.album) || !Number.isInteger(game.day)) throw Error()
-      sync(game)
-      return game
-    }
-  } catch {
-    readFailed = true
-  }
-  return newGame()
-}
+const Onboarding = lazy(() => import("./Onboarding"))
+
+// The opening only needs the street and adoption flow. Load the room and
+// its stories together when entering the game or opening a menu.
+const Home = lazy(() => import("./Home").then((room) => ({ default: room.Home })))
+const Panels = lazy(() => import("./Home").then((room) => ({ default: room.Panels })))
 
 function App() {
-  const [g, setGame] = useState(initialGame)
+  const [initial] = useState(loadGame)
+  const [g, setGame] = useState(initial.g)
   const current = useRef(g)
-  const [failed, setFailed] = useState(readFailed)
-  const [history, setHistory] = useState<Panel[]>([])
+  const [failed, setFailed] = useState(initial.failed)
+  const [history, setHistory] = useState<Panel[]>(initial.history)
   const [message, setMessage] = useState("")
   const timer = useRef<number>(undefined)
-  const update = (fn: (s: Game) => void) => {
+  const update = useCallback((fn: (s: Game) => void) => {
     const next = structuredClone(current.current)
     fn(next)
     current.current = next
     setGame(next)
-  }
+  }, [])
   const notify = (text: string) => {
     setMessage(text)
     window.clearTimeout(timer.current)
@@ -65,6 +66,7 @@ function App() {
   const speaker = useRef<HTMLButtonElement>(null)
   const ready = useSyncExternalStore(onAudioChange, audioRunning)
   const soundOn = !g.mute && ready
+  const waiting = !g.mute && !ready
   const meow = (voice = voiceFor(current.current.cat)) => {
     if (voice && !current.current.mute && !document.hidden) void meowSound(voice)
   }
@@ -73,70 +75,103 @@ function App() {
     update((s) => {
       s.mute = soundOn
     })
-    if (soundOn) return
+    if (soundOn) {
+      silenceMeow()
+      void setRain(false)
+      playbackSession(false)
+      return
+    }
+    playbackSession(true)
     void resumeAudio()
-    if (!opening) meow()
+    meow()
   }
-  const step = () => {
+  const toggleTrial = () => {
+    if (initial.failed || (failed && !current.current.quick)) return false
+    const next = switchTrial(current.current)
+    if (!next) return false
+    current.current = next
+    setGame(next)
+    setMessage("")
+    setHistory(["settings"])
+    return true
+  }
+  const step = (days = 1) => {
     if (!current.current.quick) return
-    update((s) => advance(s, 1))
+    update((s) => advance(s, days))
     close()
   }
+  useLayoutEffect(() => {
+    if (!initial.failed) setFailed(!saveGame(g, history))
+  }, [g, history, initial.failed])
   useEffect(() => {
-    if (readFailed) return
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(g))
-      setFailed(false)
-    } catch {
-      setFailed(true)
-    }
-  }, [g])
-  useEffect(() => {
+    let firstTouch = true
     const start = (event?: Event) => {
       if (document.hidden || current.current.mute) return
       // The speaker handles its own click, including the very first tap.
       if (event?.target instanceof Node && speaker.current?.contains(event.target)) return
-      if (!audioRunning()) void resumeAudio()
-      else if (opening) void setRain(true)
+      if (!event && !audioRunning()) {
+        const voice = voiceFor(current.current.cat)
+        if (voice) void autoGreet(voice)
+        return
+      }
+      if (!audioRunning() || firstTouch) {
+        if (event || audioRunning()) playbackSession(true)
+        void resumeAudio()
+        if (event) {
+          firstTouch = false
+          meow()
+        }
+      }
+      if (opening && audioRunning()) void setRain(true)
     }
     const checkDay = () => {
-      if (!document.hidden && current.current.date < today()) {
+      if (!document.hidden && !current.current.quick && current.current.date < today()) {
         update((s) => sync(s))
         close()
       }
     }
-    const visibility = () => {
-      if (document.hidden) {
-        void setRain(false)
-        silenceMeow()
-        return
-      }
+    const pause = () => {
+      firstTouch = true
+      void setRain(false)
+      silenceMeow()
+      playbackSession(false)
+    }
+    const restore = () => {
       checkDay()
       if (needsAudio) start()
     }
+    const visibility = () => (document.hidden ? pause() : restore())
     if (needsAudio) start()
-    // Touch input grants activation on release, after pointerdown.
+    // Keep resume() in the trusted event, including Safari's touchend.
+    document.addEventListener("touchend", start, { capture: true, passive: true })
     document.addEventListener("pointerup", start, true)
     document.addEventListener("click", start, true)
     document.addEventListener("keydown", start, true)
     document.addEventListener("visibilitychange", visibility)
+    window.addEventListener("pageshow", restore)
+    window.addEventListener("pagehide", pause)
     const ticker = window.setInterval(checkDay, 30000)
     return () => {
+      document.removeEventListener("touchend", start, true)
       document.removeEventListener("pointerup", start, true)
       document.removeEventListener("click", start, true)
       document.removeEventListener("keydown", start, true)
       document.removeEventListener("visibilitychange", visibility)
+      window.removeEventListener("pageshow", restore)
+      window.removeEventListener("pagehide", pause)
       clearInterval(ticker)
       void setRain(false)
+      playbackSession(false)
     }
   }, [g.mute, opening, needsAudio])
   useEffect(() => {
-    if (!soundOn || g.cat?.asleep || g.cat?.deadline) silenceMeow()
-    else if (opening && !document.hidden) {
-      void setRain(true)
-      meow()
+    if (g.mute || g.cat?.asleep || g.cat?.deadline) silenceMeow()
+    else if (soundOn && !document.hidden) {
+      playbackSession(true)
+      if (opening) void setRain(true)
+      if (opening || g.cat?.signed) meow()
     }
-  }, [soundOn, opening, g.cat?.asleep, g.cat?.deadline])
+  }, [soundOn, g.mute, opening, g.cat?.asleep, g.cat?.deadline])
   const signing = !!g.cat && !g.cat.signed && age(g) > 0
   const active = signing && panel === "intro" ? "sign" : panel
   const idleVoice = soundOn && active === "intro" ? homeVoice : null
@@ -144,24 +179,58 @@ function App() {
     if (idleVoice && idleVoice !== "wet") return startHomeMeows(idleVoice)
   }, [idleVoice])
   return (
-    <AppContext.Provider value={{ g, update, notify, open, close, back, meow, step, panel: active }}>
+    <AppContext.Provider
+      value={{ g, update, notify, open, close, back, meow, step, toggleTrial, panel: active }}
+    >
       <div className={"game " + (g.motion ? "" : "still")}>
-        {opening ? <Opening /> : <Home />}
+        {opening ? (
+          <Opening />
+        ) : (
+          <Suspense
+            fallback={
+              <div className="notice" role="status">
+                Đang mở cửa…
+              </div>
+            }
+          >
+            <Home />
+          </Suspense>
+        )}
         <header className="tools">
           <button
             ref={speaker}
             className="round"
-            aria-label={soundOn ? "Tắt âm thanh" : "Bật âm thanh"}
+            aria-label={waiting ? "Chạm để phát âm thanh" : soundOn ? "Tắt âm thanh" : "Bật âm thanh"}
+            title={waiting ? "Chạm để phát âm thanh" : undefined}
             onClick={toggleSound}
           >
-            {soundOn ? <Volume2 /> : <VolumeX />}
+            {g.mute ? <VolumeX /> : <Volume2 />}
           </button>
-          <button className="round" aria-label="Cài đặt" onClick={() => open("settings")}>
-            <Settings />
+          <button
+            className={g.quick ? "round ready" : "round"}
+            aria-label="Cài đặt"
+            title={g.quick ? "Bản thử · Cài đặt" : "Cài đặt"}
+            onClick={() => open("settings")}
+          >
+            {g.quick ? <span className="trial-tag">Thử</span> : <Settings />}
           </button>
         </header>
-        <Onboarding key={g.cat?.arrival ?? "new"} />
-        {active === "work" ? <Work /> : <Panels />}
+        {["choose", "name", "sign", "coat"].includes(active) && (
+          <Suspense
+            fallback={
+              <div className="notice" role="status">
+                Đang đón bé…
+              </div>
+            }
+          >
+            <Onboarding key={g.cat?.arrival ?? "new"} />
+          </Suspense>
+        )}
+        {!["intro", "choose", "name", "sign", "coat"].includes(active) && (
+          <Suspense fallback={null}>
+            <Panels />
+          </Suspense>
+        )}
         {message && (
           <div className="notice" role="status">
             {message}

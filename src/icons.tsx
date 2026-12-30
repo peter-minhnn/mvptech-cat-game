@@ -22,6 +22,10 @@ function glyph(d: string, detail?: string) {
 export const PawPrint = glyph(
   "M1 5h3v4H1zM5 2h2v4H5zM9 2h2v4H9zM12 5h3v4h-3zM6 7h4v2h2v2h1v3H9v-1H7v1H3v-3h1V9h2z",
 )
+export const Bell = glyph(
+  "M7 1h2v2h2v1h1v2h1v4h2v3H9v2H7v-2H1v-3h2V6h1V4h1V3h2z",
+  "M6 5h4v1h1v5H5V6h1zM3 11h10v1H3z",
+)
 export const Volume2 = glyph(
   "M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1zM10 6h1v1h1v3h-2zM12 3h1v1h1v2h1v5h-1v1h-1v1h-1v-2h1V6h-1z",
 )
@@ -70,10 +74,16 @@ export const Shovel = glyph(
 )
 export const Brush = glyph("M7 1h3v6h3v8h-2v-4h-1v4H8v-4H7v4H5v-4H4v4H3V7h4z")
 export const Wand = glyph(
-  "M1 1h2v2H1zM3 3h2v2H3zM5 5h2v2H5zM7 7h2v2H7zM9 9h4v1h2v4h-2v1H9v-1H8v-4h1zM9 6h3v2H9zM5 10h2v2H5z",
+  "M3 1h5v1h2v2h2v2h1v2h1v2h1v5h-3v-4h-1V8h-1V6H9V4H7V3H4v4H3zM2 7h3v2H2zM1 9h6v1h1v3H6v-2H5v4H3v-4H2v2H0v-3h1z",
 )
 export const Hospital = glyph("M5 1h6v4h4v6h-4v4H5v-4H1V5h4z")
 export const Stethoscope = Hospital
+export const Trophy = glyph(
+  "M4 1h8v1h3v4h-1v2h-3v1H9v3h3v1h1v2H3v-2h1v-1h3V9H5V8H2V6H1V2h3zm0 3H3v2h1zm8 0v2h1V4z",
+  "M5 2h6v4h-1v1H6V6H5zm1 11h4v1H6z",
+)
+export const Start = glyph("M4 1v14h2v-1h2v-2h2v-1h2V9h2V7h-2V5h-2V4H8V2H6V1z")
+export const Pause = glyph("M3 2h4v12H3zm6 0h4v12H9z")
 export const Droplets = glyph("M7 1h2v3h2v2h1v2h1v5h-2v2H5v-2H3V8h1V6h1V4h2zM5 9v3h2V9z")
 export const Droplet = Droplets
 export const Fish = glyph("M1 4h2v1h1v2h1V5h2V4h5v1h2v2h1v3h-1v1h-2v1H7v-1H5V9H4v2H3v1H1zM10 6v2h2V6z")

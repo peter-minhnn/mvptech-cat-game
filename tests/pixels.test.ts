@@ -2,6 +2,17 @@ import { strict as assert } from "node:assert"
 import { test } from "node:test"
 import { catFrame } from "../src/pixels.ts"
 
+test("Vuốt đầu, dụi má và nghe chuông có tư thế riêng, sau đó về nhịp nghỉ", () => {
+  const still = (action: "left" | "right" | "bell" | "stroke") => catFrame("content", 400, -1, action)
+  assert.ok(still("stroke").blink)
+  assert.equal(still("stroke").lean, 0)
+  assert.ok(still("left").lean < 0)
+  assert.ok(still("right").lean > 0)
+  assert.ok(still("bell").ear > 0 && still("bell").look > 0 && !still("bell").blink)
+  for (const action of ["left", "right", "bell", "stroke"] as const)
+    assert.deepEqual(catFrame("content", 1100, -1, action), catFrame("content", 1100))
+})
+
 test("Bé sợ rụt đầu vào thùng, bé đói vươn chân về phía bát", () => {
   const frames = Array.from({ length: 80 }, (_, i) => i * 100)
   assert.ok(frames.some((t) => catFrame("shy", t).duck > 0))

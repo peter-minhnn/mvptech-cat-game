@@ -1,21 +1,41 @@
-import { useRef, useState, type PointerEvent } from "react"
+import { coatOf } from "./coats"
+import { ringBell } from "./audio"
+import type { Gesture } from "./pixels"
+import { useEffect, useRef, useState, type PointerEvent } from "react"
 import {
   Bath,
+  Bell,
   Brush,
   Cat,
   CircleDot,
   Droplets,
-  Heart,
+  Dices,
   Bone,
   Soup,
   Stethoscope,
-  Check,
   Fish,
   Hospital,
   MoonStar,
 } from "./icons"
 import { Sheet, Actions, Line, Money, CatImage, useGame } from "./shared"
-import { age, care, catPose, complete, hire, level, levels, log, payVet, healthPrice, type Task } from "./game"
+import { favouriteGame } from "./events"
+import { inProgress, offerGame } from "./play"
+import { canExplore } from "./room"
+import {
+  age,
+  canMeet,
+  care,
+  catPose,
+  complete,
+  hire,
+  level,
+  log,
+  payVet,
+  remainingCare,
+  vetPayments,
+  healthPrice,
+  type Task,
+} from "./game"
 
 const products = [
   ["pate", "Pate thưởng", 25],
@@ -31,6 +51,7 @@ function Pantry({ act }: { act: (t: Task) => void }) {
   const [move, setMove] = useState([0, 0])
   const origin = useRef([0, 0])
   const filled = c.tasks.includes("food")
+  const meal = c.choices?.[8]
   const stop = (e: PointerEvent<HTMLButtonElement>) => {
     const r = bowl.current!.getBoundingClientRect()
     if (
@@ -46,7 +67,11 @@ function Pantry({ act }: { act: (t: Task) => void }) {
   return (
     <>
       <p className="center">
-        Kéo túi hạt vào tô hoặc chạm vào túi.{" "}
+        {meal === 0
+          ? "Kéo túi hạt vào khay để bé tìm từng hạt."
+          : meal === 1
+            ? "Chạm túi hạt để chia bữa ăn ra hai đĩa."
+            : "Kéo túi hạt vào tô hoặc chạm vào túi."}{" "}
         {c.sitterUntil >= g.day
           ? "Người trông đã chuẩn bị sẵn hạt và nước."
           : "Hạt và nước hôm nay hết 20 xu."}
@@ -75,8 +100,12 @@ function Pantry({ act }: { act: (t: Task) => void }) {
           Hạt
         </button>
         <button ref={bowl} className="bowl" disabled={filled} onClick={() => act("food")}>
-          <Soup size={72} fill={filled ? "#ffbe64" : "#f4e8cb"} />
-          {filled ? "Đã ăn no" : "Tô trống"}
+          <span>
+            {Array.from({ length: meal === 1 ? 2 : 1 }, (_, i) => (
+              <Soup key={i} size={meal === 1 ? 44 : 72} fill={filled ? "#ffbe64" : "#f4e8cb"} />
+            ))}
+          </span>
+          {filled ? "Đã ăn no" : meal === 0 ? "Khay tìm hạt" : meal === 1 ? "Hai đĩa" : "Tô trống"}
         </button>
       </div>
       <Actions>
@@ -88,63 +117,152 @@ function Pantry({ act }: { act: (t: Task) => void }) {
     </>
   )
 }
-function Petting({ act }: { act: (t: Task) => void }) {
-  const { g, meow } = useGame(),
+function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
+  const { g, meow, open, update } = useGame(),
     c = g.cat!
   const timer = useRef<number>(undefined)
   const [mood, setMood] = useState("")
   const [bite, setBite] = useState(false)
-  const finish = () => {
+  const [belly, showBelly] = useState(false)
+  const [reaction, setReaction] = useState<{ gesture: Gesture }>()
+  const familiar = level(c) >= 2
+  const stroke = (left = false) => {
+    if (!canExplore(c)) return
+    setReaction({ gesture: familiar ? (left ? "left" : "right") : "stroke" })
+    setMood(familiar ? "Bé dụi má vào tay bạn." : "Bé chớp mắt chào bạn.")
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const game = favouriteGame(c)
+  const finish = (bitten = bite) => {
     clearTimeout(timer.current)
-    if (!bite) {
+    showBelly(false)
+    if (!bitten) {
       if (c.tasks.includes("play")) {
         meow()
-        setMood("Rừ rừ… Thích quá!")
+        if (belly) setMood("Rừ rừ… Thích quá!")
       } else act("play")
     }
   }
   return (
     <>
-      <p className="center">Vuốt đầu hoặc chạm nhẹ vào bé. Coi chừng bị cắn nếu vuốt bụng quá 3 giây!</p>
-      <button
-        className="stroke"
-        aria-label="Vuốt ve"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          setBite(false)
-          setMood("♥")
-          const bounds = e.currentTarget.getBoundingClientRect()
-          if ((e.clientY - bounds.top) / bounds.height > 0.52)
-            timer.current = window.setTimeout(() => {
-              setBite(true)
-              setMood("Á! Bé cắn yêu rồi. Cho bé nghỉ nhé.")
-            }, 3000)
-        }}
-        onPointerUp={finish}
-        onPointerCancel={() => {
-          clearTimeout(timer.current)
-          setMood("")
-        }}
-        onClick={(e) => {
-          if (e.detail === 0) finish()
-        }}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        <CatImage
-          animated
-          origin={c.origin}
-          size={175}
-          pose={bite ? "sad" : catPose(g, !!mood || c.tasks.includes("play"))}
-        />
-      </button>
-      {mood && <b className="center accent">{mood}</b>}
+      <div className="pet-time">
+        <div className="pet-tools">
+          <Money amount={g.coins} />
+          {canExplore(c) && (
+            <button
+              className="soft"
+              onClick={() => {
+                if (!g.mute) ringBell()
+                setBite(false)
+                setReaction({ gesture: "bell" })
+                setMood("Bé nghiêng tai về phía chuông.")
+              }}
+            >
+              <Bell fill="#ffcc54" size={21} /> Rung chuông
+            </button>
+          )}
+        </div>
+        <p role="status" className={"pet-hint center" + (mood ? " accent" : "")}>
+          {mood || "Vuốt đầu bé thử nhé. Giữ ở bụng 3 giây, bé sẽ cắn yêu đấy!"}
+        </p>
+        <button
+          className="stroke"
+          aria-label="Vuốt ve"
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return
+            e.currentTarget.setPointerCapture(e.pointerId)
+            setBite(false)
+            setMood("♥")
+            const bounds = e.currentTarget.getBoundingClientRect()
+            if (canExplore(c) && (e.clientY - bounds.top) / bounds.height > 0.52) {
+              setReaction(undefined)
+              showBelly(true)
+              timer.current = window.setTimeout(() => {
+                setBite(true)
+                meow("happy")
+                setMood("Á! Bé cắn yêu rồi. Cho bé nghỉ nhé.")
+              }, 3000)
+            } else stroke(e.clientX < bounds.left + bounds.width / 2)
+          }}
+          onPointerUp={(e) => {
+            if (e.isPrimary && e.button === 0) finish()
+          }}
+          onPointerCancel={() => {
+            clearTimeout(timer.current)
+            showBelly(false)
+            setReaction(undefined)
+            setMood("")
+          }}
+          onClick={(e) => {
+            if (e.detail === 0) {
+              setBite(false)
+              stroke()
+              finish(false)
+            }
+          }}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <CatImage
+            animated
+            coat={coatOf(c)}
+            size={175}
+            reaction={reaction}
+            pose={
+              bite
+                ? "nibble"
+                : belly
+                  ? "belly"
+                  : reaction
+                    ? "content"
+                    : catPose(g, !!mood || c.tasks.includes("play"))
+            }
+          />
+        </button>
+      </div>
       <Actions>
-        {c.items.wand + c.items.ball > 0 && (
+        {canExplore(c) && (
+          <button
+            className="gold"
+            onClick={() => {
+              if (c.match && !inProgress(c))
+                update((s) => {
+                  delete s.cat!.match
+                })
+              open("games")
+            }}
+          >
+            <Dices />
+            {inProgress(c) ? "Tiếp tục chơi" : "Trò chơi"}
+          </button>
+        )}
+        {canMeet(g) && (
+          <button className="soft" onClick={() => open("friend")}>
+            Chơi cùng Mực
+          </button>
+        )}
+        {game && (
           <button
             className="soft"
             onClick={() => {
-              act("play")
-              setMood("Bé vồ trúng rồi!")
+              if (!c.tasks.includes("play")) act("play", true)
+              else meow("happy")
+              if (c.missed < 3)
+                setMood(
+                  c.choices?.[5] === 0
+                    ? "Bé đẩy bóng về cho bạn!"
+                    : "Ú òa! Một bàn chân thò ra khỏi hộp.",
+                )
+            }}
+          >
+            {game}
+          </button>
+        )}
+        {canExplore(c) && !inProgress(c) && c.items.wand + c.items.ball > 0 && (
+          <button
+            className="soft"
+            onClick={() => {
+              update((s) => offerGame(s.cat!, c.items.wand ? "wand" : "ball"))
+              open("games")
             }}
           >
             {c.items.wand ? "Vẫy cần câu" : "Lăn bóng len"}
@@ -159,9 +277,9 @@ function Petting({ act }: { act: (t: Task) => void }) {
   )
 }
 function Clean({ act }: { act: (t: Task) => void }) {
-  const { g } = useGame(),
+  const { g, update } = useGame(),
     c = g.cat!
-  const [clumps, remove] = useState([0, 1, 2])
+  const scooped = c.scooped ?? []
   const done = c.tasks.includes("litter")
   return (
     <>
@@ -180,10 +298,13 @@ function Clean({ act }: { act: (t: Task) => void }) {
             <button
               key={i}
               aria-label={"Xúc cát " + (i + 1)}
-              disabled={!clumps.includes(i)}
+              disabled={scooped.includes(i)}
               onClick={() => {
-                if (clumps.length === 1) act("litter")
-                else remove(clumps.filter((x) => x !== i))
+                if (scooped.length === 2) act("litter")
+                else
+                  update((s) => {
+                    s.cat!.scooped = [...scooped, i]
+                  })
               }}
             >
               <CircleDot size={34} fill="currentColor" />
@@ -213,17 +334,17 @@ export function CarePanels() {
     price = healthPrice(g)
   const [days, setDays] = useState(1)
   const [feedback, say] = useState("")
-  const act = (task: Task) => {
+  const act = (task: Task, gameWithToy = false) => {
     let msg = "",
       completedTask = false,
       finished = false
     update((s) => {
-      msg = care(s, task)
+      msg = care(s, task, gameWithToy)
       completedTask = !c.tasks.includes(task) && s.cat!.tasks.includes(task)
       finished = complete(s.cat!) && !complete(c)
     })
     if (completedTask && (task === "food" || task === "play" || task === "treat")) meow()
-    if (finished) {
+    if (finished && (task !== "play" || age(g) % 30 === 0)) {
       close()
       notify(msg)
       if (age(g) % 30 === 0) open("report")
@@ -236,24 +357,25 @@ export function CarePanels() {
     play: "Chơi với bé",
     vet: "Sức khỏe",
     shop: "Cửa hàng",
-    heart: "Gắn bó",
     sleep: "Chúc ngủ ngon",
     sitter: "Nhờ người trông",
   }
-  const needsMoney = g.coins < 30 && !complete(c) && c.sitterUntil < g.day
+  const budget = remainingCare(g)
+  const needsMoney = g.coins < budget
+  const installments = vetPayments(g)
   const done = c.tasks.includes("health")
   const asleep = c.asleep
   return (
     <Sheet title={titles[panel]}>
-      {asleep && panel !== "heart" && panel !== "sitter" ? (
+      {asleep && panel !== "sitter" ? (
         <>
           <div className="center">
-            <CatImage animated origin={c.origin} sleep size={167} />
+            <CatImage animated coat={coatOf(c)} sleep size={167} />
             <p>Bé đang ngủ ngon. Hôm nay bạn đã làm đủ rồi. Hẹn gặp nhau ngày mai!</p>
           </div>
           {g.quick && (
             <Actions>
-              <button className="gold" onClick={step}>
+              <button className="gold" onClick={() => step()}>
                 Sang ngày mới
               </button>
             </Actions>
@@ -261,7 +383,7 @@ export function CarePanels() {
         </>
       ) : (
         <>
-          {panel !== "heart" && panel !== "sleep" && (
+          {panel !== "sleep" && panel !== "play" && (
             <div className="center">
               <Money amount={g.coins} />
             </div>
@@ -283,7 +405,7 @@ export function CarePanels() {
               >
                 <CatImage
                   animated
-                  origin={c.origin}
+                  coat={coatOf(c)}
                   pose={catPose(g, c.tasks.includes("brush"))}
                   size={177}
                 />
@@ -338,30 +460,37 @@ export function CarePanels() {
               )}
               <Line
                 title={"Viện phí còn lại • " + c.vetDue + " xu"}
-                note="Bạn vẫn có thể chăm bé và đi khám khi hết xu."
+                note={
+                  budget && c.vetDue
+                    ? "Để dành " +
+                      budget +
+                      " xu cho phần ăn và cát còn thiếu hôm nay. Bạn có thể trả dần."
+                    : "Bạn vẫn có thể chăm bé và đi khám khi hết xu."
+                }
               />
-              {c.vetDue > 0 && (
+              {installments.length > 0 && (
                 <Actions>
-                  {[Math.min(50, c.vetDue, g.coins), Math.min(c.vetDue, g.coins)]
-                    .filter((v, i, a) => v && a.indexOf(v) === i)
-                    .map((pay) => (
-                      <button
-                        key={pay}
-                        className="soft"
-                        onClick={() => {
-                          update((s) => payVet(s, pay))
-                          say("Đã trả " + pay + " xu.")
-                        }}
-                      >
-                        Trả {pay} xu
-                      </button>
-                    ))}
+                  {installments.map((pay) => (
+                    <button
+                      key={pay}
+                      className="soft"
+                      onClick={() => {
+                        update((s) => payVet(s, pay))
+                        say("Đã trả " + pay + " xu.")
+                      }}
+                    >
+                      Trả {pay} xu
+                    </button>
+                  ))}
                 </Actions>
               )}
             </>
           )}
           {panel === "shop" && (
             <>
+              {budget > 0 && (
+                <small className="center">Hôm nay còn cần {budget} xu cho thức ăn và cát.</small>
+              )}
               {products.map(([id, title, cost], i) => {
                 const Icon = [Fish, CircleDot, Bone, Cat][i]
                 const owned = id === "wand" || id === "post" ? c.items[id] > 0 : false
@@ -386,7 +515,7 @@ export function CarePanels() {
                         })
                         say(
                           id === "post"
-                            ? "Bé chui vào thùng carton đựng cây cào và nhất quyết không ra!"
+                            ? "Bé vừa thò đầu khỏi thùng carton. Chạm cây cào cạnh tủ để tập mài móng nhé!"
                             : "Đã mua " + title.toLowerCase() + ".",
                         )
                       }}
@@ -440,27 +569,6 @@ export function CarePanels() {
                 </Actions>
               </>
             ))}
-          {panel === "heart" && (
-            <>
-              <div className="center">
-                <Heart fill="#ef7769" size={38} />
-                <h3>{levels[level(c)][1]}</h3>
-                <p>{levels[level(c)][2]}</p>
-                <small>
-                  {c.bond} ngày gắn bó • Còn {c.lives}/9 mạng
-                </small>
-              </div>
-              {levels.map(([at, label], i) => (
-                <Line key={at} title={label} note={i === level(c) ? "Mức hiện tại" : undefined}>
-                  {at} ngày {i <= level(c) && <Check />}
-                </Line>
-              ))}
-              <small>
-                Chăm đủ bốn chỉ số mỗi ngày để xây dựng lòng tin. Khi bỏ bê, bé sẽ yếu dần và có thể mất
-                một mạng sau 7 ngày.
-              </small>
-            </>
-          )}
           {panel === "sleep" && (
             <>
               <div className="center">
@@ -505,7 +613,7 @@ export function CarePanels() {
               {feedback}
             </p>
           )}
-          {needsMoney && panel !== "heart" && (
+          {needsMoney && (
             <Actions>
               <button className="soft" onClick={() => open("work")}>
                 Làm thêm

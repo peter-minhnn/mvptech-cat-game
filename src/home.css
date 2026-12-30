@@ -14,7 +14,7 @@
 }
 .night .pet,
 .night .rug,
-.night .ball,
+.night .yarn,
 .night .dish,
 .night .pledge {
   filter: brightness(0.85);
@@ -30,6 +30,13 @@
 .status-panel,
 .thought {
   pointer-events: auto;
+}
+.thought.letter {
+  --face: #ffea99;
+  gap: 0.36em;
+}
+.letter svg {
+  color: var(--accent);
 }
 .status-panel {
   padding: 0.5em 0.9em 0.62em;
@@ -184,8 +191,7 @@
 }
 .pet,
 .rug,
-.dish,
-.ball {
+.dish {
   position: absolute;
   bottom: var(--ground);
   left: 50%;
@@ -202,9 +208,6 @@
 }
 .pet:has(.shy)::before {
   left: 15%;
-}
-.pet:focus-visible {
-  outline-offset: -5px;
 }
 .night .pet {
   translate: -47% 0;
@@ -270,14 +273,6 @@
   color: var(--paper);
   font: 400 0.7rem monospace;
 }
-.ball {
-  width: calc(0.105 * var(--size));
-  height: calc(0.065 * var(--size));
-  translate: calc(0.39 * var(--size)) 0;
-  background: #9065b9;
-  border: var(--px) solid var(--ink);
-  box-shadow: inset 0 var(--px) #bca1df;
-}
 .dock {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -320,11 +315,12 @@
   gap: 0.7em;
 }
 .waiting {
+  --pad: 1rem;
   position: absolute;
   left: 50%;
   top: 54%;
   translate: -50% -50%;
-  padding: 1rem;
+  padding: var(--pad) var(--pad) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -333,6 +329,9 @@
   max-height: 74dvh;
   overflow: auto;
   text-align: center;
+}
+.waiting > .actions {
+  align-self: stretch;
 }
 .rename {
   width: 50%;
@@ -667,7 +666,7 @@ progress::-moz-progress-bar {
     --dock-width: 70vw;
     --care: 36px;
     --job: 32px;
-    --base: 9px;
+    --base: max(9px, env(safe-area-inset-bottom));
   }
   .extras {
     grid-template-columns: repeat(2, 1fr);

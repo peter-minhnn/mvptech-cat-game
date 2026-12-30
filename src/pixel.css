@@ -83,7 +83,6 @@ button:disabled {
   cursor: default;
   opacity: 0.56;
 }
-button:focus-visible,
 input:focus-visible {
   outline: var(--px) solid #3187e9;
   outline-offset: calc(var(--px) * 1.45);
@@ -215,8 +214,10 @@ button:active:not(:disabled):is(.box, .gold, .round, .soft, .road) {
   height: 36px;
 }
 .sheet {
+  --pad: 1.1rem;
   padding: 0;
   border: none;
+  outline: none;
   color: var(--ink);
   width: min(90vw, 560px);
   max-width: none;
@@ -244,10 +245,11 @@ button:active:not(:disabled):is(.box, .gold, .round, .soft, .road) {
   display: flex;
   flex-direction: column;
   gap: 0.72rem;
-  padding: 0 1.1rem 1.15rem;
+  padding: 0 var(--pad) 1.15rem;
   overflow-wrap: anywhere;
 }
 .sheet-title {
+  outline: none;
   background: #f4ada0;
   border-bottom: var(--px) solid var(--ink);
   display: grid;
@@ -256,7 +258,7 @@ button:active:not(:disabled):is(.box, .gold, .round, .soft, .road) {
   justify-items: center;
   text-align: center;
   gap: 4px;
-  margin: 0 -1.1rem 0.12rem;
+  margin: 0 calc(-1 * var(--pad)) 0.12rem;
   padding: 0.36rem 0.5rem;
   position: sticky;
   top: 0;
@@ -280,6 +282,26 @@ button:active:not(:disabled):is(.box, .gold, .round, .soft, .road) {
   flex-wrap: wrap;
   gap: var(--gap);
   margin-top: 0.2rem;
+}
+.paper > form {
+  display: contents;
+}
+/* Keep only the final controls pinned. Lists and inline choices scroll normally. */
+.paper:has(> footer:last-child, > form:last-child > .actions, > .actions + [role="status"]:last-child) {
+  padding-bottom: 0;
+}
+.paper > footer:last-child,
+.paper > form:last-child > .actions:last-child,
+.paper > .actions:has(+ [role="status"]:last-child),
+.waiting > .actions:last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  order: 1;
+  background: var(--paper);
+  border-top: var(--px) solid var(--sand);
+  margin: auto calc(-1 * var(--pad)) 0;
+  padding: 0.65rem var(--pad) 0.88rem;
 }
 .money {
   display: inline-flex;
@@ -329,6 +351,16 @@ input:not([type="range"]) {
   background: #9eca83;
   justify-content: flex-end;
 }
+@media (forced-colors: none) {
+  .game button:focus-visible {
+    outline: none;
+    background-color: #9cd3eb;
+  }
+  button:is(.kitten-hit, .pet, .stroke):focus-visible {
+    background-color: transparent;
+    filter: drop-shadow(0 var(--px) var(--sun));
+  }
+}
 .link {
   text-decoration: underline;
   color: var(--accent);
@@ -363,15 +395,16 @@ input:not([type="range"]) {
   }
   .sheet,
   .sheet.wide {
+    --pad: 15px;
     width: 92vw;
-    max-height: 92dvh;
+    --foot-gap: max(calc(12px + var(--keyboard, 0px)), env(safe-area-inset-bottom));
+    margin-bottom: var(--foot-gap);
+    max-height: calc(100dvh - var(--foot-gap) - max(12px, env(safe-area-inset-top)));
   }
   .paper {
-    padding: 0 15px 21px;
     gap: 13px;
   }
   .sheet-title {
-    margin-inline: -15px;
     padding: 7px;
   }
   h2 {
@@ -395,6 +428,9 @@ input:not([type="range"]) {
     --tool: 36px;
     --gap: 12px;
     --px: 3px;
+  }
+  .paper .center > .cat-art {
+    max-width: 25dvh;
   }
 }
 .still * {

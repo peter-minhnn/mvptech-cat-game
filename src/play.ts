@@ -1,0 +1,193 @@
+import { age, care, complete, type Cat, type Game } from "./game.ts"
+import { canExplore, sky } from "./room.ts"
+import type { Point } from "./pixels.ts"
+
+export const activities = {
+  wand: ["Cần câu mèo", "Kéo lông vũ qua lại cho bé vồ."],
+  hide: ["Trốn tìm", "Chạm vào đôi tai đang ló ra."],
+  ball: ["Chuyền bóng", "Chạm vào bé hoặc vuốt bóng về phía bé."],
+  boxes: ["Đoán chiếc hộp", "Nhớ hộp có bé. Chọn khi hộp dừng."],
+  lights: ["Bắt đom đóm", "Chạm đom đóm cho bé nhảy bắt."],
+} as const
+export type Activity = keyof typeof activities
+export const games = Object.keys(activities) as Activity[]
+export const duration = 20000
+export const width = 240
+export const hiding: Point[] = [
+  [40, 49],
+  [121, 39],
+  [199, 50],
+  [80, 105],
+  [164, 106],
+]
+
+export function available(mode: Activity, hour: number) {
+  return mode !== "lights" || sky(1, hour).light === "night"
+}
+
+// Only the small simulation state is saved. All times are active play time in ms.
+export function newMatch(mode: Activity, seed = Math.floor(Math.random() * 1000000)) {
+  return {
+    mode,
+    seed,
+    elapsed: 0,
+    score: 0,
+    round: 0,
+    since: 0,
+    phase: "ready" as "ready" | "flight" | "reveal",
+    cat: mode === "lights" ? 176 : 64,
+    x: 176,
+    y: 51,
+    hit: false,
+    record: false,
+    prize: "",
+    report: false,
+  }
+}
+export type Match = ReturnType<typeof newMatch>
+export function inProgress(c: Cat) {
+  return !!(c.match && c.match.elapsed > 0 && c.match.elapsed < duration)
+}
+export function offerGame(c: Cat, mode: Activity) {
+  if (canExplore(c) && !inProgress(c)) c.match = newMatch(mode)
+}
+export const phaseTime = (m: Match) => m.elapsed - m.since
+const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x))
+
+// Keep positions deterministic across reloads without storing a list of targets.
+function pick(m: Match, n: number, offset = 0) {
+  const noise = Math.sin(m.seed * 31 + m.round * 91 + offset * 17 + 5) * 43758.5453
+  return Math.floor((noise - Math.floor(noise)) * n)
+}
+export const hideAt = (m: Match) => hiding[pick(m, hiding.length)]
+export const receiver = (m: Match) => (m.round % 2 ? 153 + pick(m, 53) : 35 + pick(m, 53))
+export const boxX = (index: number) => 44 + index * 76
+export function firefly(m: Match, still: boolean): Point {
+  const t = still ? 0 : m.elapsed / 430
+  return [
+    Math.round((m.round % 2 ? 153 : 47) + pick(m, 41) + 17 * Math.sin(t)),
+    Math.round(38 + pick(m, 44, 1) + 14 * Math.cos(t * 1.4)),
+  ]
+}
+
+// The box sprites and the hit test follow the same permutation.
+export function boxes(m: Match, still: boolean) {
+  const initial = pick(m, 3)
+  const order = [0, 1, 2]
+  const swaps = still ? 0 : m.score - Number(m.hit) < 3 ? 1 : 2
+  const t = phaseTime(m)
+  const ready = m.phase === "reveal" || t >= 1000 + swaps * 680
+  const positions = order.map(boxX)
+  for (let i = 0; i < swaps; i++) {
+    const a = order.indexOf(initial)
+    const b = (a + 1 + pick(m, 2, 1 + i)) % 3
+    const p = ready ? 1 : clamp((t - 1000 - i * 680) / 680, 0, 1)
+    const delta = ((boxX(b) - boxX(a)) * (1 - Math.cos(p * Math.PI))) / 2
+    positions[order[a]] = boxX(a) + delta
+    positions[order[b]] = boxX(b) - delta
+    if (p < 1) break
+    const temp = order[a]
+    order[a] = order[b]
+    order[b] = temp
+  }
+  return { initial, positions, ready, peek: m.phase === "reveal" || t < 850 }
+}
+export function launchX(from: Point, to: Point) {
+  const dy = from[1] - to[1]
+  return clamp(dy > 8 ? 120 + (68 * (to[0] - from[0])) / dy : to[0], 12, 228)
+}
+const transition = (m: Match, phase: Match["phase"]) => {
+  m.phase = phase
+  m.since = m.elapsed
+}
+function reveal(m: Match, hit: boolean) {
+  m.hit = hit
+  if (hit) m.score++
+  transition(m, "reveal")
+}
+export function wandTarget([x, y]: Point): Point {
+  return [clamp(x, 26, 214), clamp(y, 32, 82)]
+}
+
+export function aim(m: Match, point: Point | null, still: boolean) {
+  if (!point || m.elapsed >= duration || m.phase === "reveal") return
+  const [x, y] = point
+  if (m.phase === "flight") {
+    // The feather follows the drag until the paws leave the ground.
+    if (m.mode === "wand" && phaseTime(m) < flightTime(m) - 260) {
+      ;[m.x, m.y] = wandTarget(point)
+    }
+    return
+  }
+  switch (m.mode) {
+    case "wand":
+      ;[m.x, m.y] = wandTarget(point)
+      if (Math.abs(m.x - m.cat) > 30) transition(m, "flight")
+      break
+    case "ball":
+      m.x = clamp(x, 12, 228)
+      m.hit = Math.abs(m.x - receiver(m)) <= 29
+      transition(m, "flight")
+      break
+    case "lights": {
+      const [a, b] = firefly(m, still)
+      if (Math.hypot(x - a, y - b) > 21) return
+      m.x = a
+      m.y = b
+      transition(m, "flight")
+      break
+    }
+    case "hide": {
+      if (!hiding.some(([a, b]) => Math.hypot(x - a, y - b) < 35)) return
+      const [a, b] = hideAt(m)
+      m.x = x
+      m.y = y
+      reveal(m, Math.hypot(x - a, y - b) < 35)
+      break
+    }
+    case "boxes": {
+      const row = boxes(m, still)
+      if (!row.ready) return
+      m.x = boxX(clamp(Math.round((x - 44) / 76), 0, 2))
+      reveal(m, m.x === row.positions[row.initial])
+    }
+  }
+}
+export function flightTime(m: Match) {
+  return m.mode === "ball" ? 460 : m.mode === "lights" ? 320 : 280 + Math.abs(m.x - m.cat) * 3
+}
+export function tick(m: Match, ms: number) {
+  m.elapsed = Math.min(duration, m.elapsed + Math.max(0, ms))
+  if (m.phase === "flight" && phaseTime(m) >= flightTime(m)) {
+    const success = m.mode === "ball" ? m.hit : m.mode !== "wand" || Math.abs(m.cat - m.x) > 30
+    if (m.mode !== "ball") m.cat = m.x
+    reveal(m, success)
+  } else if (m.phase === "reveal" && phaseTime(m) >= (m.mode === "lights" ? 260 : 520)) {
+    m.round++
+    m.hit = false
+    transition(m, "ready")
+  }
+}
+
+export function checkpoint(g: Game, m: Match) {
+  const c = g.cat,
+    old = c?.match
+  if (
+    !c ||
+    !canExplore(c) ||
+    !old ||
+    old.seed !== m.seed ||
+    old.mode !== m.mode ||
+    old.elapsed >= duration ||
+    m.elapsed < old.elapsed
+  )
+    return
+  const saved = (c.match = { ...m })
+  if (saved.elapsed < duration || !saved.score) return
+  const records = (c.records ??= {})
+  saved.record = saved.score > (records[m.mode] ?? 0)
+  if (saved.record) records[m.mode] = saved.score
+  const wasDone = complete(c)
+  saved.prize = care(g, "play", true)
+  saved.report = !wasDone && complete(c) && age(g) % 30 === 0
+}

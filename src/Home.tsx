@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react"
+import { coatOf } from "./coats"
+import { lazy, Suspense, useEffect, useState } from "react"
 import {
   BookHeart,
+  Heart,
   BriefcaseBusiness,
   ShoppingBasket,
   MoonStar,
@@ -11,12 +13,18 @@ import {
   Hospital,
   PawPrint,
 } from "./icons"
-import { Scene } from "./scenes"
-import { events } from "./events"
+import { Room, invitationText, tripPlace, useRoaming, useWeather } from "./RoomStage"
+import { canExplore, invitation, visitRoom, type Place, type Trip } from "./room"
+import { offerGame } from "./play"
+import { storyFor } from "./events"
 import { Actions, CatImage, Money, useGame, type Panel } from "./shared"
 import { age, catPose, complete, level, levels, needs, revive, revivedCost, type Cat } from "./game"
 import { CarePanels } from "./Care"
 import { LifePanels } from "./Life"
+import { Work } from "./Work"
+import { beginEncounter, invitationToBond, titles } from "./trust"
+
+const Bond = lazy(() => import("./Bond"))
 
 const stats = [
   ["Bụng", "food"],
@@ -46,7 +54,7 @@ function Waiting() {
             {c.name} còn {c.lives} mạng. Bác sĩ sẽ chờ thêm {c.deadline - g.day} ngày. Sau khi về nhà,
             gắn bó giảm một mức.
           </p>
-          <CatImage animated origin={c.origin} size={143} pose="sick" />
+          <CatImage animated coat={coatOf(c)} size={143} pose="sick" />
           <button disabled={g.coins < revivedCost(c)} className="gold" onClick={() => update(revive)}>
             Hồi sinh • {revivedCost(c)} xu
           </button>
@@ -60,7 +68,7 @@ function Waiting() {
           <p>
             Còn {remaining} ngày nữa là {c.name} được về nhà.
           </p>
-          <CatImage animated origin={c.origin} size={155} sleep={!visit} />
+          <CatImage animated coat={coatOf(c)} size={155} sleep={!visit} />
           {visit ? (
             <>
               <label>
@@ -97,7 +105,7 @@ function Waiting() {
         <>
           <h2>{g.album[0].reason === "farewell" ? "Cảm ơn vì đã ở bên nhau" : "Một mái nhà mới"}</h2>
           <div className="goodbye">
-            <CatImage origin={g.album[0].cat.origin} size={165} />
+            <CatImage coat={coatOf(g.album[0].cat)} size={165} />
           </div>
           <p>
             {g.album[0].cat.name}{" "}
@@ -118,7 +126,7 @@ function Waiting() {
           Làm thêm
         </button>
         {g.quick && (
-          <button className="soft" onClick={step}>
+          <button className="soft" onClick={() => step()}>
             Sang ngày mới
           </button>
         )}
@@ -126,14 +134,21 @@ function Waiting() {
     </div>
   )
 }
-function thought(c: Cat, pose: ReturnType<typeof catPose>, story: boolean, gift?: string): [string, Panel] {
+function thought(
+  c: Cat,
+  pose: ReturnType<typeof catPose>,
+  story?: string,
+  gift?: string,
+): [string, Panel] {
   if (c.asleep) return ["Zzz…", "sleep"]
-  if (story) return ["Chuyện hôm nay!", "story"]
-  if (pose === "sick") return [c.missed >= 5 ? "Bé cần nhập viện ngay." : "Bé bỏ ăn rồi. Đi khám nhé!", "vet"]
+  if (story) return [story + " ›", "story"]
+  if (pose === "sick")
+    return [c.missed >= 5 ? "Bé cần nhập viện ngay." : "Bé bỏ ăn rồi. Đi khám nhé!", "vet"]
   if (pose === "sulking") return ["Bé dỗi rồi. Dỗ bằng pate nhé!", "play"]
   if (pose === "shy") return ["Bé đang sợ. Ngồi gần thôi, đừng vội bế.", "food"]
   if (pose === "hungry") return [c.missed ? "Meo! Tô trống rồi…" : "Tới giờ ăn chưa?", "food"]
-  if (pose === "content") return [gift ? "Bé vừa tha về " + gift.toLowerCase() + "." : "Mình nghỉ nhé?", "sleep"]
+  if (pose === "content")
+    return [gift ? "Bé vừa tha về " + gift.toLowerCase() + "." : "Mình nghỉ nhé?", "sleep"]
   const check = !c.tasks.includes("health")
   if (check && c.tasks.includes("water") && c.tasks.includes("litter"))
     return ["Kiểm tra sức khỏe cho bé nhé!", "vet"]
@@ -142,15 +157,44 @@ function thought(c: Cat, pose: ReturnType<typeof catPose>, story: boolean, gift?
 }
 
 export function Home() {
-  const { g, open, meow, step, notify } = useGame(),
+  const { g, open, meow, step, notify, panel, update } = useGame(),
     c = g.cat
   const active = c?.signed && !c.deadline
   const done = active && complete(c)
   const bars = active ? needs(g) : []
-  const story = events[age(g) % 30] && c?.eventDone !== g.day
+  const story = c?.eventDone !== g.day ? storyFor(g)?.title : undefined
+  const unlocked = c && invitationToBond(c)
+  const moment = done && !story ? unlocked : undefined
   const [pet, setPet] = useState(false)
   const pose = catPose(g, pet)
   const gift = done && c.stamps % 7 === 0 ? c.gifts.at(-1) : undefined
+  const weather = useWeather(active ? age(g) : g.day)
+  const roam = useRoaming(c, weather)
+  const visiting = roam?.phase === "stay" ? roam.trip : undefined
+  const suggest =
+    active && canExplore(c) && !story && !moment
+      ? visiting
+        ? tripPlace[visiting]
+        : done && !gift
+          ? invitation(c, age(g))
+          : undefined
+      : undefined
+  const explore = (place: Place) => {
+    update((s) => visitRoom(s, place))
+    open("explore")
+  }
+  const invite = (trip: Trip) => {
+    const place = tripPlace[trip]
+    if (place) return explore(place)
+    if (trip === "wand") {
+      update((s) => offerGame(s.cat!, "wand"))
+      open("games")
+    } else {
+      meow("happy")
+      open("play")
+    }
+  }
+  const request = !story && !moment && visiting
   const [message, target] = active ? thought(c, pose, story, gift) : (["", "heart"] as const)
   useEffect(() => {
     if (pet) {
@@ -159,10 +203,7 @@ export function Home() {
     }
   }, [pet])
   useEffect(() => {
-    if (active && !c.asleep) {
-      if (c.greeted !== g.day) open("newday")
-      else if (story) open("story")
-    }
+    if (panel === "intro" && active && !c.asleep && c.greeted !== g.day) open("newday")
   }, [g.day])
 
   const day = (
@@ -181,8 +222,32 @@ export function Home() {
     </button>
   )
   return (
-    <main className={"home" + (active && c.asleep ? " night" : "")}>
-      <Scene />
+    <main
+      className={
+        "home" +
+        (active && c.asleep ? " night" : "") +
+        (panel === "games" && c?.match && canExplore(c) ? " in-round" : "")
+      }
+    >
+      <Room
+        cat={active ? c : null}
+        weather={weather}
+        roam={roam}
+        pose={pose}
+        gift={gift}
+        suggest={suggest}
+        explore={explore}
+        invite={invite}
+        pet={() => {
+          if (!c || c.asleep) {
+            notify("Bé đang ngủ ngon. Hẹn mai nhé!")
+            return
+          }
+          meow()
+          if (c.missed < 2) setPet(true)
+          open("play")
+        }}
+      />
       {!active ? (
         <>
           <div className="standby box">
@@ -200,30 +265,18 @@ export function Home() {
               ))}
             </div>
           )}
-          <button className="pledge" aria-label="Giấy hứa" onClick={() => open("promise")}>
+          <button
+            className="pledge"
+            aria-label="Giấy hứa"
+            tabIndex={panel === "games" ? -1 : 0}
+            aria-hidden={panel === "games"}
+            onClick={() => open("promise")}
+          >
             <i />
             <i />
             <i />
             <i />
             <PawPrint />
-          </button>
-          <div className="rug" />
-          <div className="dish" />
-          <div className="ball" />
-          <button
-            aria-label={"Vuốt ve " + c.name}
-            className={"pet" + (c.stamps >= 14 ? " grown" : "")}
-            onClick={() => {
-              if (c.asleep) {
-                notify("Bé đang ngủ ngon. Hẹn mai nhé!")
-                return
-              }
-              meow()
-              if (c.missed < 2) setPet(true)
-              open("play")
-            }}
-          >
-            <CatImage animated pose={pose} gift={gift} origin={c.origin} />
           </button>
           <section className="hud">
             <div className="status-panel box">
@@ -234,6 +287,7 @@ export function Home() {
                 {day}
                 <span>·</span>
                 <button className="bond" aria-label="Gắn bó" onClick={() => open("heart")}>
+                  {unlocked && <Heart size={15} fill="#f46b62" />}
                   {levels[level(c)][1]}
                 </button>
                 {coins}
@@ -250,8 +304,27 @@ export function Home() {
                 ))}
               </div>
             </div>
-            <button className="thought box" onClick={() => open(target)}>
-              {pet && pose === "happy" ? "Rừ rừ…" : message}
+            <button
+              className={"thought box" + (story || suggest || request || moment ? " letter" : "")}
+              onClick={() => {
+                if (moment) {
+                  update((s) => beginEncounter(s.cat!, moment))
+                  open("trust")
+                } else if (request) invite(request)
+                else if (suggest) explore(suggest)
+                else open(target)
+              }}
+            >
+              {story && <BookHeart size={19} />}
+              {moment && <Heart size={19} fill="#ff9284" />}
+              {(suggest || request) && <PawPrint size={18} />}
+              {moment
+                ? titles[moment] + " ›"
+                : pet && pose === "happy"
+                  ? "Rừ rừ…"
+                  : request || suggest
+                    ? invitationText(request || suggest!, weather, c)
+                    : message}
             </button>
           </section>
           <nav className="extras" aria-label="Tiện ích">
@@ -312,8 +385,22 @@ export function Home() {
     </main>
   )
 }
-const carePanels: Panel[] = ["brush", "shop", "food", "clean", "vet", "play", "sitter", "sleep", "heart"]
+const carePanels: Panel[] = ["brush", "shop", "food", "clean", "vet", "play", "sitter", "sleep"]
 export function Panels() {
   const { panel, g } = useGame()
+  if (panel === "work") return <Work />
+  if ((panel === "heart" || panel === "trust") && g.cat)
+    return (
+      <Suspense
+        fallback={
+          <div className="notice" role="status">
+            Đang mở sổ gắn bó…
+          </div>
+        }
+      >
+        <Bond />
+      </Suspense>
+    )
+  if (panel === "games") return null
   return carePanels.includes(panel) && g.cat ? <CarePanels key={panel} /> : <LifePanels />
 }

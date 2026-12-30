@@ -1,0 +1,115 @@
+.pair-play,
+.letter-photo,
+.pair-album {
+  display: grid;
+  gap: 0.65rem;
+  align-items: center;
+}
+.letter-photo,
+.pair-album figure {
+  margin: 0;
+}
+.letter-photo {
+  padding: 0.55rem;
+  background: #fffdf2;
+  box-shadow: 0 0 0 var(--px) var(--sand);
+}
+.letter-photo p {
+  margin-top: 0.2rem;
+}
+.letter-photo .letter-question {
+  color: var(--accent);
+  margin-top: 0.4rem;
+}
+.sheet:has(.letter-question) {
+  --pad: 12px;
+}
+@media (max-width: 370px), (max-height: 610px) {
+  .paper:has(.letter-question) {
+    font-size: 0.92rem;
+    gap: 10px;
+  }
+  .paper:has(.letter-question) .sheet-title h2 {
+    font-size: 1.12rem;
+  }
+  .letter-photo ~ .actions:last-child button {
+    padding-inline: 6px;
+  }
+}
+.pair-album:has(figure + figure) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.pair-album figcaption {
+  margin-top: 0.36rem;
+  text-align: center;
+}
+.pair-print {
+  display: block;
+  width: 100%;
+}
+.pair-print[aria-pressed="true"] .postcard {
+  box-shadow: 0 0 0 var(--px) var(--accent);
+}
+.pair-print:focus-visible .postcard {
+  box-shadow: 0 0 0 var(--px) var(--blue);
+}
+.pair-play .center {
+  display: grid;
+  gap: 0.4rem;
+}
+.pair-play p {
+  min-height: 2lh;
+}
+.pair-yarn {
+  position: absolute;
+  top: 81.67%;
+  left: 50%;
+  width: 13.889%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .pair-yarn {
+    transition: transform 0.32s steps(12);
+  }
+}
+.pair-play h3 svg {
+  margin-inline: 4px;
+}
+.pair-zone {
+  width: calc(100% / 3);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.game .pair-zone:focus-visible {
+  background-color: #fff3ab55;
+  box-shadow: inset 0 calc(-2 * var(--px)) var(--sun);
+}
+.pair-zone:active {
+  background-color: #fff3ab44;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .sheet:has(.pair-play, .letter-question) {
+    width: min(94vw, 800px);
+  }
+  .pair-play,
+  .letter-photo {
+    grid-template-columns: minmax(0, 1fr) 47%;
+    font-size: 0.92rem;
+  }
+  .pair-play .center {
+    gap: 0.25rem;
+  }
+  .paper:has(.pair-play, .letter-question) {
+    gap: 8px;
+  }
+  .letter-photo:has(.letter-question) {
+    grid-template-columns: 41% minmax(0, 1fr);
+    padding: 8px;
+  }
+  .paper:has(.pair-play, .letter-question) > .actions:last-child {
+    padding-block: 8px 12px;
+  }
+}

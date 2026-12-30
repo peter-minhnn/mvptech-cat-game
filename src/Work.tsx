@@ -1,3 +1,4 @@
+import { coatOf, defaultCoat } from "./coats"
 import { useEffect, useState } from "react"
 import {
   Bike,
@@ -16,7 +17,9 @@ import {
   Waves,
 } from "./icons"
 import { Actions, CatImage, Line, Money, Sheet, useGame } from "./shared"
-import { jobs, finishShift } from "./game"
+import { jobs, remainingCare } from "./game"
+import { collectPay, goal, scoreShift, shiftMs } from "./shift"
+import { canExplore, personality } from "./room"
 const icons = [Coffee, Cat, Bubbles, Camera, Bike, ClipboardPlus]
 const hints = [
   "Chọn đúng món khách gọi. Đừng chạm vào bé mèo nằm giữa lối!",
@@ -38,39 +41,65 @@ const drinks = [
   ["Mèo ngủ", Cat],
 ] as const
 const random = (max: number) => Math.floor(Math.random() * max)
-function Shift({ job, stop }: { job: number; stop: () => void }) {
+function Shift() {
   const { g, update, notify, close } = useGame()
+  const { job, remaining, round, seed, score, started } = g.shift!
   const [until, start] = useState(0)
-  const [left, time] = useState(30)
-  const [score, points] = useState(0)
-  const [round, next] = useState(0)
-  const [seed, change] = useState(() => random(12))
+  const earned = started && score >= goal
+  const left = earned ? 0 : Math.ceil(remaining / 1000)
   const [feedback, respond] = useState("")
   const running = until > 0 && left > 0
-  const goal = 5
+  const paused = started && left > 0 && !running
   const Icon = icons[job]
   const play = () => {
-    start(Date.now() + 30000)
-    time(30)
-    points(0)
+    if (!paused)
+      update((s) => {
+        Object.assign(s.shift!, { started: true, remaining: shiftMs, round: 0, score: 0 })
+      })
+    start(performance.now() + (paused ? remaining : shiftMs))
     respond("")
   }
   useEffect(() => {
     if (!running) return
-    const timer = setInterval(() => time(Math.max(0, Math.ceil((until - Date.now()) / 1000))), 150)
-    return () => clearInterval(timer)
-  }, [until, running])
+    const tick = () =>
+      update((s) => {
+        if (s.shift && s.shift.score < goal)
+          s.shift.remaining = Math.max(0, Math.ceil(until - performance.now()))
+      })
+    const pause = () => {
+      tick()
+      start(0)
+    }
+    const hide = () => {
+      if (document.hidden) pause()
+    }
+    const timer = setTimeout(tick, Math.max(0, Math.ceil(until - performance.now()) - (left - 1) * 1000))
+    document.addEventListener("visibilitychange", hide)
+    window.addEventListener("pagehide", pause)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", hide)
+      window.removeEventListener("pagehide", pause)
+    }
+  }, [until, running, left, remaining, update])
   useEffect(() => {
     if (!running || ![3, 4].includes(job)) return
-    const id = setInterval(() => next((r) => r + 1), job === 3 ? 1050 : 1800)
+    const id = setInterval(
+      () =>
+        update((s) => {
+          if (s.shift) s.shift.round++
+        }),
+      job === 3 ? 1050 : 1800,
+    )
     return () => clearInterval(id)
-  }, [job, running])
+  }, [job, running, update])
   const hit = (good: boolean) => {
-    if (!running || Date.now() > until) return
-    points((p) => (good ? p + 1 : Math.max(0, p - 1)))
+    const time = until - performance.now()
+    if (!running || time <= 0) return
+    update((s) => {
+      if (s.shift) scoreShift(s.shift, good, time, (seed + 1 + random(11)) % 12)
+    })
     respond(good ? "Đúng rồi! +1" : "Ôi, hụt rồi! −1")
-    next(round + 1)
-    change((seed + 1 + random(11)) % 12)
   }
   const pose = seed % 3
   const asleep = round % 2 === 0
@@ -82,11 +111,18 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
           <div className="center">
             <Icon size={50} />
           </div>
-          {until === 0 ? (
+          {paused ? (
+            <>
+              <h3 className="center">
+                Tạm nghỉ • {score}/{goal} điểm • còn {left} giây
+              </h3>
+              <p>{hints[job]}</p>
+            </>
+          ) : !started ? (
             <>
               <p>{hints[job]}</p>
               <p>
-                Đạt ít nhất {goal} điểm trong 30 giây để nhận {jobs[job][1]} xu. Mỗi lần sai mất 1 điểm.
+                Bạn có 30 giây. Đủ {goal} điểm là nhận ngay {jobs[job][1]} xu. Mỗi lần sai mất 1 điểm.
                 Bạn có thể thử lại nếu chưa đủ điểm.
               </p>
             </>
@@ -96,14 +132,27 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
             </h3>
           )}
           <Actions>
-            <button className="soft" onClick={stop}>
-              Chọn việc khác
-            </button>
-            {score >= goal ? (
+            {!earned && (
+              <button
+                className="soft"
+                onClick={() =>
+                  update((s) => {
+                    delete s.shift
+                  })
+                }
+              >
+                Chọn việc khác
+              </button>
+            )}
+            {earned ? (
               <button
                 className="gold"
                 onClick={() => {
-                  update((s) => finishShift(s, job))
+                  let paid = false
+                  update((s) => {
+                    paid = collectPay(s)
+                  })
+                  if (!paid) return
                   close()
                   notify(
                     "Nhận " +
@@ -117,7 +166,7 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
               </button>
             ) : (
               <button className="gold" onClick={play}>
-                {until ? "Thử lại" : "Bắt đầu"}
+                {paused ? "Tiếp tục" : started ? "Thử lại" : "Bắt đầu"}
               </button>
             )}
           </Actions>
@@ -135,10 +184,11 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
           </Line>
           <progress value={left} max={30} />
           <small className="center">{hints[job]}</small>
+          <p className="center accent">{feedback || "Cố lên nhé!"}</p>
           {job === 0 && (
             <>
               <h3 className="center">Khách gọi {drinks[pose][0].toLowerCase()}</h3>
-              <div className="drinks">
+              <footer className="drinks">
                 {[0, 1, 2, 3].map((i) => {
                   const id = (i + seed) % 4,
                     Drink = drinks[id][1]
@@ -149,13 +199,13 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
                     </button>
                   )
                 })}
-              </div>
+              </footer>
             </>
           )}
           {job === 1 && (
             <>
               <div className="center">
-                <CatImage origin={pose} size={95} />
+                <CatImage coat={defaultCoat(pose)} size={95} />
                 <h3>{cues[pose][0]}</h3>
               </div>
               <Actions>
@@ -176,7 +226,7 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
                 if (target?.closest(".bubble")) hit(true)
               }}
             >
-              <CatImage origin={1} size={155} />
+              <CatImage coat="grey" size={155} />
               <button
                 className="bubble"
                 aria-label="Chà bọt"
@@ -190,16 +240,18 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
           {job === 3 && (
             <>
               <div className="center">
-                <CatImage origin={pose} size={165} sleep={asleep} />
+                <CatImage coat={defaultCoat(pose)} size={165} sleep={asleep} />
               </div>
-              <button className="gold" onClick={() => hit(!asleep)}>
-                <Camera />
-                Chụp ảnh
-              </button>
+              <Actions>
+                <button className="gold" onClick={() => hit(!asleep)}>
+                  <Camera />
+                  Chụp ảnh
+                </button>
+              </Actions>
             </>
           )}
           {job === 4 && (
-            <div className="lanes">
+            <footer className="lanes">
               {[0, 1, 2].map((i) => (
                 <button className="road" key={i} onClick={() => hit(lane === i)}>
                   {lane === i ? (
@@ -216,12 +268,12 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
                   <Bike />
                 </button>
               ))}
-            </div>
+            </footer>
           )}
           {job === 5 && (
             <>
               <div className="center">
-                <CatImage origin={pose} size={110} />
+                <CatImage coat={defaultCoat(pose)} size={110} />
                 <h3>{["Khay cát bẩn", "Hết thức ăn", "Chén nước cạn"][pose]}</h3>
               </div>
               <Actions>
@@ -240,25 +292,49 @@ function Shift({ job, stop }: { job: number; stop: () => void }) {
               </Actions>
             </>
           )}
-          <p className="center accent">{feedback || "Cố lên nhé!"}</p>
         </>
       )}
     </Sheet>
   )
 }
 export function Work() {
-  const { g } = useGame()
-  const [job, select] = useState(-1)
-  if (job >= 0) return <Shift job={job} stop={() => select(-1)} />
+  const { g, update } = useGame()
+  if (g.shift && !g.cat?.asleep) return <Shift />
+  const select = (job: number) =>
+    update((s) => {
+      s.shift = { job, score: 0, round: 0, seed: random(12), started: false, remaining: 30000 }
+    })
   const maxed = g.shifts >= g.limit || g.cat?.asleep
+  const shortage = remainingCare(g) - g.coins
+  const companion = g.cat && canExplore(g.cat) && !maxed ? personality(g.cat) : undefined
+  const farewell = {
+    close: "Bé ôm lấy chân bạn. Về sớm nhé!",
+    timid: "Bé ló đầu ra khỏi hộp, nhìn theo bạn.",
+    playful: "Bé giấu chìa khóa dưới chân. Chơi thêm tí nữa đi!",
+    foodie: "Bé chạy ra cửa. Nhớ mua pate nhé!",
+  }
   return (
     <Sheet title="Làm thêm">
+      {companion && (
+        <div className="farewell">
+          <CatImage
+            coat={coatOf(g.cat!)}
+            animated
+            size={74}
+            pose={companion === "timid" ? "peeking" : companion === "foodie" ? "hungry" : "happy"}
+          />
+          <span>{farewell[companion]}</span>
+        </div>
+      )}
       <Line
         title={"Còn " + (g.limit - g.shifts) + "/" + g.limit + " ca hôm nay"}
-        note={maxed ? "Bạn đã làm đủ ca. Hẹn ngày mai!" : "Mỗi ca kéo dài 30 giây."}
+        note={maxed ? "Hẹn ngày mai nhé!" : "Đủ " + goal + " điểm là nhận xu. Tối đa 30 giây."}
       >
         <Money amount={g.coins} />
       </Line>
+      {shortage > 0 && (
+        <small className="accent">Còn thiếu {shortage} xu cho thức ăn và cát hôm nay.</small>
+      )}
       {jobs.map(([name, pay], i) => {
         const Icon = icons[i]
         return (

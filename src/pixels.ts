@@ -1,3 +1,5 @@
+import type { Coat } from "./coats"
+
 // All drawing is done on a low-resolution integer grid, then scaled by the browser.
 export type Point = [number, number]
 export const ink = "#2c1e30",
@@ -9,13 +11,15 @@ export function pixels(ctx: CanvasRenderingContext2D) {
     ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
   }
   function ellipse(color: string, x: number, y: number, rx: number, ry: number) {
+    ctx.fillStyle = color
     for (let j = -ry; j <= ry; j++) {
       const dx = Math.round(rx * Math.sqrt(1 - (j / (ry + 0.35)) ** 2))
-      rect(color, x - dx, y + j, dx * 2 + 1)
+      ctx.fillRect(Math.round(x) - dx, Math.round(y + j), dx * 2 + 1, 1)
     }
   }
   function poly(color: string, pts: Point[]) {
     const ys = pts.map((p) => p[1])
+    ctx.fillStyle = color
     for (let y = Math.min(...ys); y < Math.max(...ys); y++) {
       const cuts: number[] = []
       pts.forEach(([x1, y1], i) => {
@@ -24,23 +28,48 @@ export function pixels(ctx: CanvasRenderingContext2D) {
           cuts.push(Math.round(x1 + ((y - y1 + 0.5) * (x2 - x1)) / (y2 - y1)))
       })
       cuts.sort((a, b) => a - b)
-      for (let n = 0; n < cuts.length; n += 2) rect(color, cuts[n], y, cuts[n + 1] - cuts[n])
+      for (let n = 0; n < cuts.length; n += 2)
+        ctx.fillRect(cuts[n], Math.round(y), cuts[n + 1] - cuts[n], 1)
     }
   }
   return { rect, ellipse, poly }
 }
 
 export type Pose =
-  | "normal" | "happy" | "sad" | "sleeping" | "wet"
-  | "shy" | "hungry" | "sulking" | "sick" | "content"
-const coats = [
-  ["#ef9849", "#ffe0a0", "#d97837", "#ad512c", "#e98e73"],
-  ["#aaa3ac", "#e5dedb", "#857c8b", "#554a62", "#ec9b99"],
-  ["#fff5d8", "#fffef0", "#ecc99b", "#ba896e", "#f6ad98"],
-]
+  | "portrait"
+  | "normal"
+  | "happy"
+  | "sad"
+  | "sleeping"
+  | "wet"
+  | "shy"
+  | "hungry"
+  | "sulking"
+  | "sick"
+  | "content"
+  | "walking"
+  | "pounce"
+  | "bat"
+  | "peeking"
+  | "belly"
+  | "nibble"
+// Base, highlight, shadow, markings, inner ear and eye colour.
+const palettes: Record<Coat, [string, string, string, string, string, string]> = {
+  ginger: ["#ef9849", "#ffe0a0", "#d97837", "#ad512c", "#e98e73", "#c5894a"],
+  grey: ["#aaa3ac", "#e5dedb", "#857c8b", "#554a62", "#ec9b99", "#c5894a"],
+  white: ["#fff5d8", "#fffef0", "#ecc99b", "#ba896e", "#f6ad98", "#c5894a"],
+  calico: ["#fff2d8", "#fff9e8", "#efcfad", "#4f4350", "#ef9992", "#6bb986"],
+  tuxedo: ["#444052", "#70687c", "#363345", "#444052", "#e89697", "#9cce80"],
+  siamese: ["#f3cfaa", "#ffe5c2", "#d5a689", "#735058", "#de8b82", "#6acfff"],
+  blue: ["#8291ad", "#bacce0", "#657394", "#637399", "#edada1", "#ffb735"],
+  black: ["#3e354e", "#6c637e", "#332d42", "#3e354e", "#c27a96", "#b0e66c"],
+  persian: ["#f4c6a1", "#fff0d4", "#de967a", "#d78365", "#e98984", "#5ac9b1"],
+}
+
+export type Gesture = "bell" | "stroke" | "left" | "right" | "sniff"
 
 // Independent rhythms, sampled at ten frames per second on the pixel grid.
-export function catFrame(pose: Pose, ms: number, meow = -1) {
+export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
   const nap = pose === "sleeping"
   const quiet = pose === "sad" || pose === "wet" || pose === "shy" || pose === "sick"
   const tick = Math.floor(ms / 100)
@@ -48,46 +77,70 @@ export function catFrame(pose: Pose, ms: number, meow = -1) {
   const glance = (start: number) => Math.max(0, Math.min(2, gaze - start, start + 14 - gaze))
   const breath = Math.round(1 - Math.cos((ms * 2 * Math.PI) / (nap ? 3900 : 2600)))
   const flick = [2, 4, 2, 1][(tick % 49) - 12] ?? 0
-  const look = glance(16) - glance(68)
+  const listening = gesture === "bell" && tick < 10
+  const sniff = gesture === "sniff" && tick < 10
+  const stroking = gesture && gesture !== "bell" && !sniff && tick < 10
+  const lean = gesture === "left" ? -1 : gesture === "right" ? 1 : 0
+  const look = listening ? 2 : glance(16) - glance(68)
   return {
-    breath,
+    breath: sniff ? breath + [0, 1, 3, 1, 0, 1, 3, 1, 0, 0][tick] : breath,
+    stride: pose === "walking" ? tick % 6 : 0,
     look: nap || pose === "sick" ? 0 : pose === "hungry" ? -2 + glance(16) : look,
-    ear: Math.floor(tick / 49) % 2 ? -flick : flick,
-    blink: [32, 33, 58, 60, 97, 98].includes(tick % 119) || (pose === "content" && tick % 65 >= 60),
+    lookY: listening ? -2 : sniff ? 2 : 0,
+    lean: stroking && lean ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick] : 0,
+    ear: listening ? [2, 5, 6, 4, 5, 6, 5, 4, 3, 1][tick] : Math.floor(tick / 49) % 2 ? -flick : flick,
+    blink:
+      (stroking && tick < 6) ||
+      [32, 33, 58, 60, 97, 98].includes(tick % 119) ||
+      (pose === "content" && tick % 65 >= 60),
     tail: Math.round((quiet ? 3 : 5) * Math.sin((ms * 2 * Math.PI) / (quiet ? 3400 : 2200))),
     wave: pose === "happy" ? ([1, 3, 5, 3, 1, 3, 5, 3, 1][(tick % 40) - 4] ?? 0) : 0,
     shiver: pose === "wet" || pose === "shy" ? ([1, -1, 1, -1][(tick % 57) - 6] ?? 0) : 0,
     reach: pose === "hungry" ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0) : 0,
-    duck: pose === "shy" ? ([2, 5, 8, 9, 9, 8, 6, 4, 3, 2, 1][(tick % 73) - 36] ?? 0) : 0,
+    duck:
+      pose === "peeking"
+        ? Math.round(6 + 6 * Math.sin(ms / 420))
+        : pose === "shy"
+          ? ([2, 5, 8, 9, 9, 8, 6, 4, 3, 2, 1][(tick % 73) - 36] ?? 0)
+          : 0,
     mouth: nap || meow < 0.1 || meow >= 1.2 ? 0 : meow < 0.45 || meow > 0.95 ? 5 : 3,
   }
 }
 
 export function drawCat(
   ctx: CanvasRenderingContext2D,
-  origin: number,
+  coat: Coat,
   pose: Pose,
   frame = catFrame(pose, 0),
   gift?: string,
 ) {
   const brush = pixels(ctx)
   const { rect: r, ellipse: e, poly: p } = brush
-  const [fur, light, shade, stripe, ear] = coats[origin]
+  const [fur, light, shade, stripe, ear, iris] = palettes[coat]
+  const tabby = coat === "ginger" || coat === "grey" || coat === "white"
+  const dark = coat === "tuxedo" || coat === "black"
+  const fluffy = coat === "persian"
+  const points = coat === "siamese"
+  const calico = coat === "calico"
+  const round = coat === "blue"
+  const tailFur = points || calico ? stripe : fur
   const { blink, tail, breath, look, wave, shiver, mouth } = frame
-  const shy = pose === "shy",
+  const shy = pose === "shy" || pose === "peeking",
+    walking = pose === "walking",
     sick = pose === "sick",
     sulking = pose === "sulking",
     hungry = pose === "hungry",
     nap = pose === "sleeping",
-    sad = pose === "sad" || pose === "wet" || shy || sick,
-    happy = pose === "happy"
-  const cream = origin === 2 ? "#fffdf0" : "#fff4da"
+    sad = pose === "sad" || pose === "wet" || pose === "shy" || sick,
+    belly = pose === "belly",
+    happy = pose === "happy" || belly
+  const cream = coat === "white" ? "#fffdf0" : "#fff4da"
   ctx.clearRect(0, 0, 112, 112)
   ctx.save()
-  ctx.translate(shy ? 56 : 49, 0)
+  ctx.translate(shy ? 56 : walking ? 67 : 49, 0)
   ctx.save()
   // Tail curls up to the right, with a cream tip.
-  if (!nap && !sick && !shy && !sulking) {
+  if (!walking && !nap && !sick && !shy && !sulking && pose !== "portrait") {
     const arc: Point[] = [
       [14, 91],
       [31, 90],
@@ -102,8 +155,8 @@ export function drawCat(
           e(c, Math.round(u + ((x - u) * t) / 16), Math.round(v + ((y - v) * t) / 16), w, w)
       })
     }
-    sweep(ink, 8)
-    sweep(fur, 7)
+    sweep(ink, fluffy ? 10 : 8)
+    sweep(tailFur, fluffy ? 9 : 7)
     p(stripe, [
       [29, 83],
       [32, 82],
@@ -116,7 +169,7 @@ export function drawCat(
       [48 + tail, 81],
       [40 + tail, 79],
     ])
-    e(cream, 40 + tail, 64, 6, 7)
+    e(points || coat === "black" ? shade : cream, 40 + tail, 64, 6, 7)
   }
   const paw = (x: number, y: number) => {
     e(ink, x, y, 9, 6)
@@ -126,21 +179,86 @@ export function drawCat(
     r("#c38c71", x - 3, y + 1, 1, 4)
     r("#c38c71", x + 3, y + 1, 1, 4)
   }
-  if (shy) {
+  if (walking) {
+    // Opposite pairs move together. Only the swinging paws leave the ground.
+    const bob = [0, 2, 1][frame.stride % 3]
+    for (const [color, width] of [
+      [ink, 6],
+      [tailFur, 5],
+    ] as const) {
+      for (let i = 0; i <= 30; i++)
+        e(color, -36 - Math.round(17 * Math.sin(i / 18)), 79 - i, width, width)
+    }
+    e(ink, -53, 48 + Math.round(tail / 2), 6, 7)
+    e(points || coat === "black" ? shade : cream, -53, 48 + Math.round(tail / 2), 5, 6)
+    for (const side of [-1, 1]) {
+      for (const hip of [-31, 0]) {
+        const phase = (frame.stride + ((hip === 0) === (side === 1) ? 0 : 3)) % 6
+        const x = hip + side * 5 + [-7, -4, 4, 7, 2, -3][phase]
+        const y = 102 - [0, 6, 6, 0, 0, 0][phase]
+        p(ink, [
+          [hip - 8, 78],
+          [hip + 8, 78],
+          [x + 7, y + 2],
+          [x - 7, y + 2],
+        ])
+        p(side < 0 ? shade : fur, [
+          [hip - 7, 78],
+          [hip + 7, 78],
+          [x + 6, y],
+          [x - 6, y],
+        ])
+        e(ink, x, y, 8, 5)
+        e(side < 0 ? light : cream, x, y, 7, 4)
+      }
+    }
+    e(ink, -16, 77 - bob, 35, 18)
+    e(fur, -16, 77 - bob, 34, 17)
+    e(cream, -8, 87 - bob, 18, 6)
+    if (tabby) for (const x of [-38, -31, -24]) r(stripe, x, 65 - bob, 4, 11)
+    if (calico) {
+      e("#ed9344", -36, 73 - bob, 10, 8)
+      e(stripe, -19, 68 - bob, 8, 7)
+    }
+    r(ink, -19, 72 - bob, 35, 9)
+    r("#537bc4", -18, 73 - bob, 33, 7)
+    r(ink, 3, 77 - bob, 9, 8)
+    r("#ffda64", 4, 78 - bob, 7, 6)
+    ctx.translate(0, 15 - bob)
+  } else if (shy) {
     r(ink, -42, 54, 85, 23)
     r("#875037", -41, 55, 83, 21)
     r("#58323a", -39, 59, 79, 9)
     ctx.translate(look + shiver, 5 - breath + frame.duck)
+  } else if (belly) {
+    // A pale tummy, four upturned paws and pink toe beans.
+    e(ink, 0, 79, 33, 30)
+    e(fur, 0, 79, 32, 29)
+    e(cream, 0, 80, 21 + breath, 25)
+    for (const side of [-1, 1]) {
+      for (const rear of [false, true]) {
+        const x = side * (rear ? 27 : 19)
+        const y = rear ? 96 + side * Math.round(tail / 2) : 66 - breath
+        e(ink, x, y, 10, 10)
+        e(cream, x, y, 9, 9)
+        e("#ef9991", x, y + 3, 5, 3)
+        for (let i = -1; i <= 1; i++) e("#ef9991", x + i * 5, y - 4 + Math.abs(i), 2, 2)
+      }
+    }
+    r(light, -1, 87, 3, 2)
+    ctx.translate(look, -breath)
   } else if (nap || sick) {
     e(ink, 7, 88 - breath, 44, 19 + breath)
     e(fur, 7, 87 - breath, 42, 18 + breath)
     e(ink, 26, 96, 24, 10)
     e(shade, 26, 96, 23, 9)
     e(cream, 12, 96, 9, 8)
-    r(stripe, 28, 87, 3, 16)
-    r(stripe, 36, 88, 3, 14)
+    if (tabby) {
+      r(stripe, 28, 87, 3, 16)
+      r(stripe, 36, 88, 3, 14)
+    } else if (calico || points) e(stripe, 32, 96, 13, 8)
     ctx.translate(-6, (sick ? 34 : 42) - breath)
-  } else {
+  } else if (pose !== "portrait") {
     // Body, chest and tabby marks.
     e(ink, 0, 82, 28, 25)
     r(ink, -24, 60, 49, 29)
@@ -150,27 +268,34 @@ export function drawCat(
       const end = Math.min(y < 82 ? 26 : 25, Math.round(27 * Math.sqrt(1 - ((y - 82) / 25) ** 2)))
       for (let x = 12; x <= end; x++) if ((x + y) % 2 === 0 || x >= end - 2) r(shade, x, y)
     }
-    for (const side of [-1, 1]) {
-      ctx.save()
-      ctx.scale(side, 1)
-      p(stripe, [
-        [16, 74],
-        [26, 73],
-        [27, 77],
-        [16, 76],
-      ])
-      p(stripe, [
-        [14, 86],
-        [27, 85],
-        [26, 88],
-        [17, 88],
-      ])
-      ctx.restore()
+    if (calico) {
+      e("#f59d47", -16, 79, 10, 13)
+      e(stripe, 17, 88, 8, 10)
     }
-    e(cream, 0, 82, 13, 18)
-    for (let y = 86; y < 99; y += 2)
-      for (let x = -10; x <= 10; x += 2)
-        if ((x * x) / 144 + (y - 82) ** 2 / 320 < 1 && (x + y) % 4 === 0) r("#f3dab1", x, y)
+    if (tabby)
+      for (const side of [-1, 1]) {
+        ctx.save()
+        ctx.scale(side, 1)
+        p(stripe, [
+          [16, 74],
+          [26, 73],
+          [27, 77],
+          [16, 76],
+        ])
+        p(stripe, [
+          [14, 86],
+          [27, 85],
+          [26, 88],
+          [17, 88],
+        ])
+        ctx.restore()
+      }
+    e(coat === "black" ? shade : cream, 0, 82, 13, 18)
+    if (fluffy) for (const x of [-12, -6, 0, 6, 12]) e(cream, x, 72, 6, 9)
+    if (coat !== "black")
+      for (let y = 86; y < 99; y += 2)
+        for (let x = -10; x <= 10; x += 2)
+          if ((x * x) / 144 + (y - 82) ** 2 / 320 < 1 && (x + y) % 4 === 0) r("#f3dab1", x, y)
     if (hungry) {
       e(ink, -22, 93, 10, 10)
       e(fur, -22, 93, 9, 9)
@@ -195,7 +320,13 @@ export function drawCat(
       e("#ed978a", 28, 70, 3, 2)
       for (let i = 0; i < 3; i++) r("#ed978a", 23 + i * 4, 66, 2, 2)
       ctx.restore()
-    } else if (!sulking) paw(10, 102)
+    } else if (pose === "bat") {
+      const x = 15 + frame.reach
+      const y = 92 + frame.reach
+      e(ink, x - 3, y - 7, 10, 14)
+      e(fur, x - 3, y - 7, 9, 13)
+      paw(x, y)
+    } else if (!sulking && pose !== "pounce") paw(10, 102)
     ctx.translate(0, -breath)
     if (pose !== "wet") {
       e(ink, 0, 59, 23, 10)
@@ -204,18 +335,40 @@ export function drawCat(
       r("#ffda64", -3, 66, 7, 6)
       r("#fff5b6", -2, 66, 4)
     }
-    ctx.translate(look + shiver, sulking ? 9 : hungry ? 4 : 0)
+    ctx.translate(
+      look + shiver + frame.lean,
+      sulking ? 9 : hungry ? 4 : Math.round(Math.abs(frame.lean) / 2),
+    )
   }
   // Pointy ears, cheeks and muzzle share a one-pixel silhouette.
   const folded = sulking || sick
-  const tip = folded ? 6 : sad ? 8 : 3
+  const tip = (folded ? 6 : sad ? 8 : 3) + (round ? 6 : fluffy ? 3 : 0)
   const earShape = (flick: number): Point[] => [
     [13, 20],
-    [23 + flick, tip + 3 + flick],
-    [27 + flick, tip + flick],
-    [30 + flick, tip + 4 + flick],
+    ...(round
+      ? ([
+          [18, tip + flick + 2],
+          [21, tip + flick],
+          [27, tip + flick],
+          [30, tip + flick + 3],
+        ] as Point[])
+      : ([
+          [23 + flick, tip + 3 + flick],
+          [27 + flick, tip + flick],
+          [30 + flick, tip + 4 + flick],
+        ] as Point[])),
     [30, 26],
     [34, 34],
+    ...(fluffy
+      ? ([
+          [39, 35],
+          [35, 39],
+          [40, 44],
+          [35, 45],
+          [36, 50],
+          [30, 51],
+        ] as Point[])
+      : []),
     [34, 45],
     [29, 52],
     [20, 58],
@@ -253,43 +406,83 @@ export function drawCat(
   for (const { side, flick } of ears) {
     ctx.save()
     ctx.scale(side, 1)
+    if (points || calico) {
+      const patch = calico && side === 1 ? "#f19949" : stripe
+      p(patch, [
+        [13, 20],
+        [23 + flick, tip + 3 + flick],
+        [27 + flick, tip + flick],
+        [30 + flick, tip + 4 + flick],
+        [30, 26],
+        [27, 30],
+        [15, 26],
+      ])
+      if (calico) {
+        p(
+          patch,
+          side === 1
+            ? [
+                [2, 17],
+                [14, 19],
+                [28, 24],
+                [33, 34],
+                [31, 41],
+                [25, 46],
+                [16, 44],
+                [7, 35],
+              ]
+            : [
+                [3, 17],
+                [14, 19],
+                [28, 24],
+                [32, 33],
+                [27, 37],
+                [13, 34],
+                [7, 28],
+              ],
+        )
+      }
+    }
     p(ear, [
       [15, 21],
       [26 + flick, tip + (folded ? 4 : 6) + flick],
       [folded ? 30 : 27, 25],
       [22, 23],
     ])
-    if (!sad && !sulking)
+    if (!sad && !sulking && !round && !fluffy)
       p(light, [
         [18, 15],
         [26 + flick, 4 + flick],
         [28 + flick, 6 + flick],
         [26 + flick, 6 + flick],
       ])
-    p(stripe, [
-      [25, 39],
-      [34, 38],
-      [34, 41],
-      [23, 41],
-    ])
-    p(stripe, [
-      [24, 46],
-      [33, 45],
-      [31, 48],
-      [26, 48],
-    ])
+    if (tabby) {
+      p(stripe, [
+        [25, 39],
+        [34, 38],
+        [34, 41],
+        [23, 41],
+      ])
+      p(stripe, [
+        [24, 46],
+        [33, 45],
+        [31, 48],
+        [26, 48],
+      ])
+    }
     for (let y = 47; y < 60; y++)
       for (let x = 11; x < 32; x++)
         if ((x + y) % 2 === 0 && (x * x) / 1110 + (y - 39) ** 2 / 510 < 1) r(shade, x, y)
-    p(stripe, [
-      [5, 17],
-      [10, 18],
-      [7, 28],
-      [5, 27],
-    ])
+    if (tabby)
+      p(stripe, [
+        [5, 17],
+        [10, 18],
+        [7, 28],
+        [5, 27],
+      ])
     ctx.restore()
   }
-  if (origin === 0 && !sad && !sulking) {
+  if (coat === "ginger" && !sad && !sulking) {
     ctx.save()
     ctx.translate(Math.min(0, frame.ear), 0)
     p(ink, [
@@ -304,8 +497,34 @@ export function drawCat(
     ])
     ctx.restore()
   }
-  r(stripe, -2, 16, 5, 10)
-  r(stripe, -1, 26, 3, 3)
+  if (tabby) {
+    r(stripe, -2, 16, 5, 10)
+    r(stripe, -1, 26, 3, 3)
+  } else if (points) {
+    e(stripe, 0, 40, 25, 14)
+    e(stripe, 0, 34, 12, 11)
+  } else if (coat === "tuxedo") {
+    p(cream, [
+      [0, 23],
+      [5, 36],
+      [17, 45],
+      [-17, 45],
+      [-5, 36],
+    ])
+  } else if (coat === "black") {
+    p("#ffdb76", [
+      [0, 19],
+      [2, 22],
+      [5, 23],
+      [2, 25],
+      [0, 28],
+      [-2, 25],
+      [-5, 23],
+      [-2, 22],
+    ])
+  } else if (fluffy) {
+    for (const x of [-8, 0, 8]) e(cream, x, 21, 6, 5)
+  }
   e(cream, 0, 51, 16, 11)
   e(cream, 0, 46, 10, 7)
   for (const side of [-1, 1]) {
@@ -315,9 +534,10 @@ export function drawCat(
     r("#ffb298", 19, 43, 7)
     if (blink || happy || nap) {
       const y = nap ? 39 : 37
-      r(ink, 10, y, 9, 2)
-      r(ink, 9, y + (nap || sad ? -2 : 2), 2, 2)
-      r(ink, 18, y + (nap || sad ? -2 : 2), 2, 2)
+      const lid = dark || points ? cream : ink
+      r(lid, 10, y, 9, 2)
+      r(lid, 9, y + (nap || sad ? -2 : 2), 2, 2)
+      r(lid, 18, y + (nap || sad ? -2 : 2), 2, 2)
     } else if (sulking) {
       // Brows slope down towards the nose.
       r(ink, 10, 36, 11, 3)
@@ -334,18 +554,19 @@ export function drawCat(
       r("#ffad90", 24, 43, 1, 3)
     } else {
       ctx.save()
-      ctx.translate(side * look, hungry ? 2 : 0)
+      ctx.translate(side * look, hungry ? 2 : frame.lookY)
+      if (!tabby) e(iris, 15, 37, 7, 7)
       e(ink, 15, 37, 5, 6)
       r(ink, 11, 32, 9, 11)
       r("#8a5339", 13, 41, 6, 2)
-      r("#c5894a", 14, 41, 4)
+      r(iris, 14, 41, 4)
       r("#fffef5", 12, 33, 4, 4)
       r(white, 17, 38, 2, 2)
       if (sad) {
         r(stripe, 10, 28, 4)
         r(stripe, 14, 27, 4)
       }
-      if (shy) {
+      if (pose === "shy") {
         r(fur, 9, 30, 13, 4)
         r(ink, 9, 34, 12, 2)
         r(white, 12, 36, 3, 2)
@@ -365,7 +586,7 @@ export function drawCat(
   r("#e26b67", -3, 45, 7, 2)
   r("#cc565a", -1, 47, 3)
   r(ink, 0, 48, 1, 3)
-  if (shy || sick || sulking) {
+  if (pose === "shy" || sick || sulking) {
     r(ink, -3, 51, 7)
     r(ink, -5, 52, 2, 2)
     r(ink, 4, 52, 2, 2)
@@ -375,7 +596,16 @@ export function drawCat(
     r(ink, -5, 49, 2, 2)
     r(ink, 4, 49, 2, 2)
   }
-  if (mouth) {
+  if (pose === "nibble") {
+    r(ink, -7, 50, 15, 8)
+    for (const x of [-5, 3])
+      p("#fff", [
+        [x, 50],
+        [x + 3, 50],
+        [x + 1, 55],
+      ])
+    r("#fd8790", -3, 55, 7, 3)
+  } else if (mouth) {
     e(ink, 0, 51 + Math.floor(mouth / 2), 4, Math.ceil(mouth / 2) + 1)
     r("#fd8790", -2, 50 + mouth, 5, 2)
   } else if (happy) {
@@ -411,6 +641,29 @@ export function drawCat(
     paw(17, 65)
   }
   if (hungry) drawFishThought(brush, 17 - breath)
+  if (pose === "pounce") {
+    const y = 76 - frame.reach
+    // The shoulder stays attached to the chest as the paw reaches for the toy.
+    for (const [color, radius] of [
+      [ink, 9],
+      [fur, 8],
+    ] as const) {
+      for (let i = 0; i <= 12; i++) {
+        const u = i / 12
+        e(
+          color,
+          Math.round(17 + 26 * u),
+          Math.round(81 + (y - 81) * u + 5 * Math.sin(u * Math.PI)),
+          radius,
+          radius,
+        )
+      }
+    }
+    e(ink, 43, y, 10, 10)
+    e(cream, 43, y, 9, 9)
+    e("#ef9991", 43, y + 2, 5, 3)
+    for (const i of [-1, 0, 1]) e("#ef9991", 43 + i * 5, y - 4 + Math.abs(i), 2, 2)
+  }
   if (pose === "content") {
     drawHeart(brush, 45, 20 - breath, "#ce514c")
     if (gift) drawTreasure(brush, gift)
@@ -420,7 +673,7 @@ export function drawCat(
 
 type Brush = ReturnType<typeof pixels>
 
-function drawHeart({ rect: r }: Brush, x: number, y: number, color: string) {
+export function drawHeart({ rect: r }: Brush, x: number, y: number, color: string) {
   r(color, x - 5, y, 4, 2)
   r(color, x + 2, y, 4, 2)
   r(color, x - 6, y + 2, 13, 4)
@@ -430,16 +683,35 @@ function drawHeart({ rect: r }: Brush, x: number, y: number, color: string) {
 function drawBox(brush: Brush) {
   const { rect: r, poly: p } = brush
   for (const side of [-1, 1]) {
-    p(ink, [[37 * side, 61], [55 * side, 72], [50 * side, 87], [36 * side, 77]])
-    p("#dda568", [[38 * side, 63], [54 * side, 73], [49 * side, 85], [37 * side, 76]])
+    p(ink, [
+      [37 * side, 61],
+      [55 * side, 72],
+      [50 * side, 87],
+      [36 * side, 77],
+    ])
+    p("#dda568", [
+      [38 * side, 63],
+      [54 * side, 73],
+      [49 * side, 85],
+      [37 * side, 76],
+    ])
   }
-  p(ink, [[-42, 62], [43, 62], [40, 109], [-39, 109]])
-  p("#c58b55", [[-41, 63], [42, 63], [39, 108], [-38, 108]])
+  p(ink, [
+    [-42, 62],
+    [43, 62],
+    [40, 109],
+    [-39, 109],
+  ])
+  p("#c58b55", [
+    [-41, 63],
+    [42, 63],
+    [39, 108],
+    [-38, 108],
+  ])
   r("#f5bd7f", -41, 63, 83, 2)
   r("#a76a44", -38, 105, 77, 3)
   // Use the same two-tone hatching as the shadow on the cat's flank.
-  for (let y = 65; y < 105; y++)
-    for (let x = 5 + (y % 4); x < 39; x += 4) r("#b5774a", x, y)
+  for (let y = 65; y < 105; y++) for (let x = 5 + (y % 4); x < 39; x += 4) r("#b5774a", x, y)
   r("#edb97a", -7, 98, 15, 10)
   r("#ffe0a3", -5, 98, 2, 10)
   r("#995b3a", -33, 96, 13, 2)
@@ -454,14 +726,18 @@ function drawFishThought({ rect: r, ellipse: e, poly: p }: Brush, y: number) {
     e(color, 40, y + 13, 2 + border, 2 + border)
     e(color, 38, y + 18, 1 + border, 1 + border)
   }
-  p("#4365a4", [[49, y], [56, y - 5], [56, y + 5]])
+  p("#4365a4", [
+    [49, y],
+    [56, y - 5],
+    [56, y + 5],
+  ])
   e("#4365a4", 44, y, 7, 4)
   r("#83bbdd", 42, y - 3, 6, 2)
   r(paper, 40, y - 1, 2, 2)
 }
 
 // The reward rests on the rug beside the left paw.
-function drawTreasure({ rect: r, ellipse: e, poly: p }: Brush, gift: string) {
+export function drawTreasure({ rect: r, ellipse: e, poly: p }: Brush, gift: string, rug = "#6484c5") {
   e("#40233877", -32, 105, 11, 2)
   if (gift === "Nút áo") {
     e(ink, -32, 98, 8, 8)
@@ -469,15 +745,29 @@ function drawTreasure({ rect: r, ellipse: e, poly: p }: Brush, gift: string) {
     e("#b44e52", -32, 98, 5, 5)
     for (const x of [-35, -31]) for (const y of [95, 99]) r(paper, x, y, 2, 2)
   } else if (gift === "Chiếc lá") {
-    p(ink, [[-42, 89], [-30, 91], [-24, 97], [-25, 104], [-36, 102], [-41, 97]])
-    p("#75ae5d", [[-41, 90], [-31, 92], [-25, 97], [-26, 103], [-36, 101], [-40, 97]])
+    p(ink, [
+      [-42, 89],
+      [-30, 91],
+      [-24, 97],
+      [-25, 104],
+      [-36, 102],
+      [-41, 97],
+    ])
+    p("#75ae5d", [
+      [-41, 90],
+      [-31, 92],
+      [-25, 97],
+      [-26, 103],
+      [-36, 101],
+      [-40, 97],
+    ])
     for (let i = 0; i < 8; i++) r("#395743", -37 + i * 2, 94 + Math.round(i * 1.5), 3, 2)
   } else if (gift === "Sợi thun") {
     for (const x of [-36, -29]) {
       e(ink, x, 100, 7, 6)
       e("#f89aab", x, 100, 6, 5)
       e(ink, x, 100, 4, 3)
-      e("#6484c5", x, 100, 3, 2)
+      e(rug, x, 100, 3, 2)
     }
   } else if (gift === "Chiếc tất lạc") {
     r(ink, -34, 87, 12, 19)

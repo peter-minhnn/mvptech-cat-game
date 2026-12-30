@@ -1,13 +1,22 @@
+import { coatOf } from "./coats"
+import { greeting } from "./trust"
 import { drawCat, ink, paper } from "./pixels"
-import { drawRoom } from "./scenes"
-import { useState } from "react"
-import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight } from "./icons"
+import { drawRoom, pairCanvas } from "./roomArt"
+import { Explore, Friend, Photos } from "./RoomPanels"
+import { isPair, photos } from "./room"
+import { lazy, Suspense, useState } from "react"
+import { Notes } from "./Notes"
+import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight, Fish } from "./icons"
 import { Sheet, useGame, Line, Actions, CatImage } from "./shared"
-import { Signed } from "./Intro"
-import { events } from "./events"
+import { openAlbum, weeksAway } from "./albumPage"
+import { Signed } from "./PromiseText"
+import { answerStory, favouriteGame, mailPhoto, secondMonth, storyFor, windowCharm } from "./events"
+import { WindowCharm, drawCharm } from "./WindowCharm"
+import { furniture } from "./furniture"
 import {
   interview,
   age,
+  canMeet,
   catPose,
   level,
   levels,
@@ -16,26 +25,19 @@ import {
   rehome,
   rewards,
   treasures,
-  log,
   type Cat,
   type Report,
 } from "./game"
 
-function Notes({ cat }: { cat: Cat }) {
-  return (
-    <div className="notes">
-      {cat.log.map((entry, i) => (
-        <p key={i}>
-          <b>Ngày {entry.day}</b> {entry.text}
-        </p>
-      ))}
-    </div>
-  )
-}
+const Album = lazy(() => import("./Album"))
+
 function Journal() {
-  const { g, open } = useGame(),
+  const game = useGame()
+  const { g, open } = game,
     c = g.cat!
+  const news = g.album.find((m) => weeksAway(m, g.day) > 0)
   const mark = ((c.stamps - 1) % 7) + 1
+  const charm = windowCharm(c)
   return (
     <Sheet title={"Nhật ký của " + c.name}>
       <h3>Thẻ điểm danh • {c.stamps} ngày chăm tốt</h3>
@@ -49,6 +51,21 @@ function Journal() {
         ))}
       </div>
       <small>Lỡ một ngày, dấu chân cũ vẫn ở đây. Hết 7 dấu, bé sẽ tặng bạn một món quà.</small>
+      {news && (
+        <Line title="Tin từ nhà mới" note={news.cat.name + " · Tuần " + weeksAway(news, g.day)}>
+          <button className="soft" onClick={() => openAlbum(game, news.left)}>
+            Ảnh mới nhất
+          </button>
+        </Line>
+      )}
+      <Line
+        title={"Khoảnh khắc • " + Object.keys(c.room?.photos ?? {}).length + "/" + photos.length}
+        note="Chạm vào đồ vật trong phòng để tìm ảnh mới."
+      >
+        <button className="soft" onClick={() => open("photos")}>
+          Xem ảnh
+        </button>
+      </Line>
       <Line
         title={
           <>
@@ -60,11 +77,48 @@ function Journal() {
         }
       />
       {c.gifts.length >= treasures.length && <p className="accent">Đã treo dây cờ trong phòng!</p>}
+      {c.choices && (
+        <Line
+          title={"Bưu điện bên cửa sổ • " + Object.keys(c.choices).length + " chuyện"}
+          note={[
+            ["Hộp bên kệ", "Khăn sọc"][c.choices[1]],
+            favouriteGame(c),
+            ["Dấu mặt trời", "Dấu trăng khuyết"][c.choices[14]],
+            ["Cá đỏ", "Lá xanh"][c.choices[32]],
+            ["Kẹp sao vàng", "Kẹp trái tim"][c.choices[52]],
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        />
+      )}
+      {charm && (
+        <div className="charm-page">
+          <WindowCharm {...charm} />
+          <div>
+            Kỷ vật bên cửa sổ
+            <small>
+              {charm.shape === 0 ? "Cá vàng" : "Ngôi sao"} của {c.name} và Mực
+            </small>
+          </div>
+        </div>
+      )}
+      {age(g) >= 14 && <Friend mode="reply" cat={c} day={age(g)} />}
+      {canMeet(g) && (
+        <Line
+          title={"Ảnh đôi • " + Object.keys(c.pairPhotos ?? {}).length + "/4"}
+          note="Mỗi tính cách mở một tấm ảnh."
+        >
+          <button className="soft" onClick={() => open("friend")}>
+            Chơi cùng Mực
+          </button>
+        </Line>
+      )}
       <Line title="Báo cáo 30 ngày" note={!c.reports.length ? "Có sau 30 ngày ở cùng nhau." : undefined}>
         <button className="soft" disabled={!c.reports.length} onClick={() => open("report")}>
           Xem thẻ
         </button>
       </Line>
+      <Notes cat={c} />
       <Actions>
         <button className="soft" onClick={() => open("promise")}>
           Giấy hứa
@@ -73,7 +127,6 @@ function Journal() {
           Album
         </button>
       </Actions>
-      <Notes cat={c} />
     </Sheet>
   )
 }
@@ -95,12 +148,30 @@ async function saveCard(cat: Cat, r: Report) {
   const room = document.createElement("canvas")
   room.width = 285
   room.height = 270
-  drawRoom(room.getContext("2d")!, 285)
+  const frame = cat.room?.frame
+  drawRoom(room.getContext("2d")!, 285, {
+    nook: cat.choices?.[1],
+    stamp: cat.choices?.[14],
+    coat: coatOf(cat),
+    clip: cat.choices?.[52],
+    photo: isPair(frame) ? await pairCanvas(coatOf(cat), frame) : frame,
+    post: !!cat.items.post,
+  })
   ctx.drawImage(room, 0, 55, 285, 145, 0, 0, 1140, 580)
+  const charm = windowCharm(cat)
+  if (charm) {
+    // Draw on the final pixel grid, above the title panel.
+    const { win, windowY } = furniture(room.width)
+    ctx.save()
+    ctx.translate((win + 24) * 4 - 24, (windowY + 2 - 55) * 4)
+    ctx.scale(2, 2)
+    drawCharm(ctx, charm)
+    ctx.restore()
+  }
   const pet = document.createElement("canvas")
   pet.width = 112
   pet.height = 112
-  drawCat(pet.getContext("2d")!, cat.origin, "happy")
+  drawCat(pet.getContext("2d")!, coatOf(cat), "happy")
   ctx.drawImage(pet, 690, 60, 448, 448)
   function block(x: number, y: number, w: number, h: number) {
     ctx.fillStyle = ink
@@ -136,7 +207,7 @@ function ReportCard() {
   return (
     <Sheet title={r.days + " ngày bên " + c.name}>
       <div className="center">
-        <CatImage origin={c.origin} size={94} />
+        <CatImage coat={coatOf(c)} size={94} />
       </div>
       <Line title="Số lần dọn cát">{r.litter} lần</Line>
       <Line title="Tiền thú y đã trả">{r.paid} xu</Line>
@@ -156,82 +227,6 @@ function ReportCard() {
           Lưu thẻ
         </button>
       </Actions>
-    </Sheet>
-  )
-}
-function Album() {
-  const { g, meow } = useGame()
-  const [index, select] = useState(0)
-  const [visit, show] = useState(false)
-  const [offset, toWeek] = useState(0)
-  const m = g.album[index]
-  const weeks = m ? Math.floor((g.day - m.left) / 7) : 0
-  return (
-    <Sheet title="Album kỷ niệm">
-      {!m ? (
-        <p>Ảnh, giấy hứa và nhật ký của những bé từng sống cùng bạn sẽ ở đây.</p>
-      ) : (
-        <>
-          <Actions>
-            {g.album.map((x, i) => (
-              <button
-                key={i}
-                className={i === index ? "gold" : "soft"}
-                onClick={() => {
-                  select(i)
-                  show(false)
-                  toWeek(0)
-                }}
-              >
-                {x.cat.name}
-              </button>
-            ))}
-          </Actions>
-          <div className="center">
-            <CatImage
-              origin={m.cat.origin}
-              size={155}
-              sleep={
-                m.reason === "farewell" || (!visit && m.reason === "home" && (weeks - offset) % 3 === 2)
-              }
-              pose={visit || (weeks - offset) % 3 === 1 ? "happy" : undefined}
-            />
-            <p>
-              {m.reason === "home"
-                ? m.owner +
-                  (weeks
-                    ? " đã gửi " + weeks + " ảnh về nhà. Bạn đang xem tuần " + (weeks - offset) + "."
-                    : " sẽ gửi ảnh mỗi tuần.")
-                : m.reason === "shelter"
-                  ? "Bé đang ở trạm cứu hộ."
-                  : "Cảm ơn những ngày bên nhau."}
-            </p>
-          </div>
-          {m.reason === "home" && weeks > 1 && (
-            <Actions>
-              <button className="soft" disabled={offset >= weeks - 1} onClick={() => toWeek(offset + 1)}>
-                Tuần trước
-              </button>
-              <button className="soft" disabled={!offset} onClick={() => toWeek(offset - 1)}>
-                Tuần sau
-              </button>
-            </Actions>
-          )}
-          {m.reason === "shelter" && (
-            <button
-              className="soft"
-              onClick={() => {
-                show(true)
-                meow("happy")
-              }}
-            >
-              {visit ? "Bé nhận ra bạn rồi!" : "Ghé thăm bé"}
-            </button>
-          )}
-          <Signed cat={m.cat} />
-          <Notes cat={m.cat} />
-        </>
-      )}
     </Sheet>
   )
 }
@@ -289,6 +284,7 @@ function Leaving() {
         Mỗi ngày gặp một người. Sau 3 cuộc phỏng vấn, hãy chọn nhà có điểm từ {homeScore(c)} trở lên,
         bằng hoặc hơn nhà bạn.
       </p>
+      <small>Gia đình mới sẽ gửi một tấm ảnh của {c.name} vào Album mỗi tuần.</small>
       {candidates.map(([name, desc, score], i) => (
         <Line
           title={i < count ? name + " • " + score + "/100" : name}
@@ -324,100 +320,274 @@ function Leaving() {
   )
 }
 function SettingsPanel() {
-  const { g, update, open } = useGame()
+  const { g, update, open, toggleTrial } = useGame()
+  const [confirm, setConfirm] = useState(false)
+  const [error, setError] = useState(false)
+  const change = () => {
+    setError(!toggleTrial())
+    setConfirm(false)
+  }
   const flags = [
     ["kids", "Chế độ trẻ em", "Khi chia tay, bé sẽ về sống ở trạm cứu hộ."],
     ["motion", "Chuyển động", "Hiệu ứng mưa và chuyển động của bé."],
-    [
-      "quick",
-      "Chơi thử nhiều ngày",
-      "Cho phép sang ngày mới bằng tay. Ngày đã qua sẽ được lưu, kể cả khi tắt chế độ này.",
-    ],
   ] as const
   return (
-    <Sheet title="Cài đặt">
-      {flags.map(([key, title, note]) => (
-        <Line title={title} note={note} key={key}>
-          <button
-            role="switch"
-            aria-label={title}
-            aria-checked={g[key]}
-            className="toggle"
-            onClick={() =>
-              update((s) => {
-                s[key] = !s[key]
-              })
+    <Sheet title={g.quick ? "Cài đặt · Bản thử" : "Cài đặt"}>
+      {confirm ? (
+        <>
+          <h3>Quay về bản chính?</h3>
+          <p>
+            Bản thử sẽ bị xóa. Xu, ảnh và ngày đã chơi thử không chuyển sang bản chính. Bản chính vẫn
+            tính những ngày thực đã trôi qua.
+          </p>
+          <Actions>
+            <button className="soft" onClick={() => setConfirm(false)}>
+              Thử tiếp
+            </button>
+            <button className="gold" onClick={change}>
+              Về bản chính
+            </button>
+          </Actions>
+        </>
+      ) : (
+        <>
+          {flags.map(([key, title, note]) => (
+            <Line title={title} note={note} key={key}>
+              <button
+                role="switch"
+                aria-label={title}
+                aria-checked={g[key]}
+                className="toggle"
+                onClick={() =>
+                  update((s) => {
+                    s[key] = !s[key]
+                  })
+                }
+              >
+                <span />
+              </button>
+            </Line>
+          ))}
+          <Line
+            title="Chơi thử nhiều ngày"
+            note={
+              g.quick
+                ? "Đang chơi trên bản sao. Tắt để về bản chính."
+                : "Tạo bản sao để chuyển ngày tùy ý. Bản chính vẫn theo lịch thật."
             }
           >
-            <span />
-          </button>
-        </Line>
-      ))}
-      {g.quick && (
-        <button className="soft" onClick={() => open("tomorrow")}>
-          Sang ngày mới
-        </button>
-      )}
-      <Line title="Cách chơi" note="Tiến trình tự lưu trên trình duyệt này.">
-        <button className="soft" onClick={() => open("help")}>
-          <ChevronRight aria-label="Cách chơi" />
-        </button>
-      </Line>
-      <Actions>
-        <button className="soft" onClick={() => open("album")}>
-          <BookHeart size={18} />
-          Album kỷ niệm
-        </button>
-        {g.cat?.signed && !g.cat.deadline && (
-          <button className="soft" onClick={() => open("sitter")}>
-            Nhờ người trông
-          </button>
-        )}
-      </Actions>
-      {g.cat?.signed && !g.cat.deadline && (
-        <button className="link" onClick={() => open("leave")}>
-          Không nuôi nữa
-        </button>
+            <button
+              role="switch"
+              aria-label="Chơi thử nhiều ngày"
+              aria-checked={g.quick}
+              className="toggle"
+              onClick={() => (g.quick ? setConfirm(true) : change())}
+            >
+              <span />
+            </button>
+          </Line>
+          {error && (
+            <p className="accent" role="alert">
+              Chưa thể chuyển bản lưu. Hãy kiểm tra bộ nhớ và các thẻ đang mở game.
+            </p>
+          )}
+          {g.quick && (
+            <button className="gold" onClick={() => open("tomorrow")}>
+              Sang ngày mới
+            </button>
+          )}
+          <Line title="Cách chơi" note="Tiến trình tự lưu trên trình duyệt này.">
+            <button className="soft" onClick={() => open("help")}>
+              <ChevronRight aria-label="Cách chơi" />
+            </button>
+          </Line>
+          {g.cat?.signed && !g.cat.deadline && (
+            <button className="link" onClick={() => open("leave")}>
+              Không nuôi nữa
+            </button>
+          )}
+          <Actions>
+            <button className="soft" onClick={() => open("album")}>
+              <BookHeart size={18} />
+              Album kỷ niệm
+            </button>
+            {g.cat?.signed && !g.cat.deadline && (
+              <button className="soft" onClick={() => open("sitter")}>
+                Nhờ người trông
+              </button>
+            )}
+          </Actions>
+        </>
       )}
     </Sheet>
   )
 }
+function TrialDays() {
+  const { step, back, g } = useGame()
+  const [days, choose] = useState(1)
+  const currentDay = g.cat?.signed ? age(g) : g.day
+  return (
+    <Sheet title="Bản thử · Chuyển ngày">
+      <p>Chọn số ngày trôi qua trong bản thử. Bản chính không đổi.</p>
+      <div className="trial-days" role="group" aria-label="Số ngày">
+        {[1, 3, 7, 30].map((n) => (
+          <button
+            key={n}
+            className={days === n ? "gold" : "soft"}
+            aria-pressed={days === n}
+            onClick={() => choose(n)}
+          >
+            {n} ngày
+          </button>
+        ))}
+      </div>
+      <p role="status">
+        Ngày {currentDay} → ngày {currentDay + days}. Việc chưa làm sẽ tính là bỏ lỡ.{" "}
+        {days >= 7 && "Nếu vắng lâu, bé có thể phải vào viện."}
+      </p>
+      <Actions>
+        <button className="soft" onClick={back}>
+          Ở lại
+        </button>
+        <button className="gold" onClick={() => step(days)}>
+          {days === 1 ? "Sang ngày mới" : "Qua " + days + " ngày"}
+        </button>
+      </Actions>
+    </Sheet>
+  )
+}
+function LetterMark({ choice }: { choice?: 0 | 1 }) {
+  return (
+    <span className="letter-mark" aria-hidden>
+      {choice === 0 ? (
+        <Fish size={26} fill="#c63c39" />
+      ) : choice === 1 ? (
+        <svg width={26} height={26} viewBox="0 0 16 16" shapeRendering="crispEdges">
+          <path fill="#437752" d="M9 2h6v5h-1v3h-2v2H9v1H5v-1H4v-1H3V7h1V5h2V3h3z" />
+          <path
+            fill="#9fca68"
+            d="M13 3h1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H4v1H3v1H1v-2h2v-1h1v-1h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h2z"
+          />
+        </svg>
+      ) : (
+        <PawPrint size={24} fill="#a54a43" />
+      )}
+    </span>
+  )
+}
 function Story() {
-  const { g, update, close, open, notify } = useGame()
-  const story = events[age(g) % 30]
-  if (!story) return null
-  const handle = (answer: string) => {
-    update((s) => {
-      s.cat!.eventDone = s.day
-      log(s, story[0] + " • " + answer + ".")
-    })
-    close()
-    if (answer === "Nhờ người trông") open("sitter")
-    else notify(answer + " • Đã ghi vào nhật ký")
+  const game = useGame()
+  const { g, update, close, open, meow } = game
+  const chapter = storyFor(g)
+  const c = g.cat!
+  if (!chapter) return null
+  const answer = c.choices?.[age(g)]
+  const outcome = answer !== undefined ? chapter.choices[answer] : undefined
+  const next = outcome?.[2]
+  const charm = windowCharm(c)
+  const monthTwo = secondMonth.includes(age(g))
+  const photo = monthTwo ? mailPhoto(c) : undefined
+  const friend = [9, 13].includes(age(g)) || monthTwo
+  const showPhoto = age(g) === 14 && !outcome
+  const actions = {
+    food: "Giờ ăn",
+    play: "Chơi cùng bé",
+    brush: "Chải lông",
+    sitter: "Chọn ngày",
+    vet: "Đi khám",
   }
   return (
-    <Sheet title={story[0]}>
-      <div className="center">
-        <CatImage animated size={136} origin={g.cat!.origin} pose={catPose(g)} />
-      </div>
-      <p>{story[1]}</p>
+    <Sheet title={chapter.title}>
+      {age(g) !== 14 && (
+        <small className={monthTwo ? "post-date" : "center"}>
+          {monthTwo && <LetterMark choice={c.choices?.[32]} />}
+          Bưu điện bên cửa sổ · Ngày {age(g)}
+        </small>
+      )}
+      {showPhoto ? (
+        <Friend mode="reply" cat={c} day={age(g)} prompt={chapter.text} />
+      ) : photo ? (
+        <Friend mode="picture" cat={c} id={photo} />
+      ) : friend || (age(g) === 6 && charm) ? (
+        <div className="story-pair">
+          <CatImage animated coat={coatOf(c)} pose={outcome ? "happy" : catPose(g)} />
+          {charm && <WindowCharm {...charm} />}
+          {friend && <CatImage coat="calico" pose={outcome ? "happy" : "normal"} />}
+        </div>
+      ) : (
+        <div className="center">
+          <CatImage animated size={136} coat={coatOf(c)} pose={outcome ? "happy" : catPose(g)} />
+        </div>
+      )}
+      {outcome ? (
+        <div role="status">
+          <h3 className="accent">{outcome[0]}</h3>
+          <p>{outcome[1]}</p>
+        </div>
+      ) : (
+        !showPhoto && <p>{chapter.text}</p>
+      )}
       <Actions>
-        {story
-          .slice(2)
-          .filter(Boolean)
-          .map((a) => (
-            <button className="soft" key={a} onClick={() => handle(a)}>
-              {a}
+        {outcome ? (
+          <>
+            <button className={next ? "soft" : "gold"} onClick={close}>
+              Về với bé
             </button>
-          ))}
+            {monthTwo && photo && (
+              <button className="soft" onClick={() => openAlbum(game)}>
+                Xem ảnh đôi
+              </button>
+            )}
+            {([7, 14, 16].includes(age(g)) || (monthTwo && !photo)) && canMeet(g) && (
+              <button className="soft" onClick={() => open("friend")}>
+                Chơi cùng Mực
+              </button>
+            )}
+            {next && (
+              <button
+                className="gold"
+                onClick={() => {
+                  close()
+                  open(next)
+                }}
+              >
+                {actions[next]} <ChevronRight size={18} />
+              </button>
+            )}
+          </>
+        ) : (
+          chapter.choices.map(([label], i) => (
+            <button
+              className="soft"
+              key={label}
+              onClick={() => {
+                update((s) => answerStory(s, i === 0 ? 0 : 1))
+                meow("happy")
+              }}
+            >
+              {label}
+            </button>
+          ))
+        )}
       </Actions>
     </Sheet>
   )
 }
 export function LifePanels() {
-  const { g, panel, step, close } = useGame()
+  const { g, panel, close } = useGame()
   if (panel === "settings") return <SettingsPanel />
-  if (panel === "album") return <Album />
+  if (panel === "album")
+    return (
+      <Suspense
+        fallback={
+          <div role="status" className="notice">
+            Đang mở album…
+          </div>
+        }
+      >
+        <Album />
+      </Suspense>
+    )
   if (panel === "help")
     return (
       <Sheet title="Mỗi ngày với bé">
@@ -426,31 +596,45 @@ export function LifePanels() {
           ngày. Xu không mua được tình cảm.
         </p>
         <p>
-          Ăn và cát tốn 30 xu mỗi ngày. Bạn được làm tối đa 3 ca. Có thể khám trước và trả dần cho bác
-          sĩ.
+          Sau bữa ăn, để ý xem bé thích đi đâu. Chạm vào đồ vật trong phòng và tìm ba dấu vết để lưu ảnh.
+          Chạm khung ảnh trên tường để xem gợi ý và chọn ảnh treo.
+        </p>
+        <p>
+          Chạm tên bé để xem tính cách và kỷ niệm. Mỗi ngày tự chăm đủ giúp bé tin bạn hơn. Thử chạm vào
+          trái tim mới ở mốc 3, 10, 30 và 100 ngày gắn bó. Đủ 14 dấu chân, xem lại bé đã lớn thế nào.
+        </p>
+        <p>
+          Từ ngày 7, vào Chơi → Chơi cùng Mực để mở ảnh đôi. Chạm một ảnh trong Album để treo lên tường.
+          Thư tháng thứ hai có thể nhắc đến ảnh đó.
+        </p>
+        <p>
+          Vào Chơi → Trò chơi để thi cùng bé trong 20 giây. Kết thúc lượt với ít nhất một điểm sẽ tính
+          cho mục Vui. Đom đóm chỉ xuất hiện từ 19 giờ đến trước 6 giờ theo giờ thiết bị.
+        </p>
+        <p>
+          Kéo ngón tay trên thảm để bé chạy theo. Khi bé tha cần câu đến, chạm vào bé để chơi. Bạn cũng
+          có thể dùng các phím mũi tên để nhắm và Enter để chọn trong trò chơi.
+        </p>
+        <p>
+          Ăn và cát tốn 30 xu mỗi ngày. Bạn được làm tối đa 3 ca. Đạt 5 điểm trong 30 giây là nhận xu
+          ngay. Phòng khám cho trả dần và chừa tiền ăn, cát hôm nay.
         </p>
         <p>Ngày mới bắt đầu lúc nửa đêm trên thiết bị. Nếu bận, nhờ người trông trước tối đa 14 ngày.</p>
+        <p>
+          Chọn Chơi thử nhiều ngày trong Cài đặt để thử trên bản sao. Chạm nút Thử màu vàng rồi tắt chế
+          độ này để về bản chính.
+        </p>
         <p>
           Vắng 2 ngày cần dỗ bằng pate, 3–4 ngày khám 100 xu, 5–6 ngày nhập viện 250 xu. Sau 7 ngày bé
           mất một mạng. Bệnh viện chờ 7 ngày từ khi bạn trở lại, trừ khi đã hết 9 mạng.
         </p>
       </Sheet>
     )
-  if (panel === "tomorrow")
-    return (
-      <Sheet title="Sang ngày mới?">
-        <p>Việc chưa làm hôm nay sẽ tính là bỏ lỡ. Thời gian đã qua không thể quay lại.</p>
-        <Actions>
-          <button className="soft" onClick={close}>
-            Ở lại
-          </button>
-          <button className="gold" onClick={step}>
-            Sang ngày mới
-          </button>
-        </Actions>
-      </Sheet>
-    )
+  if (panel === "tomorrow" && g.quick) return <TrialDays />
   if (!g.cat) return null
+  if (panel === "friend" && canMeet(g)) return <Friend mode="game" />
+  if (panel === "explore") return <Explore />
+  if (panel === "photos" || panel === "recent") return <Photos />
   if (panel === "newday") return <NewDay />
   if (panel === "book") return <Journal />
   if (panel === "report") return <ReportCard />
@@ -473,6 +657,7 @@ export function LifePanels() {
 function NewDay() {
   const { g, update, meow, close, open } = useGame(),
     c = g.cat!
+  const hello = c.missed ? undefined : greeting(c)
   const warnings = [
     "",
     "Bé meo ở cửa, tô trống và chậu cát đầy. Chăm như ngày thường nhé.",
@@ -487,8 +672,9 @@ function NewDay() {
       <div className="center">
         <CatImage
           animated
-          origin={c.origin}
-          pose={catPose(g)}
+          coat={coatOf(c)}
+          pose={hello?.pose ?? catPose(g)}
+          reaction={hello}
           size={149}
         />
       </div>
@@ -508,7 +694,7 @@ function NewDay() {
             })
             meow()
             close()
-            if (events[age(g) % 30]) open("story")
+            if (storyFor(g) && c.eventDone !== g.day) open("story")
           }}
         >
           Mở cửa vào nhà
