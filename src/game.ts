@@ -1,0 +1,392 @@
+export const origins = [
+  {
+    title: "Nhặt ngoài đường",
+    short: "Bé mướp cam",
+    name: "Bắp",
+    desc: "Gầy, lông bết và tai có ve. Bé cần một nơi khô ấm.",
+    costs: [
+      ["Khám", 80],
+      ["Trị nấm", 150],
+      ["Trị giun và đường ruột", 120],
+      ["Trị ve và bọ chét", 100],
+      ["Vaccine", 150],
+    ],
+  },
+  {
+    title: "Nhận nuôi ở trạm",
+    short: "Bé mướp xám",
+    name: "Mướp",
+    desc: "Sạch sẽ nhưng còn nhát. Bé cần thêm thời gian để tin bạn.",
+    costs: [
+      ["Nhận nuôi và vaccine", 200],
+      ["Khám", 80],
+      ["Trị nấm", 150],
+      ["Chữa răng nướu", 170],
+    ],
+  },
+  {
+    title: "Mua mèo con",
+    short: "Bé lông trắng",
+    name: "Bông",
+    desc: "Khỏe mạnh, lông mượt và rất quậy. Ghé thăm mỗi ngày trong lúc chờ đón bé.",
+    costs: [
+      ["Đặt mua mèo con", 450],
+      ["Vaccine", 150],
+    ],
+  },
+] as const
+
+export const levels = [
+  [0, "Người lạ", "Bé còn nhút nhát. Cứ ngồi gần, để bé tự làm quen."],
+  [3, "Người cho ăn", "Bé ngồi cách một mét, dõi theo từng bước chân bạn."],
+  [10, "Người quen", "Bé cọ vào chân bạn rồi cuộn mình ở cuối giường."],
+  [30, "Người nhà", "Bé ra cửa đón bạn rồi nằm dài trên bàn phím."],
+  [100, "Mãi mãi", "Đi đâu bé cũng theo. Đêm đến, bé ngủ trên ngực bạn."],
+] as const
+export const rewards = ["20 xu", "1 pate", "30 xu", "Đồ chơi nhỏ", "40 xu", "2 pate", "Quà bé tha về"]
+export const treasures = ["Nút áo", "Chiếc lá", "Sợi thun", "Chiếc tất lạc"]
+export const candidates = [
+  ["Chị Linh", "Có kinh nghiệm nuôi mèo và đã rào ban công. Chị thường trực đêm.", 75],
+  ["Anh Duy", "Có bác sĩ quen, quỹ khám bệnh và người chăm khi đi vắng.", 90],
+  ["Cô Lan", "Cả nhà đồng ý đón bé. Nhà đã có lưới cửa, chỗ chơi và quỹ dự phòng.", 100],
+] as const
+export type Task = "food" | "water" | "litter" | "brush" | "play" | "health" | "treat"
+export type Item = "pate" | "ball" | "wand" | "post"
+type Entry = { day: number; text: string }
+export type Cat = {
+  name: string
+  origin: number
+  arrival: number
+  signed: boolean
+  lastVisit: number
+  tasks: Task[]
+  bond: number
+  stamps: number
+  lives: number
+  deadline: number
+  greeted: number
+  sitterFrom: number
+  missed: number
+  vetDue: number
+  checkup: number
+  sitterUntil: number
+  asleep: boolean
+  paid: number
+  litter: number
+  unfed: number
+  log: Entry[]
+  interviews: number[]
+  eventDone: number
+  gifts: string[]
+  items: Record<Item, number>
+  reports: Report[]
+}
+export type Report = { days: number; litter: number; paid: number; unfed: number }
+type Memory = { cat: Cat; reason: "shelter" | "home" | "farewell"; left: number; owner?: string }
+export type Game = {
+  day: number
+  date: number
+  coins: number
+  shifts: number
+  limit: number
+  mute: boolean
+  kids: boolean
+  quick: boolean
+  motion: boolean
+  cat: Cat | null
+  album: Memory[]
+  next: number
+}
+export function today(now = new Date()) {
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
+}
+export const newGame = (): Game => ({
+  day: 1,
+  date: today(),
+  coins: 600,
+  shifts: 0,
+  limit: 3,
+  mute: false,
+  kids: false,
+  quick: false,
+  motion: true,
+  cat: null,
+  album: [],
+  next: 1,
+})
+export const age = (g: Game) => (g.cat ? g.day - g.cat.arrival + 1 : 0)
+export const level = (c: Cat) => levels.findLastIndex(([at]) => at <= c.bond)
+export const homeScore = (c: Cat) => 60 + level(c) * 10
+export const revivedCost = (c: Cat) => 500 + (8 - c.lives) * 250
+export const log = (g: Game, text: string) => g.cat?.log.unshift({ day: Math.max(1, age(g)), text })
+
+export function adopt(g: Game, origin: number, name: string) {
+  const route = origins[origin],
+    price = route.costs[0][1]
+  if (g.cat || g.day < g.next || (origin !== 0 && g.coins < price)) return
+  const pay = Math.min(g.coins, price)
+  g.coins -= pay
+  g.cat = {
+    origin,
+    name: name.trim() || route.name,
+    arrival: g.day + (origin === 2 ? 4 : 0),
+    lastVisit: 0,
+    signed: origin !== 2,
+    tasks: [],
+    bond: 0,
+    stamps: 0,
+    lives: 9,
+    deadline: 0,
+    missed: 0,
+    vetDue: 600 - pay,
+    checkup: 30,
+    sitterUntil: 0,
+    greeted: g.day,
+    sitterFrom: 0,
+    asleep: false,
+    paid: origin === 0 ? pay : 0,
+    litter: 0,
+    unfed: 0,
+    log: [],
+    interviews: [],
+    eventDone: 0,
+    gifts: [],
+    items: { pate: 0, ball: 0, wand: 0, post: 0 },
+    reports: [],
+  }
+  log(
+    g,
+    origin === 2
+      ? "Đặt chỗ cho bé. Hẹn ngày thứ 5 về nhà!"
+      : "Đón " + g.cat.name + " về nhà và cùng ký giấy hứa.",
+  )
+}
+export function leave(g: Game, reason: Memory["reason"], owner?: string) {
+  if (!g.cat) return
+  g.album.unshift({ cat: g.cat, reason, left: g.day, owner })
+  g.cat = null
+  g.next = g.day + 7
+}
+export function rehome(g: Game, choice: number) {
+  const c = g.cat
+  if (!c || c.deadline || !c.signed) return
+  if (choice === -1) {
+    if (g.coins < 600) return
+    g.coins -= 600
+    leave(g, "shelter")
+  } else if (new Set(c.interviews).size === 3 && candidates[choice]?.[2] >= homeScore(c)) {
+    leave(g, "home", candidates[choice][0])
+  }
+}
+export function interview(g: Game) {
+  const c = g.cat
+  if (!c?.signed || c.deadline || c.interviews.length >= 3 || c.interviews.includes(g.day)) return
+  log(g, "Gặp " + candidates[c.interviews.length][0] + " để tìm nhà cho bé.")
+  c.interviews.push(g.day)
+}
+export function hire(g: Game, days: number) {
+  const c = g.cat
+  if (
+    !c ||
+    c.deadline ||
+    !c.signed ||
+    c.sitterUntil > g.day ||
+    days < 1 ||
+    days > 14 ||
+    !Number.isInteger(days) ||
+    g.coins < 40 * days
+  )
+    return
+  g.coins -= 40 * days
+  c.sitterFrom = g.day + 1
+  c.sitterUntil = g.day + days
+  log(g, "Đã nhờ người chăm bé trong " + days + " ngày tới.")
+}
+export function advance(g: Game, days: number) {
+  if (days <= 0) return
+  const target = g.day + days
+  while (g.day < target) {
+    const c = g.cat
+    if (!c || (c.deadline && c.deadline > target)) {
+      g.day = target
+      g.shifts = 0
+      g.limit = 3
+      break
+    }
+    if (c.signed && !c.deadline) {
+      const cared = complete(c)
+      if (c.sitterFrom <= g.day && c.sitterUntil >= g.day) {
+        if (!c.tasks.includes("litter")) c.litter++
+        c.missed = 0
+      } else if (!cared) {
+        if (!c.tasks.includes("food")) c.unfed++
+        c.missed++
+        if (c.missed > 1) c.bond = Math.max(0, c.bond - 1)
+      }
+      if (age(g) % 30 === 0) saveReport(g)
+    }
+    g.day++
+    g.shifts = 0
+    g.limit = age(g) % 30 === 3 && c.signed ? 2 : 3
+    c.tasks = []
+    c.asleep = false
+    if (c.deadline && g.day >= c.deadline) {
+      leave(g, g.kids ? "shelter" : "farewell")
+    } else if (c.missed >= 7 && !c.deadline) {
+      c.lives--
+      if (c.lives === 0) leave(g, g.kids ? "shelter" : "farewell")
+      else {
+        // Start the seven-day clinic window on the day the player returns.
+        c.deadline = target + 7
+        g.day = target
+        log(g, "Bé mất một mạng. Bác sĩ đang chờ bạn ở bệnh viện.")
+      }
+    }
+  }
+}
+export function sync(g: Game, now = today()) {
+  if (now > g.date) {
+    advance(g, now - g.date)
+    g.date = now
+  }
+}
+export function revive(g: Game) {
+  const c = g.cat
+  if (!c?.deadline || g.coins < revivedCost(c)) return
+  const price = revivedCost(c)
+  g.coins -= price
+  c.paid += price
+  c.deadline = 0
+  c.missed = 0
+  c.bond = levels[Math.max(0, level(c) - 1)][0]
+  log(g, "Bé đã về nhà. Mình cùng xây lại lòng tin nhé.")
+}
+export function healthPrice(g: Game) {
+  const c = g.cat!
+  return c.missed >= 5 ? 250 : c.missed >= 3 ? 100 : age(g) >= c.checkup ? 80 : 0
+}
+const essentials = (c: Cat) =>
+  c.tasks.includes("food") &&
+  c.tasks.includes("water") &&
+  c.tasks.includes("litter") &&
+  c.tasks.includes("play") &&
+  c.tasks.includes("health")
+export const complete = (c: Cat) => essentials(c) && c.missed === 0
+
+// Derive the pose from today's care so returning to a save shows the same cat.
+export function catPose(g: Game, petting = false) {
+  const c = g.cat
+  if (!c?.signed) return "normal"
+  if (c.asleep) return "sleeping"
+  if (c.deadline || c.missed >= 3) return "sick"
+  if (c.missed === 2) return "sulking"
+  if (petting) return "happy"
+  if (!c.tasks.includes("food")) {
+    const shy = age(g) === 1 && !c.tasks.includes("play") && !c.tasks.includes("treat")
+    return shy ? "shy" : "hungry"
+  }
+  if (complete(c)) return "content"
+  if (c.tasks.includes("play") || c.tasks.includes("treat")) return "happy"
+  return "normal"
+}
+
+function saveReport(g: Game) {
+  const c = g.cat!,
+    days = age(g)
+  const values = { days, litter: c.litter, paid: c.paid, unfed: c.unfed }
+  if (c.reports[0]?.days === days) c.reports[0] = values
+  else c.reports.unshift(values)
+}
+export function payVet(g: Game, amount: number) {
+  const c = g.cat!
+  const pay = Math.min(g.coins, c.vetDue, amount)
+  if (pay <= 0) return
+  g.coins -= pay
+  c.vetDue -= pay
+  c.paid += pay
+  log(g, "Trả " + pay + " xu cho phòng khám.")
+}
+export function care(g: Game, task: Task): string {
+  const c = g.cat!
+  if (!c?.signed || c.deadline || c.asleep || c.tasks.includes(task)) return ""
+  const wasDone = complete(c)
+  if (c.missed >= 3 && !c.tasks.includes("health") && task !== "health")
+    return "Bé cần được khám trước. Bác sĩ cho trả dần."
+  if (task === "health") {
+    const price = healthPrice(g)
+    c.vetDue += price
+    if (price) {
+      log(g, "Bác sĩ đã chăm sóc bé. Phí khám " + price + " xu, có thể trả dần.")
+      c.checkup = age(g) + 30
+    }
+    if (c.missed >= 3) c.missed = 0
+  }
+  if (task === "treat") {
+    if (!c.items.pate && g.coins < 25) return "Cần thêm xu mua pate. Thử làm một ca nhé!"
+    if (c.items.pate) c.items.pate--
+    else g.coins -= 25
+    if (c.missed === 2) c.missed = 0
+  }
+  const price = c.sitterUntil >= g.day ? 0 : task === "food" ? 20 : task === "litter" ? 10 : 0
+  if (g.coins < price) return "Chưa đủ xu. Thử làm một ca nhé!"
+  g.coins -= price
+  if (task === "litter") c.litter++
+  c.tasks.push(task)
+  if (c.missed === 1 && essentials(c)) c.missed = 0
+  if (!wasDone && complete(c)) {
+    c.stamps++
+    c.bond++
+    const slot = (c.stamps - 1) % 7
+    g.coins += [20, 0, 30, 0, 40, 0, 0][slot]
+    if (slot === 1 || slot === 5) c.items.pate += slot === 1 ? 1 : 2
+    if (slot === 3) c.items.ball++
+    if (slot === 6) c.gifts.push(treasures[c.gifts.length % 4])
+    const prize = slot === 6 ? c.gifts.at(-1) : rewards[slot]
+    log(g, "Chăm đủ bốn chỉ số. Dấu chân thứ " + c.stamps + " • " + prize + ".")
+    if (age(g) % 30 === 0) saveReport(g)
+    return "Đủ bốn chỉ số! Quà hôm nay · " + prize
+  }
+  return {
+    food: "Tô đầy rồi. Măm măm!",
+    water: "Nước mới mát quá!",
+    litter: "Khay cát sạch bong!",
+    play: "Rừ rừ… Bé thích lắm!",
+    health: "Bé đã được chăm sóc.",
+    treat: "Bé liếm sạch đĩa pate.",
+    brush: "Lông bé mềm mượt rồi!",
+  }[task]
+}
+export function needs(g: Game) {
+  const c = g.cat!,
+    has = (t: Task) => c.tasks.includes(t)
+  return [
+    has("food") && has("water") ? 100 : has("food") || has("water") ? 65 : c.missed ? 10 : 35,
+    has("litter") ? 100 : c.missed ? 15 : 45,
+    has("health")
+      ? 100
+      : c.missed >= 3
+        ? 10
+        : healthPrice(g)
+          ? 35
+          : Math.min(95, [45, 65, 90][c.origin] + c.stamps * 4),
+    has("play") && c.missed !== 2 ? 100 : c.missed ? 10 : 40,
+  ]
+}
+export const jobs = [
+  ["Quán cà phê mèo", 40],
+  ["Trông mèo hàng xóm", 40],
+  ["Spa mèo", 45],
+  ["Chụp ảnh mèo", 45],
+  ["Giao pate", 35],
+  ["Phụ trạm cứu hộ", 25],
+] as const
+export function finishShift(g: Game, id: number) {
+  if (g.shifts >= g.limit || g.cat?.asleep) return
+  g.shifts++
+  g.coins += jobs[id][1]
+  if (id === 5 && g.cat) g.cat.items.ball++
+  log(
+    g,
+    jobs[id][0] + " • +" + jobs[id][1] + " xu" + (id === 5 ? " và một quả bóng len của trạm." : "."),
+  )
+}
