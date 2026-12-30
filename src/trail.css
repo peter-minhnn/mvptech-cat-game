@@ -1,0 +1,335 @@
+.in-trail :is(.hud, .extras, .dock, .flags, .pledge, .room-spot, .yarn, .dish),
+.in-trail + .tools button + button {
+  display: none;
+}
+.in-trail,
+.home.in-trail + .tools {
+  --tool: clamp(42px, 6dvh, 58px);
+  --top: max(env(safe-area-inset-top), clamp(12px, 2.6dvh, 30px));
+  --side: clamp(13px, 3vw, 32px);
+}
+.home.in-trail + .tools {
+  top: var(--top);
+  right: max(var(--side), env(safe-area-inset-right));
+}
+.home.in-trail .rug {
+  bottom: 24%;
+  width: min(84vw, 54dvh);
+  height: 6%;
+}
+.home.in-trail .pet {
+  pointer-events: none;
+  width: calc(11200dvh / 270);
+  left: 0;
+  top: 0;
+  bottom: auto;
+  translate: 0 0;
+  transform-origin: 0 0;
+  transition: none;
+  z-index: 2;
+}
+.trail-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  outline: none;
+  text-align: center;
+}
+.trail-stage.red,
+.print-spot.red {
+  --stamp: #c54246;
+}
+.trail-stage.blue,
+.print-spot.blue {
+  --stamp: #286798;
+}
+.trail-exit {
+  position: absolute;
+  left: max(var(--side), env(safe-area-inset-left));
+  top: var(--top);
+}
+.trail-top,
+.trail-footer {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  --lift: var(--px);
+}
+.trail-top {
+  top: var(--top);
+  width: max-content;
+  max-width: calc(100% - 2 * (var(--side) + var(--tool) + 15px));
+  padding: 0.36em 0.92em 0.42em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85em;
+}
+.trail-top h2 {
+  font-size: 1.24em;
+}
+.trail-chain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.64em;
+  color: #d6bba3;
+}
+.trail-chain svg {
+  width: 1.07em;
+  height: auto;
+}
+.trail-chain svg:last-child {
+  color: var(--ink);
+  width: 1.26em;
+}
+.trail-chain .marked {
+  color: var(--stamp);
+  animation: stamp-found 0.26s steps(5);
+}
+@keyframes stamp-found {
+  from {
+    transform: scale(1.6) rotate(-18deg);
+  }
+}
+.print-spot {
+  position: absolute;
+  translate: -50% -50%;
+  width: clamp(52px, min(21vw, 11dvh), 112px);
+  height: clamp(46px, 10dvh, 90px);
+  z-index: 1;
+  touch-action: manipulation;
+}
+.print-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -6dvh;
+}
+.print-spot span {
+  display: grid;
+  place-items: center;
+  width: clamp(31px, 5.4dvh, 56px);
+  height: clamp(31px, 5.4dvh, 56px);
+  color: var(--stamp);
+  background: var(--paper);
+  box-shadow:
+    0 var(--px) 0 var(--px) var(--ink),
+    0 0 0 var(--px) var(--ink);
+  position: relative;
+  margin-bottom: 12px;
+}
+.print-spot span::before,
+.print-spot span::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 50%;
+  height: 34%;
+  background: var(--ink);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 33%,
+    75% 33%,
+    75% 66%,
+    65% 66%,
+    65% 100%,
+    35% 100%,
+    35% 66%,
+    25% 66%,
+    25% 33%,
+    0 33%
+  );
+  translate: 0 var(--px);
+}
+.print-spot span::after {
+  background: var(--paper);
+  translate: 0 -1px;
+  scale: 0.7 0.7;
+  transform-origin: 50% 0;
+}
+.print-spot svg {
+  width: 73%;
+  height: auto;
+}
+.print-spot:is(:hover, :focus-visible, .pointed) span {
+  background: var(--sun);
+}
+.print-spot:is(:hover, :focus-visible, .pointed) span::after {
+  background: var(--sun);
+}
+.print-spot.pointed span {
+  animation: hint-bob 0.55s steps(4) infinite alternate;
+}
+@keyframes hint-bob {
+  to {
+    transform: translateY(-16%);
+  }
+}
+.print-spot.missed span {
+  animation: no-print 0.34s steps(4);
+  opacity: 0.62;
+}
+@keyframes no-print {
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+.scent svg {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--stamp);
+  width: clamp(13px, 2.55dvh, 27px);
+  height: auto;
+  filter: drop-shadow(1px 1px var(--paper)) drop-shadow(-1px -1px var(--paper));
+  animation: scent-step 0.22s steps(4) backwards;
+  pointer-events: none;
+}
+@keyframes scent-step {
+  from {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+.trail-gift {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.trail-gift button,
+.trail-gift canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.trail-gift button {
+  animation: gift-wiggle 2s steps(6) infinite;
+}
+.trail-gift button:focus-visible {
+  outline: var(--px) solid var(--sun);
+}
+.trail-gift.opened canvas {
+  animation: unwrap 0.45s steps(7);
+}
+.trail-gift svg {
+  position: absolute;
+  color: var(--ink);
+  width: 39%;
+  height: auto;
+  left: -48%;
+  bottom: 178%;
+  animation: heart-float 1.2s steps(7) infinite alternate;
+}
+.trail-gift svg + svg {
+  left: 116%;
+  bottom: 203%;
+  width: 31%;
+  animation-delay: 0.4s;
+}
+@keyframes unwrap {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  64% {
+    scale: 1.1;
+  }
+}
+@keyframes gift-wiggle {
+  0%,
+  24%,
+  100% {
+    rotate: 0deg;
+  }
+  8% {
+    rotate: 6deg;
+  }
+  16% {
+    rotate: -6deg;
+  }
+}
+@keyframes heart-float {
+  to {
+    transform: translateY(-28%);
+  }
+}
+.trail-footer {
+  bottom: max(calc(env(safe-area-inset-bottom) + 10px), 3dvh);
+  width: min(calc(100% - 2 * var(--side) - 8px), 630px);
+  padding: 0.54em 0.72em 0.68em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.83em;
+  text-align: left;
+}
+.trail-footer b {
+  color: var(--stamp);
+}
+.trail-footer p {
+  margin-top: 0.12em;
+  text-wrap: pretty;
+}
+.trail-footer .actions {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.trail-footer button {
+  white-space: nowrap;
+  flex: none;
+}
+@media (max-width: 590px) and (orientation: portrait) {
+  .trail-top {
+    flex-direction: column;
+    gap: 4px;
+    font-size: clamp(17px, 4.9vw, 22px);
+    padding: 7px 11px;
+  }
+  .trail-footer {
+    flex-direction: column;
+    gap: 10px;
+    font-size: clamp(18px, 2.58dvh, 24px);
+    text-align: center;
+  }
+  .trail-footer p {
+    text-wrap: balance;
+  }
+  .trail-footer > button,
+  .trail-footer .actions {
+    width: 100%;
+  }
+  .trail-footer .actions button {
+    flex: 1;
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 650px) {
+  .trail-footer {
+    padding: 7px 12px 11px;
+    gap: 8px;
+    font-size: 18px;
+  }
+  .trail-top {
+    font-size: 18px;
+    gap: 4px;
+  }
+}
+@media (max-height: 480px) {
+  .trail-footer {
+    width: min(74vw, 580px);
+    bottom: 12px;
+    padding: 5px 10px 9px;
+    gap: 9px;
+    font-size: 17px;
+  }
+  .trail-footer button {
+    padding: 6px 10px 11px;
+  }
+  .trail-top {
+    gap: 13px;
+  }
+}

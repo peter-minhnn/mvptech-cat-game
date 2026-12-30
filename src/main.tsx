@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
 } from "react"
 import { createRoot } from "react-dom/client"
 import { Volume2, VolumeX, Settings } from "./icons"
@@ -37,8 +38,8 @@ const Onboarding = lazy(() => import("./Onboarding"))
 const Home = lazy(() => import("./Home").then((room) => ({ default: room.Home })))
 const Panels = lazy(() => import("./Home").then((room) => ({ default: room.Panels })))
 
-function App() {
-  const [initial] = useState(loadGame)
+function App({ store, children }: { store?: Storage; children?: ReactNode }) {
+  const [initial] = useState(() => loadGame(store))
   const [g, setGame] = useState(initial.g)
   const current = useRef(g)
   const [failed, setFailed] = useState(initial.failed)
@@ -56,9 +57,10 @@ function App() {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setMessage(""), 3400)
   }
-  const open = (p: Panel) => setHistory((h) => [...h, p])
+  const open = (p: Panel) => setHistory((h) => (h.at(-1) === p ? h : [...h, p]))
   const close = () => setHistory([])
-  const back = () => setHistory((h) => h.slice(0, -1))
+  // Go back from the visible sheet, even if another panel is still loading.
+  const back = () => setHistory(history.slice(0, -1))
   const panel = history.at(-1) ?? "intro"
   const opening = !g.cat && g.next <= g.day
   const homeVoice = g.cat?.signed ? voiceFor(g.cat) : null
@@ -87,7 +89,7 @@ function App() {
   }
   const toggleTrial = () => {
     if (initial.failed || (failed && !current.current.quick)) return false
-    const next = switchTrial(current.current)
+    const next = switchTrial(current.current, today(), store)
     if (!next) return false
     current.current = next
     setGame(next)
@@ -101,12 +103,16 @@ function App() {
     close()
   }
   useLayoutEffect(() => {
-    if (!initial.failed) setFailed(!saveGame(g, history))
-  }, [g, history, initial.failed])
+    if (initial.failed) return
+    const error = !saveGame(g, history, store)
+    // Back can interrupt a lazy panel. Don't enqueue a redundant update on every history rebase.
+    if (error !== failed) setFailed(error)
+  }, [g, history, initial.failed, store])
   useEffect(() => {
     let firstTouch = true
+    let away = document.hidden
     const start = (event?: Event) => {
-      if (document.hidden || current.current.mute) return
+      if (away || document.hidden || current.current.mute) return
       // The speaker handles its own click, including the very first tap.
       if (event?.target instanceof Node && speaker.current?.contains(event.target)) return
       if (!event && !audioRunning()) {
@@ -131,14 +137,24 @@ function App() {
       }
     }
     const pause = () => {
+      away = true
       firstTouch = true
       void setRain(false)
       silenceMeow()
       playbackSession(false)
     }
     const restore = () => {
+      if (document.hidden || !away) return
+      away = false
       checkDay()
-      if (needsAudio) start()
+      if (!needsAudio || current.current.mute) return
+      // Some phones keep the context running. No statechange will replay the greeting.
+      if (audioRunning()) {
+        firstTouch = false
+        playbackSession(true)
+        meow()
+      }
+      start()
     }
     const visibility = () => (document.hidden ? pause() : restore())
     if (needsAudio) start()
@@ -160,6 +176,7 @@ function App() {
       window.removeEventListener("pageshow", restore)
       window.removeEventListener("pagehide", pause)
       clearInterval(ticker)
+      silenceMeow()
       void setRain(false)
       playbackSession(false)
     }
@@ -214,6 +231,7 @@ function App() {
           >
             {g.quick ? <span className="trial-tag">Thử</span> : <Settings />}
           </button>
+          {children}
         </header>
         {["choose", "name", "sign", "coat"].includes(active) && (
           <Suspense
@@ -226,7 +244,8 @@ function App() {
             <Onboarding key={g.cat?.arrival ?? "new"} />
           </Suspense>
         )}
-        {!["intro", "choose", "name", "sign", "coat"].includes(active) && (
+        {/* Resolve both exports from the same room chunk before the first tap on the shop. */}
+        {(!opening || !["intro", "choose", "name", "sign", "coat"].includes(active)) && (
           <Suspense fallback={null}>
             <Panels />
           </Suspense>
@@ -245,4 +264,12 @@ function App() {
     </AppContext.Provider>
   )
 }
-createRoot(document.getElementById("root")!).render(<App />)
+const root = createRoot(document.getElementById("root")!)
+if (new URLSearchParams(location.search).get("kiemtra") === "1") {
+  const PhoneCheck = lazy(() => import("./PhoneCheck"))
+  root.render(
+    <Suspense fallback={<div className="notice">Đang mở bàn thử…</div>}>
+      <PhoneCheck App={App} />
+    </Suspense>,
+  )
+} else root.render(<App />)

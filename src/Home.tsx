@@ -1,5 +1,6 @@
 import { coatOf } from "./coats"
-import { lazy, Suspense, useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState, useTransition } from "react"
+import { dreamFor, dreamLabel } from "./dream"
 import {
   BookHeart,
   Heart,
@@ -18,13 +19,31 @@ import { canExplore, invitation, visitRoom, type Place, type Trip } from "./room
 import { offerGame } from "./play"
 import { storyFor } from "./events"
 import { Actions, CatImage, Money, useGame, type Panel } from "./shared"
-import { age, catPose, complete, level, levels, needs, revive, revivedCost, type Cat } from "./game"
+import {
+  age,
+  canMeet,
+  catPose,
+  complete,
+  level,
+  levels,
+  needs,
+  revive,
+  revivedCost,
+  type Cat,
+} from "./game"
 import { CarePanels } from "./Care"
 import { LifePanels } from "./Life"
 import { Work } from "./Work"
 import { beginEncounter, invitationToBond, titles } from "./trust"
+import { rainyInvitation, startRain, selectTrick } from "./skills"
 
 const Bond = lazy(() => import("./Bond"))
+const Training = lazy(() => import("./Training"))
+const Decor = lazy(() => import("./DecorShop"))
+const Neighbors = lazy(() => import("./NeighborsPanel"))
+const Postcard = lazy(() => import("./PostcardPanel"))
+const DreamRoom = lazy(() => import("./DreamRoom"))
+const GardenRoom = lazy(() => import("./GardenRoom"))
 
 const stats = [
   ["Bụng", "food"],
@@ -160,11 +179,15 @@ export function Home() {
   const { g, open, meow, step, notify, panel, update } = useGame(),
     c = g.cat
   const active = c?.signed && !c.deadline
+  const dream = c && dreamFor(c, age(g))
+  const [openingDream, startDream] = useTransition()
+  const enterDream = () => startDream(() => open("dream"))
   const done = active && complete(c)
   const bars = active ? needs(g) : []
   const story = c?.eventDone !== g.day ? storyFor(g)?.title : undefined
   const unlocked = c && invitationToBond(c)
   const moment = done && !story ? unlocked : undefined
+  const surprise = !story && !moment && rainyInvitation(g)
   const [pet, setPet] = useState(false)
   const pose = catPose(g, pet)
   const gift = done && c.stamps % 7 === 0 ? c.gifts.at(-1) : undefined
@@ -172,7 +195,7 @@ export function Home() {
   const roam = useRoaming(c, weather)
   const visiting = roam?.phase === "stay" ? roam.trip : undefined
   const suggest =
-    active && canExplore(c) && !story && !moment
+    active && canExplore(c) && !story && !moment && !surprise
       ? visiting
         ? tripPlace[visiting]
         : done && !gift
@@ -184,6 +207,13 @@ export function Home() {
     open("explore")
   }
   const invite = (trip: Trip) => {
+    if (trip === "bowl") return open(c?.tasks.includes("food") ? "play" : "food")
+    if (trip === "show" && roam?.trick) {
+      const trick = roam.trick
+      update((s) => selectTrick(s.cat!, trick))
+      open("training")
+      return
+    }
     const place = tripPlace[trip]
     if (place) return explore(place)
     if (trip === "wand") {
@@ -194,7 +224,7 @@ export function Home() {
       open("play")
     }
   }
-  const request = !story && !moment && visiting
+  const request = !story && !moment && !surprise && visiting
   const [message, target] = active ? thought(c, pose, story, gift) : (["", "heart"] as const)
   useEffect(() => {
     if (pet) {
@@ -225,6 +255,7 @@ export function Home() {
     <main
       className={
         "home" +
+        (panel === "trail" ? " in-trail" : "") +
         (active && c.asleep ? " night" : "") +
         (panel === "games" && c?.match && canExplore(c) ? " in-round" : "")
       }
@@ -234,11 +265,13 @@ export function Home() {
         weather={weather}
         roam={roam}
         pose={pose}
+        sleepGift={dream?.ink}
         gift={gift}
         suggest={suggest}
         explore={explore}
         invite={invite}
         pet={() => {
+          if (dream) return enterDream()
           if (!c || c.asleep) {
             notify("Bé đang ngủ ngon. Hẹn mai nhé!")
             return
@@ -305,26 +338,44 @@ export function Home() {
               </div>
             </div>
             <button
-              className={"thought box" + (story || suggest || request || moment ? " letter" : "")}
+              className={
+                "thought box" + (story || suggest || request || moment || surprise ? " letter" : "")
+              }
               onClick={() => {
+                if (dream) return enterDream()
                 if (moment) {
                   update((s) => beginEncounter(s.cat!, moment))
                   open("trust")
+                } else if (surprise) {
+                  update(startRain)
+                  open("rainPaw")
                 } else if (request) invite(request)
                 else if (suggest) explore(suggest)
                 else open(target)
               }}
             >
               {story && <BookHeart size={19} />}
-              {moment && <Heart size={19} fill="#ff9284" />}
+              {(moment || surprise) && <Heart size={19} fill="#ff9284" />}
               {(suggest || request) && <PawPrint size={18} />}
-              {moment
-                ? titles[moment] + " ›"
-                : pet && pose === "happy"
-                  ? "Rừ rừ…"
-                  : request || suggest
-                    ? invitationText(request || suggest!, weather, c)
-                    : message}
+              {dream
+                ? openingDream
+                  ? "Đang vào giấc mơ…"
+                  : g.quick
+                    ? dreamLabel(dream) + " ›"
+                    : dream.step === 3
+                      ? "Sáng mai xem Nhật ký nhé!"
+                      : dream.ink === "blue"
+                        ? "Đuôi cá vừa động đậy… ›"
+                        : "Có sao trên gối kìa! ›"
+                : surprise
+                  ? "Bí mật ngày mưa ›"
+                  : moment
+                    ? titles[moment] + " ›"
+                    : pet && pose === "happy"
+                      ? "Rừ rừ…"
+                      : request || suggest
+                        ? invitationText(request || suggest!, weather, c, roam?.trick)
+                        : message}
             </button>
           </section>
           <nav className="extras" aria-label="Tiện ích">
@@ -370,9 +421,12 @@ export function Home() {
               </button>
             ))}
             {c.asleep ? (
-              <button className="gold job" onClick={() => (g.quick ? step() : open("sleep"))}>
+              <button
+                className="gold job"
+                onClick={() => (g.quick ? step() : dream ? enterDream() : open("sleep"))}
+              >
                 <MoonStar />
-                {g.quick ? "Sang ngày mới" : "Bé đang ngủ"}
+                {g.quick ? "Sang ngày mới" : dream ? dreamLabel(dream) : "Bé đang ngủ"}
               </button>
             ) : (
               <button className="gold job" onClick={() => open("work")}>
@@ -385,10 +439,42 @@ export function Home() {
     </main>
   )
 }
-const carePanels: Panel[] = ["brush", "shop", "food", "clean", "vet", "play", "sitter", "sleep"]
+const carePanels: Panel[] = ["brush", "food", "clean", "vet", "play", "sitter", "sleep"]
 export function Panels() {
   const { panel, g } = useGame()
+  if (panel === "intro") return null
   if (panel === "work") return <Work />
+  if (panel === "neighbors" && canMeet(g)) return <Neighbors />
+  if (panel === "postcard" && canMeet(g)) return <Postcard />
+  if (panel === "garden" && canMeet(g)) return <GardenRoom />
+  if (panel === "dream" && g.cat) {
+    const dream = dreamFor(g.cat, age(g))
+    return dream ? <DreamRoom dream={dream} /> : null
+  }
+  if (g.cat && (panel === "shop" || (panel === "decor" && canExplore(g.cat))))
+    return (
+      <Suspense
+        fallback={
+          <div className="notice" role="status">
+            Đang mở cửa hàng…
+          </div>
+        }
+      >
+        {panel === "decor" ? <Decor /> : <CarePanels key={panel} />}
+      </Suspense>
+    )
+  if ((panel === "training" || panel === "rainPaw") && g.cat && canExplore(g.cat))
+    return (
+      <Suspense
+        fallback={
+          <div className="notice" role="status">
+            Bé đang đến…
+          </div>
+        }
+      >
+        <Training />
+      </Suspense>
+    )
   if ((panel === "heart" || panel === "trust") && g.cat)
     return (
       <Suspense
@@ -401,6 +487,6 @@ export function Panels() {
         <Bond />
       </Suspense>
     )
-  if (panel === "games") return null
+  if (panel === "games" || panel === "trail") return null
   return carePanels.includes(panel) && g.cat ? <CarePanels key={panel} /> : <LifePanels />
 }

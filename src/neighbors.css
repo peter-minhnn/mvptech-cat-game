@@ -1,0 +1,175 @@
+.neighbors {
+  display: grid;
+  gap: 0.64rem;
+  text-align: center;
+}
+.visit-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  margin-block: -0.4rem;
+}
+.visit-nav button {
+  width: 44px;
+  height: 44px;
+}
+.visit-nav span {
+  text-wrap: balance;
+}
+.visit-nav button:disabled {
+  opacity: 0.26;
+}
+.porch {
+  width: 100%;
+  overflow: hidden;
+}
+.porch:focus-visible {
+  box-shadow: 0 0 0 var(--px) #38609b;
+}
+.porch .cat-art {
+  position: absolute;
+  width: 33.5%;
+  bottom: 16%;
+  left: 16%;
+}
+.porch .visiting {
+  left: auto;
+  right: 16%;
+  scale: -1 1;
+}
+.porch-gift,
+.porch-call {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  translate: -50% 0;
+}
+.porch-gift {
+  width: 12%;
+  bottom: 12%;
+  animation: pass-token 0.58s steps(8);
+}
+.porch-charm {
+  display: block;
+  width: 1.15em;
+}
+.porch-gift canvas {
+  width: 100%;
+}
+@keyframes pass-token {
+  from {
+    transform: translate(-95%, -45%);
+  }
+  52% {
+    transform: translate(0, -120%);
+  }
+  84% {
+    transform: translate(32%, 0);
+  }
+}
+.porch-call {
+  top: 41%;
+  font-size: 0.9em;
+  background: var(--paper);
+  padding: 1px 6px;
+  box-shadow: 0 0 0 var(--px) var(--ink);
+}
+.visit-story {
+  display: grid;
+  align-content: center;
+  gap: 0.34rem;
+  min-height: 6.6em;
+  text-wrap: balance;
+}
+.visit-story h3 {
+  color: var(--accent);
+}
+.visit-story small svg {
+  vertical-align: middle;
+}
+.neighbors + .actions {
+  flex-wrap: nowrap;
+}
+.neighbors + .actions button {
+  flex: 1;
+  padding-inline: 4px;
+}
+@media (max-width: 400px), (max-height: 670px) {
+  .paper:has(.neighbors) {
+    --pad: 12px;
+    gap: 10px;
+    font-size: 19px;
+  }
+  .neighbors {
+    gap: 11px;
+  }
+  .visit-story {
+    min-height: 7.4em;
+  }
+  .paper:has(.neighbors) > .actions:last-child {
+    padding-block: 9px 13px;
+  }
+  .neighbors + .actions button {
+    gap: 4px;
+  }
+}
+@media (max-width: 354px) {
+  .neighbors + .actions button {
+    font-size: 17px;
+  }
+  .visit-nav {
+    font-size: 18px;
+  }
+  .visit-story {
+    font-size: 18px;
+  }
+}
+@media (max-height: 780px) and (orientation: landscape) and (min-width: 540px) {
+  .sheet:has(.neighbors) {
+    width: min(94vw, 900px);
+    max-height: 94dvh;
+    margin-block: auto;
+  }
+  .neighbors {
+    grid-template-columns: 1.14fr 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: 16px;
+  }
+  .porch {
+    grid-area: 1/1/3/2;
+    max-width: calc((94dvh - 142px) * 1.76);
+    justify-self: center;
+  }
+  .visit-story {
+    min-height: 0;
+  }
+  .paper:has(.neighbors) > .sheet-title {
+    padding-block: 1px;
+  }
+  .neighbors + .actions button {
+    max-width: 43%;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .visit-nav button {
+    width: 36px;
+  }
+  .paper:has(.neighbors) {
+    gap: 7px;
+    font-size: 17px;
+  }
+  .neighbors {
+    row-gap: 6px;
+  }
+  .visit-story {
+    gap: 4px;
+  }
+  .paper:has(.neighbors) .actions:last-child {
+    padding-block: 6px 9px;
+  }
+  .visit-story h3 {
+    font-size: 1.18em;
+  }
+}

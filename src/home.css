@@ -411,6 +411,22 @@
   color: var(--accent);
   margin-right: 5px;
 }
+.journey-open {
+  width: 100%;
+  justify-content: space-between;
+}
+.journal-loading {
+  aspect-ratio: 216 / 120;
+  display: grid;
+  place-items: center;
+  background: #fffdf2;
+}
+.notes-more {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
 .stamps {
   display: flex;
   flex-wrap: wrap;
@@ -687,6 +703,10 @@ progress::-moz-progress-bar {
   }
   .thought {
     font-size: 16px;
+    display: flex;
+    width: fit-content;
+    max-width: 68%;
+    margin-inline: auto;
   }
   .care-btn svg {
     width: 17px;

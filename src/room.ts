@@ -191,7 +191,17 @@ export function hangPhoto(c: Cat, photo: WallPhoto) {
   room.frame = photo
 }
 
-export type Trip = Place | "hide" | "bowl" | "dash" | "welcome" | "paw" | "wand" | "knock"
+export type Trip =
+  | Place
+  | "hide"
+  | "bowl"
+  | "dash"
+  | "welcome"
+  | "paw"
+  | "wand"
+  | "knock"
+  | "show"
+  | "rug"
 const requests = {
   close: ["paw", "wand", "knock"],
   playful: ["wand", "knock", "paw"],
@@ -212,7 +222,7 @@ export function outing(c: Cat, weather: Sky, turn: number): Trip {
     close: ["basket", "toy", "window", "hide", "plant"],
     playful: ["toy", "drawer", "window", "dash", "plant"],
     timid: ["hide", "window", "basket", "plant", "drawer"],
-    foodie: ["bowl", "drawer", "toy", "basket", "window"],
+    foodie: ["bowl", "drawer", "bowl", "basket", "window"],
   }
   const route = routes[personality(c)]
   return route[turn % route.length]

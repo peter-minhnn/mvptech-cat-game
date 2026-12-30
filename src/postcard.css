@@ -1,0 +1,225 @@
+.muc-mail {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+.airmail {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 0;
+  container-type: inline-size;
+  background: repeating-linear-gradient(
+    118deg,
+    #d55a50 0 10px,
+    #fff9e9 10px 20px,
+    #486eab 20px 30px,
+    #fff9e9 30px 40px
+  );
+  border: var(--px) solid var(--ink);
+  box-shadow: 0 var(--px) #ba936c;
+  padding: clamp(5px, 1.5vw, 8px);
+}
+.airmail:focus-visible {
+  outline: var(--px) solid #38609b;
+  outline-offset: 3px;
+}
+.mail-face,
+.mail-note {
+  grid-area: 1 / 1;
+  transform: perspective(800px) rotateY(0);
+  display: block;
+  background: #fff8e6;
+  padding: 1.65cqw;
+}
+.mail-face {
+  align-content: center;
+}
+.mail-face[aria-hidden="true"] {
+  visibility: hidden;
+  transform: perspective(800px) rotateY(90deg);
+}
+.mail-note[aria-hidden="true"] {
+  visibility: hidden;
+  transform: perspective(800px) rotateY(-90deg);
+}
+.mail-note {
+  display: grid;
+  grid-template-columns: 1fr 24%;
+  gap: 3cqw;
+  min-height: 58cqw;
+  text-align: left;
+  padding: 3cqw 3.5cqw;
+  font-size: clamp(17px, 5.55cqw, 28px);
+  line-height: 1.03;
+}
+.mail-words {
+  display: grid;
+  align-content: space-evenly;
+  gap: 1.4cqw;
+  overflow-wrap: anywhere;
+}
+.mail-words b {
+  color: var(--accent);
+}
+.mail-words b:last-child {
+  text-align: right;
+}
+.mail-margin {
+  border-left: 2px dashed #d6b996;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 3cqw;
+  padding-left: 3cqw;
+  align-items: center;
+}
+.cat-stamp {
+  border: 1cqw dashed #4a6488;
+  width: 100%;
+  padding: 0.7cqw;
+  transform: rotate(5deg);
+  background: #f7f3d6;
+}
+.cat-stamp .cat-art {
+  display: block;
+  width: 100%;
+  background: #a9dccc;
+  border: 2px solid #4a6488;
+}
+.return-paw,
+.paw-space {
+  display: grid;
+  place-items: center;
+  width: 92%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.7cqw solid currentColor;
+  transform: rotate(-14deg);
+}
+.return-paw svg,
+.paw-space svg {
+  width: 76%;
+  height: auto;
+}
+.paw-space {
+  color: #d9c4a5;
+  border-style: dashed;
+}
+.mail-caption {
+  display: grid;
+  gap: 0.38rem;
+  text-wrap: balance;
+  align-content: center;
+  min-height: 5.6em;
+}
+.mail-caption h3 {
+  color: var(--accent);
+}
+.mail-caption small {
+  font-size: 0.92em;
+}
+.mail-alt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.muc-mail + footer.actions {
+  flex-wrap: nowrap;
+}
+.muc-mail + footer.actions button {
+  flex: 1 1 auto;
+  padding-inline: 6px;
+}
+/* Fold the outgoing face away before showing the next one, including in WebKit. */
+.game:not(.still) .airmail > span {
+  transition:
+    transform 0.13s steps(6) 0.13s,
+    visibility 0s 0.13s;
+}
+.game:not(.still) .airmail > span[aria-hidden="true"] {
+  transition-delay: 0s, 0.13s;
+}
+.return-paw.stamped {
+  animation: press-paw 0.26s steps(6);
+}
+@keyframes press-paw {
+  from {
+    transform: scale(1.9) rotate(-22deg);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(0.86) rotate(-14deg);
+    opacity: 1;
+  }
+}
+@media (max-width: 420px), (max-height: 680px) {
+  .paper:has(> .muc-mail) {
+    --pad: 12px;
+    font-size: 19px;
+    gap: 12px;
+  }
+  .paper:has(> .muc-mail) .sheet-title h2 {
+    font-size: 1.2em;
+  }
+  .paper:has(> .muc-mail) > footer.actions:last-child {
+    padding-block: 10px 14px;
+  }
+  .muc-mail {
+    gap: 13px;
+  }
+  .mail-caption h3 {
+    font-size: 1.13em;
+  }
+  .muc-mail + footer.actions button {
+    gap: 4px;
+  }
+}
+@media (max-width: 350px) {
+  .paper:has(> .muc-mail) {
+    font-size: 17px;
+  }
+  .mail-note {
+    font-size: 16px;
+  }
+}
+@media (max-height: 670px) and (orientation: landscape) and (min-width: 540px) {
+  .sheet:has(.paper > .muc-mail) {
+    width: min(94vw, 900px);
+    max-height: 94dvh;
+    margin-block: auto;
+  }
+  .paper > .muc-mail {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .paper > .muc-mail .airmail {
+    max-width: calc((94dvh - 147px) * 1.58);
+    justify-self: center;
+  }
+  .paper > .muc-mail .mail-note {
+    font-size: clamp(15px, 5.6cqw, 22px);
+  }
+  .paper:has(> .muc-mail) > .sheet-title {
+    padding-block: 1px;
+  }
+  .muc-mail + footer.actions button {
+    max-width: 42%;
+  }
+}
+@media (max-height: 374px) and (orientation: landscape) {
+  .paper:has(> .muc-mail) {
+    gap: 7px;
+    font-size: 17px;
+  }
+  .mail-caption {
+    gap: 4px;
+  }
+  .paper:has(> .muc-mail) > footer.actions:last-child {
+    padding-block: 6px 10px;
+  }
+}

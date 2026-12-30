@@ -1,4 +1,10 @@
 import type { RoomMemories } from "./room.ts"
+import type { Lessons } from "./skills.ts"
+import type { Decor } from "./decor.ts"
+import type { Visit } from "./neighbors.ts"
+import type { Postcard } from "./postcard.ts"
+import { endDream, type Night } from "./dream.ts"
+import type { Garden } from "./garden.ts"
 import type { Encounter, Milestone } from "./trust.ts"
 import type { Activity, Match } from "./play.ts"
 import { coatOf, defaultCoat, type Coat } from "./coats.ts"
@@ -55,7 +61,7 @@ export const candidates = [
 export type Task = "food" | "water" | "litter" | "brush" | "play" | "health" | "treat"
 export type Item = "pate" | "ball" | "wand" | "post"
 export type Trait = "close" | "playful" | "timid" | "foodie"
-type Entry = { day: number; text: string }
+type Entry = { day: number; text: string; dream?: true; path?: 0 | 1 }
 export type Cat = {
   name: string
   origin: number
@@ -87,8 +93,13 @@ export type Cat = {
   choices?: Record<number, 0 | 1>
   scooped?: number[]
   habits?: Trait[]
+  lessons?: Lessons
   pairGame?: { trait: Trait; step: number }
   pairPhotos?: Partial<Record<Trait, number>>
+  neighbors?: Visit[]
+  postcard?: Postcard
+  dream?: Night
+  garden?: Garden
   mailPhoto?: Trait | null
   room?: RoomMemories
   match?: Match
@@ -117,6 +128,7 @@ export type Game = {
   kids: boolean
   quick: boolean
   motion: boolean
+  decor?: Decor
   cat: Cat | null
   album: Memory[]
   albumPage?: { left: number; week?: number }
@@ -266,6 +278,7 @@ export function advance(g: Game, days: number) {
       if (age(g) % 30 === 0) saveReport(g)
     }
     g.day++
+    if (c.dream) endDream(c, age(g))
     g.shifts = 0
     g.limit = age(g) % 30 === 3 && c.signed ? 2 : 3
     c.tasks = []

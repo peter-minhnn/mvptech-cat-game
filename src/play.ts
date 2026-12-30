@@ -1,4 +1,4 @@
-import { age, care, complete, type Cat, type Game } from "./game.ts"
+import { age, care, complete, remember, type Cat, type Game } from "./game.ts"
 import { canExplore, sky } from "./room.ts"
 import type { Point } from "./pixels.ts"
 
@@ -188,6 +188,7 @@ export function checkpoint(g: Game, m: Match) {
   saved.record = saved.score > (records[m.mode] ?? 0)
   if (saved.record) records[m.mode] = saved.score
   const wasDone = complete(c)
+  if (c.tasks.includes("play")) remember(c, "playful")
   saved.prize = care(g, "play", true)
   saved.report = !wasDone && complete(c) && age(g) % 30 === 0
 }

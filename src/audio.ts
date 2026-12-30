@@ -22,11 +22,13 @@ let nativeOnly = false
 let nativeRain: HTMLAudioElement | undefined
 let nativeMeow: HTMLAudioElement | undefined
 let bell: GainNode | undefined
+let bellRequest = 0
 
 // Safari can route Web Audio as ambient sound even when the context is running.
 // Request media playback only while the game is audible, then release the session.
 export function playbackSession(on: boolean) {
   if (!on) {
+    bellRequest++
     bell?.disconnect()
     bell = undefined
   }
@@ -38,10 +40,12 @@ export function playbackSession(on: boolean) {
   }
 }
 
-// A short metallic tap, using the context unlocked by the same user gesture.
-export function ringBell() {
-  const ctx = context
-  if (ctx?.state !== "running" || document.hidden) return
+// The first tap after returning can arrive before the browser has resumed audio.
+export async function ringBell() {
+  if (document.hidden) return
+  const request = ++bellRequest
+  const ctx = await resumeAudio()
+  if (!ctx || request !== bellRequest || document.hidden) return
   bell?.disconnect()
   const out = (bell = ctx.createGain())
   const t = ctx.currentTime
@@ -201,15 +205,20 @@ export function startHomeMeows(voice: keyof typeof intervals) {
       schedule()
     }, delay * 1000)
   }
+  const pause = () => clearTimeout(timer)
   const reset = () => {
-    clearTimeout(timer)
+    pause()
     if (!document.hidden) schedule()
   }
   reset()
   document.addEventListener("visibilitychange", reset)
+  window.addEventListener("pagehide", pause)
+  window.addEventListener("pageshow", reset)
   return () => {
-    clearTimeout(timer)
+    pause()
     document.removeEventListener("visibilitychange", reset)
+    window.removeEventListener("pagehide", pause)
+    window.removeEventListener("pageshow", reset)
     if (call?.idle) silenceMeow()
   }
 }

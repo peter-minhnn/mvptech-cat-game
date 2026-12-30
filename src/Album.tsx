@@ -1,6 +1,18 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
+import { festival } from "./neighbors"
 import { coatOf } from "./coats"
-import { type Memory } from "./game"
+import { age, type Cat, type Memory } from "./game"
+import { postcardFor } from "./postcard"
+import { plotsFor, flowers } from "./gardenGame"
 import { albumSelection, selectPage } from "./albumPage"
 import { homePhoto, type HomePhoto } from "./homeMail"
 import { drawHomePhoto } from "./homePhotoArt"
@@ -12,6 +24,45 @@ import { personalities, photos } from "./room"
 import { Friend, Picture } from "./RoomPanels"
 import { Actions, CatImage, Sheet, useGame } from "./shared"
 import "./album.css"
+const FestivalPrint = lazy(() => import("./PorchArt"))
+const GardenPlant = lazy(() => import("./GardenPlant"))
+const GardenPhoto = lazy(() => import("./GardenPhoto"))
+const GiftMemory = lazy(() => import("./TrailGift").then((m) => ({ default: m.GiftMemory })))
+const MailCard = lazy(() => import("./PostcardPanel").then((m) => ({ default: m.MailCard })))
+
+function Festival({ cat, day }: { cat: Cat; day: number }) {
+  const mail = postcardFor(cat, day)
+  const blooms = mail?.giftDay ? plotsFor(cat, day).filter((p) => p.stage === "bloom") : []
+  return (
+    <>
+      <FestivalPrint cat={cat} />
+      {mail?.reply && (
+        <section className="festival-print center" aria-label="Bưu thiếp từ Mực">
+          <h3>
+            <BookHeart size={20} /> Bưu thiếp từ Mực
+          </h3>
+          <MailCard card={mail} cat={cat} inAlbum />
+          {mail.giftDay && <GiftMemory cat={cat} color={mail.reply.ink} day={mail.giftDay} />}
+          {blooms.length > 0 && (
+            <section className="garden-album" aria-label="Vườn sao bên cửa sổ">
+              {blooms.map((plot) => (
+                <div key={plot.flower}>
+                  <GardenPlant plot={plot} />
+                  <h3>{flowers[plot.flower].name}</h3>
+                  <small>Nở ngày {plot.plant!.bloom}</small>
+                </div>
+              ))}
+            </section>
+          )}
+          {blooms.map(
+            (plot) =>
+              plot.plant?.visit?.photo && <GardenPhoto key={plot.flower} plot={plot} name={cat.name} />,
+          )}
+        </section>
+      )}
+    </>
+  )
+}
 
 async function downloadPhoto(photo: HomePhoto, image: HTMLCanvasElement) {
   const card = document.createElement("canvas")
@@ -161,6 +212,7 @@ function Archive({ memory }: { memory: Memory }) {
         </div>
       )}
       <Suspense fallback={<small>Đang lấy ảnh…</small>}>
+        {festival(c) !== undefined && <Festival cat={c} day={day} />}
         {c.pairPhotos && <Friend mode="album" cat={c} />}
         {day >= 14 && <Friend mode="reply" cat={c} day={day} />}
       </Suspense>
@@ -257,7 +309,10 @@ export default function Album() {
       )}
       {!m &&
         (current ? (
-          <Friend mode="album" cat={g.cat!} />
+          <>
+            {festival(g.cat!) !== undefined && <Festival cat={g.cat!} day={age(g)} />}
+            {g.cat!.pairPhotos && <Friend mode="album" cat={g.cat!} />}
+          </>
         ) : (
           <p>Ảnh, giấy hứa và nhật ký của những bé từng sống cùng bạn sẽ ở đây.</p>
         ))}

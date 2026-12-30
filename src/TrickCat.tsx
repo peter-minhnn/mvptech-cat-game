@@ -1,0 +1,145 @@
+import { useLayoutEffect, useRef } from "react"
+import type { Coat } from "./coats"
+import { catFrame, drawCat, drawHeart, ink, palettes, paper, pixels, type Pose } from "./pixels"
+import { meowTime } from "./audio"
+import { useGame } from "./shared"
+import type { Trick } from "./skills"
+
+// A rear view between the two walking profiles keeps the paws on the rug during a turn.
+function backView(ctx: CanvasRenderingContext2D, coat: Coat, n: number) {
+  const { ellipse: e, poly: p, rect: r } = pixels(ctx)
+  const [fur, light, shade, stripe] = palettes[coat]
+  const x = 55 + (n - 7) * 3
+  for (const s of [-1, 1]) {
+    const y = 97 - (s === 1 ? n % 2 : 1 - (n % 2)) * 4
+    e(ink, x + s * 13, y, 9, 6)
+    e(paper, x + s * 13, y, 8, 5)
+    for (const k of [0, 1])
+      p(k ? (coat === "siamese" ? stripe : fur) : ink, [
+        [x + s * (29 - k), 49],
+        [x + s * 27, 9 + k * 3],
+        [x + s * (5 + k), 35],
+      ])
+  }
+  e(ink, x, 43, 34, 26)
+  e(fur, x, 43, 33, 25)
+  if (coat === "calico") {
+    e(stripe, x - 16, 35, 13, 14)
+    e("#ef9849", x + 13, 30, 12, 10)
+  } else if (coat === "ginger" || coat === "grey" || coat === "white")
+    for (const dx of [-8, 0, 8]) r(stripe, x + dx - 2, 19, 4, dx ? 10 : 14)
+  e(ink, x, 64, 24, 7)
+  e("#537bc4", x, 64, 23, 6)
+  e(ink, x, 82, 28, 19)
+  e(fur, x, 82, 27, 18)
+  for (const dx of [-10, 0, 10]) r(shade, x + dx - 2, 65, 5, 12)
+  const sway = (7 - n) * 9
+  for (const radius of [8, 7]) {
+    for (let i = 0; i < 21; i++)
+      e(
+        radius === 8 ? ink : i > 16 ? light : stripe,
+        x + Math.round(sway * Math.sin(i / 11)),
+        89 - i * 2,
+        radius,
+        radius,
+      )
+  }
+}
+
+function perform(
+  ctx: CanvasRenderingContext2D,
+  coat: Coat,
+  trick: Trick,
+  rank: number,
+  tick: number,
+  still: boolean,
+) {
+  const { rect: r } = pixels(ctx)
+  const n = still ? 10 : tick
+  let pose: Pose = "normal"
+  let mirror = false
+  if (rank === 1) {
+    // The first cue is misunderstood.
+    pose =
+      trick === "five" ? "normal" : trick === "turn" ? "walking" : trick === "down" ? "belly" : "happy"
+    mirror = trick === "turn"
+  } else if (trick === "turn") {
+    if (n >= 5 && (n <= 9 || rank === 2)) {
+      ctx.clearRect(0, 0, 112, 112)
+      backView(ctx, coat, Math.min(9, n))
+      return
+    }
+    mirror = n < 5
+    if (n < 14) pose = "walking"
+    else pose = "happy"
+  } else if (trick === "five") {
+    pose = n > 1 ? "pounce" : "normal"
+  } else if (n > 2) {
+    pose = trick === "pretend" && n >= 5 && !(rank === 2 && n >= 10) ? "sleeping" : "lying"
+  }
+  const frame = catFrame(pose, n * 100, meowTime(), rank === 1 && trick === "five" ? "sniff" : undefined)
+  if (pose === "pounce") {
+    frame.reach = Math.min(rank === 3 ? 39 : 14, (n - 1) * 8)
+    frame.look = 2
+    frame.blink = rank === 3 && n >= 6 && n <= 9
+  }
+  if (pose === "lying" && rank === 2 && trick === "down") frame.lookY = -2
+  if (pose === "walking") frame.look = 2
+  ctx.save()
+  if (mirror) {
+    ctx.translate(112, 0)
+    ctx.scale(-1, 1)
+  }
+  drawCat(ctx, coat, pose, frame)
+  ctx.restore()
+  if (rank === 1) {
+    r(ink, 94, 10, 9, 3)
+    r(ink, 101, 12, 3, 6)
+    r(ink, 97, 17, 6, 3)
+    r(ink, 97, 18, 3, 5)
+    r(ink, 97, 26, 3, 3)
+  } else if (pose === "sleeping") {
+    for (const [x, y] of [
+      [74, 29],
+      [87, 15],
+    ]) {
+      const dy = y - (n % 5)
+      r(ink, x, dy, 9, 2)
+      r(ink, x, dy + 8, 9, 2)
+      for (let k = 0; k < 4; k++) r(ink, x + 6 - k * 2, dy + 2 + k * 2, 3, 2)
+    }
+  } else if (rank === 3 && n >= 6) {
+    drawHeart(pixels(ctx), trick === "five" ? 90 : 94, 11 + (n % 3), "#d84c51")
+  }
+}
+
+export function TrickCat({ coat, trick, rank = 3 }: { coat: Coat; trick: Trick; rank?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const { g } = useGame()
+  useLayoutEffect(() => {
+    const ctx = ref.current!.getContext("2d")!
+    const media = matchMedia("(prefers-reduced-motion: reduce)")
+    let id: number,
+      tick = 0
+    function sync() {
+      clearInterval(id)
+      if (document.hidden) return
+      const still = media.matches || !g.motion
+      const frame = () => {
+        perform(ctx, coat, trick, rank, tick++, still)
+        if (tick >= 18) clearInterval(id)
+      }
+      frame()
+      if (!still && tick < 18) id = window.setInterval(frame, 90)
+    }
+    sync()
+    document.addEventListener("visibilitychange", sync)
+    media.addEventListener("change", sync)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener("visibilitychange", sync)
+      media.removeEventListener("change", sync)
+    }
+  }, [coat, trick, rank, g.motion])
+  return <canvas aria-hidden className="cat-art trick-cat" ref={ref} width={112} height={112} />
+}

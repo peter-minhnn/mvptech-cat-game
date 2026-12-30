@@ -1,5 +1,6 @@
 import { coatOf, type Coat } from "./coats"
-import { lazy, useLayoutEffect, useRef, useState } from "react"
+import { lazy, startTransition, useLayoutEffect, useRef, useState } from "react"
+import { canMeet } from "./game"
 import { Camera, Check, PawPrint } from "./icons"
 import { Actions, Sheet, useGame } from "./shared"
 import { drawPicture, target } from "./picture"
@@ -98,31 +99,40 @@ export function Explore() {
         </h3>
         <p>{done ? info.ending : info.action}</p>
       </div>
-      {done && (
+      {(done || (place === "window" && canMeet(g))) && (
         <Actions>
-          {(place === "toy" || place === "drawer") && !inProgress(c) && (
-            <button
-              className="soft"
-              onClick={() => {
-                update((s) => offerGame(s.cat!, place === "toy" ? "ball" : "hide"))
-                open("games")
-              }}
-            >
-              {place === "toy" ? "Chuyền bóng" : "Trốn tìm"}
+          {place === "window" && canMeet(g) && (
+            <button className="gold" onClick={() => startTransition(() => open("neighbors"))}>
+              Bạn bên cửa sổ
             </button>
           )}
-          <button className="soft" onClick={close}>
-            Về với bé
-          </button>
-          <button
-            className="gold"
-            onClick={() => {
-              close()
-              open("recent")
-            }}
-          >
-            Xem ảnh
-          </button>
+          {done && (
+            <>
+              {(place === "toy" || place === "drawer") && !inProgress(c) && (
+                <button
+                  className="soft"
+                  onClick={() => {
+                    update((s) => offerGame(s.cat!, place === "toy" ? "ball" : "hide"))
+                    open("games")
+                  }}
+                >
+                  {place === "toy" ? "Chuyền bóng" : "Trốn tìm"}
+                </button>
+              )}
+              <button className="soft" onClick={close}>
+                Về với bé
+              </button>
+              <button
+                className="gold"
+                onClick={() => {
+                  close()
+                  open("recent")
+                }}
+              >
+                Xem ảnh
+              </button>
+            </>
+          )}
         </Actions>
       )}
     </Sheet>

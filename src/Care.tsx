@@ -1,7 +1,8 @@
 import { coatOf } from "./coats"
+import { dreamFor, dreamLabel } from "./dream"
 import { ringBell } from "./audio"
 import type { Gesture } from "./pixels"
-import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, useTransition, type PointerEvent } from "react"
 import {
   Bath,
   Bell,
@@ -16,6 +17,7 @@ import {
   Fish,
   Hospital,
   MoonStar,
+  PawPrint,
 } from "./icons"
 import { Sheet, Actions, Line, Money, CatImage, useGame } from "./shared"
 import { favouriteGame } from "./events"
@@ -31,6 +33,7 @@ import {
   level,
   log,
   payVet,
+  remember,
   remainingCare,
   vetPayments,
   healthPrice,
@@ -138,6 +141,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
     showBelly(false)
     if (!bitten) {
       if (c.tasks.includes("play")) {
+        if (canExplore(c) && c.habits?.at(-1) !== "close") update((s) => remember(s.cat!, "close"))
         meow()
         if (belly) setMood("Rừ rừ… Thích quá!")
       } else act("play")
@@ -235,6 +239,11 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
             {inProgress(c) ? "Tiếp tục chơi" : "Trò chơi"}
           </button>
         )}
+        {canExplore(c) && (
+          <button className="soft" onClick={() => open("training")}>
+            <PawPrint className="accent" size={20} /> Dạy bé
+          </button>
+        )}
         {canMeet(g) && (
           <button className="soft" onClick={() => open("friend")}>
             Chơi cùng Mực
@@ -329,6 +338,8 @@ function Sparkle() {
   )
 }
 export function CarePanels() {
+  const [openingDecor, startOpening] = useTransition()
+  const [openingDream, startDream] = useTransition()
   const { panel, g, update, open, close, notify, step, meow } = useGame()
   const c = g.cat!,
     price = healthPrice(g)
@@ -365,19 +376,35 @@ export function CarePanels() {
   const installments = vetPayments(g)
   const done = c.tasks.includes("health")
   const asleep = c.asleep
+  const dream = dreamFor(c, age(g))
   return (
     <Sheet title={titles[panel]}>
       {asleep && panel !== "sitter" ? (
         <>
           <div className="center">
             <CatImage animated coat={coatOf(c)} sleep size={167} />
-            <p>Bé đang ngủ ngon. Hôm nay bạn đã làm đủ rồi. Hẹn gặp nhau ngày mai!</p>
+            <p>
+              {dream
+                ? "Bé ôm quà của Mực ngủ say. Ghé vào giấc mơ của bé nhé!"
+                : "Bé đang ngủ ngon. Hôm nay bạn đã làm đủ rồi. Hẹn gặp nhau ngày mai!"}
+            </p>
           </div>
-          {g.quick && (
+          {(dream || g.quick) && (
             <Actions>
-              <button className="gold" onClick={() => step()}>
-                Sang ngày mới
-              </button>
+              {dream && (
+                <button
+                  className="gold"
+                  disabled={openingDream}
+                  onClick={() => startDream(() => open("dream"))}
+                >
+                  {openingDream ? "Đang mở…" : dreamLabel(dream)}
+                </button>
+              )}
+              {g.quick && (
+                <button className={dream ? "soft" : "gold"} onClick={() => step()}>
+                  Sang ngày mới
+                </button>
+              )}
             </Actions>
           )}
         </>
@@ -613,11 +640,22 @@ export function CarePanels() {
               {feedback}
             </p>
           )}
-          {needsMoney && (
+          {(needsMoney || (panel === "shop" && canExplore(c))) && (
             <Actions>
-              <button className="soft" onClick={() => open("work")}>
-                Làm thêm
-              </button>
+              {panel === "shop" && canExplore(c) && (
+                <button
+                  className="gold"
+                  disabled={openingDecor}
+                  onClick={() => startOpening(() => open("decor"))}
+                >
+                  <PawPrint /> {openingDecor ? "Đang mở…" : "Trang trí phòng"}
+                </button>
+              )}
+              {needsMoney && (
+                <button className="soft" onClick={() => open("work")}>
+                  Làm thêm
+                </button>
+              )}
             </Actions>
           )}
         </>

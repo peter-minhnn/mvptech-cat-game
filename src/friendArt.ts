@@ -3,6 +3,7 @@ import type { Trait } from "./game"
 import type { replyFromMuc } from "./events"
 import { gamesWithMuc, pairSteps } from "./friend"
 import { kitten, motif } from "./picture"
+import { drawMuc } from "./mucArt"
 import { drawHeart, ink, paper, pixels, type Pose } from "./pixels"
 import { plant } from "./scenes"
 
@@ -82,26 +83,8 @@ export function drawPostcard(ctx: CanvasRenderingContext2D, coat: Coat, scene: S
     ])
   }
   function cat(x: number, y: number, friend: boolean, pose: Pose, size = 80) {
-    kitten(
-      ctx,
-      friend ? "calico" : coat,
-      pose,
-      x - Math.round((size * 49) / 112),
-      y,
-      size,
-      friend ? -2 : 2,
-    )
-    if (friend) {
-      const b = y + Math.round(size * (pose === "sleeping" ? 0.47 : 0.6))
-      if (pose === "sleeping") x += 11
-      for (const dx of [-5, 5]) {
-        e(ink, x + dx, b, 5, 4)
-        e(pink, x + dx, b, 4, 3)
-        r("#ffb4a0", x + dx - 1, b - 2, 2)
-      }
-      e(ink, x, b, 3, 3)
-      e("#ffda65", x, b, 2, 2)
-    }
+    if (friend) drawMuc(ctx, x, y, pose, size)
+    else kitten(ctx, coat, pose, x - Math.round((size * 49) / 112), y, size, 2)
   }
 
   if (scene === "light" || scene === "bell" || scene === "mail") {

@@ -151,7 +151,19 @@ export function Sheet({
       <div className="paper">
         {/* Give showModal a neutral first focus target without adding a Tab stop. */}
         <div className="sheet-title" tabIndex={-1}>
-          {["name", "sign", "coat", "shelter", "interview"].includes(panel) && !lock ? (
+          {[
+            "name",
+            "sign",
+            "coat",
+            "shelter",
+            "interview",
+            "training",
+            "rainPaw",
+            "decor",
+            "neighbors",
+            "journey",
+            "postcard",
+          ].includes(panel) && !lock ? (
             <button className="plain" aria-label="Trở lại" onClick={back}>
               <ChevronLeft />
             </button>

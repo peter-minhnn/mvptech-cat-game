@@ -8,8 +8,13 @@ import type { Trait } from "./game"
 import { furniture } from "./furniture"
 
 type Decoration = {
+  lights?: 0 | 1
+  customBasket?: boolean
+  spilled?: boolean
+  keepsake?: boolean
   nook?: 0 | 1
   stamp?: 0 | 1
+  garden?: boolean
   coat?: Coat
   photo?: Moment | HTMLCanvasElement
   clip?: 0 | 1
@@ -30,7 +35,21 @@ export async function pairCanvas(coat: Coat, photo: Trait) {
 export function drawRoom(
   ctx: CanvasRenderingContext2D,
   w: number,
-  { nook, stamp, coat = "ginger", photo, clip, post, day, weather = sky(1, 12) }: Decoration,
+  {
+    nook,
+    stamp,
+    garden,
+    coat = "ginger",
+    photo,
+    clip,
+    post,
+    day,
+    spilled,
+    keepsake,
+    lights,
+    customBasket,
+    weather = sky(1, 12),
+  }: Decoration,
 ) {
   const { rect: r, ellipse: e, poly: p } = pixels(ctx)
   const { win, shelf, drawer, basket, scale, windowY, frameX, frameY, compact } = furniture(w)
@@ -89,10 +108,35 @@ export function drawRoom(
   }
   r(paper, win + 23, 62, 2, 54)
   r(paper, win + 2, 88, 43, 2)
+  if (lights !== undefined) {
+    for (let i = 0; i < 48; i++) {
+      const y = 58 + Math.round(4 * Math.sin((i * Math.PI) / 48))
+      r(ink, win + i, y)
+      if (i % 8 === 4) {
+        e(ink, win + i, y + 2, 2, 2)
+        e(lights ? "#70eff8" : "#ffcf54", win + i, y + 2, 1, 1)
+        r(paper, win + i, y + 1)
+      }
+    }
+  }
   r("#b76e52", win - 2, 121, 52)
   r(paper, win - 2, 117, 52, 4)
-  plant(ctx, win + 16, 117, 0.81)
+  if (keepsake) {
+    e("#a94e5a", win + 14, 80, 6, 4)
+    e("#ffaba2", win + 14, 80, 5, 3)
+    for (const i of [-1, 0, 1]) e("#ffe1ba", win + 14 + i * 5, 72 + Math.abs(i) * 2, 2, 2)
+  }
+  if (spilled) {
+    ctx.save()
+    ctx.translate(win + 7, 111)
+    ctx.rotate(Math.PI / 2)
+    plant(ctx, 0, 0, 0.81)
+    ctx.restore()
+    for (let i = 0; i < 8; i++) r("#754638", win + 13 + i * 2, 117 + ((i * 7) % 11), 2, 2)
+  } else plant(ctx, win + 16, 117, 0.81)
   if (stamp !== undefined) {
+    // Move the souvenir to the upper pane when the pot occupies the sill.
+    if (garden) ctx.translate(0, -27)
     const x = win + 29
     r(ink, x, 105, 13, 12)
     r(paper, x + 1, 106, 11, 10)
@@ -147,14 +191,16 @@ export function drawRoom(
       r("#a94949", x + 1, y + 19, 30)
     }
   }
-  const a = Math.round(25 * scale),
-    b = Math.round(12 * scale)
-  e("#9f5f44", basket, 169, a, b)
-  e("#bd7a47", basket, 167, a, b - 1)
-  e("#78433a", basket, 164, a - 1, b - 4)
-  e("#f5d2a0", basket, 164, a - 3, b - 5)
-  r("#de826c", basket, 163, a - 6, b + 2)
-  r(paper, basket, 162 + b, a - 6, 2)
+  if (!customBasket) {
+    const a = Math.round(25 * scale),
+      b = Math.round(12 * scale)
+    e("#9f5f44", basket, 169, a, b)
+    e("#bd7a47", basket, 167, a, b - 1)
+    e("#78433a", basket, 164, a - 1, b - 4)
+    e("#f5d2a0", basket, 164, a - 3, b - 5)
+    r("#de826c", basket, 163, a - 6, b + 2)
+    r(paper, basket, 162 + b, a - 6, 2)
+  }
   const f = compact ? 24 : 34
   r("#87453c", frameX, frameY, f, 22)
   r("#ffe1ae", frameX + 2, frameY + 2, f - 4, 18)

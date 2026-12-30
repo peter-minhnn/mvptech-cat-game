@@ -1,4 +1,5 @@
 import { pairPhotos } from "./friend.ts"
+import { festival } from "./neighbors.ts"
 import type { Game, Memory } from "./game.ts"
 import type { Context } from "./shared.tsx"
 
@@ -10,7 +11,7 @@ export function weeksAway(m: Memory, day: number) {
 
 // The departure day is stable even when cats have the same name.
 export function albumSelection(g: Game) {
-  const current = !!g.cat && pairPhotos(g.cat).length > 0
+  const current = !!g.cat && (pairPhotos(g.cat).length > 0 || festival(g.cat) !== undefined)
   const selected = g.album.find((m) => m.left === g.albumPage?.left)
   const memory = selected ?? (current ? undefined : g.album[0])
   const total = memory ? weeksAway(memory, g.day) : 0

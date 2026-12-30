@@ -7,13 +7,20 @@ import {
   onAudioChange,
   playbackSession,
   resumeAudio,
+  ringBell,
   setRain,
   silenceMeow,
   startHomeMeows,
 } from "../src/audio.ts"
 
 function mockPlayback(t: TestContext) {
-  const playback = { starts: 0, stops: 0, finish: () => {}, blocked: null as Promise<void> | null }
+  const playback = {
+    starts: 0,
+    stops: 0,
+    tones: 0,
+    finish: () => {},
+    blocked: null as Promise<void> | null,
+  }
   class FakeContext {
     state = "suspended"
     onstatechange?: () => void
@@ -26,7 +33,21 @@ function mockPlayback(t: TestContext) {
       return {}
     }
     createGain() {
-      return { gain: {}, connect() {}, disconnect() {} }
+      return {
+        gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+        disconnect() {},
+      }
+    }
+    createOscillator() {
+      return {
+        frequency: {},
+        connect() {},
+        start() {
+          playback.tones++
+        },
+        stop() {},
+      }
     }
     createBufferSource() {
       return {
@@ -87,6 +108,33 @@ test("Chạm để bật tiếng sau khi trình duyệt chặn phát hoặc ng�
   assert.equal(playback.starts, 2)
 })
 
+test("Chuông chờ lần chạm mở lại âm thanh và không phát muộn sau khi rời trang", async (t) => {
+  const playback = mockPlayback(t)
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { hidden: false } })
+  t.after(() => {
+    playbackSession(false)
+    Reflect.deleteProperty(globalThis, "document")
+  })
+  await ringBell()
+  assert.equal(playback.tones, 2)
+  const ctx = await resumeAudio()
+  assert.ok(ctx)
+  Object.assign(ctx, { state: "suspended" })
+  let release!: () => void
+  playback.blocked = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const pending = ringBell()
+  playbackSession(false)
+  playback.blocked = null
+  Object.assign(ctx, { state: "running" })
+  release()
+  await pending
+  assert.equal(playback.tones, 2)
+  await ringBell()
+  assert.equal(playback.tones, 4)
+})
+
 test("Yêu cầu phiên phát của trình duyệt khi bật loa và trả lại khi rời game", (t) => {
   const previous = Object.getOwnPropertyDescriptor(navigator, "audioSession")
   const session = { type: "auto" }
@@ -105,8 +153,11 @@ test("Bé tự kêu nhiều lần, nghỉ khi ẩn tab và nhường tiếng cho
   const playback = mockPlayback(t)
   await resumeAudio()
   const page = Object.assign(new EventTarget(), { hidden: false })
+  const browser = new EventTarget()
+  Object.defineProperty(globalThis, "window", { configurable: true, value: browser })
   Object.defineProperty(globalThis, "document", { configurable: true, value: page })
   t.after(() => {
+    Reflect.deleteProperty(globalThis, "window")
     Reflect.deleteProperty(globalThis, "document")
   })
   t.mock.timers.enable({ apis: ["setTimeout"] })
@@ -118,6 +169,11 @@ test("Bé tự kêu nhiều lần, nghỉ khi ẩn tab và nhường tiếng cho
   const stop = startHomeMeows("hungry")
   await tick(6)
   assert.equal(playback.starts, 0)
+  browser.dispatchEvent(new Event("pagehide"))
+  await tick(30)
+  assert.equal(playback.starts, 0)
+  browser.dispatchEvent(new Event("pageshow"))
+  await tick(6)
   await tick(1)
   assert.equal(playback.starts, 1)
   playback.finish()

@@ -1,3 +1,45 @@
+.festival-print {
+  display: grid;
+  gap: 0.7rem;
+}
+.festival-print .soft {
+  justify-self: center;
+}
+.garden-album {
+  display: flex;
+  justify-content: space-evenly;
+  text-align: center;
+  background: #d9efcb;
+  padding: 6px 0 10px;
+  border-block: var(--px) dashed #87b38c;
+}
+.garden-album canvas {
+  width: min(22vw, 112px);
+  display: block;
+  margin: auto;
+}
+.trail-memory {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9e4c5;
+  border-block: var(--px) dashed #dda97c;
+  padding-block: 6px;
+  gap: 0.6em;
+}
+.trail-memory > div:first-child {
+  position: relative;
+  width: min(34%, 142px);
+}
+.trail-memory canvas:first-child {
+  display: block;
+}
+.trail-memory canvas + canvas {
+  position: absolute;
+  width: 50%;
+  bottom: 3%;
+  left: 19%;
+}
 .album-tabs {
   display: flex;
   gap: var(--gap);

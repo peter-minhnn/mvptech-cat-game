@@ -1,4 +1,7 @@
-import { canMeet, jobs, newGame, origins, sync, today, type Game } from "./game.ts"
+import { age, canMeet, jobs, newGame, origins, sync, today, type Game } from "./game.ts"
+import { postcardFor } from "./postcard.ts"
+import { dreamFor } from "./dream.ts"
+import { seedsFor } from "./garden.ts"
 
 const general = ["settings", "work", "album", "help", "tomorrow"] as const
 const adoption = ["choose", "name", "sign"] as const
@@ -6,7 +9,9 @@ const home = [
   "coat",
   "promise",
   "shop",
+  "decor",
   "book",
+  "journey",
   "heart",
   "trust",
   "vet",
@@ -19,7 +24,11 @@ const home = [
   "clean",
   "play",
   "games",
+  "training",
+  "rainPaw",
   "sleep",
+  "dream",
+  "garden",
   "report",
   "story",
   "newday",
@@ -27,6 +36,9 @@ const home = [
   "photos",
   "recent",
   "friend",
+  "neighbors",
+  "postcard",
+  "trail",
 ] as const
 export type Panel =
   | "intro"
@@ -75,18 +87,42 @@ export function restore(raw: string, now = today(), trial = false) {
   if (!trial) allowed.delete("tomorrow")
   if (sameDay && g.cat?.signed && !g.cat.deadline) home.forEach((p) => allowed.add(p))
   if (!g.cat?.reports?.length) allowed.delete("report")
+  if (allowed.has("dream") && !dreamFor(g.cat!, age(g))) allowed.delete("dream")
   if (!g.cat?.encounter || g.cat.asleep || g.cat.missed >= 2) allowed.delete("trust")
   if (!g.cat?.room?.visit || g.cat.asleep || g.cat.missed >= 2) allowed.delete("explore")
-  if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) allowed.delete("games")
+  if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) {
+    allowed.delete("games")
+    allowed.delete("decor")
+    allowed.delete("training")
+    allowed.delete("rainPaw")
+  }
+  if (!g.cat?.lessons?.rain) allowed.delete("rainPaw")
   if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) allowed.delete("story")
-  if (!canMeet(g)) allowed.delete("friend")
+  if (!canMeet(g)) {
+    allowed.delete("friend")
+    allowed.delete("neighbors")
+    allowed.delete("postcard")
+    allowed.delete("trail")
+    allowed.delete("garden")
+  } else if (Array.isArray(panels) && (panels.includes("postcard") || panels.includes("trail"))) {
+    const mail = postcardFor(g.cat!, age(g))
+    if (!mail) allowed.delete("postcard")
+    if (!mail?.reply) allowed.delete("trail")
+  }
+  if (
+    allowed.has("garden") &&
+    Array.isArray(panels) &&
+    panels.includes("garden") &&
+    !seedsFor(g.cat!, age(g)).length
+  )
+    allowed.delete("garden")
   if (!g.cat && g.next <= g.day) adoption.forEach((p) => allowed.add(p))
   const history = Array.isArray(panels) && panels.every((p) => allowed.has(p)) ? panels : []
   return { g, history }
 }
 
-function readTrial() {
-  const raw = localStorage.getItem(trialKey)
+function readTrial(store: Storage) {
+  const raw = store.getItem(trialKey)
   if (!raw) return
   try {
     return restore(raw, today(), true)
@@ -96,11 +132,13 @@ function readTrial() {
   }
 }
 
-export function loadGame() {
+export function loadGame(store?: Storage) {
   try {
-    const trial = readTrial()
+    // Resolve the default inside try. Access to localStorage itself can throw.
+    const data = store ?? localStorage
+    const trial = readTrial(data)
     if (trial) return { ...trial, failed: false }
-    const raw = localStorage.getItem(storageKey)
+    const raw = data.getItem(storageKey)
     if (raw) return { ...restore(raw), failed: false }
   } catch {
     // Keep an unreadable save intact. A reload after storage access returns can recover it.
@@ -109,12 +147,13 @@ export function loadGame() {
   return { g: newGame(), history: [], failed: false }
 }
 
-export function saveGame(g: Game, panels: Panel[]) {
+export function saveGame(g: Game, panels: Panel[], store?: Storage) {
   // One atomic record keeps a reward and the panel that granted it in sync.
   try {
     // An old tab must not resurrect a trial that was ended in another tab.
-    if (g.quick && !localStorage.getItem(trialKey)) return false
-    localStorage.setItem(g.quick ? trialKey : storageKey, JSON.stringify({ ...g, panels }))
+    const data = store ?? localStorage
+    if (g.quick && !data.getItem(trialKey)) return false
+    data.setItem(g.quick ? trialKey : storageKey, JSON.stringify({ ...g, panels }))
     return true
   } catch {
     return false
@@ -122,18 +161,19 @@ export function saveGame(g: Game, panels: Panel[]) {
 }
 
 // Only enter after persisting the copy. Only discard it after validating the original.
-export function switchTrial(g: Game, now = today()): Game | undefined {
+export function switchTrial(g: Game, now = today(), store?: Storage): Game | undefined {
   try {
-    const raw = localStorage.getItem(storageKey)
+    const data = store ?? localStorage
+    const raw = data.getItem(storageKey)
     if (!raw) return
     const main = restore(raw, now).g
     if (g.quick) {
-      localStorage.removeItem(trialKey)
+      data.removeItem(trialKey)
       return main
     }
-    if (readTrial()) return
+    if (readTrial(data)) return
     const copy = { ...structuredClone(g), quick: true }
-    localStorage.setItem(trialKey, JSON.stringify({ ...copy, panels: ["settings"] }))
+    data.setItem(trialKey, JSON.stringify({ ...copy, panels: ["settings"] }))
     return copy
   } catch {
     return

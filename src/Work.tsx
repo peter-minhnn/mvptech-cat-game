@@ -173,15 +173,19 @@ function Shift() {
         </>
       ) : (
         <>
-          <Line
-            title={
-              <>
-                <Timer size={18} /> {left} giây
-              </>
-            }
-          >
-            {score}/{goal} điểm
-          </Line>
+          <div className="line shift-clock">
+            <span>
+              <Timer size={18} /> {left} giây
+            </span>
+            {g.cat && canExplore(g.cat) && (
+              <span className="at-door" role="img" aria-label={g.cat.name + " nằm chờ bạn bên cửa"}>
+                <CatImage coat={coatOf(g.cat)} pose="lying" animated />
+              </span>
+            )}
+            <span>
+              {score}/{goal} điểm
+            </span>
+          </div>
           <progress value={left} max={30} />
           <small className="center">{hints[job]}</small>
           <p className="center accent">{feedback || "Cố lên nhé!"}</p>

@@ -1,0 +1,191 @@
+.phone-check {
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  background-color: #37416a;
+  background-image: repeating-linear-gradient(90deg, #30395d 0 24px, transparent 24px 48px);
+  padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+}
+.check-paper {
+  margin: auto;
+  width: min(100%, 530px);
+  padding: 0 17px 16px;
+  display: grid;
+  gap: 14px;
+  --lift: var(--px);
+}
+.check-paper header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -17px;
+  padding: 3px 12px 0;
+  background: #f4ada0;
+  border-bottom: var(--px) solid var(--ink);
+}
+.check-paper header canvas {
+  width: clamp(74px, 23vw, 110px);
+  align-self: end;
+}
+.check-paper h1 {
+  margin: 0;
+  font-size: 1.34rem;
+  font-weight: 400;
+  line-height: 1;
+  text-wrap: balance;
+}
+.check-paper header small {
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.check-paper b,
+.check-paper a,
+.check-list svg:last-child,
+.check-lines dd {
+  color: var(--accent);
+}
+.check-paper a {
+  text-align: center;
+  text-underline-offset: 4px;
+}
+.check-list button {
+  display: grid;
+  grid-template-columns: 30px 1fr 19px;
+  text-align: left;
+  border-top: 2px dashed #d6bd96;
+  width: 100%;
+  padding-block: 12px;
+  gap: 10px;
+  font-size: 1.08rem;
+}
+.check-list button:last-child {
+  border-bottom: 2px dashed #d6bd96;
+}
+.check-list button:first-child svg:first-child {
+  color: var(--accent);
+}
+.check-list button:nth-child(2) svg:first-child {
+  color: #4568a9;
+}
+.check-list button:nth-child(3) svg:first-child {
+  color: #b36420;
+}
+.check-list button:nth-child(4) svg:first-child {
+  color: #447b53;
+}
+.check-list button:nth-child(5) svg:first-child {
+  color: #974064;
+}
+.check-list small {
+  font-size: 0.86rem;
+  margin-top: 3px;
+}
+.check-list button:is(:hover, :focus-visible, :active) {
+  background: #ffedbc;
+}
+/* Follow the live room, including after the player exits a sample. */
+.tools:has(.check-finish) {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tool));
+}
+.tools .check-finish {
+  grid-column: 1 / -1;
+  height: var(--tool);
+  min-height: 0;
+  padding: 0 3px var(--px);
+  font-size: clamp(16px, 2.7dvh, 22px);
+  gap: 4px;
+  white-space: nowrap;
+}
+.home:is(.in-trail, .in-round) + .tools .check-finish {
+  display: flex;
+  justify-self: end;
+}
+.home:is(.in-trail, .in-round) + .tools:has(.check-finish) {
+  grid-template-columns: auto var(--tool);
+}
+.home:is(.in-trail, .in-round) + .tools .round:first-child {
+  grid-column: 2;
+}
+@media (orientation: portrait) and (max-width: 830px) {
+  .home:not(.in-trail, .in-round) + .tools:has(.check-finish) {
+    display: flex;
+  }
+  .home:not(.in-trail, .in-round) + .tools .check-finish {
+    order: -1;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 710px), (max-height: 510px) {
+  .check-finish svg {
+    display: none;
+  }
+  .tools .check-finish {
+    font-size: 16px;
+  }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  .game .home:not(.in-trail, .in-round) + .tools,
+  .game .home:not(.in-trail, .in-round) .extras {
+    --edge: clamp(10px, calc((100vw - 300px) / 2), 17px);
+    --tool: clamp(33px, calc((100vw - 138px) / 6), 40px);
+    gap: 9px;
+  }
+  .home:not(.in-trail, .in-round) + .tools .check-finish {
+    padding-inline: 3px;
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .home:not(.in-trail, .in-round) + .tools:has(.check-finish) {
+    display: flex;
+    gap: 9px;
+    --tool: clamp(33px, 5.8vw, 36px);
+    --edge: 10px;
+  }
+  .home:not(.in-trail, .in-round) + .tools .check-finish {
+    order: -1;
+  }
+}
+.check-lines,
+.check-lines dd {
+  margin: 0;
+}
+.check-lines > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 5px;
+  padding-block: 8px;
+  border-bottom: 2px dashed #d6bd96;
+}
+.check-lines dd {
+  white-space: nowrap;
+}
+.check-heard > div,
+.check-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  margin: 12px 0 5px;
+}
+.check-paper textarea {
+  width: 100%;
+  display: block;
+  background: white;
+  font: inherit;
+  font-size: 0.84rem;
+}
+@media (max-width: 359px) {
+  .check-paper {
+    font-size: 0.92rem;
+  }
+  .check-list button {
+    padding-block: 8px;
+  }
+  .check-list small {
+    font-size: 0.8rem;
+  }
+  .check-paper :is(.gold, .soft) {
+    padding-inline: 4px;
+  }
+}

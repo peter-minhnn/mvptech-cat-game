@@ -1,0 +1,87 @@
+.guest-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+.guest-actions button {
+  padding-inline: 3px;
+  white-space: nowrap;
+}
+.garden-guest {
+  --span: min(21cqw, 26cqh);
+  left: 50%;
+  bottom: 63%;
+  width: clamp(44px, min(19cqw, 21cqh), 128px);
+  min-height: 44px;
+  aspect-ratio: 1.2;
+  align-items: end;
+  transition: transform 0.54s ease-in-out;
+  z-index: 1;
+}
+[data-perch="head"] .garden-guest {
+  transform: translate(calc(0px - var(--span) - min(3cqw, 3.6cqh)), calc(51cqh - min(42cqw, 48.7cqh)));
+}
+[data-perch="flower"] .garden-guest {
+  transform: translate(var(--span), calc(50cqh - min(47cqw, 48cqh)));
+}
+.garden-guest.butterfly {
+  margin-bottom: max(-9px, -1.4cqh);
+}
+.guest-flight,
+.guest-flight span,
+.guest-flight canvas {
+  display: block;
+  width: 100%;
+}
+.guest-flight span {
+  overflow: hidden;
+}
+.guest-flight canvas {
+  width: 200%;
+  animation: guest-wings 0.34s steps(1) infinite;
+}
+[data-perch="sky"] .guest-flight {
+  animation: guest-hover 1.65s ease-in-out alternate infinite;
+}
+[data-perch="sky"] .guest-flight canvas {
+  animation-duration: 0.22s;
+}
+.garden-world:not([data-perch="sky"]) .guest-flight canvas {
+  animation-iteration-count: 2;
+}
+@keyframes guest-wings {
+  50% {
+    transform: translateX(-50%);
+  }
+}
+@keyframes guest-hover {
+  from {
+    transform: translate(-18%, 5%) rotate(-5deg);
+  }
+  to {
+    transform: translate(18%, -13%) rotate(5deg);
+  }
+}
+.snap-corners {
+  --line: linear-gradient(var(--paper), var(--paper));
+  position: absolute;
+  inset: 5%;
+  pointer-events: none;
+  background:
+    var(--line) left top,
+    var(--line) left top,
+    var(--line) right top,
+    var(--line) right top,
+    var(--line) left bottom,
+    var(--line) left bottom,
+    var(--line) right bottom,
+    var(--line) right bottom;
+  background-size:
+    5cqh 4px,
+    4px 5cqh;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 2px #724442);
+}
+.still .garden-guest {
+  transition: none;
+}

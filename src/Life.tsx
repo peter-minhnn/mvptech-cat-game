@@ -4,11 +4,16 @@ import { drawCat, ink, paper } from "./pixels"
 import { drawRoom, pairCanvas } from "./roomArt"
 import { Explore, Friend, Photos } from "./RoomPanels"
 import { isPair, photos } from "./room"
-import { lazy, Suspense, useState } from "react"
+import { lazy, Suspense, useState, useTransition } from "react"
 import { Notes } from "./Notes"
 import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight, Fish } from "./icons"
 import { Sheet, useGame, Line, Actions, CatImage } from "./shared"
 import { openAlbum, weeksAway } from "./albumPage"
+import { canExplore } from "./room"
+import { startRain } from "./skills"
+import { festival, finale, invitation, visits } from "./neighbors"
+import { mailFor } from "./postcard"
+import { plotsFor } from "./gardenGame"
 import { Signed } from "./PromiseText"
 import { answerStory, favouriteGame, mailPhoto, secondMonth, storyFor, windowCharm } from "./events"
 import { WindowCharm, drawCharm } from "./WindowCharm"
@@ -30,16 +35,35 @@ import {
 } from "./game"
 
 const Album = lazy(() => import("./Album"))
+const Journey = lazy(() => import("./Journey"))
 
 function Journal() {
   const game = useGame()
+  const [opening, startOpening] = useTransition()
+  const [visiting, startVisit] = useTransition()
+  const [reading, startReading] = useTransition()
+  const [tracking, startTrail] = useTransition()
+  const [gardening, startGarden] = useTransition()
+  const [traveling, startJourney] = useTransition()
   const { g, open } = game,
     c = g.cat!
   const news = g.album.find((m) => weeksAway(m, g.day) > 0)
   const mark = ((c.stamps - 1) % 7) + 1
   const charm = windowCharm(c)
+  const next = invitation(g)
+  const mail = mailFor(g)
+  const plots = mail?.giftDay ? plotsFor(c, age(g)) : []
   return (
     <Sheet title={"Nhật ký của " + c.name}>
+      <button
+        className="journey-open gold"
+        disabled={traveling}
+        onClick={() => startJourney(() => open("journey"))}
+      >
+        <PawPrint fill="currentColor" />
+        {traveling ? "Đang mở…" : "Hành trình của bé"}
+        <ChevronRight />
+      </button>
       <h3>Thẻ điểm danh • {c.stamps} ngày chăm tốt</h3>
       <div className="stamps">
         {rewards.map((item, i) => (
@@ -51,9 +75,104 @@ function Journal() {
         ))}
       </div>
       <small>Lỡ một ngày, dấu chân cũ vẫn ở đây. Hết 7 dấu, bé sẽ tặng bạn một món quà.</small>
+      {plots.length > 0 && (
+        <Line
+          title="Vườn sao bên cửa sổ"
+          note={
+            plots.some((p) => p.stage === "seed")
+              ? "Bé nhặt được hạt sao!"
+              : plots.some((p) => p.stage === "bud" || p.stage === "soil")
+                ? "Cùng bé hứng sương tưới cây nhé!"
+                : plots.some((p) => p.stage === "bloom" && !p.plant?.visit?.photo)
+                  ? "Có khách ghé vườn! Cùng bé chụp ảnh nhé."
+                  : plots.length === 1 && plots[0].stage === "bloom"
+                    ? "Đã nở 1/2 loài. Thử lối khác trong giấc mơ tới nhé!"
+                    : plots.filter((p) => p.stage === "bloom").length + "/2 loài đã nở"
+          }
+        >
+          <button
+            className="gold"
+            disabled={gardening}
+            onClick={() => startGarden(() => open("garden"))}
+          >
+            {gardening ? "Đang mở…" : "Vào vườn"}
+          </button>
+        </Line>
+      )}
+      {mail?.reply && (
+        <Line
+          title="Theo dấu chân Mực"
+          note={
+            mail.giftDay
+              ? "Đã nhận quà • Ngày " + mail.giftDay
+              : (mail.reply.ink === "red" ? "Đỏ son" : "Xanh biển") + " • " + mail.step + "/3"
+          }
+        >
+          <button
+            className={mail.giftDay ? "soft" : "gold"}
+            disabled={tracking}
+            onClick={() => startTrail(() => open("trail"))}
+          >
+            {tracking
+              ? "Đang mở…"
+              : mail.giftDay
+                ? "Xem quà"
+                : mail.step === 3
+                  ? "Mở quà"
+                  : mail.step
+                    ? "Tìm tiếp"
+                    : "Tìm quà"}
+          </button>
+        </Line>
+      )}
+      {mail && (
+        <Line
+          title="Bưu thiếp từ Mực"
+          note={
+            mail.reply
+              ? "Đã hồi âm • Ngày " + mail.reply.day
+              : mail.read
+                ? "Đang chờ dấu chân"
+                : "Thư mới • Ngày " + mail.arrived
+          }
+        >
+          <button
+            className={mail.reply ? "soft" : "gold"}
+            disabled={reading}
+            onClick={() => startReading(() => open("postcard"))}
+          >
+            {reading ? "Đang mở…" : mail.reply ? "Xem thư" : mail.read ? "Hồi âm" : "Đọc thư"}
+          </button>
+        </Line>
+      )}
+      {canMeet(g) && (
+        <Line
+          title="Bạn bên cửa sổ"
+          note={
+            next !== undefined
+              ? "Có khách ghé • Lần " + (next + 1) + "/" + (finale + 1)
+              : visits(c).length > finale
+                ? "Đêm hội trên mái"
+                : "Đã gặp hôm nay • Hẹn ngày mai"
+          }
+        >
+          <button
+            className={next === undefined ? "soft" : "gold"}
+            disabled={visiting}
+            onClick={() => startVisit(() => open("neighbors"))}
+          >
+            {visiting ? "Đang mở…" : next === undefined ? "Xem lại" : "Gặp bạn"}
+          </button>
+        </Line>
+      )}
       {news && (
         <Line title="Tin từ nhà mới" note={news.cat.name + " · Tuần " + weeksAway(news, g.day)}>
-          <button className="soft" onClick={() => openAlbum(game, news.left)}>
+          <button
+            className="soft"
+            data-open-mail
+            disabled={opening}
+            onClick={() => startOpening(() => openAlbum(game, news.left))}
+          >
             Ảnh mới nhất
           </button>
         </Line>
@@ -102,7 +221,11 @@ function Journal() {
           </div>
         </div>
       )}
-      {age(g) >= 14 && <Friend mode="reply" cat={c} day={age(g)} />}
+      {age(g) >= 14 && (
+        <Suspense fallback={<small className="journal-loading">Đang lấy ảnh từ Mực…</small>}>
+          <Friend mode="reply" cat={c} day={age(g)} />
+        </Suspense>
+      )}
       {canMeet(g) && (
         <Line
           title={"Ảnh đôi • " + Object.keys(c.pairPhotos ?? {}).length + "/4"}
@@ -118,13 +241,27 @@ function Journal() {
           Xem thẻ
         </button>
       </Line>
+      {c.lessons?.keepsake && (
+        <Line title="Bí mật ngày mưa" note={"Ngày " + c.lessons.keepsake + " • Dấu chân trên kính"}>
+          <button
+            className="soft"
+            disabled={!canExplore(c)}
+            onClick={() => {
+              game.update(startRain)
+              open("rainPaw")
+            }}
+          >
+            Xem lại
+          </button>
+        </Line>
+      )}
       <Notes cat={c} />
       <Actions>
         <button className="soft" onClick={() => open("promise")}>
           Giấy hứa
         </button>
-        <button className="soft" onClick={() => open("album")}>
-          Album
+        <button className="soft" disabled={opening} onClick={() => startOpening(() => open("album"))}>
+          {opening ? "Đang mở…" : "Album"}
         </button>
       </Actions>
     </Sheet>
@@ -156,6 +293,7 @@ async function saveCard(cat: Cat, r: Report) {
     clip: cat.choices?.[52],
     photo: isPair(frame) ? await pairCanvas(coatOf(cat), frame) : frame,
     post: !!cat.items.post,
+    lights: festival(cat),
   })
   ctx.drawImage(room, 0, 55, 285, 145, 0, 0, 1140, 580)
   const charm = windowCharm(cat)
@@ -576,21 +714,25 @@ function Story() {
 export function LifePanels() {
   const { g, panel, close } = useGame()
   if (panel === "settings") return <SettingsPanel />
-  if (panel === "album")
+  // Keep the journal visible and usable while the first photo loads.
+  if (panel === "album" || ((panel === "book" || panel === "journey") && g.cat))
     return (
       <Suspense
         fallback={
           <div role="status" className="notice">
-            Đang mở album…
+            {panel === "journey" ? "Đang mở hành trình…" : "Đang lấy ảnh…"}
           </div>
         }
       >
-        <Album />
+        {panel === "album" ? <Album /> : panel === "journey" ? <Journey /> : <Journal />}
       </Suspense>
     )
   if (panel === "help")
     return (
       <Sheet title="Mỗi ngày với bé">
+        <p>
+          Vào Nhật ký → Hành trình của bé để xem việc hôm nay. Chạm một mốc để chơi hoặc xem cách mở.
+        </p>
         <p>
           Chạm vào Bụng, Sạch, Khỏe và Vui để chăm bé. Khi đủ bốn dấu tích, bé gắn bó với bạn thêm một
           ngày. Xu không mua được tình cảm.
@@ -605,7 +747,9 @@ export function LifePanels() {
         </p>
         <p>
           Từ ngày 7, vào Chơi → Chơi cùng Mực để mở ảnh đôi. Chạm một ảnh trong Album để treo lên tường.
-          Thư tháng thứ hai có thể nhắc đến ảnh đó.
+          Chạm phong bì vàng ở cửa sổ để gặp mèo hàng xóm. Mỗi ngày có một lần gặp mới. Ba ngày sau đêm
+          hội, chạm phong bì xanh để đọc bưu thiếp của Mực và gửi lại dấu chân. Sau đó chạm dấu chân ở
+          cửa sổ để tìm quà. Nếu bí, bấm Đánh hơi để bé chỉ đường.
         </p>
         <p>
           Vào Chơi → Trò chơi để thi cùng bé trong 20 giây. Kết thúc lượt với ít nhất một điểm sẽ tính
@@ -618,6 +762,10 @@ export function LifePanels() {
         <p>
           Ăn và cát tốn 30 xu mỗi ngày. Bạn được làm tối đa 3 ca. Đạt 5 điểm trong 30 giây là nhận xu
           ngay. Phòng khám cho trả dần và chừa tiền ăn, cát hôm nay.
+        </p>
+        <p>
+          Vào Cửa hàng → Trang trí phòng để thử giỏ và thảm. Chạm vào tranh để chơi với bé. Mỗi mẫu chỉ
+          mua một lần, sau đó đổi lại miễn phí.
         </p>
         <p>Ngày mới bắt đầu lúc nửa đêm trên thiết bị. Nếu bận, nhờ người trông trước tối đa 14 ngày.</p>
         <p>
@@ -636,7 +784,6 @@ export function LifePanels() {
   if (panel === "explore") return <Explore />
   if (panel === "photos" || panel === "recent") return <Photos />
   if (panel === "newday") return <NewDay />
-  if (panel === "book") return <Journal />
   if (panel === "report") return <ReportCard />
   if (panel === "story") return <Story />
   if (panel === "promise")
@@ -658,6 +805,7 @@ function NewDay() {
   const { g, update, meow, close, open } = useGame(),
     c = g.cat!
   const hello = c.missed ? undefined : greeting(c)
+  const dream = c.log.find((entry) => entry.day === age(g) && entry.dream)
   const warnings = [
     "",
     "Bé meo ở cửa, tô trống và chậu cát đầy. Chăm như ngày thường nhé.",
@@ -678,7 +826,7 @@ function NewDay() {
           size={149}
         />
       </div>
-      <p className="center">{warnings[c.missed] || levels[level(c)][2]}</p>
+      <p className="center">{warnings[c.missed] || dream?.text || levels[level(c)][2]}</p>
       {c.missed > 0 && (
         <small className="center">
           Đã bỏ lỡ {c.missed} ngày. Sau 7 ngày bé sẽ mất một mạng. Phòng khám luôn cho trả dần.

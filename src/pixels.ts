@@ -41,6 +41,7 @@ export type Pose =
   | "happy"
   | "sad"
   | "sleeping"
+  | "lying"
   | "wet"
   | "shy"
   | "hungry"
@@ -54,7 +55,7 @@ export type Pose =
   | "belly"
   | "nibble"
 // Base, highlight, shadow, markings, inner ear and eye colour.
-const palettes: Record<Coat, [string, string, string, string, string, string]> = {
+export const palettes: Record<Coat, [string, string, string, string, string, string]> = {
   ginger: ["#ef9849", "#ffe0a0", "#d97837", "#ad512c", "#e98e73", "#c5894a"],
   grey: ["#aaa3ac", "#e5dedb", "#857c8b", "#554a62", "#ec9b99", "#c5894a"],
   white: ["#fff5d8", "#fffef0", "#ecc99b", "#ba896e", "#f6ad98", "#c5894a"],
@@ -96,7 +97,12 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
     tail: Math.round((quiet ? 3 : 5) * Math.sin((ms * 2 * Math.PI) / (quiet ? 3400 : 2200))),
     wave: pose === "happy" ? ([1, 3, 5, 3, 1, 3, 5, 3, 1][(tick % 40) - 4] ?? 0) : 0,
     shiver: pose === "wet" || pose === "shy" ? ([1, -1, 1, -1][(tick % 57) - 6] ?? 0) : 0,
-    reach: pose === "hungry" ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0) : 0,
+    reach:
+      gesture && (pose === "bat" || pose === "pounce")
+        ? ([2, 5, 9, 10, 9, 5, 2][tick % 18] ?? 0)
+        : pose === "hungry"
+          ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0)
+          : 0,
     duck:
       pose === "peeking"
         ? Math.round(6 + 6 * Math.sin(ms / 420))
@@ -131,6 +137,7 @@ export function drawCat(
     sulking = pose === "sulking",
     hungry = pose === "hungry",
     nap = pose === "sleeping",
+    lying = pose === "lying",
     sad = pose === "sad" || pose === "wet" || pose === "shy" || sick,
     belly = pose === "belly",
     happy = pose === "happy" || belly
@@ -140,7 +147,7 @@ export function drawCat(
   ctx.translate(shy ? 56 : walking ? 67 : 49, 0)
   ctx.save()
   // Tail curls up to the right, with a cream tip.
-  if (!walking && !nap && !sick && !shy && !sulking && pose !== "portrait") {
+  if (!walking && !nap && !lying && !sick && !shy && !sulking && pose !== "portrait") {
     const arc: Point[] = [
       [14, 91],
       [31, 90],
@@ -247,7 +254,7 @@ export function drawCat(
     }
     r(light, -1, 87, 3, 2)
     ctx.translate(look, -breath)
-  } else if (nap || sick) {
+  } else if (nap || sick || lying) {
     e(ink, 7, 88 - breath, 44, 19 + breath)
     e(fur, 7, 87 - breath, 42, 18 + breath)
     e(ink, 26, 96, 24, 10)
@@ -257,7 +264,7 @@ export function drawCat(
       r(stripe, 28, 87, 3, 16)
       r(stripe, 36, 88, 3, 14)
     } else if (calico || points) e(stripe, 32, 96, 13, 8)
-    ctx.translate(-6, (sick ? 34 : 42) - breath)
+    ctx.translate(-6, (sick || lying ? 34 : 42) - breath)
   } else if (pose !== "portrait") {
     // Body, chest and tabby marks.
     e(ink, 0, 82, 28, 25)
@@ -635,6 +642,10 @@ export function drawCat(
     r("#edfbff", 25, 32, 1, 2)
   }
   ctx.restore()
+  if (lying) {
+    paw(-22, 101)
+    paw(3, 101)
+  }
   if (shy) {
     drawBox(brush)
     paw(-17, 65)

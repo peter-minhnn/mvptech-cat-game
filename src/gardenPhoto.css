@@ -1,0 +1,24 @@
+.garden-photo {
+  margin: 0 auto;
+  width: min(100%, 440px);
+  padding: 9px;
+  border: var(--px) solid var(--ink);
+  background: #fffef5;
+  box-shadow: 0 var(--px) #d8af8b;
+  text-align: center;
+}
+.garden-photo canvas {
+  display: block;
+  width: 100%;
+  border: 2px solid #79434a;
+}
+.garden-photo figcaption {
+  padding: 0.5em 0 0.35em;
+}
+.garden-photo p {
+  margin: 0.35em auto 0.55em;
+  text-wrap: balance;
+}
+.garden-photo h3 {
+  color: #27654f;
+}

@@ -1,0 +1,206 @@
+.sheet:has(.journey) {
+  --pad: clamp(12px, 3.8vw, 20px);
+}
+@media (min-width: 711px) {
+  .sheet:has(.journey) {
+    max-height: 94dvh;
+  }
+}
+.paper:has(.journey),
+.journey {
+  gap: 12px;
+}
+.journey {
+  display: grid;
+  min-width: 0;
+}
+.journey-count,
+.journey-count b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.journey-count {
+  justify-content: space-between;
+}
+.journey-count b {
+  white-space: nowrap;
+  color: var(--accent);
+}
+.journey-map {
+  position: relative;
+  aspect-ratio: 240 / 152;
+  width: 100%;
+  box-shadow: 0 0 0 var(--px) var(--ink);
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(3, minmax(0, 1fr));
+  container-type: inline-size;
+}
+.journey-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.journey-stop {
+  position: relative;
+  margin: 4% 2%;
+  align-items: end;
+  color: var(--ink);
+  --mark: var(--paper);
+  --line: clamp(2px, 0.65cqw, 3px);
+}
+.journey-stop span,
+.journey-stop b {
+  background: var(--mark);
+  box-shadow:
+    0 0 0 var(--line) var(--ink),
+    0 var(--line) 0 var(--line) #674137;
+}
+.journey-stop span {
+  position: absolute;
+  bottom: 5%;
+  line-height: 1.1;
+  font-size: clamp(17px, 5.8cqw, 1.14rem);
+  white-space: nowrap;
+  padding: 0.02em 0.24em 0.1em;
+}
+.journey-stop b {
+  position: absolute;
+  top: 12%;
+  right: 12%;
+  width: 20%;
+  max-width: 28px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: #604651;
+}
+.journey-stop svg {
+  width: 85%;
+  height: 85%;
+}
+.journey-stop[data-done] {
+  --mark: #b3efbd;
+}
+.journey-stop[data-done] b {
+  background: #247352;
+  color: white;
+}
+.journey-stop[data-selected] {
+  --mark: var(--sun);
+}
+.journey-stop[data-selected] b {
+  color: #862f33;
+  background: var(--sun);
+  animation: trail-mark 1.6s steps(2) infinite;
+}
+@keyframes trail-mark {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.game .journey-stop:focus-visible {
+  background: transparent;
+}
+.game .journey-stop:focus-visible span,
+.journey-stop:active span {
+  color: white;
+  background: #32579f;
+}
+@media (hover: hover) {
+  .journey-stop:hover span {
+    transform: translateY(-2px);
+  }
+}
+.journey-guide {
+  display: grid;
+  grid-template-columns: 21% 1fr;
+  align-items: center;
+  gap: 0.48rem;
+  min-height: 5rem;
+}
+.journey-guide h3 {
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.journey-guide p {
+  line-height: 1.04;
+  font-size: 0.97rem;
+}
+.journey + .actions button {
+  flex: 1;
+  padding-inline: 4px;
+}
+@media (max-width: 360px), (max-height: 660px) {
+  .paper:has(.journey),
+  .journey {
+    gap: 9px;
+  }
+  .journey-guide {
+    min-height: 0;
+    grid-template-columns: 18% 1fr;
+    gap: 6px;
+  }
+  .journey-guide p {
+    font-size: 0.9rem;
+  }
+  .paper:has(.journey) .sheet-title h2 {
+    font-size: 1.22rem;
+  }
+  .journey-count {
+    font-size: 0.92rem;
+  }
+  .paper:has(.journey) > footer:last-child {
+    padding-block: 9px 13px;
+  }
+}
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 695px) {
+  .sheet:has(.journey) {
+    width: min(94vw, 860px);
+    --pad: 12px;
+    max-height: 94dvh;
+    margin: auto;
+  }
+  .sheet[open] .paper:has(.journey + footer.actions) {
+    display: grid;
+    grid-template-columns: min(54%, 99dvh) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 9px 15px;
+    padding-bottom: 13px;
+  }
+  .paper:has(.journey) .sheet-title {
+    grid-column: 1 / -1;
+    padding-block: 2px;
+  }
+  .journey {
+    display: contents;
+  }
+  .journey-map {
+    grid-row: 2 / 5;
+    align-self: center;
+  }
+  .journey-guide {
+    display: block;
+    align-self: center;
+  }
+  .journey-guide canvas {
+    display: none;
+  }
+  .journey-guide h3 {
+    font-size: 1.06rem;
+  }
+  .journey-count,
+  .journey-guide p {
+    font-size: 0.9rem;
+  }
+  .paper:has(.journey) > footer:last-child {
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+  .journey + .actions button {
+    font-size: 0.94rem;
+  }
+}
