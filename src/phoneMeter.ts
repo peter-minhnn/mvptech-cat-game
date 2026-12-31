@@ -40,6 +40,7 @@ export function measurePhone() {
   const frames = frameStats()
   const touches: number[] = []
   const clues: number[] = []
+  const doors: number[] = []
   const decorations: number[] = []
   let group: number | null = null
   let gift: number | null = null
@@ -50,7 +51,7 @@ export function measurePhone() {
   let pending:
     | {
         start: number
-        kind: "wand" | "album" | "gift" | "clue" | "decorate" | "group"
+        kind: "door" | "wand" | "album" | "gift" | "clue" | "decorate" | "group"
         changed: () => boolean
       }
     | undefined
@@ -60,7 +61,8 @@ export function measurePhone() {
     if (pending) {
       const ms = performance.now() - pending.start
       if (pending.changed()) {
-        if (pending.kind === "album") album = Math.round(ms)
+        if (pending.kind === "door") doors.push(Math.round(ms * 10) / 10)
+        else if (pending.kind === "album") album = Math.round(ms)
         else if (pending.kind === "gift") gift = Math.round(ms)
         else if (pending.kind === "clue") clues.push(Math.round(ms))
         else if (pending.kind === "decorate") decorations.push(Math.round(ms))
@@ -75,6 +77,15 @@ export function measurePhone() {
   function input(event: Event) {
     if (paused || !(event.target instanceof Element)) return
     const target = event.target
+    if (event.type === "click" && target.closest(".house-door")) {
+      if (pending?.kind !== "door")
+        pending = {
+          kind: "door",
+          start: performance.now(),
+          changed: () => !!document.querySelector("dialog[open] .dayhouse .hold-this.roll"),
+        }
+      return
+    }
     if (
       (event.type === "click" || event.type === "pointerup") &&
       target.closest(".fair-hook,.fair-rope,.fair + footer .gold")
@@ -159,6 +170,9 @@ export function measurePhone() {
     result() {
       return {
         ...frames.result(),
+        house: doors[0] ?? null,
+        reopens: Math.max(0, doors.length - 1),
+        reopen: median(doors.slice(1)),
         returns,
         decorations: decorations.length,
         decorate: median(decorations),

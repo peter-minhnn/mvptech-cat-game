@@ -13,7 +13,9 @@ export function weeksAway(m: Memory, day: number) {
 export function albumSelection(g: Game) {
   const current =
     !!g.cat &&
-    (!!g.cat.house?.parties?.length ||
+    (!!g.cat.house?.theatre?.cards?.length ||
+      !!g.cat.house?.va?.photo ||
+      !!g.cat.house?.parties?.length ||
       !!g.cat.boat?.reply ||
       pairPhotos(g.cat).length > 0 ||
       festival(g.cat) !== undefined ||

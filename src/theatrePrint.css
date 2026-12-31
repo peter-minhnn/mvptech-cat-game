@@ -1,0 +1,50 @@
+.stage-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--px) solid var(--ink);
+  image-rendering: pixelated;
+}
+.print-book h3 {
+  margin-bottom: 8px;
+}
+.print-studio {
+  text-align: center;
+}
+.print-select {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0;
+  color: var(--accent);
+}
+.print-select button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.print-select span {
+  flex: 1;
+  max-width: 14em;
+  text-wrap: balance;
+}
+.print-studio p {
+  color: var(--muted);
+  text-wrap: balance;
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .print-studio {
+    display: grid;
+    grid-template-columns: min(46%, 63dvh) 1fr;
+    gap: 10px;
+    align-items: center;
+    font-size: 18px;
+  }
+  .print-select {
+    margin: 0;
+  }
+  .print-studio + .actions.actions {
+    padding-block: 6px 10px;
+  }
+}

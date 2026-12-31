@@ -1,0 +1,152 @@
+.shadow-show {
+  display: flex;
+  flex-direction: column;
+}
+.shadow-show .panorama {
+  width: 100%;
+}
+.shadow-show .house-info {
+  order: 1;
+}
+.shadow-hint {
+  order: 2;
+  margin: 0.4em auto 0;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.shadow-actor {
+  width: 32%;
+  bottom: 10%;
+  left: -1%;
+}
+.shadow-guest {
+  width: 27%;
+  bottom: 10%;
+  right: 1%;
+}
+.shadow-stage .night-light {
+  width: 15%;
+  left: 72%;
+  bottom: 10%;
+  translate: none;
+}
+.shadow-stage:has(.shadow-guest) .night-light {
+  left: 43%;
+}
+.shadow-stage .shadow-grip {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  cursor: grab;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.shadow-grip[data-held] {
+  cursor: grabbing;
+}
+.shadow-rod,
+.shadow-mark {
+  width: 20%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.shadow-rod canvas,
+.shadow-mark canvas {
+  width: 100%;
+  height: auto;
+  position: absolute;
+  left: -50%;
+  top: 0;
+  translate: 0 -50%;
+}
+.shadow-rod::before {
+  position: absolute;
+  content: "";
+  width: 6.25%;
+  left: -3.125%;
+  top: 6%;
+  bottom: 0;
+  background: #40253b;
+  border-left: var(--px) solid #753846;
+}
+.shadow-rod::after {
+  position: absolute;
+  content: "";
+  width: 13%;
+  left: -6.5%;
+  height: 7%;
+  top: 21%;
+  background: #ce4841;
+  border-block: var(--px) solid #ffd477;
+}
+.shadow-stage:has([data-fit]) .shadow-rod::after {
+  background: #68c298;
+}
+.shadow-stage:has([data-fit]) .shadow-mark canvas {
+  transform: scale(1.2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .shadow-stage:not(:has([data-held])) .shadow-rod,
+  .game:not(.still) .shadow-stage:not(:has([data-held])) .shadow-rod canvas {
+    transition:
+      transform 200ms ease-out,
+      scale 200ms ease-out;
+  }
+  .game:not(.still) .shadow-stage:has([data-held]) .shadow-rod canvas {
+    transform: scale(1.06);
+  }
+  .game:not(.still) .shadow-stage[data-lit] .shadow-rod canvas {
+    animation: puppet-bow 620ms ease-out;
+    transform-origin: 50% 75%;
+  }
+  .game:not(.still) .shadow-stage[data-lit] .shadow-actor {
+    animation: actor-leap 480ms ease-out;
+  }
+  .game:not(.still) .shadow-stage[data-lit] .shadow-guest {
+    animation: actor-leap 480ms 220ms ease-out;
+  }
+}
+@keyframes puppet-bow {
+  0% {
+    transform: scale(0.9);
+  }
+  35% {
+    transform: rotate(-12deg) scale(1.07);
+  }
+  70% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes actor-leap {
+  36% {
+    translate: 0 -13%;
+  }
+  76% {
+    translate: 0 0;
+  }
+  88% {
+    scale: 1.03 0.97;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .shadow-show .house-info {
+    grid-area: 1/2;
+    align-self: end;
+  }
+  .shadow-hint {
+    grid-area: 2/2;
+    align-self: start;
+    margin-top: 0;
+  }
+  .shadow-show:has([data-lit]) .house-info {
+    grid-area: 1/2/3;
+    align-self: center;
+  }
+  .shadow-show .house-info:has(.house-choices) {
+    gap: 3px;
+  }
+}

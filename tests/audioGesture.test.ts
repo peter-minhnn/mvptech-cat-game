@@ -5,6 +5,7 @@ import { audioRunning, greetOnTap, silenceMeow } from "../src/audio.ts"
 test("Lần chạm đầu mở thiết bị bằng tiếng chào, không mở trùng hoặc phát lại sau khi tắt loa", async (t) => {
   let starts = 0
   let contexts = 0
+  let afterPaint: FrameRequestCallback | undefined
   let finish!: () => void
   let fail!: () => void
   const browser = { userAgent: "CriOS/125 Mobile Safari/604.1" }
@@ -26,6 +27,10 @@ test("Lần chạm đầu mở thiết bị bằng tiếng chào, không mở tr
   }
   for (const [key, value] of Object.entries({
     navigator: browser,
+    requestAnimationFrame: (callback: FrameRequestCallback) => {
+      afterPaint = callback
+      return 1
+    },
     AudioContext: Context,
     Audio: Player,
     document: { hidden: false },
@@ -54,10 +59,22 @@ test("Lần chạm đầu mở thiết bị bằng tiếng chào, không mở tr
   finish()
   await settle()
   assert.equal(contexts, 0)
+  assert.equal(greetOnTap("normal"), true)
+  finish()
+  await settle()
+  assert.ok(afterPaint)
+  silenceMeow()
+  afterPaint(20)
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(contexts, 0)
   assert.equal(greetOnTap("happy"), true)
   assert.equal(contexts, 0)
   finish()
   await settle()
+  assert.equal(contexts, 0)
+  assert.ok(afterPaint)
+  afterPaint(40)
+  await new Promise((resolve) => setTimeout(resolve, 10))
   assert.equal(contexts, 1)
   assert.ok(audioRunning())
   assert.equal(greetOnTap("happy"), false)

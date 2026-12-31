@@ -409,7 +409,7 @@ const hints: Record<Activity, string> = {
 }
 
 export default function PlayRoom(stage: Stage) {
-  const { g, update, back } = useGame()
+  const { g, update, back, open } = useGame()
   const c = g.cat!
   const [hour, setHour] = useState(() => new Date().getHours())
   useEffect(() => {
@@ -476,6 +476,9 @@ export default function PlayRoom(stage: Stage) {
       <Actions>
         <button className="soft" onClick={back}>
           Quay lại
+        </button>
+        <button className="gold" onClick={() => open("theatre")}>
+          <MoonStar size={19} /> Rạp bóng
         </button>
       </Actions>
     </Sheet>

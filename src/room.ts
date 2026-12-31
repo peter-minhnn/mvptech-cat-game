@@ -2,8 +2,11 @@ import {
   afterExercise,
   age,
   canExplore,
+  careSigns,
+  catPose,
   log,
   remember,
+  serving,
   type Cat,
   type Game,
   type Trait,
@@ -242,6 +245,7 @@ export type Trip =
   | Place
   | "hide"
   | "bowl"
+  | "nudge"
   | "dash"
   | "welcome"
   | "paw"
@@ -262,6 +266,17 @@ export type Trip =
   | "fetch"
   | "huddle"
   | "sneeze"
+
+// The invitation is only a hint. A toy rolling by itself never counts as play.
+export function leadTo(g: Game, storm: boolean) {
+  const c = g.cat
+  if (!c || !canExplore(c) || c.rest === "ready" || catPose(g) === "shy") return
+  const { food, water } = serving(c)
+  if (!food || !water) return "bowl"
+  if (!storm && !careSigns(g)?.tired && !c.tasks.includes("play") && c.house?.playedOn !== age(g))
+    return "nudge"
+}
+
 const requests = {
   close: ["paw", "wand", "knock"],
   playful: ["wand", "knock", "paw"],

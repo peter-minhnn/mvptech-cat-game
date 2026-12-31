@@ -434,9 +434,35 @@ export function mealDue(c: Cat | null, now = Date.now()) {
   return !!c && c.nextMealAt !== undefined && now >= c.nextMealAt && canExplore(c)
 }
 
+const mealInterval = 3 * 3600000
+export const appetiteStep = mealInterval / 40
 export function scheduleMeal(c: Cat) {
   const { round, food, water } = serving(c)
-  if (food && water && round < 3) c.nextMealAt = Date.now() + 3 * 3600000
+  if (food && water && round < 3) c.nextMealAt = Date.now() + mealInterval
+}
+
+// A dirty coat can coexist with hunger or fatigue. Keep these cues separate
+// from poses such as the first-day box, petting and the cold compress.
+export function careSigns(g: Game) {
+  const c = g.cat
+  if (!c?.signed || c.asleep || c.deadline) return
+  const { food, water } = serving(c)
+  const dusty = !c.tasks.includes("litter")
+  const tired =
+    c.missed === 1 ||
+    c.rest === "ready" ||
+    (c.missed === 0 &&
+      !c.tasks.includes("health") &&
+      (age(g) >= c.checkup || (c.origin === 0 && !c.stamps)))
+  const description = [
+    c.missed >= 3 ? "Đang bệnh" : c.missed === 2 ? "Đang dỗi" : tired ? "Đang mệt" : "",
+    !food && "Đói",
+    !water && "Khát",
+    dusty && "Lông dính bụi",
+  ]
+    .filter(Boolean)
+    .join(" · ")
+  return { dusty, tired, description }
 }
 
 // Derive the pose from today's care so returning to a save shows the same cat.
@@ -561,14 +587,20 @@ export function care(g: Game, task: Task, gameWithToy = false): string {
     brush: "Lông bé mềm mượt rồi!",
   }[task]
 }
-export function needs(g: Game) {
+export function needs(g: Game, now = Date.now()) {
   const c = g.cat!,
     has = (t: Task) => c.tasks.includes(t)
+  // Only the wait for an actual refill consumes fullness. The daily checklist
+  // and the third serving stay complete regardless of time spent away.
+  const full =
+    c.nextMealAt && canExplore(c)
+      ? 60 + Math.max(0, Math.min(40, Math.ceil((c.nextMealAt - now) / appetiteStep)))
+      : 100
   return [
-    c.refill
+    c.refill && hungryAgain(c)
       ? 60 + Number(c.refill.food) * 20 + Number(c.refill.water) * 20
       : has("food") && has("water")
-        ? 100
+        ? full
         : has("food") || has("water")
           ? 65
           : c.missed

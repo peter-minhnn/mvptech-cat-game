@@ -132,6 +132,48 @@ function Journal() {
           </button>
         </Line>
       )}
+      {canExplore(c) && c.house?.theatre && (
+        <Line
+          title="Rạp bóng tí hon"
+          note={
+            c.house.va?.photo && c.house.theatre.cue === 6
+              ? "Vá đang đợi sau cánh gà."
+              : c.house.theatre.cue < 6
+                ? "Trăng rơi xuống ao • Cảnh " + (1 + Math.floor(c.house.theatre.cue / 2)) + "/3"
+                : c.house.theatre.lamp
+                  ? "Đèn cá bên gối"
+                  : "Đèn trăng bên gối"
+          }
+        >
+          <button className="soft" onClick={() => open("theatre")}>
+            Rạp bóng
+          </button>
+        </Line>
+      )}
+      {canExplore(c) && c.house?.chime?.choices.length === 5 && (
+        <Line
+          title="Một chỗ trên thảm"
+          note={
+            c.house.va?.photo
+              ? "Tấm thảm của hai bé"
+              : c.house.va
+                ? "Sợi len xanh đang đợi"
+                : "Ai đã đẩy bóng lần nữa?"
+          }
+        >
+          <button
+            className="soft"
+            onClick={() => {
+              game.update((s) => {
+                s.cat!.house!.page = "va"
+              })
+              open("house")
+            }}
+          >
+            {c.house.va?.photo ? "Thăm Vá" : "Gặp Vá"}
+          </button>
+        </Line>
+      )}
       {c.taste && (
         <Line
           title={

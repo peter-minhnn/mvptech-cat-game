@@ -317,7 +317,15 @@ export async function autoGreet(voice: Voice, tapped = false, pitch = 1) {
   call = next
   const played = await playMeowFile(next)
   if (tapped && played === false && !document.hidden) return meowSound(voice, false, pitch)
-  if (call === next && !document.hidden) await resumeAudio()
+  // On the first Chromium tap the native meow is already playing. Give the
+  // interaction a chance to paint before opening the synchronous audio device.
+  if (played && tapped && call === next && !document.hidden) {
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        if (call === next && !document.hidden && !context) void resumeAudio()
+      }, 0),
+    )
+  } else if (call === next && !document.hidden) await resumeAudio()
 }
 
 // On Chromium the first AudioContext synchronously opens the output device.

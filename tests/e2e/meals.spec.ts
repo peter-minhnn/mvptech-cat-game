@@ -35,7 +35,7 @@ test("Đến giờ ăn khi quay lại, bé được uống thêm và vẫn đi n
   const g = family(1)
   g.cat!.nextMealAt = Date.now() + 60000
   await start(g)
-  await expect(button(page, "Bụng 100")).toBeVisible()
+  await expect(button(page, "Bụng 61")).toBeVisible()
   await page.evaluate(() => {
     const now = Date.now
     Date.now = () => now() + 120000

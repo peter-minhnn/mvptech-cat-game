@@ -21,7 +21,7 @@ import { validStall, stallReceipt } from "./stallState.ts"
 import { canSail, restoreBoat } from "./boatState.ts"
 import { restoreHouse } from "./houseState.ts"
 
-const general = ["settings", "work", "album", "help", "tomorrow"] as const
+const general = ["settings", "work", "tailor", "album", "help", "tomorrow"] as const
 const adoption = ["choose", "name", "sign"] as const
 const home = [
   "house",
@@ -54,6 +54,8 @@ const home = [
   "clean",
   "play",
   "games",
+  "theatre",
+  "theatrePrint",
   "training",
   "rainPaw",
   "sleep",
@@ -128,7 +130,12 @@ export function restore(raw: string, now = today(), trial = false) {
     if (!job.opened || job.order?.day !== g.day || ![1, 2, 3].includes(job.order.step)) delete job.order
   }
   for (const m of g.album) {
-    if (m?.cat?.house?.parties !== undefined) restoreHouse(m.cat, m.left - m.cat.arrival + 1)
+    if (
+      m?.cat?.house?.parties !== undefined ||
+      m?.cat?.house?.va !== undefined ||
+      m?.cat?.house?.theatre !== undefined
+    )
+      restoreHouse(m.cat, m.left - m.cat.arrival + 1)
     if (m?.cat?.boat !== undefined) restoreBoat(m.cat, m.left - m.cat.arrival + 1)
   }
   const sameDay = trial || g.date >= now
@@ -246,6 +253,17 @@ export function restore(raw: string, now = today(), trial = false) {
   // A new calendar day may have changed the cat's needs or even its home.
   const allowed = new Set<Panel>(sameDay ? general : [])
   if (!trial) allowed.delete("tomorrow")
+  if (
+    !g.cat?.house?.mend ||
+    g.cat.asleep ||
+    g.cat.missed >= 2 ||
+    g.cat.deadline ||
+    !g.cat.signed ||
+    g.shift ||
+    g.stall ||
+    g.shifts >= g.limit
+  )
+    allowed.delete("tailor")
   if (sameDay && g.cat?.signed && !g.cat.deadline) home.forEach((p) => allowed.add(p))
   if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) allowed.delete("house")
   if (!g.cat?.floor || g.cat.asleep) allowed.delete("floor")
@@ -269,10 +287,13 @@ export function restore(raw: string, now = today(), trial = false) {
   }
   if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) {
     allowed.delete("games")
+    allowed.delete("theatre")
     allowed.delete("decor")
     allowed.delete("training")
     allowed.delete("rainPaw")
   }
+  if (!allowed.has("theatre") || ![6, 8].includes(g.cat?.house?.theatre?.cue ?? 0))
+    allowed.delete("theatrePrint")
   if (!g.cat?.lessons?.rain) allowed.delete("rainPaw")
   if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) allowed.delete("story")
   if (!canMeet(g)) {

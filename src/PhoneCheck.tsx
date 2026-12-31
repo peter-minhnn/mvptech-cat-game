@@ -32,6 +32,61 @@ import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  guide: {
+    title: "Bé dẫn đường",
+    icon: PawPrint,
+    hint: "Chờ bé tới tô đỏ. Chạm tô, cho ăn rồi đóng bảng. Tô xanh là lúc bé muốn uống.",
+  },
+  nudge: {
+    title: "Bé chuyền bóng",
+    icon: Heart,
+    hint: "Chờ bé đẩy bóng tới. Nắm giữa đường rồi hất lại hoặc chạm bóng để chuyền.",
+  },
+  expressions: {
+    title: "Nhìn bé, đoán ý",
+    icon: PawPrint,
+    hint: "Xem bé rũ tai, ngáp và giơ chân xin ăn. Chạm Sạch, Bụng rồi Khỏe để chăm bé.",
+  },
+  appetite: {
+    title: "Trước bữa thứ hai",
+    icon: Timer,
+    hint: "Chờ khoảng 30 giây để bé gọi ăn. Cho ăn, thay nước rồi nhìn mực nước dâng lên.",
+  },
+  print: {
+    title: "Bưu thiếp sau buổi diễn",
+    icon: Camera,
+    hint: "Chọn cảnh cùng Vá, lưu vào Album, đổi cảnh rồi tải bưu thiếp.",
+  },
+  theatre: {
+    title: "Trăng rơi xuống ao",
+    icon: MoonStar,
+    hint: "Kéo bóng thỏ cho khớp hình nhạt. Thử thả hụt, xoay máy rồi chọn đèn cho bé.",
+  },
+  encore: {
+    title: "Đôi tai sau màn",
+    icon: PawPrint,
+    hint: "Tìm bóng của Vá rồi xem ngôi sao trên đèn khi bé đi ngủ.",
+  },
+  meetVa: {
+    title: "Cú đẩy thứ hai",
+    icon: PawPrint,
+    hint: "Tìm sợi len xanh, dọn chỗ cho Vá rồi ghép thảm.",
+  },
+  rugOrder: {
+    title: "Xưởng vá thảm",
+    icon: BriefcaseBusiness,
+    hint: "Xoay miếng vá, luồn chỉ và thử nghỉ giữa ca.",
+  },
+  openSound: {
+    title: "Đo mở Nhà · bật loa",
+    icon: Timer,
+    hint: "Chạm Nhà ngay, đóng rồi mở lại. Đừng đổi loa trong lượt đo.",
+  },
+  openMuted: {
+    title: "Đo mở Nhà · tắt loa",
+    icon: Timer,
+    hint: "Chạm Nhà, đóng rồi mở lại. So hai lần trong Kết quả.",
+  },
   tossMat: {
     title: "Hất bóng trên thảm",
     icon: Wand,
@@ -337,7 +392,23 @@ function prepare(scene: Scene) {
     adopt(g, 0, "Cam")
     const c = g.cat!
     if (scene !== "album") g.day = 3
-    if (scene === "windowLunch") g.day = 10
+    const lead = scene === "guide" || scene === "nudge"
+    if (lead) g.day = 10
+    if (scene === "theatre") {
+      g.day = 10
+      c.house = { look: "bow" }
+      panels.push("play", "games", "theatre")
+    }
+    if (scene === "windowLunch" || scene === "expressions" || scene === "appetite") g.day = 10
+    if (scene === "openSound" || scene === "openMuted") {
+      g.day = 10
+      g.mute = scene === "openMuted"
+      c.house = { page: "prank", prank: 2 }
+    }
+    if (scene === "rugOrder") {
+      c.house = { mend: { turn: 2, color: 1, stitch: 0 } }
+      panels.push("work", "tailor")
+    }
     const sailing =
       scene === "boat" || scene === "regatta" || scene === "lantern" || scene === "paperMail"
     if (sailing) g.day = 10
@@ -367,7 +438,7 @@ function prepare(scene: Scene) {
     }
     c.arrival = 1
     const atFair = scene === "fair" || scene === "stall" || scene === "recipes"
-    c.coat = atFair ? "ginger" : "calico"
+    c.coat = atFair ? "ginger" : scene === "theatre" ? "tuxedo" : "calico"
     c.greeted = c.eventDone = g.day
     if (scene === "listen") {
       c.missed = 3
@@ -386,7 +457,14 @@ function prepare(scene: Scene) {
       if (sick) g.coins = 0
       else c.items.pate = 1
       c.floor = { day: g.day, step: "fresh", kind: sick ? "pee" : "poop", spot: sick ? "rug" : "drawer" }
-    } else if (scene !== "care")
+    } else if (lead) {
+      care(g, "health")
+      care(g, "litter")
+      if (scene === "nudge") {
+        care(g, "food")
+        care(g, "water")
+      }
+    } else if (scene !== "care" && scene !== "expressions")
       for (const task of ["food", "water", "litter", "health", "play"] as const) care(g, task)
     if (dreaming) {
       c.asleep = true
@@ -409,6 +487,8 @@ function prepare(scene: Scene) {
       }
     }
     c.bond = c.stamps = g.day
+    if (scene === "expressions") c.bond = c.stamps = 0
+    if (scene === "appetite") c.nextMealAt = Date.now() + 20000
     if (scene === "bell") panels.push("play")
     if (scene === "work") panels.push("work")
     if (scene === "outing" || scene === "houses" || atFair) {
@@ -564,13 +644,16 @@ function prepare(scene: Scene) {
         panels.push("food")
       } else panels.push("house")
     }
+    const withVa = scene === "encore" || scene === "print"
     if (
       scene === "tossMat" ||
       scene === "seniorCat" ||
       scene === "streetTrip" ||
       scene === "tinyShop" ||
       scene === "candle" ||
-      scene === "frontBell"
+      scene === "frontBell" ||
+      scene === "meetVa" ||
+      withVa
     ) {
       g.day = c.eventDone = c.greeted = scene === "seniorCat" ? 120 : scene === "tossMat" ? 10 : 30
       c.coat = "calico"
@@ -590,11 +673,27 @@ function prepare(scene: Scene) {
       }
       if (scene === "tinyShop")
         g.career = { opened: true, level: 2, served: 5, shifts: 10, clients: [2, 1, 1, 1] }
-      if (scene === "frontBell") {
+      if (scene === "frontBell" || scene === "meetVa" || withVa) {
         c.house.camp = { days: [1, 2, 3, 4, 5, 8, 14, 21], choices: [0, 0, 0, 0, 1, 1, 1, 1], step: 0 }
         c.house.key = { days: [21, 22, 23, 24], choices: [1, 0, 1, 1] }
+        if (scene === "meetVa" || withVa) {
+          c.house.page = "va"
+          c.house.chime = { days: [24, 25, 26, 27, 28], choices: [0, 1, 1, 0, 0] }
+          if (withVa) {
+            c.house.va = {
+              step: 6,
+              corner: 1,
+              distance: 1,
+              cloth: { turn: 0, color: 1, stitch: 3 },
+              photo: { day: 29, color: 1, spot: 1, coat: "calico" },
+            }
+            c.house.theatre = scene === "print" ? { cue: 8, lamp: 1, star: true } : { cue: 7, lamp: 0 }
+          }
+        }
       }
       if (scene !== "tossMat") panels.push("house")
+      if (withVa) panels.push("theatre")
+      if (scene === "print") panels.push("theatrePrint")
     }
     if (scene === "wand" || scene === "ball" || scene === "boxes" || scene === "fish") {
       c.match = newMatch(scene)
@@ -628,6 +727,11 @@ function Results({ scene, reading: r, reset }: { scene: Scene; reading: Reading;
     ["Giữa hai khung hình (P95)", duration(r.p95)],
     ["Lần quay lại", r.returns],
   ]
+  if (scene === "openSound" || scene === "openMuted")
+    lines.unshift(
+      ["Mở Nhà lần đầu", duration(r.house)],
+      ["Mở lại · " + r.reopens + " lượt", duration(r.reopen)],
+    )
   if (scene === "wand") lines.unshift(["Phản hồi · " + r.taps + " chạm", duration(r.wand)])
   if (scene === "album") lines.unshift(["Mở ảnh đầu tiên", duration(r.album)])
   if (scene === "fair")

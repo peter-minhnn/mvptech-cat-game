@@ -35,6 +35,7 @@ export function CatImage({
   size,
   className = "",
   animated = false,
+  signs,
   reaction,
   follow,
   stage,
@@ -42,13 +43,14 @@ export function CatImage({
   maturity,
 }: {
   coat: Coat
-  accessory?: Look | "muc"
+  accessory?: Look | "muc" | "va"
   sleep?: boolean
   pose?: Pose
   gift?: string
   size?: number
   className?: string
   animated?: boolean
+  signs?: { dusty: boolean; tired: boolean }
   reaction?: { gesture: Gesture }
   follow?: { current: { look: number; walkingUntil: number } }
   stage?: RefObject<HTMLCanvasElement | null>
@@ -68,7 +70,7 @@ export function CatImage({
     const paint = (ms = reaction?.gesture === "tray" ? 2800 : reaction ? 400 : 0, meow = -1) => {
       const tracking = follow?.current
       const pose = tracking && tracking.walkingUntil > performance.now() ? "walking" : state
-      const frame = catFrame(pose, ms, meow, reaction?.gesture)
+      const frame = catFrame(pose, ms, meow, reaction?.gesture, signs)
       if (tracking?.look && pose !== "walking") frame.look = tracking.look
       if (lastPose === pose && sameFrame(previous, frame)) return
       if (lastPose !== pose) ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
@@ -96,7 +98,20 @@ export function CatImage({
       reduced.removeEventListener("change", sync)
       document.removeEventListener("visibilitychange", sync)
     }
-  }, [coat, state, gift, animated, g.motion, follow, stage, reaction, accessory, years])
+  }, [
+    coat,
+    state,
+    gift,
+    animated,
+    g.motion,
+    follow,
+    stage,
+    reaction,
+    accessory,
+    years,
+    signs?.dusty,
+    signs?.tired,
+  ])
   return (
     <canvas
       ref={stage ?? canvas}

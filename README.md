@@ -45,6 +45,17 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
+| Bé dẫn đường | Đợi bé đặt chân bên tô đỏ, chạm tô và cho ăn. Đóng bảng khi chưa thay nước để xem bé tìm tô xanh. |
+| Bé chuyền bóng | Chờ bé đẩy bóng, bắt giữa đường rồi hất lại. Thử chạm, phím mũi tên và hủy kéo. |
+| Nhìn bé, đoán ý | Nhìn chân, tai và mắt bé. Dọn cát, cho hạt, thay nước rồi chăm sức khỏe. |
+| Trước bữa thứ hai | Chờ khoảng 30 giây để bé gọi ăn. Thử cho uống trước rồi cho ăn. |
+| Bưu thiếp sau buổi diễn | Chọn cảnh cùng Vá hoặc một trong ba con rối, lưu vào Album và tải PNG. |
+| Trăng rơi xuống ao | Kéo que rối cho thỏ khớp với bóng nhạt. Thử thả hụt, xoay máy, diễn tiếp hai cảnh rồi chọn đèn. |
+| Đôi tai sau màn | Cùng Vá diễn cảnh cuối. Đóng rạp, tắt đèn đi ngủ rồi tìm ngôi sao nhỏ bên gối. |
+| Cú đẩy thứ hai | Lăn bóng, lau nước và chọn chỗ cho Vá. Thử thả hụt cuộn len, xoay mảnh vải rồi lưu ảnh. |
+| Xưởng vá thảm | Xoay mái nhà lên trên, ghép miếng vá, tạm nghỉ giữa ca rồi quay lại luồn chỉ và nhận lương. |
+| Đo mở Nhà · bật loa | Chạm **Nhà**, chờ thấy cuộn giấy, đóng rồi mở lại. Xem hai thời gian riêng ở **Kết quả**. |
+| Đo mở Nhà · tắt loa | Thử lại các bước trên khi tắt loa. Giữ nguyên thiết bị và hướng màn hình để so sánh. |
 | Hất bóng trên thảm | Kéo rồi thả bóng cạnh chân bé. Thử hất nhẹ, hất mạnh và bắt lại khi đang lăn. |
 | Bé lớn tuổi | Nghe giọng bé, nhìn ria, đưa bé lên cân rồi chải lông. |
 | Một vòng khu phố | Gom thư cho Đốm, gỡ diều giúp Mận rồi ghé quầy cá của Muối. |
@@ -126,9 +137,32 @@ Trang đo khoảng cách giữa các khung hình khi game hiển thị, số kho
 
 Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ và bình nước tới tô xanh. Thả nhầm thì kéo lại, xu vẫn còn nguyên. Khi **Dọn cát**, cầm xẻng đưa tới từng cục cát. Trong **Chải lông**, kéo lược dọc lưng bé hoặc vuốt trực tiếp lên bé. Bạn cũng có thể chạm vào dụng cụ hay dùng Tab và Enter.
 
+### Nhìn bé, đoán ý
+
+Mỗi thước nước có tên, số điểm và hình riêng. Chạm vào thước hoặc dùng Tab và Enter để mở đúng việc cần làm. Khi tắt chuyển động trong game hoặc bật giảm chuyển động trên máy, bạn vẫn thấy mực nước, dáng bé và các dấu hiệu trên lông.
+
+| Bé đang làm gì? | Bạn có thể làm gì? |
+| --- | --- |
+| Nhìn xuống, chìa chân về phía bát, nghĩ đến cá | Chạm **Bụng** để cho ăn. Bé còn nấp trong thùng cũng có thể nghĩ đến cá. |
+| Thè lưỡi, nghĩ đến giọt nước | Thay nước trong tô xanh. |
+| Bụi dính trên má và bụng, thỉnh thoảng lấy chân rửa mặt | Chạm **Sạch** để dọn cát. |
+| Cụp tai, lim dim và ngáp | Xem **Khỏe**. Nếu bé vừa khỏi ốm hoặc hết dỗi, ghé **Góc nghỉ** chọn khăn hay gối. |
+
+![Bé đói, khát, mệt và được chăm đủ](artwork/nhin-be-doan-y.png)
+
+### Bé dẫn đường
+
+Khi bé đói, đợi một chút trong phòng. Bé bước tới tô đỏ, kê chân lên mép tô rồi ngẩng mặt nhìn bạn. Nếu còn thiếu nước, tô chuyển sang màu xanh và bé nghĩ đến giọt nước. Chạm **tô** hoặc **bé đang đợi bên tô** để mở Giờ ăn. Bé còn nấp trong thùng vẫn có thể được cho ăn ngay từ tô.
+
+Khi đã ăn uống đủ và còn muốn chơi, bé có thể đẩy món đồ mình thích về phía bạn. Thử **chạm để chuyền lại**, nắm ngay lúc bóng đang lăn hoặc dùng phím ← và →. Nếu bạn đang bận, đồ chơi tự về chỗ cũ. Chỉ khi bạn chơi cùng, bé mới ghi nhớ lượt trên thảm. Trò đùa này không tiêu xu hay thay đổi nhiệm vụ **Chơi** trong ngày.
+
+Khi tắt chuyển động, bạn vẫn chạm được tô và chơi với đồ trên thảm. Dùng Tab và Enter để chọn bằng bàn phím.
+
+![Bắp chờ bên tô đỏ, đòi nước ở tô xanh rồi chuyền bóng trên thảm](artwork/be-dan-duong.png)
+
 ### Ra hiên
 
-Ngay trong phòng, **kéo rồi thả quả bóng** ở chân bé. Hất nhanh để bóng lăn xa, nắm lại khi bóng còn lăn hoặc dùng phím ← và →. Chạm bóng để vào trò **Bóng len** như trước. Khi bé tha món đồ tới, bạn cũng có thể kéo ngay từ miệng bé.
+Ngay trong phòng, **kéo rồi thả quả bóng** ở chân bé. Hất nhanh để bóng lăn xa, nắm lại khi bóng còn lăn hoặc dùng phím ← và →. Chạm bóng khi bé không chuyền để vào trò **Bóng len**. Khi bé tha món đồ tới, bạn cũng có thể kéo ngay từ miệng bé.
 
 Mở **Nhà → Phòng khách → Ra hiên**. Chọn **Bóng len**, **Tay áo** hoặc **Lá bay** rồi bấm **Chơi trên thảm** để mang về phòng. Bé nhớ sáu lượt chơi gần nhất. Nếu hai món được chơi nhiều như nhau, bé thích món vừa chơi hơn.
 
@@ -166,6 +200,41 @@ Sau khi chọn kết thúc cho **Chiếc chìa khóa thứ ba**, vào **Nhật k
 
 ![Chăm mèo lớn tuổi, nâng cấp tiệm, tìm chuông với Mây và mừng sinh nhật cùng Mực](artwork/porch-evening.png)
 
+### Rạp bóng tí hon
+
+Từ ngày đầu, khi bé còn thức và đủ khỏe, mở **Chơi → Trò chơi → Rạp bóng**. Bé lên sân khấu với bộ lông và món phụ kiện đang đeo. Vở **Trăng rơi xuống ao** có ba cảnh, không tính giờ.
+
+1. Kéo que rối cho thỏ khớp với hình nhạt trên màn. Nâng que lên để bóng to hơn, hạ xuống để bóng nhỏ lại. Khi vạch trên que chuyển sang xanh, thả tay để bé diễn. Thả hụt hoặc hủy thì que trở về chỗ cũ.
+2. Bạn cũng có thể chạm ngay vào hình nhạt, dùng các phím mũi tên rồi Enter, hoặc bấm **Căn giúp bé** hai lần. Bấm **Cảnh sau** để tìm cá chép và đưa thuyền giấy lên đón trăng. Mỗi cảnh đã khớp được lưu riêng theo bé. Mở **Nhật ký → Rạp bóng** để diễn tiếp.
+3. Chọn **Về trời** để nhận đèn trăng hoặc **Dưới ao** để nhận đèn cá. Tắt đèn đi ngủ để thấy chiếc đèn bên gối. **Diễn lại** cho phép đổi đèn. Lần đầu khớp bóng trong ngày tính vào việc chơi cùng bé nếu hôm đó chưa chơi.
+
+Nếu câu chuyện trong lều kết thúc ở **Rạp bóng tí hon**, bạn có thêm lối tắt **Nhà → Rạp bóng tí hon → Vào rạp**.
+
+Khi đã có ảnh [Một chỗ trên thảm](#một-chỗ-trên-thảm), chọn **Gọi Vá** sau buổi diễn. Trong **Đôi tai sau màn**, chỗ bạn đặt thảm quyết định Vá xuất hiện từ đâu. Căn đúng bóng để nhận ngôi sao treo trên đèn. Vá vẫn có thể tới diễn khi nhà đã đủ hai bạn.
+
+![Bé diễn cùng thỏ, cá chép đội trăng, chọn đèn và gặp Vá](artwork/moon-stage.png)
+
+### Bưu thiếp sau buổi diễn
+
+Sau khi chọn đèn, bấm **Làm bưu thiếp**. Dùng hai mũi tên để chọn cảnh thỏ, cá hoặc thuyền. Khi Vá đã tặng sao, bạn có thêm cảnh hai bé cùng diễn. Bấm **Lưu vào Album** rồi **Tải bưu thiếp** nếu muốn giữ ảnh PNG 1440 × 1056.
+
+Vào **Nhật ký → Album** để xem hoặc tải lại. Mỗi bé giữ một bưu thiếp cho mỗi cảnh. Ảnh giữ ngày chụp, màu lông, phụ kiện, đèn và khách mời kể cả sau khi bé chuyển nhà. Chọn **Đổi ảnh** để thay riêng ảnh của cảnh đang xem.
+
+### Một chỗ trên thảm
+
+Từ ngày đầu, thử lăn bóng chậm qua chân bé rồi hất nhanh về phía bên kia. Bé sẽ ghì quả bóng, vồ hoặc nằm khều khi mệt. Bạn có thể nắm lại giữa đường. Chạm một lần vẫn mở trò **Bóng len**.
+
+Sau chương **Tiếng chuông ngoài hiên**, để ý xem ai đẩy bóng khi bé đã nằm xuống. Tùy lời hẹn với Mây, sợi len xanh bắt đầu từ phòng khách, tiệm cá hoặc mái hiên. Nếu lỡ lời nhắn, vào **Nhật ký → Gặp Vá** hoặc **Nhà → Phòng khách → Ra hiên → Gặp Vá**.
+
+1. Kéo khăn qua vệt nước, chọn chỗ khô rồi đặt bát của Vá. Bữa của bạn mới không tốn xu và không tính vào ba bữa của bé.
+2. Đưa cuộn len về phía Vá cho dây chùng xuống. Kéo về phía bé nhà rồi buông tay. Nếu khó kéo, chạm vào đồ vật hoặc dùng nút ở chân bảng.
+3. Chọn màu vải. Bấm **Xoay** đến khi mái nhà hướng lên, ghép vải, luồn chỉ và vuốt phẳng. Tấm thảm này được vá miễn phí, kể cả khi chưa mở tiệm hay đã hết ca.
+4. Đặt thảm **Trong nhà** hoặc **Ngoài hiên**. Xem lại ở **Nhật ký → Album** để tải ảnh PNG. Ảnh giữ nguyên màu lông, phụ kiện và màu vải lúc đặt thảm.
+
+Vá là khách, nên nhà đã có hai bạn vẫn đón được em. Mỗi bước đã xong được lưu theo bé. Bạn có thể nghỉ một ngày rồi quay lại.
+
+![Vá ló ra sau giỏ, chơi cuộn len, cùng bé vá thảm và đón khách ngoài hiên](artwork/va-rug.png)
+
 ### Nhà của bé
 
 Khi bé đã về nhà, còn thức và đủ khỏe để chơi, chạm **Nhà** cạnh lời nhắn. Vuốt ngang trong cảnh, dùng hai nút mũi tên hoặc nhấn phím trái, phải khi đang chọn một nút trong phòng. Kéo vật tới đích, chạm vật hoặc dùng nút ở chân bảng. Khi thả hụt, bạn có thể thử lại ngay. Mở lại trong ngày để tiếp tục từ bước đã xong.
@@ -196,6 +265,8 @@ Tính ngày mang khăn là ngày 1, tám chương mở sớm nhất vào các ng
 Muốn thử nhiều chương ngay, dùng **Cài đặt → Chơi thử nhiều ngày** trên bản sao. Nhớ chăm bé trước khi sang ngày mới. Năm cảnh ở [trang thử điện thoại](#thử-trên-điện-thoại) dùng dữ liệu mẫu tách biệt.
 
 ### Ba bữa cùng bé
+
+Khi đã ăn và uống đủ ở bữa một hoặc hai, mức **Bụng** vơi dần từ 100 về 60 trong ba giờ, kể cả khi bạn rời game. Vận động có thể làm bé đói sớm hơn. Sau bữa ba, bụng giữ mức 100 đến hết ngày. Các mức **Sạch**, **Khỏe** và **Vui** thay đổi theo việc chăm bé. Mực nước không làm mất dấu chân đã nhận.
 
 Kéo túi hạt đến tô đỏ và bình nước đến tô xanh, hoặc dùng **Đổ hạt** và **Thay nước** ở chân bảng. Kéo về chỗ cũ, thả hụt hoặc hủy giữa chừng sẽ giữ nguyên số xu và đồ ăn. Bé nhai khi được đổ hạt, ngẩng lên tìm nước khi khát và cúi xuống uống từng ngụm. Sau bữa đầu, nếu còn kịp ăn trong ngày, bảng sẽ nhắc giờ ăn tiếp theo.
 
@@ -296,6 +367,9 @@ Chạm **Đi làm thêm** hoặc số xu để mở [bảng công việc](artwor
 | Chụp ảnh mèo | Chờ bé mở mắt rồi chạm vào ống kính hoặc bấm **Chụp ảnh**. | 45 xu |
 | Giao pate | Lái xe sang làn có đồng cá rồi thả. Tránh hai vũng nước. | 35 xu |
 | Phụ trạm cứu hộ | Đưa dụng cụ tới đúng chuồng của Mây, Tép hoặc Nếp. Nếu đang nuôi mèo, bé còn được tặng bóng len. | 25 xu |
+| Xưởng vá thảm | Xoay miếng vải, ghép đúng chiều, luồn chỉ rồi vuốt phẳng. | 40 xu |
+
+**Xưởng vá thảm** mở từ ngày đầu khi bé đã về nhà, còn thức và đủ khỏe để chơi. Ca này không đếm ngược. Bạn có thể tạm nghỉ rồi quay lại đúng mũi khâu trong ngày. Chọn **Nhận 40 xu** để hoàn tất một ca.
 
 Mọi ca đều chơi được bằng cách chạm hoặc dùng bàn phím. Chọn **Tạm nghỉ** để giữ thời gian, điểm và chuỗi làm đúng. Mở lại trong ngày và chọn **Tiếp tục**. Hết giờ mà chưa đủ điểm thì được thử lại. Game chỉ trừ lượt khi nhận lương.
 

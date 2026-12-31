@@ -1,3 +1,12 @@
+.night-light {
+  position: absolute;
+  width: calc(0.19 * var(--size));
+  height: auto;
+  left: 50%;
+  bottom: var(--ground);
+  translate: calc(-0.57 * var(--size)) 0;
+  pointer-events: none;
+}
 .sleep-toy {
   position: absolute;
   width: 39%;
@@ -407,8 +416,29 @@
     padding-block: 7px 12px;
   }
 }
+.dish-hit {
+  position: absolute;
+  bottom: var(--ground);
+  left: calc(50% - 0.445 * var(--size));
+  translate: -50% 0;
+  width: max(44px, calc(0.23 * var(--size)));
+  height: max(44px, calc(0.115 * var(--size)));
+  z-index: 3;
+}
+.dish-hit:disabled {
+  pointer-events: none;
+  opacity: 1;
+}
+.dish-hit .dish {
+  bottom: 0;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.dish[data-water]::before {
+  background: linear-gradient(#94e2ff 20%, #fff1ce 20% 32%, #5089ce 32% 78%, #394c86 78%);
+}
 .rug,
-.dish,
+.dish-hit,
 .pet:not(.roam) {
   touch-action: none;
 }
@@ -441,6 +471,9 @@
 }
 .pet.roam.back {
   animation-direction: reverse;
+}
+.pet.roam:is(.to-bowl, .to-nudge) {
+  animation-timing-function: ease-in-out;
 }
 .jump-seat,
 .ambush-edge,
@@ -563,7 +596,7 @@
   .game:not(.still) .floor-toy[data-offer]:not([data-air]) > * {
     animation: hold-out 1.4s ease-in-out 2;
   }
-  .game:not(.still) .floor-toy:not([data-offer], [data-air]) svg {
+  .game:not(.still) .floor-toy:not([data-offer], [data-air], [data-nudge]) svg {
     animation: tug-sleeve 1.8s ease-in-out 2;
   }
 }

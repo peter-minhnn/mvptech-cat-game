@@ -42,6 +42,8 @@ test("Phong bì ngày 7, gọi Mây, chọn bằng bàn phím và đọc lại q
   expect(files).toHaveLength(0)
   for (const [width, height] of [
     [320, 568],
+    [568, 320],
+    [932, 430],
     [740, 360],
     [390, 844],
   ]) {

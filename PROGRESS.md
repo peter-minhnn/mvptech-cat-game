@@ -1,10 +1,12 @@
 # Mèo Ơi! — Tiến trình phát triển
 
-**Cập nhật ngày 31/12/2026** · v1.45–v1.52 thêm [chơi trên thảm và các hoạt động ngoài hiên](README.md#ra-hiên), [Góc chủ tiệm](README.md#tiệm-nhỏ) và [Tiếng chuông ngoài hiên](README.md#tiếng-chuông-ngoài-hiên) vào game chính. Có 61 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) tại `/?kiemtra=1` dùng bản lưu riêng. [Kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) chạy 134 tình huống trên mỗi trình duyệt Chromium và WebKit.
+**Cập nhật ngày 31/12/2026** · [Bé dẫn đường](README.md#bé-dẫn-đường) đã có trong game chính. Có 72 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 153 tình huống trên mỗi trình duyệt Chromium và WebKit.
 
 ## Bắt đầu phiên tiếp theo
 
-**Việc tiếp theo** — Trên điện thoại thật, hất bóng, nắm lại khi bóng đang lăn, kéo lá từ miệng bé và thử lưu ảnh sinh nhật. Khi phát hành, đối chiếu [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền với mốc đo cục bộ.
+**Việc tiếp theo** — Thử **Bé dẫn đường** và **Bé chuyền bóng** ở đầu [trang kiểm tra](README.md#thử-trên-điện-thoại) trên Safari iOS và Chrome Android thật. Chuyển ứng dụng giữa bữa, nắm bóng khi đang lăn, xoay ngang và nghe tiếng bé. Đo lại [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền khi phát hành.
+
+**Dự kiến v1.67 · Bé tìm chỗ nghỉ** — Khi mệt, bé ghé giỏ quen, giẫm chân lên khăn rồi cuộn mình. Chạm giỏ để đưa gối cho bé, giữ đúng tiến trình khám và hồi phục, không tự chuyển ngày. Thử kéo trúng, hụt, hủy, phím, xoay, tải lại và giảm chuyển động. So với v1.66 về P95, khoảng trên 50 ms khi có mưa và loa, tốc độ tải đầu, FCP, LCP, TBT, CLS, SEO và Best Practices.
 
 1. Xem trạng thái Git để biết những thay đổi chưa commit. Đọc [README.md](README.md) nếu cần hướng dẫn cài đặt.
 2. Dùng Node.js 22.13 trở lên. Nếu chưa cài thư viện, chạy `npm ci`. Chạy `npm run dev` và mở địa chỉ Vite in ra.
@@ -26,6 +28,18 @@ Chạy `npm run check` để kiểm thử và build. Sau khi Playwright đóng m
 
 | Trạng thái | Tính năng | Tệp cần mở |
 | --- | --- | --- |
+| [x] | v1.66 · [Bé dẫn đường](README.md#bé-dẫn-đường). Bé chờ bên tô, đẩy đồ chơi ưa thích và cho bạn bắt giữa đường | [room.ts](src/room.ts), [RoomStage.tsx](src/RoomStage.tsx), [pixels.ts](src/pixels.ts), [MatToy.tsx](src/MatToy.tsx), [bài thử](tests/e2e/guide.spec.ts) |
+| [x] | v1.64.1 · Dấu hiệu đói, khát, dơ, mệt trên mèo. Thước nước theo bữa, giữ lịch chăm khi tắt hiệu ứng | [game.ts](src/game.ts), [pixels.ts](src/pixels.ts), [CareMeters.tsx](src/CareMeters.tsx), [home.css](src/home.css) |
+| [x] | v1.65 · Bưu thiếp rạp bóng. Mỗi cảnh giữ một ảnh theo bé, có thể tải PNG từ Album | [TheatrePrint.tsx](src/TheatrePrint.tsx), [theatre.ts](src/theatre.ts), [Album.tsx](src/Album.tsx), [houseState.ts](src/houseState.ts) |
+| [x] | v1.61 · Sân khấu rối bóng, căn theo tay hoặc bàn phím từ ngày đầu | [ShadowStage.tsx](src/ShadowStage.tsx), [theatreArt.ts](src/theatreArt.ts), [theatre.css](src/theatre.css) |
+| [x] | v1.62 · Trăng rơi xuống ao, lưu từng cảnh và tính lần chơi trong ngày | [theatre.ts](src/theatre.ts), [houseState.ts](src/houseState.ts), [save.ts](src/save.ts) |
+| [x] | v1.63 · Hai đoạn kết, đèn cá và đèn trăng bên gối | [NightLight.tsx](src/NightLight.tsx), [RoomStage.tsx](src/RoomStage.tsx) |
+| [x] | v1.64 · Vá diễn thêm cùng bé, ngôi sao trên đèn, lối tắt từ lều và Nhật ký | [WeaveRoom.tsx](src/WeaveRoom.tsx), [DayHouse.tsx](src/DayHouse.tsx), [Life.tsx](src/Life.tsx) |
+| [x] | v1.53 · Đo lần mở Nhà đầu và mở lại, hoãn khởi tạo AudioContext sau tiếng chào trên Chromium | [audio.ts](src/audio.ts), [phoneMeter.ts](src/phoneMeter.ts), [PhoneCheck.tsx](src/PhoneCheck.tsx) |
+| [x] | v1.54 · Giữ bóng chậm, vồ bóng nhanh, nằm khều khi mệt. Bắt lại bóng trên đường về | [MatToy.tsx](src/MatToy.tsx), [RoomStage.tsx](src/RoomStage.tsx) |
+| [x] | v1.55–v1.58 · Ba lối gặp Vá, lau nước, chọn chỗ cho bạn mới, bữa ăn và hai nhịp kéo len | [WeaveRoom.tsx](src/WeaveRoom.tsx), [RugHands.tsx](src/RugHands.tsx), [weave.css](src/weave.css) |
+| [x] | v1.59 · Ca vá thuê 40 xu có thể tạm nghỉ. Thảm trong truyện được vá miễn phí | [Work.tsx](src/Work.tsx), [weave.ts](src/weave.ts), [houseState.ts](src/houseState.ts) |
+| [x] | v1.60 · Hai nơi đặt thảm, lưu ảnh theo bé, tải lại PNG trong Album | [RugArt.tsx](src/RugArt.tsx), [Album.tsx](src/Album.tsx), [kiểm thử](tests/e2e/weave.spec.ts) |
 | [x] | v1.45 · Bé rình sau tủ, leo lên bậu, ngủ trên ghế, nằm duỗi, hé một mắt và giơ chân khi vuốt lâu. Dấu chân sau tắm và cuộn giấy lúc tan ca | [RoomStage.tsx](src/RoomStage.tsx), [Care.tsx](src/Care.tsx), [house.ts](src/house.ts) |
 | [x] | v1.46 · [Chơi trên thảm](README.md#ra-hiên) bằng bóng len, tay áo hoặc lá. Hất bóng, bắt lại khi còn lăn, kéo món bé tha tới. Bé nhớ sáu lượt gần nhất | [MatToy.tsx](src/MatToy.tsx), [room.css](src/room.css) |
 | [x] | v1.47 · Mèo con, trưởng thành từ ngày 30, lớn tuổi từ ngày 120. Dáng, tiếng kêu và nhịp chơi dựa trên thời gian sống cùng bé | [pixels.ts](src/pixels.ts), [audio.ts](src/audio.ts), [houseState.ts](src/houseState.ts) |
@@ -131,11 +145,81 @@ Dùng [pixel.css](src/pixel.css) để chỉnh giao diện chung và [icons.tsx]
 - Mỗi kết thúc giấc mơ mở một hạt cho đúng bé, kể cả khi chỉ có lời kể v1.9. Sau ba giọt đầu, phải sang ngày khác mới tưới tiếp để hoa nở. Không trừ xu, không mất cây nếu bỏ lỡ ngày và không ghi trùng hoa khi mơ lại.
 - Mỗi chậu đã nở giữ một ảnh. Có thể đổi chỗ đậu trước khi chụp. Lưu ngày, màu lông, chậu và vị trí để vẽ lại ảnh khi cần. Không lưu dữ liệu PNG vào bản chơi. Nút Kết quả chỉ có ở trang đo và phải chạm được cả trong lẫn sau trò tìm quà.
 
-## Kế hoạch cho các bản tiếp theo
+## Bé dẫn đường · v1.66
 
-Đã triển khai v1.45–v1.52 trong game chính. Thử lại với bản lưu trước khi mở tiệm, bản đã có bạn cùng nhà và bản hoàn thành Chiếc chìa khóa thứ ba. Dùng **Chơi thử nhiều ngày** để đi qua mốc 30 và 120 ngày, kiểm tra các dịp đã lỡ và cả ba kết thúc. Giữ lịch thật của bản chính.
+- [x] Bé ưu tiên bữa ăn và nước trước khi rủ chơi. Chào bạn và khám phá đồ vừa đặt xong, bé đi đến bên tô, nhìn xuống rồi ngẩng đầu. Tô đỏ đổi sang xanh khi chỉ còn thiếu nước. Có thể chạm tô ngay cả khi bé chưa ra khỏi thùng.
+- [x] Bé dùng món quen trong sáu lượt gần nhất hoặc món đang có trên thảm. Khi bóng lăn, quãng đường và góc xoay dùng cùng nhịp. Tay áo trượt, lá nghiêng. Bắt giữa chừng giữ vị trí đang thấy. Nếu bạn không đáp lại, trò chơi không ghi lượt, không trừ xu và không đổi tiến độ.
+- [x] Hai cảnh thử riêng ở đầu `/?kiemtra=1`. Chơi bằng chuột, chạm, Tab, Enter hoặc phím mũi tên. Khi tắt chuyển động, có thể chạm thẳng vào tô và đồ chơi.
+- [x] So [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) với v1.65. Đo P95 và số khoảng trên 50 ms khi có loa, mưa, thước nước và chuyển động. Thử thu nhỏ, xoay máy, kéo trúng, thả hụt, hủy và tải lại.
 
-**Còn cần thử trên điện thoại thật.** Trên Safari và Chrome, bật loa, mưa và chuyển động. Kéo đúng, kéo hụt, nắm lại ngay, hủy, xoay, chuyển ứng dụng và tải lại giữa chừng. Đo P95, số khoảng trên 50 ms và độ trễ mở Nhà. Thử giọng ở ba độ tuổi, tắt loa và giảm chuyển động. Đo lại hiệu năng, tốc độ tải, SEO và Best Practices theo [bốn mục kiểm tra](#kiểm-tra-cho-mỗi-thay-đổi).
+## Nhìn bé, đoán ý · v1.64.1 và Bưu thiếp sau buổi diễn · v1.65
+
+- [x] Đưa dấu hiệu đói, khát, dơ và mệt lên chính bé. Giữ nét riêng từng bộ lông, phân biệt bé đang ốm, vừa đi khám, ngủ và được vuốt.
+- [x] Bốn thước nước pixel đọc được trên màn hình nhỏ, mực Bụng theo giờ bữa tiếp hoặc sau vận động. Giữ đúng lịch chăm, kiểm tra chạm, phím, tắt chuyển động và xoay máy.
+- [x] Chọn cảnh đã diễn, giữ nguyên phụ kiện, đèn và khách mời trên bưu thiếp. Mở lại từ Album, thử tải ảnh, đổi bé và nạp bản cũ.
+- [x] Đối chiếu [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) với v1.64. Đo P95 và số khoảng trên 50 ms khi bật loa, mưa và chuyển động. Thử kéo trúng, hụt, hủy, tải lại, lưu ảnh, kiểm tra phần tải sau lần chạm, console và mạng.
+
+## Rạp bóng tí hon · v1.61–v1.64
+
+| Mốc | Kế hoạch | Cách kiểm tra |
+| --- | --- | --- |
+| [x] v1.61 | Chơi rối bóng từ ngày đầu, dùng đúng bé đang nuôi. Kéo que cho hình khớp với bóng trên màn. | Nhấc, thả hụt, hủy, kéo đúng, chạm, phím, xoay và giảm chuyển động. |
+| [x] v1.62 | Ba cảnh Thỏ, Cá và Thuyền. Mỗi bước lưu theo bé, lần khớp đầu tính vào niềm vui trong ngày. | Sang ngày, tải lại, chơi lại và kiểm tra dấu chân, xu, bữa ăn. |
+| [x] v1.63 | Chọn một trong hai kết thúc và giữ chiếc đèn giấy cạnh bé khi ngủ. | Kiểm tra cả hai đèn với quà của Mực, bản cũ và khi đổi mèo. |
+| [x] v1.64 | Màn diễn thêm với Vá, gắn với vị trí đặt tấm thảm. Mở lại từ Nhật ký. | Thử cả hai lối vào, hai vị trí thảm, không chiếm chỗ bạn cùng nhà. |
+
+Áp dụng [bốn mục kiểm tra](#kiểm-tra-cho-mỗi-thay-đổi) cho các mốc này. Đo hiệu năng kéo khi bật loa, mưa và chuyển động, P95 và số khoảng trên 50 ms. So tải đầu, FCP, LCP, TBT và CLS với v1.60. Kiểm tra SEO, robots, Best Practices, console, mạng, dữ liệu chính và cảnh thử trên Chromium cùng WebKit.
+
+## Một chỗ trên thảm · v1.53–v1.60
+
+### Nội dung đã triển khai
+
+**Cú đẩy thứ hai.** Bạn lăn bóng qua mép thảm. Bé đẩy trả rồi nằm xuống, hai chân vẫn ôm đuôi. Quả bóng lại lăn về phía bạn. Lần này, một sợi len màu xanh mắc ở đầu bóng. Ai vừa đẩy nó?
+
+Bé đã biết chặn bóng từ ngày đầu. Câu chuyện của Vá tiếp nối Tiếng chuông ngoài hiên. Mở [hướng dẫn chơi](README.md#một-chỗ-trên-thảm) hoặc [xem bốn cảnh](artwork/va-rug.png).
+
+| Mốc | Trải nghiệm | Cách kiểm tra |
+| --- | --- | --- |
+| [x] v1.53 · Mở Nhà | Đo riêng lần mở đầu và mở lại khi có và không có tiếng. Lời chào phát ngay, còn bước tạo AudioContext trên Chromium thực hiện sau khi bảng đã hiện. | So thời gian mở lẫn độ mượt trong giây kế tiếp. Giữ tiếng sau chạm, khi quay lại ứng dụng và khi máy buộc phát bằng tệp. Xem [mốc đo](#đo-trước-v153). |
+| [x] v1.54 · Bé chặn bóng | Ngay ngày đầu, hất bóng chậm để bé ghì dưới chân, hất nhanh để bé vồ rồi đẩy trả. Bé nhìn theo đường bóng và chọn chân gần nhất. Khi mệt, bé nằm khều bóng. | Bắt lại giữa đường không giật về điểm xuất phát. Chạm vẫn mở Bóng len. Thử cả hai hướng, mèo con và mèo lớn tuổi. |
+| [x] v1.55 · Cú đẩy thứ hai | Sau Tiếng chuông ngoài hiên, một cú trả bóng lạ dẫn tới bé mèo có một tai vá màu kem, tên là Vá. Ba kết thúc trước cho ba cách gặp. | Bản lưu cũ mở đúng đầu mối. Có thể xem lại ở hiên nếu bỏ lỡ hoặc tắt chuyển động. Không cần thắng trò bóng. |
+| [x] v1.56 · Chỗ khô bên cửa | Bạn kéo khăn qua vệt nước, trải khăn ở chỗ kín hoặc bên cạnh bé. Vá chỉ ló tai, rồi tự bước tới khi bạn buông tay. | Lần sau Vá tìm đúng chỗ đã chọn. Hủy khi đang lau, đổi hướng màn hình và mở lại giữ nguyên bước đã xong. |
+| [x] v1.57 · Bữa ăn cách một viên gạch | Đặt bát phụ ở khoảng cách Vá thấy dễ chịu. Hai bé dần ăn cùng nhau. Khi bé nhà mệt, Vá đẩy chiếc khăn lại gần rồi nằm chờ. | Giữ ba bữa và phí 20 xu của ngày, không trừ thêm bữa hay bắt chăm khách. Ưu tiên ăn, nghỉ và khám của bé nhà. |
+| [x] v1.58 · Hai đầu sợi len | Mở trò kéo len khi hai bé đã quen. Nới lỏng dây để Vá bước ra, dừng kéo để bé nhà chặn cuộn len. Cả hai vô tình kéo ra một mảnh thảm rách. | Dây chùng và căng theo tay, cuộn xoay theo quãng đường. Chạm hoặc dùng phím để kéo từng nhịp. Thả hụt không mất lượt. |
+| [x] v1.59 · Ca vá thảm | Ở tiệm, xoay mảnh vải cho khớp hoa văn, luồn sợi và vuốt phẳng. Bé dùng chân giữ mép vải. Ca thường chơi riêng, còn mảnh thảm trong truyện được vá miễn phí. | Tạm nghỉ rồi tiếp tục đúng mũi khâu. Hết ca hoặc chưa mở tiệm vẫn đi tiếp truyện. Lương ca thường chỉ được nhận một lần. |
+| [x] v1.60 · Một chỗ trên thảm | Đặt thảm ở nhà hoặc dưới mái hiên. Vá ghé ngủ cạnh bé hoặc cùng Mây đón khách. Ảnh cuối giữ màu vải, vị trí thảm, màu lông và phụ kiện của bé. | Thử cả ba lối vào với hai nơi đặt thảm. Nhà đã đủ hai bạn vẫn xem được kết. Mở Album sau khi đổi phụ kiện hay chuyển nhà vẫn đúng ảnh. |
+
+**Ba lối vào truyện** dựa trên [lựa chọn đã lưu](src/porch.ts). Ở *Mái hiên không khóa*, bóng lăn ra từ dưới thảm. Ở *Bến đợi ở tiệm cá*, Muối mang trả quả bóng ướt trong giỏ. Ở *Ca trực của Mây*, Mây rung chuông hai lần, lần sau có tiếng bóng nảy đáp lại. Sợi len xanh theo người chơi tới khi vá xong tấm thảm.
+
+**Tiến độ.** Nhật ký và hiên cho phép gặp lại Vá, kể cả khi bạn không hất bóng. Câu chuyện lưu riêng theo từng bé và đợi khi bỏ một ngày. Ca thuê giữ mũi khâu trong ngày, trả 40 xu và tính một ca lúc nhận tiền.
+
+**Giữ phong cách hiện tại.** Dùng đúng bé mèo của người chơi, vẽ vật dụng pixel nền trong suốt ngay trong cảnh. Kéo bằng ngón tay hoặc chuột, có phản hồi khi nhấc, tới đích và thả. Hủy thì vật trở về nhẹ nhàng. Dùng transform khi kéo, tránh dựng lại cả phòng mỗi khung hình. Tôn trọng cả hai chế độ giảm chuyển động, có cách chạm và dùng bàn phím. Nút hành động ở chân bảng.
+
+**Kiểm tra bản lưu.** Thử từ bản trước khi mở tiệm, bản có bạn cùng nhà và bản đã xong Chiếc chìa khóa thứ ba. Dùng **Chơi thử nhiều ngày** để đi qua mốc 30 và 120 ngày, các dịp đã lỡ và cả ba kết thúc của Tiếng chuông. Giữ lịch thật của bản chính. Trên điện thoại, nghe lại giọng ở từng độ tuổi và thử hất bóng, bắt lại giữa đường, kéo lá từ miệng bé và lưu ảnh sinh nhật.
+
+### Đo trước v1.53
+
+Chạy bản build cục bộ `0445ed0` (v1.52) ở 390 × 844 với mèo tam thể ngày 10, cửa sổ có 6 vệt mưa, bật chuyển động. Từng trình duyệt chạy 9 phiên bật loa và 9 phiên tắt loa, xen kẽ thứ tự. Mỗi phiên dùng hồ sơ riêng, mở Nhà, đóng lại rồi mở lần hai. Đo từ click vào Nhà tới khung hình có cuộn giấy. Bảng ghi trung vị của 72 lượt mở, đơn vị ms.
+
+| Trình duyệt mô phỏng | Lần đầu bật loa | Lần đầu tắt loa | Mở lại bật loa | Mở lại tắt loa |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium | 48,1 | 27,6 | 30,9 | 31,2 |
+| WebKit | 28 | 20 | 13 | 13 |
+
+Lần đầu bật loa ở v1.52 từng đo 48,5/25 ms trên Chromium/WebKit. Đợt này là 48,1/28 ms. Trong 5/8 lượt theo dõi riêng trên Chromium, việc tạo AudioContext kéo dài 22–24 ms sau khi cuộn giấy đã có trong DOM và trước lần gọi requestAnimationFrame kế tiếp. Đây là giả thuyết cần kiểm tra bằng hai bản chạy cùng điều kiện. Chưa kết luận âm thanh là nguyên nhân duy nhất.
+
+Cảnh **Cuộn giấy trốn chạy** mở sẵn bảng để thử kéo. Hai cảnh **Đo mở Nhà** bắt đầu từ phòng chính. [Bộ đo](src/phoneMeter.ts) ghi lần mở đầu và trung vị các lần mở lại, bỏ mẫu đang chờ khi ẩn trang. [Trang thử](src/PhoneCheck.tsx) dùng bản riêng.
+
+**Bốn mục kiểm tra cho từng mốc** theo [quy trình chung](#kiểm-tra-cho-mỗi-thay-đổi). Các số dưới đây đo lại v1.52 để đối chiếu khi bắt đầu làm. Chênh lệch trên cùng bản build có thể do dao động giữa các lượt.
+
+| Mục | Mốc v1.52 vừa kiểm tra | Khi hoàn thành từng mốc |
+| --- | --- | --- |
+| Hiệu năng | P95 Chromium/WebKit khi kéo giấy 17,6/18 ms, hất bóng 17,5/18 ms. Có 0/608 khoảng trên 50 ms. Lần trước đo nhiều cảnh khác, cao nhất 17,4/18 ms và 0/1.765 khoảng trên 50 ms. | Thử đúng, hụt, hủy, nắm lại, xoay và tải lại. Đo P95 và số khoảng trên 50 ms với loa, mưa, chuyển động. So cả lần đầu và lần sau, kiểm tra riêng giây đầu sau chạm. |
+| Tốc độ tải | Lighthouse 13.9.1, trung vị ba lượt mỗi cấu hình trên trang mở đầu chưa có bản lưu. FCP và LCP điện thoại 754,4 → 751,5 ms, máy tính 203,8 → 201,7 ms. Tải đầu giữ 133.308 byte, Performance 100, TBT 0 ms, CLS 0,001. | Đo lại ba lượt điện thoại và ba lượt máy tính. Kiểm tra riêng tài nguyên tải sau chạm. Chỉ tải tranh và mã truyện mới khi cần. |
+| SEO | Giữ 100. Tiêu đề và mô tả tiếng Việt, ngôn ngữ vi. Trang chính cho phép lập chỉ mục, trang thử noindex, robots.txt trả 200 text/plain và không chặn. | Kiểm tra lại trên preview và trên tên miền khi phát hành. |
+| Best Practices | Giữ 100, Accessibility 100, sáu lượt không có cảnh báo. Không thấy lỗi console hay mạng trong luồng đã thử. Tắt loa và chuyển động thì mở cuộn giấy không tải MP3 và không có hoạt ảnh đang chạy. | Thử cả âm thanh, chuyển động và chế độ tắt. Kiểm tra console, mạng, vùng bấm và cách ly bản lưu. Chạy kiểm thử luật chơi, build, Chromium và WebKit. |
+
+Chưa đo trên điện thoại thật hay tên miền phát hành vì đợt này chỉ dùng trình duyệt mô phỏng với preview cục bộ. Bước tiếp theo là đối chiếu trên Safari iOS và Chrome Android, nghe tiếng mèo lúc chạm, đổi ứng dụng rồi trở lại, thử kéo và lưu ảnh sinh nhật.
 
 ## Khi có thiết bị và tên miền phát hành
 
@@ -143,6 +227,68 @@ Dùng [pixel.css](src/pixel.css) để chỉnh giao diện chung và [icons.tsx]
 - [ ] **Kiểm tra lại tên miền khi phát hành.** Đo đủ bốn mục ở trên, kiểm tra phản hồi `/robots.txt` và chính sách lập chỉ mục trên Vercel. Bản cục bộ đã có [robots.txt](public/robots.txt) dạng văn bản.
 
 ## Kiểm tra gần nhất · 31/12/2026
+
+### Bé dẫn đường · v1.66
+
+| Kiểm tra | Kết quả so với v1.65 |
+| --- | --- |
+| Luật chơi và thao tác | Node.js 254 → 256/256, Playwright 296 → 306/306 trên Chromium và WebKit. TypeScript, định dạng và build đạt. Bé tìm tô khi đến bữa phụ, chờ thay nước, rồi rủ chơi nếu còn muốn. Đã thử chạm, bàn phím, nắm khi bóng lăn, thả hụt, Escape, xoay, tải lại, đẩy lá, kéo tay áo, bật giảm chuyển động giữa lượt và ẩn trang giữa bước đi. Lượt tự động không thêm vào lịch sử. |
+| Bố cục | Bản trước thử 448 tổ hợp với các cảnh chăm và rạp. Lần này thử riêng 4 trạng thái (tô đỏ, tô xanh, bóng lăn tới bạn, tắt chuyển động) × 16 kích thước × 2 trình duyệt. Sau khi tách thảm khỏi vùng chạm của tô và tính chiều cao tối thiểu của nút làm thêm, cả 128 tổ hợp đều đạt. Kiểm tra khoảng cách của tô, bóng và chân bảng cùng tâm vùng chạm của mèo, tô, đồ chơi, cửa sổ, Nhà, Cho ăn và Làm thêm. |
+| Hiệu năng khi chơi | 390 × 844 mô phỏng, loa bật, sáu vệt mưa ở cửa sổ, thước nước và chuyển động. P95 Chromium/WebKit lúc hất bóng từ 18,3/19 xuống 17,6/18 ms. Bé tới tô 17,5/18 ms, chuyền bóng và bắt lại 17,6/18 ms. Số khoảng trên 50 ms từ 0/1.852 sang 0/1.965 với nhóm thao tác mới. Khoảng dài nhất 27,6 ms. |
+| Tốc độ tải | [Mốc đo mở đầu](#mốc-đo-màn-hình-mở-đầu) giữ Performance 100, TBT 0 ms. FCP và LCP điện thoại 751,4 → 751,8 ms, máy tính 201,5 → 202,4 ms. Tải đầu 135.121 → 135.244 byte (+123 byte). JS gzip phòng chính từ 37,64 lên 38,36 kB. Lần chạm đầu trên màn mở đầu tải tiếng mèo và mưa. Không thêm tệp ảnh hay thư viện khi chơi. |
+| SEO | 100 → 100. Trang chính có tiêu đề, mô tả tiếng Việt và ngôn ngữ vi, cho phép lập chỉ mục. `/robots.txt` trả 200 text/plain, không chặn. `/?kiemtra=1` có 70 → 72 cảnh và vẫn giữ noindex. |
+| Best Practices | 100 → 100. Accessibility 100, sáu lượt Lighthouse không cảnh báo. Không ghi nhận lỗi console, HTTP hoặc mạng khi thử. Khi tắt tiếng và chuyển động, cả hai trình duyệt không tải MP3 và không chạy hoạt ảnh trong phòng. |
+| Phạm vi | Bản build cục bộ. Cần thử nắm bóng đang lăn và quay lại giữa bữa trên Safari iOS và Chrome Android thật. Đo lại bốn mục trên tên miền khi phát hành. |
+
+### Nhìn bé, đoán ý và Bưu thiếp sau buổi diễn · v1.64.1–v1.65
+
+| Kiểm tra | Kết quả so với v1.64 |
+| --- | --- |
+| Luật chơi và thao tác | Node.js 249 → 254/254, Playwright 288 → 296/296 trên Chromium và WebKit sau khi sửa vùng chạm cửa sổ và phép so ảnh canvas trong bài thử. TypeScript, định dạng và build đạt. Kiểm tra mức Bụng giữa hai bữa, khi vận động và sau bữa ba. Điểm chăm và quà vẫn giữ nguyên. Ảnh theo từng bé, giữ màu lông, phụ kiện, đèn và Vá, tải PNG 1440 × 1056. Đã thử phím, chạm, kéo, thả hụt, hủy, xoay, tắt hiệu ứng và tải lại. |
+| Bố cục | Mốc trước thử 288 tổ hợp ở rạp. Bản cuối thử 14 trạng thái phòng chính, rạp và bưu thiếp × 16 kích thước × 2 trình duyệt = 448 tổ hợp. Không tràn ngang, không chồng nhãn và số, các tâm vùng chạm được kiểm tra đều bấm được. Đã thu gọn phần đầu ở 320 × 568, dịch lời nhắn tránh cửa sổ và phong bì trên màn ngang thấp, kể cả 740 × 360. |
+| Hiệu năng khi chơi | 390 × 844 mô phỏng, loa và chuyển động bật, ngày mưa. P95 Chromium/WebKit khi hất bóng 17,4/18 → 18,3/19 ms, khi bé đang đói và dính bụi 18,5/19 ms. Phòng có sáu vệt mưa và sóng nước, cả hai dừng khi mở bảng. Căn bóng thỏ 17,5/18 → 18,6/18 ms, diễn cùng Vá 18,6/18 → 18,3/19 ms. Chọn cảnh, lưu và tải ảnh 18,1/19 ms. Khoảng trên 50 ms từ 1/1.105 sang 0/1.852, lần này có thêm cảnh chăm bé và bưu thiếp. Khoảng dài nhất 49 ms lúc thử in trên WebKit. |
+| Tải sau lần chạm | JS gzip của phòng chính 36,89 → 37,64 kB. Tệp riêng của màn in bưu thiếp gồm 1,93 kB JS và 0,38 kB CSS. Tranh rối dùng chung với sân khấu. Khi tắt tiếng và chuyển động, phòng chính trên cả hai trình duyệt không tải MP3 hoặc mã rạp, đèn và bưu thiếp, không có hoạt ảnh đang chạy. |
+| Tốc độ tải | [Mốc đo màn hình mở đầu](#mốc-đo-màn-hình-mở-đầu) giữ Performance 100, TBT 0 ms, CLS 0,001. FCP và LCP điện thoại 757,7 → 751,4 ms, máy tính 207,2 → 201,5 ms. Tải đầu 133.827 → 135.121 byte (+1.294 byte, 0,97%). |
+| SEO | 100 → 100. Trang chính có tiêu đề, mô tả tiếng Việt, ngôn ngữ vi, cho phép lập chỉ mục. `/robots.txt` trả về 200 text/plain và không chặn. Trang `/?kiemtra=1` tăng từ 67 lên 70 cảnh, giữ noindex. |
+| Best Practices | 100 → 100. Accessibility 100 ở cả sáu lượt Lighthouse, không có cảnh báo. Bộ thử theo dõi lỗi console, HTTP và yêu cầu mạng thất bại khi chơi. Ba cảnh kiểm tra mới dùng dữ liệu riêng và giữ nguyên bản lưu chính. |
+| Phạm vi | Mô phỏng trên bản build cục bộ. Cần thử trên Safari iOS và Chrome Android thật, nhất là khi đổi ứng dụng lúc đến bữa, quay lại và tải ảnh. Đo lại trên tên miền công khai khi phát hành. |
+
+### Rạp bóng tí hon · v1.61–v1.64
+
+| Kiểm tra | Kết quả so với v1.60 |
+| --- | --- |
+| Luật chơi và giao diện | Node.js 245 → 249/249. Playwright 280 → 288/288 trên Chromium và WebKit. Sau khi thêm đường tắt từ lều và xử lý nắm lại que đang trở về, chạy lại 32/32 ca Rạp bóng, Nhà và Chìa khóa thứ ba đều đạt. TypeScript và build đạt. Hai kết thúc, hai vị trí thảm của Vá, hai đèn kết hợp với cả hai quà của Mực ở 320 × 568 trên cả hai trình duyệt. Đã thử đổi bé, sang ngày, tải lại và diễn lại, không nhận lặp dấu chân. |
+| Bố cục và điều khiển | 9 trạng thái × 16 kích thước × 2 trình duyệt = 288 tổ hợp ở rạp, từ 320 × 568 đến 1440 × 900, gồm cả 568 × 320. Không tràn ngang, tâm các nút bấm không bị che. Đã bỏ chuyển cảnh trượt làm que lệch tay. Thử kéo, thả hụt, hủy bằng Escape và pointercancel, ngón thứ hai, xoay máy, phím, chạm và giảm chuyển động. Chromium cảm ứng 320 × 568 giữ nguyên cảnh khi hủy và thả hụt, chỉ sang bước mới khi khớp. |
+| Hiệu năng khi chơi | Điện thoại mô phỏng 390 × 844, loa và chuyển động bật, ngày mưa. Đo khoảng cách giữa các lần vẽ bằng requestAnimationFrame. P95 Chromium/WebKit khi hất bóng giữ 17,4/18 ms với sáu vệt mưa. Khi mở bảng, game tạm ngừng mưa phía sau. Kéo thỏ 17,5/18 ms, kéo bóng Vá 18,6/18 ms. Số khoảng trên 50 ms từ 0/1.340 ở v1.60 sang 1/1.105 ở lượt này với các thao tác khác nhau. WebKit có một khoảng 246 ms ở cảnh Vá. Đo lại đúng cảnh ấy ba lần mỗi trình duyệt, có 0/901 khoảng trên 50 ms, dài nhất 21,9 ms. Chưa xác định nguyên nhân lần khựng, cần thử lại trên iPhone. |
+| Tải khi chơi | JS gzip phòng chính 36,74 → 36,89 kB, Nhà 5,83 → 5,86 kB. Trước khi mở rạp chưa tải ShadowStage. Vào rạp tải thêm 6,32 kB JS và 0,84 kB CSS, đến khi chọn đèn mới cần thêm 0,64 kB JS. Khi tắt âm thanh và chuyển động, mở rạp không tải MP3, không có hoạt ảnh đang chạy trên cả hai trình duyệt. |
+| Tốc độ tải | Lighthouse 13.9.1, ba lượt mỗi cấu hình. [Mốc đo mở đầu](#mốc-đo-màn-hình-mở-đầu) giữ Performance 100, trung vị TBT 0 ms và CLS 0,001. FCP và LCP điện thoại 752,8 → 757,7 ms, máy tính 203,7 → 207,2 ms. Tải đầu 133.701 → 133.827 byte (+126 byte). |
+| SEO | 100 → 100. Đã sửa mô tả tiếng Việt để giới thiệu vở diễn cùng bé. Trang chính có tiêu đề và ngôn ngữ vi, cho phép lập chỉ mục. `/robots.txt` trả 200 text/plain, không chặn. Trang `/?kiemtra=1` giữ noindex. |
+| Best Practices | 100 → 100. Accessibility 100. Sáu lượt Lighthouse không có cảnh báo. Trên mỗi trình duyệt, số cảnh thử đã mở tăng từ 65 lên 67/67 ở 360 × 640. Đối chiếu sau từng cảnh, bản lưu chính giữ nguyên. Không ghi nhận lỗi console hay yêu cầu mạng lỗi trong các luồng này. |
+| Phạm vi | Bản build cục bộ với dữ liệu mô phỏng. Cần [đo trên thiết bị và tên miền phát hành](#khi-có-thiết-bị-và-tên-miền-phát-hành) để kiểm tra cảm ứng, âm thanh khi quay lại từ ứng dụng khác và tốc độ mạng thực. |
+
+### Một chỗ trên thảm · v1.53–v1.60
+
+| Kiểm tra | Kết quả so với v1.52 |
+| --- | --- |
+| Luật chơi và giao diện | Node.js 241 → 245/245. Playwright 268 → 280 tình huống. Lượt toàn bộ qua 277/280. Hai ca kéo vải phát hiện lệch hình do canvas 36 px trong nút 50 px, một ca chờ mở thư thuyền giấy ở WebKit quá hạn. Sau khi cho hình phủ đúng vùng chạm, chạy lại 32/32 ca của Vá, làm thêm và thuyền giấy đều đạt, gồm cả ba ca trên. TypeScript và build đạt. Ba nhánh gặp Vá × hai chỗ đặt thảm, nhà đủ hai bạn, hết ca, tạm nghỉ, đổi phụ kiện, chuyển nhà, mở lại Album và tải PNG 1440 × 1032. |
+| Bố cục và điều khiển | So với 320 tổ hợp trước, lần này thử 12 trạng thái × 16 kích thước × 2 trình duyệt = 384. Không tràn ngang, không có nút bị che ở tâm. Bản chơi thử qua ngày 29 → 30 và 119 → 120 rồi tải lại đúng bước đặt bát. Bản chính giữ nguyên. Sửa trùng tên lớp phòng chính, góc xoay chiếc bát và hàng nút ca làm ở 320 × 568. Thử kéo đúng, hụt, hủy, nắm lại giữa đường, xoay máy, phím, giảm chuyển động và tải lại. |
+| Hiệu năng khi chơi | Điện thoại mô phỏng 390 × 844, loa và chuyển động bật, ngày mưa. P95 Chromium/WebKit khi kéo giấy 17,6/18 → 17,4/18 ms, hất bóng 17,5/18 → 17,4/18 ms. Sau khi chỉnh hình bám theo tay, nới len 17,5/18 và ghép vải 17,4/18 ms. Trên 50 ms có 0/608 → 0/1.340 khoảng. Ngoài phòng có 6 vệt mưa. Game tạm dừng mưa phía sau khi bảng mở. |
+| Tải khi chơi | JS gzip từ Vite của phòng chính 36,10 → 36,74 kB, Nhà 5,61 → 5,83 kB. WeaveRoom 4,83 kB JS và 1,15 kB CSS, RugArt 2,64 kB JS. Mở cuộn giấy với loa và chuyển động tắt không tải hai mô-đun này, không tải MP3 và không có hoạt ảnh đang chạy trên cả hai trình duyệt. |
+| Tốc độ tải | Lighthouse 13.9.1, 3 lượt mỗi cấu hình, [mốc đo mở đầu](#mốc-đo-màn-hình-mở-đầu). So với lần đo lại v1.52, FCP và LCP điện thoại 751,5 → 752,8 ms, máy tính 201,7 → 203,7 ms. Tải đầu 133.308 → 133.701 byte. Performance giữ 100, TBT 0 ms, CLS 0,001. |
+| SEO | 100 → 100, tiêu đề và mô tả tiếng Việt, ngôn ngữ vi, trang chính cho phép lập chỉ mục. Trang đo có 65 cảnh, noindex. `/robots.txt` trả 200 text/plain và không chặn. |
+| Best Practices | 100 → 100, Accessibility 100, sáu lượt Lighthouse không cảnh báo. Không ghi nhận lỗi console hay mạng trong các luồng thử. Đã mở 65/65 cảnh thử ở 360 × 640 trên mỗi trình duyệt và đối chiếu bản lưu chính sau từng lần mở. Bản chính giữ nguyên. |
+| Phạm vi | Đo trên bản build ở máy cục bộ. Chưa có thiết bị thật hay phép đo tên miền phát hành. Tiếp tục theo [danh sách thiết bị](#khi-có-thiết-bị-và-tên-miền-phát-hành). |
+
+**Mở Nhà** · Dựng lại v1.52 từ `0445ed0` và so xen kẽ với bản mới. Cùng [phương pháp trước](#đo-trước-v153), 9 phiên mới cho mỗi tổ hợp bản × trình duyệt × loa, tổng 144 lần mở. Đo từ click đến khung có cuộn giấy, trung vị tính bằng ms. WebKit chạy lại theo từng nhóm bốn phiên sau khi Playwright ngắt lần đo đầu.
+
+| Trình duyệt | Lần đầu bật loa | Lần đầu tắt loa | Mở lại bật loa | Mở lại tắt loa |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium | 50,6 → 29,9 | 30,6 → 30,2 | 31,5 → 31,8 | 31,9 → 31,7 |
+| WebKit | 28 → 28 | 15 → 17 | 14 → 14 | 15 → 14 |
+
+Trong giây đầu sau click khi bật loa, P95 Chromium 17,3 → 17,3 ms, WebKit 18 → 18 ms. Chromium vẫn có một khoảng trên 50 ms ở mỗi bản, dài nhất 83 → 50,1 ms. WebKit không có khoảng trên 50 ms. Lợi ích đo được tập trung ở lần mở đầu trên Chromium khi có tiếng. Giữ đường phát âm thanh từ thao tác người dùng trên WebKit và Chrome iOS.
+
+### Lần trước · Chơi trên thảm và Tiếng chuông ngoài hiên
 
 | Kiểm tra | Kết quả v1.45–v1.52 so với v1.44 |
 | --- | --- |
@@ -589,14 +735,14 @@ Trước đây kịch bản đủ 5 điểm sau 1,17–1,20 giây nhưng phải 
 
 ### Mốc đo màn hình mở đầu
 
-Lighthouse 13.9.1 trên bản build cục bộ v1.52, chưa có bản lưu. Mỗi cột là trung vị của ba lượt cho từng cấu hình, thang điểm 100. So với v1.44, FCP và LCP điện thoại mô phỏng từ 751,8 lên 754,4 ms, máy tính từ 203,1 lên 203,8 ms. Điểm cả bốn hạng mục giữ nguyên.
+Lighthouse 13.9.1 trên bản build cục bộ v1.66, chưa có bản lưu. Mỗi cột là trung vị của ba lượt theo từng cấu hình. So với v1.65, FCP và LCP điện thoại mô phỏng từ 751,4 lên 751,8 ms, máy tính từ 201,5 lên 202,4 ms. CLS điện thoại từ 0,001 xuống 0, máy tính giữ 0,001 sau khi làm tròn. Accessibility đạt 100 ở cả sáu lượt.
 
 | Cấu hình | Performance | FCP | LCP | TBT | CLS | SEO | Best Practices |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Điện thoại mô phỏng | 100 | 754,4 ms | 754,4 ms | 0 ms | 0,001 | 100 | 100 |
-| Máy tính | 100 | 203,8 ms | 203,8 ms | 0 ms | 0,001 | 100 | 100 |
+| Điện thoại mô phỏng | 100 | 751,8 ms | 751,8 ms | 0 ms | 0 | 100 | 100 |
+| Máy tính | 100 | 202,4 ms | 202,4 ms | 0 ms | 0,001 | 100 | 100 |
 
-Dung lượng tải đầu trong Lighthouse tăng từ 132.481 lên 133.308 byte (+827 byte, khoảng 0,62%). Phòng chính tăng 3,14 kB JS gzip. Ngoài hiên chỉ tải khi người chơi mở khu vực này hoặc quay lại từ bản lưu tương ứng. Mở lại khi đã tắt loa không tải MP3. Cả sáu lượt đều đạt 100 cho Performance, Accessibility, SEO và Best Practices, không có cảnh báo. Một lượt điện thoại ghi nhận TBT 1 ms, năm lượt còn lại 0 ms.
+Lighthouse ghi nhận 135.121 → 135.244 byte tải đầu (+123 byte, khoảng 0,09%). JS gzip màn mở đầu từ 98,49 lên 98,60 kB. Phần điều khiển đồ chơi nằm trong phòng chính, tải sau khi vào game.
 
 Trước khi tối ưu âm thanh, bản có năm cảnh gắn bó đạt 97 điểm Performance trên mobile với TBT 202,5 ms. Hai lượt mở Chromium mới mất 76 và 86 ms chỉ để tạo `AudioContext`, ngay cả khi trình duyệt chặn tự phát. Nay game thử phát tiếng chào với `preload="none"` và mở Web Audio khi phát được hoặc khi người chơi chạm. Ở v1.6, năm lượt Lighthouse có TBT 0 ms và một lượt mô phỏng điện thoại có TBT 5 ms. Chỉ số này đo lúc tải trang. Trong lần đo trước, một lần chạm đầu trên Chromium mất 87 ms để khởi tạo âm thanh, trên WebKit dưới 1 ms. Khi có thiết bị thật, đo lại từ lúc chạm đến khi nghe tiếng và nhìn thấy phản hồi.
 
@@ -652,3 +798,8 @@ Sửa ngày cập nhật và việc nên làm trước ở đầu tệp. Đánh 
 | 31/12/2026 | v1.29–v1.36 · Nhà, thói quen, trò nghịch, dã ngoại, tủ đồ, bạn cùng nhà, bốn mùa và Căn cứ bí mật | Node.js 215 → 224, Playwright 226 → 238, đều đạt. P95 khi lăn, vuốt, dựng lều tối đa 18 ms, 0/1.678 khoảng trên 50 ms. Tải đầu +1.192 byte. Trung vị FCP và LCP điện thoại 753,4 → 752,4 ms, máy tính 201,6 → 204,6 ms. Performance, SEO, Best Practices và Accessibility giữ 100. | Thử cảm ứng, âm thanh và lưu ảnh trên điện thoại thật. Đo lại bốn mục trên tên miền khi phát hành. |
 | 31/12/2026 | v1.37–v1.44 · Sinh hoạt, chơi đôi, tính nết, bữa ăn, an ủi, sắp xếp, Tiệm nhỏ và Chiếc chìa khóa thứ ba | Node.js 224 → 233, Playwright 238 → 250 lượt khác nhau, đều đạt. P95 cao nhất 17,6/18 ms, 0/1.927 khoảng trên 50 ms. Tải đầu +1.412 byte. FCP và LCP điện thoại 752,4 → 751,8 ms, máy tính 204,6 → 203,1 ms. Performance, SEO, Best Practices và Accessibility giữ 100. | Thử tiếng và cảm ứng trên máy thật, đo lại bốn mục trên tên miền khi phát hành. |
 | 31/12/2026 | v1.45–v1.52 · Chơi trên thảm, thay đổi theo tuổi, chăm chút, khu phố, nâng cấp tiệm, ngày kỷ niệm và Tiếng chuông ngoài hiên | Node.js 233 → 241, Playwright 250 → 268, đều đạt. P95 cao nhất 17,4/18 ms, 0/1.765 khoảng trên 50 ms. Tải đầu +827 byte. FCP và LCP điện thoại 751,8 → 754,4 ms, máy tính 203,1 → 203,8 ms. Performance, SEO, Best Practices và Accessibility giữ 100. | Nghe ba giọng mèo, thử kéo đồ, xoay máy và lưu ảnh trên thiết bị thật. Đo lại bốn mục trên tên miền khi phát hành. |
+| 31/12/2026 | Lập kế hoạch v1.53–v1.60, [đo lại v1.52](#đo-trước-v153) | 72 lượt mở Nhà. Lần đầu bật loa Chromium/WebKit 48,5/25 → 48,1/28 ms. P95 tối đa 17,6/18 ms, 0/608 khoảng trên 50 ms. Tải đầu giữ 133.308 byte. Performance, SEO, Best Practices và Accessibility giữ 100. | Kiểm tra thời điểm tạo AudioContext và thử cách bé chặn bóng. Đối chiếu trên thiết bị thật. |
+| 31/12/2026 | v1.53–v1.60 · [Một chỗ trên thảm](README.md#một-chỗ-trên-thảm), bóng len, Vá và xưởng | Node 245/245. Playwright 277/280, chạy lại 32/32 đạt sau sửa. Mở Nhà bật loa Chromium 50,6 → 29,9 ms, WebKit 28 → 28 ms. P95 khi chơi cao nhất 17,5/18 ms, 0/1.340 khoảng trên 50 ms. Lần đầu tải 133.701 byte, FCP và LCP 752,8/203,7 ms. Performance, SEO, Best Practices và Accessibility đều 100. Chờ kiểm tra thiết bị thật và tên miền. |
+| 31/12/2026 | v1.61–v1.64 · [Rạp bóng tí hon](README.md#rạp-bóng-tí-hon), ba cảnh, hai đèn và một màn diễn cùng Vá | Node 249/249, Playwright 288/288 và chạy lại 32/32 ca liên quan sau chỉnh sửa. 288 bố cục, 67 cảnh thử mỗi trình duyệt. P95 17,4–18,6 ms, một khoảng 246 ms trên WebKit, 0/901 khoảng trên 50 ms khi đo lại. Lighthouse 100 ở cả bốn hạng mục, FCP/LCP 757,7 và 207,2 ms, tải đầu +126 byte. Cần đo tiếp trên thiết bị thật và tên miền phát hành. |
+| 31/12/2026 | v1.64.1–v1.65 · [Nhìn bé, đoán ý](README.md#nhìn-bé-đoán-ý), thước nước và [bưu thiếp](README.md#bưu-thiếp-sau-buổi-diễn) | Node 254/254, Playwright 296/296, 448 bố cục. P95 18–19 ms, 0/1.852 khoảng trên 50 ms. Lighthouse 100 cả bốn mục, FCP/LCP 751,4 và 201,5 ms, tải đầu +1.294 byte. Tiếp tục đo trên thiết bị thật và tên miền phát hành. |
+| 31/12/2026 | v1.66 · [Bé dẫn đường](README.md#bé-dẫn-đường) | Node 256/256, Playwright 306/306, 128 bố cục. P95 17,5–18 ms, 0/1.965 khoảng trên 50 ms. Lighthouse 100 cả bốn mục, FCP/LCP 751,8 và 202,4 ms, tải đầu +123 byte. Còn thử trên thiết bị thật và tên miền phát hành. |

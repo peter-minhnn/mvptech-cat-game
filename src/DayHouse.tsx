@@ -53,6 +53,7 @@ import type { Pose } from "./pixels"
 import "./house.css"
 import { contactSound } from "./audio"
 import { lazy } from "react"
+const Weave = lazy(() => import("./WeaveRoom"))
 const Porch = lazy(() => import("./PorchHub"))
 const Everyday = lazy(() => import("./Everyday"))
 
@@ -67,6 +68,7 @@ const places = ["Bên suối", "Vườn bướm", "Đỉnh đồi"]
 const field: View[] = ["river", "meadow", "hill"]
 const tabTitles = {
   porch: "Ngoài hiên",
+  va: "Một chỗ trên thảm",
   groom: "Chăm chút",
   street: "Khu phố mèo",
   celebrate: "Ngày đáng nhớ",
@@ -162,6 +164,12 @@ function Storybook({ g }: { g: Game }) {
           ))}
         </>
       )}
+      {h.va?.photo && (
+        <p>
+          Một chỗ trên thảm • Ngày {h.va.photo.day} ·{" "}
+          {h.va.photo.spot ? "Cùng Mây đón khách" : "Ngủ cạnh nhau"}
+        </p>
+      )}
       {!!h.chime?.days.length && (
         <>
           <h3>Tiếng chuông ngoài hiên</h3>
@@ -204,6 +212,7 @@ export default function House() {
     update((game) => fn(getHouse(game.cat!)))
   }
   const go = (p: Page, r?: RoomId) => change((a) => enter(a, p, r))
+  if (page === "va") return <Weave leave={() => go("porch")} />
   if (isPorch(page)) return <Porch key={page} page={page} title={tabTitles[page]} go={go} />
   if (isEveryday(page)) return <Everyday key={page} page={page} title={tabTitles[page]} go={go} />
   const swipe = (by: number) => {
@@ -383,20 +392,27 @@ export default function House() {
     )
   } else if (camp) {
     const previous = h.camp?.days.at(-1)
+    const finale = ending(h)
     const last =
       !!previous &&
       c.log.find(
-        (v) => v.day === previous && v.text.startsWith((ending(h) ?? chapters[chapter - 1]) + " • "),
+        (v) => v.day === previous && v.text.startsWith((finale ?? chapters[chapter - 1]) + " • "),
       )
     caption =
       move?.text ?? (last || undefined)?.text.split(" • ")[1] ?? "Hai bé nằm nghe gió lùa qua cửa lều."
-    sub = (
-      <h3>
-        {ready
-          ? chapters[chapter] + " · " + (chapter + 1) + "/8"
-          : (ending(h) ?? "Chương sau • Ngày " + nextChapter(h))}
-      </h3>
-    )
+    sub =
+      finale === "Rạp bóng tí hon" ? (
+        <div className="house-choices">
+          <h3>{finale}</h3>
+          <button onClick={() => open("theatre")}>Vào rạp</button>
+        </div>
+      ) : (
+        <h3>
+          {ready
+            ? chapters[chapter] + " · " + (chapter + 1) + "/8"
+            : (finale ?? "Chương sau • Ngày " + nextChapter(h))}
+        </h3>
+      )
     action = "in-camp"
     foreground = (
       <>
@@ -406,9 +422,9 @@ export default function House() {
         {chapter === 8 && (
           <Sprite
             item={
-              ending(h) === "Rạp bóng tí hon"
+              finale === "Rạp bóng tí hon"
                 ? "moon"
-                : ending(h) === "Trạm thư dưới mái lều"
+                : finale === "Trạm thư dưới mái lều"
                   ? "boat"
                   : "star"
             }

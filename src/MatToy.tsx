@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject, type PointerEvent } from "react"
+import type { Pose } from "./pixels"
 import { age, canExplore, log } from "./game"
 import { growth, learn, toys } from "./houseState"
 import { useGame } from "./shared"
@@ -9,7 +10,9 @@ type Props = {
   suggest: boolean
   toy: number
   offered?: number
+  nudge?: number
   busy: (active: boolean) => void
+  react: (pose?: Pose) => void
   explore: () => void
 }
 type Grip = {
@@ -25,6 +28,7 @@ type Grip = {
   vx: number
   vy: number
   moved: boolean
+  invited: boolean
 }
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(x, max))
 export function Toy({ id }: { id: number }) {
@@ -49,9 +53,19 @@ export function Toy({ id }: { id: number }) {
     </svg>
   )
 }
-export default function MatToy({ cat, follow, suggest, toy: base, offered, busy, explore }: Props) {
+export default function MatToy({
+  cat,
+  follow,
+  suggest,
+  toy: base,
+  offered,
+  nudge,
+  busy,
+  react,
+  explore,
+}: Props) {
   const [held, pin] = useState<number>()
-  const toy = held ?? offered ?? base
+  const toy = held ?? nudge ?? offered ?? base
   const { g, meow, update, panel } = useGame()
   const button = useRef<HTMLButtonElement>(null)
   const grip = useRef<Grip | null>(null),
@@ -59,11 +73,50 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
     skip = useRef(false)
   const reduced = useRef<MediaQueryList | null>(null)
   const quiet = () => !g.motion || reduced.current?.matches
+  const leap = useRef<Animation | null>(null)
+  const rolling = useRef<Animation[]>([])
+  function stopRoll() {
+    for (const animation of rolling.current) animation.cancel()
+    rolling.current = []
+  }
+  // The paw reaches the toy at 400 ms. Pause within reach, then roll back.
+  // Translation and rotation share a timeline so the yarn never skids.
+  useEffect(() => {
+    if (nudge === undefined || grip.current || quiet()) return
+    const b = button.current!
+    const r = b.getBoundingClientRect()
+    const edge = r.left + r.width / 2 - innerWidth / 2
+    // Leave a full finger's width to the bowl, including on short landscape screens.
+    const distance = -edge - Math.min(edge * 0.44, edge * 0.98 - r.width - 4)
+    const motion = { duration: 4200, fill: "both" as const }
+    const frames = (transform: string) => [
+      { offset: 0, transform: "none" },
+      { offset: 0.095, transform: "none", easing: "cubic-bezier(.2,.6,.37,1)" },
+      { offset: 0.38, transform },
+      { offset: 0.76, transform, easing: "ease-in-out" },
+      { offset: 1, transform: "none" },
+    ]
+    rolling.current = [
+      b.animate(frames("translateX(" + distance + "px)"), motion),
+      b.firstElementChild!.animate(frames("rotate(" + spin(distance, r.width * 0.41) + "rad)"), motion),
+    ]
+    window.addEventListener("resize", stopRoll)
+    return () => {
+      stopRoll()
+      window.removeEventListener("resize", stopRoll)
+    }
+  }, [nudge])
+  function relax() {
+    leap.current?.cancel()
+    leap.current = null
+    react()
+  }
   const energy = [0.32, 0.24, 0.14][growth(age(g))]
   function reset() {
     cancelAnimationFrame(raf.current)
     grip.current = null
     pin(undefined)
+    relax()
     const b = button.current
     if (b) {
       delete b.dataset.air
@@ -74,13 +127,14 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
     follow.current.look = 0
     busy(false)
   }
+  function spin(x: number, radius: number) {
+    return toy === 0 ? x / radius : toy === 1 ? clamp(x / 170, -0.8, 0.8) : Math.sin(x / 54) * 0.95
+  }
   function draw(a: Grip) {
     const b = button.current!
     b.style.transform = "translate3d(" + a.x + "px," + a.y + "px,0)"
-    const spin =
-      toy === 0 ? a.x / a.radius : toy === 1 ? clamp(a.x / 170, -0.8, 0.8) : Math.sin(a.x / 54) * 0.95
     ;(b.firstElementChild as HTMLElement).style.transform =
-      "rotate(" + spin + "rad) scale(" + (a.id >= 0 ? 1.09 : 1) + ")"
+      "rotate(" + spin(a.x, a.radius) + "rad) scale(" + (a.id >= 0 ? 1.09 : 1) + ")"
     const offset = a.origin + a.x - innerWidth / 2
     follow.current.look = clamp(Math.round(offset / 20), -3, 3)
     if (!quiet())
@@ -94,6 +148,7 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
     if (id >= 0 && flying && flying.id < 0) {
       cancelAnimationFrame(raf.current)
       // Grab the moving toy at its painted position without snapping back to the rug.
+      relax()
       flying.id = id
       flying.startX = x - flying.x
       flying.startY = y - flying.y
@@ -105,16 +160,17 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
     }
     reset()
     const b = button.current!
-    // Measure the offset once, before switching from the cat's mouth to floor coordinates.
-    const from = offered !== undefined ? b.getBoundingClientRect() : null
+    // Preserve the painted position when taking over a roll or a carried toy.
+    const invited = nudge !== undefined
+    const from = offered !== undefined || invited ? b.getBoundingClientRect() : null
     if (from) {
+      stopRoll()
       pin(toy)
       b.dataset.air = "held"
     }
     const r = b.getBoundingClientRect()
     const dx = from ? from.left - r.left : 0,
       dy = from ? from.top - r.top : 0
-    if (from) b.style.transform = "translate3d(" + dx + "px," + dy + "px,0)"
     const a: Grip = {
       id,
       startX: x - dx,
@@ -128,8 +184,10 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
       vx: 0,
       vy: 0,
       moved: false,
+      invited,
     }
     grip.current = a
+    if (from) draw(a)
     return a
   }
   function move(e: PointerEvent) {
@@ -148,8 +206,9 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
     const now = performance.now(),
       dt = Math.max(5, now - a.time)
     if (x !== a.x || y !== a.y || dt > 80) {
-      a.vx = clamp(0.45 * a.vx + (0.55 * (x - a.x)) / dt, -1.8, 1.8)
-      a.vy = clamp(0.45 * a.vy + (0.55 * (y - a.y)) / dt, -1.6, 1.6)
+      const keep = dt > 80 ? 0 : 0.45
+      a.vx = clamp(keep * a.vx + ((1 - keep) * (x - a.x)) / dt, -1.8, 1.8)
+      a.vy = clamp(keep * a.vy + ((1 - keep) * (y - a.y)) / dt, -1.6, 1.6)
       a.time = now
     }
     a.x = x
@@ -158,6 +217,14 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
   }
   function release(a: Grip, cancel = false) {
     a.id = -1
+    if (a.invited && !a.moved) {
+      // A tap sends the invitation back to the cat. A cancellation earns nothing.
+      skip.current = true
+      busy(true)
+      a.moved = true
+      a.vx = a.origin + a.x < innerWidth / 2 ? 1.1 : -1.1
+      a.vy = -0.63
+    }
     if (!a.moved) {
       reset()
       return
@@ -178,8 +245,8 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
         }
       })
       meow("happy")
-      if (!quiet())
-        cat.current?.animate(
+      if (toy !== 0 && !quiet())
+        leap.current = cat.current!.animate(
           [{ translate: "0 0" }, { translate: "0 -7%", offset: 0.4 }, { translate: "0 0" }],
           { duration: 380, easing: "ease-out", composite: "add" },
         )
@@ -187,7 +254,15 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
     if (quiet()) return reset()
     button.current!.dataset.air = cancel ? "home" : "flying"
     const began = performance.now()
-    const duration = cancel ? 0 : toy === 1 ? 120 : toy === 2 ? 740 : 610
+    const ball = !cancel && toy === 0
+    const tired = !!(g.cat?.missed || g.cat?.recovering || growth(age(g)) === 2)
+    const fast = !tired && Math.hypot(a.vx, a.vy) > 0.74
+    const mystery = ball && g.cat?.house?.chime?.choices.length === 5 && !g.cat.house.va
+    const duration = cancel ? 0 : toy === 1 ? 120 : toy === 2 ? 740 : fast ? 410 : 280
+    const hold = fast ? 90 : tired ? 340 : 245
+    let paw = 0,
+      approach = 0,
+      contact = false
     let last = began,
       fromX = 0,
       fromY = 0,
@@ -219,6 +294,44 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
           catching = true
           fromX = a.x
           fromY = a.y
+          if (ball) {
+            // The resting button is 0.45 cat widths to the right of the rug centre.
+            const center = innerWidth / 2 - a.origin
+            const left = fromX < center
+            paw = center + Math.abs(center) * (left ? -0.73 : 0.48)
+            const side = left ? "batLeft" : "bat"
+            approach = fast ? 185 : 235
+            react(tired ? "lying" : fast ? "pounce" : side)
+            if (fast && cat.current)
+              leap.current = cat.current.animate(
+                [{ translate: "0 0" }, { translate: "0 -9%", offset: 0.46 }, { translate: "0 0" }],
+                { duration: approach, easing: "ease-out", composite: "add" },
+              )
+          }
+        }
+        if (ball) {
+          const elapsed = t - began - duration
+          const toward = clamp(elapsed / approach, 0, 1)
+          const back = clamp((elapsed - approach - hold) / 340, 0, 1)
+          if (toward === 1 && !contact && back < 1) {
+            contact = true
+            if (!tired) react(paw < innerWidth / 2 - a.origin ? "batLeft" : "bat")
+          }
+          a.x = (paw + (fromX - paw) * (1 - toward) ** 2) * (1 - back) ** 2
+          a.y = fromY * (1 - toward) ** 2 - Math.sin(Math.PI * back) * a.radius * (fast ? 0.94 : 0.28)
+          if (back === 1) {
+            if (!mystery) return reset()
+            const roll = clamp((elapsed - approach - hold - 340) / 590, 0, 1)
+            if (roll === 1) return reset()
+            a.x = -Math.sin(roll * Math.PI) * a.radius * 2.7
+            if (contact) {
+              contact = false
+              react("lying")
+            }
+          }
+          draw(a)
+          raf.current = requestAnimationFrame(tick)
+          return
         }
         const k = clamp((t - began - duration) / (cancel ? 215 : 410), 0, 1)
         a.x = fromX * (1 - k) ** 2
@@ -269,6 +382,7 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
       ref={button}
       className={"yarn floor-toy" + (suggest ? " sparkle" : "")}
       data-offer={offered !== undefined || undefined}
+      data-nudge={nudge !== undefined || undefined}
       aria-label={toys[toy]}
       title={toys[toy] + " • Kéo rồi thả, hoặc dùng ← →"}
       disabled={panel !== "intro"}
@@ -299,7 +413,7 @@ export default function MatToy({ cat, follow, suggest, toy: base, offered, busy,
       }}
       onClick={(e) => {
         if (e.detail && skip.current) return
-        if (toy) toss(-1)
+        if (toy || nudge !== undefined) toss(-1)
         else explore()
       }}
     >

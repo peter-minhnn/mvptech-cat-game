@@ -22,6 +22,7 @@ import { canExplore, invitation, visitRoom, type Place, type Trip } from "./room
 import { offerGame } from "./play"
 import { storyFor } from "./events"
 import { Actions, CatImage, Money, useGame, type Panel } from "./shared"
+import { CareMeters } from "./CareMeters"
 import {
   age,
   canMeet,
@@ -31,7 +32,6 @@ import {
   serving,
   level,
   levels,
-  needs,
   revive,
   revivedCost,
   type Cat,
@@ -43,6 +43,9 @@ import { rainyInvitation, startRain, selectTrick } from "./skills"
 const LifePanels = lazy(() => import("./Life").then(({ LifePanels }) => ({ default: LifePanels })))
 const loadHouse = () => import("./DayHouse")
 const House = lazy(loadHouse)
+const Weave = lazy(() => import("./WeaveRoom"))
+const Theatre = lazy(() => import("./ShadowStage"))
+const TheatrePrint = lazy(() => import("./TheatrePrint"))
 // Fetch only the current room and its saved activity, in parallel with the press.
 // Navigation still requires a click, so cancelling a press never opens the panel.
 function warmHouse(page: Page = "rooms") {
@@ -68,12 +71,6 @@ const Curtain = lazy(() => import("./Curtain"))
 const Lunch = lazy(() => import("./Lunch"))
 const BoatStory = lazy(() => import("./BoatStory"))
 
-const stats = [
-  ["Bụng", "food"],
-  ["Sạch", "clean"],
-  ["Khỏe", "vet"],
-  ["Vui", "play"],
-] as const
 const actions = [
   ["Cho ăn", Soup, "food"],
   ["Dọn cát", Shovel, "clean"],
@@ -211,6 +208,7 @@ function thought(
   if (c.tasks.includes("food") && !c.tasks.includes("water")) return ["Bé ngó tô nước trống… ›", "food"]
   if (pose === "content")
     return [gift ? "Bé vừa tha về " + gift.toLowerCase() + "." : "Mình nghỉ nhé?", "sleep"]
+  if (!c.tasks.includes("litter")) return ["Bụi cát dính cả lên má rồi… ›", "clean"]
   const check = !c.tasks.includes("health")
   if (check && c.tasks.includes("water") && c.tasks.includes("litter"))
     return ["Kiểm tra sức khỏe cho bé nhé!", "vet"]
@@ -226,7 +224,6 @@ export function Home() {
   const [openingDream, startDream] = useTransition()
   const enterDream = () => startDream(() => open("dream"))
   const done = active && complete(c)
-  const bars = active ? needs(g) : []
   const warning = floorWarning(g)
   const cleaning = warning || (active && !c.asleep && pendingFloor(c))
   const story = !cleaning && c?.eventDone !== g.day ? storyFor(g)?.title : undefined
@@ -300,6 +297,19 @@ export function Home() {
       open("play")
     }
   }
+  const clue =
+    !onMat &&
+    !cleaning &&
+    !hungry &&
+    !story &&
+    !moment &&
+    !surprise &&
+    c &&
+    canExplore(c) &&
+    !c.house?.va &&
+    c.house?.chime?.choices.length === 5 &&
+    c.house.playedOn === age(g) &&
+    c.house.toys?.at(-1) === 0
   const request = !hungry && !story && !moment && !surprise && visiting
   const [message, target] = active ? thought(c, pose, warning, story, gift) : (["", "heart"] as const)
   useEffect(() => {
@@ -403,26 +413,24 @@ export function Home() {
                 </button>
                 {coins}
               </div>
-              <div className="stats">
-                {stats.map(([label, panel], i) => (
-                  <button key={label} className="stat" onClick={() => open(panel)}>
-                    <span>{label}</span>
-                    <span>{bars[i]}</span>
-                    <i>
-                      <i style={{ width: bars[i] + "%" }} />
-                    </i>
-                  </button>
-                ))}
-              </div>
+              <CareMeters />
             </div>
             <div className="home-row">
               <button
                 className={
                   "thought box" +
-                  (cleaning || story || suggest || request || moment || surprise ? " letter" : "")
+                  (cleaning || story || clue || suggest || request || moment || surprise
+                    ? " letter"
+                    : "")
                 }
                 onClick={() => {
                   if (dream) return enterDream()
+                  if (clue) {
+                    update((s) => {
+                      s.cat!.house!.page = "va"
+                    })
+                    return open("house")
+                  }
                   if (moment) {
                     update((s) => beginEncounter(s.cat!, moment))
                     open("trust")
@@ -447,15 +455,17 @@ export function Home() {
                         : dream.ink === "blue"
                           ? "Đuôi cá vừa động đậy… ›"
                           : "Có sao trên gối kìa! ›"
-                  : surprise
-                    ? "Bí mật ngày mưa ›"
-                    : moment
-                      ? titles[moment] + " ›"
-                      : pet && pose === "happy"
-                        ? "Rừ rừ…"
-                        : request || suggest
-                          ? invitationText(request || suggest!, weather, c, roam?.trick)
-                          : message}
+                  : clue
+                    ? "Ai vừa đẩy bóng nữa thế? ›"
+                    : surprise
+                      ? "Bí mật ngày mưa ›"
+                      : moment
+                        ? titles[moment] + " ›"
+                        : pet && pose === "happy"
+                          ? "Rừ rừ…"
+                          : request || suggest
+                            ? invitationText(request || suggest!, weather, c, roam?.trick)
+                            : message}
               </button>
               {canExplore(c) && (
                 <button
@@ -555,6 +565,9 @@ export function Panels() {
   const showReading = useDeferredValue(reading)
   if (reading && !showReading) return null
   if (panel === "intro") return null
+  if (panel === "tailor" && g.cat?.house?.mend && canExplore(g.cat)) return <Weave paid />
+  if (panel === "theatre" && g.cat && canExplore(g.cat)) return <Theatre />
+  if (panel === "theatrePrint" && g.cat && canExplore(g.cat)) return <TheatrePrint />
   if (panel === "house" && g.cat && canExplore(g.cat)) return <House />
   if (panel === "floor" && g.cat?.floor) return <FloorCleanup />
   if (panel === "rest" && g.cat?.rest && canExplore(g.cat)) return <RestCorner />

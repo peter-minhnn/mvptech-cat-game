@@ -7,7 +7,7 @@ import { occasion } from "./porch"
 import type { Cat } from "./game"
 
 export type Scenery = "porch" | "alley" | "park" | "fishery" | "festival"
-function landscape(ctx: CanvasRenderingContext2D, place: Scenery, s: number, evening = false) {
+export function landscape(ctx: CanvasRenderingContext2D, place: Scenery, s: number, evening = false) {
   const { rect: r, ellipse: e, poly: p } = pixels(ctx)
   const wood = "#773e3c",
     oak = "#be6943",

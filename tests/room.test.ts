@@ -8,6 +8,7 @@ import {
   followClue,
   hangPhoto,
   invitation,
+  leadTo,
   momentAt,
   outing,
   personality,
@@ -25,6 +26,46 @@ function home(origin = 0) {
   adopt(g, origin, "Mít")
   return g
 }
+
+test("Bé ưu tiên bữa ăn, chỉ rủ chơi khi khỏe và còn muốn chơi", () => {
+  const g = home()
+  const c = g.cat!
+  assert.equal(leadTo(g, false), undefined) // still hiding in the box
+  g.day = 10
+  assert.equal(leadTo(g, true), "bowl")
+  c.tasks = ["food"]
+  assert.equal(leadTo(g, false), "bowl")
+  c.tasks.push("water")
+  assert.equal(leadTo(g, false), undefined) // check-up due
+  c.tasks.push("health")
+  assert.equal(leadTo(g, true), undefined)
+  assert.equal(leadTo(g, false), "nudge")
+  c.house = { playedOn: 10 }
+  assert.equal(leadTo(g, false), undefined)
+  c.tasks.push("play")
+  c.refill = { round: 3, food: false, water: true }
+  assert.equal(leadTo(g, false), "bowl")
+  c.rest = "ready"
+  assert.equal(leadTo(g, false), undefined)
+  delete c.rest
+  c.asleep = true
+  assert.equal(leadTo(g, false), undefined)
+  c.asleep = false
+  c.missed = 3
+  assert.equal(leadTo(g, false), undefined)
+})
+
+test("Nhìn xuống tô rồi ngoái đầu, chạm đồ chơi đúng nhịp chân", () => {
+  for (const pose of ["hungry", "thirsty"] as const) {
+    const down = catFrame(pose, 500, -1, "ask")
+    const back = catFrame(pose, 1200, -1, "ask")
+    assert.ok(down.look < back.look && down.lookY > back.lookY && down.lean < back.lean)
+  }
+  const push = (t: number) => catFrame("bat", t, -1, "push")
+  assert.ok(push(400).reach > push(0).reach)
+  assert.ok(push(400).look > push(1400).look)
+  assert.equal(push(1700).reach, 0)
+})
 
 function finish(g: Game, place: Place) {
   visitRoom(g, place)

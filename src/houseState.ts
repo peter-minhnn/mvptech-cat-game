@@ -1,4 +1,5 @@
 import type { Cat } from "./game.ts"
+import { coats, type Coat } from "./coats.ts"
 
 export const rooms = ["hall", "kitchen", "bed", "bath", "balcony", "garden"] as const
 export type RoomId = (typeof rooms)[number]
@@ -7,6 +8,7 @@ const porchPages = ["porch", "groom", "street", "celebrate", "workshop", "chime"
 export const pages = [
   "rooms",
   "prank",
+  "va",
   "tent",
   "family",
   "clothes",
@@ -37,7 +39,26 @@ export function keeps(h: House) {
 export const growth = (day: number) => (day >= 120 ? 2 : day >= 30 ? 1 : 0)
 export type Chapter = { days: number[]; choices: number[]; found?: boolean }
 export type Snapshot = { day: number; look?: Look }
+export type Sewing = { turn: number; color: number; stitch: number }
+export function freshCloth(seed: number): Sewing {
+  return { stitch: 0, color: seed % 3, turn: 1 + (seed % 3) }
+}
+export type RugPhoto = Snapshot & { coat: Coat; spot: 0 | 1; color: number }
+// 0–5 alternate between aiming and revealing three puppets. 6 is the
+// chosen ending. 7 and 8 are the optional performance with Vá.
+export type StagePrint = Snapshot & { coat: Coat; scene: number; lamp: 0 | 1; star?: true }
+export type Theatre = { cue: number; lamp?: 0 | 1; star?: true; cards?: StagePrint[] }
+export type Visitor = {
+  step: number
+  corner?: 0 | 1
+  distance?: 0 | 1
+  cloth?: Sewing
+  photo?: RugPhoto
+}
 export type House = {
+  theatre?: Theatre
+  va?: Visitor
+  mend?: Sewing
   toy?: number
   toys?: number[]
   playedOn?: number
@@ -108,6 +129,7 @@ export function changeDay(c: Cat, away: number) {
   delete h.groomed
   delete h.mess
   delete h.wet
+  delete h.mend
   delete h.pair
   if (away > 1) h.away = away
   else delete h.away
@@ -238,10 +260,48 @@ export function restoreHouse(c: Cat, day: number) {
       return true
     })
   } else delete h.parties
+  function validCloth(a?: Sewing) {
+    return (
+      !!a && index(a.stitch, 3) && index(a.color, 2) && index(a.turn, 3) && (!a.stitch || a.turn === 0)
+    )
+  }
+  if (!validCloth(h.mend)) delete h.mend
+  const show = h.theatre
+  if (show && record(show) && index(show.cue, 8)) {
+    if (!index(show.lamp, 1)) {
+      delete show.lamp
+      delete show.star
+      if (show.cue >= 6) show.cue = 5
+    }
+    if (show.star !== true) delete show.star
+    if (show.cue === 8 && !show.star) show.cue = 7
+    if (Array.isArray(show.cards)) {
+      const seen = new Set<number>()
+      show.cards = show.cards.filter((pic) => {
+        if (
+          !record(pic) ||
+          !index(pic.scene, 3) ||
+          seen.has(pic.scene) ||
+          !index(pic.day, day) ||
+          pic.day === 0 ||
+          !index(pic.lamp, 1) ||
+          !coats.includes(pic.coat) ||
+          (pic.scene === 3 && pic.star !== true)
+        )
+          return false
+        if (!looks.includes(pic.look!)) delete pic.look
+        if (pic.star !== true) delete pic.star
+        seen.add(pic.scene)
+        return true
+      })
+    } else delete show.cards
+  } else delete h.theatre
   const t = h.camp
   if (!t) {
+    delete h.va
     delete h.key
     delete h.chime
+    clearGuest(h)
     return
   }
   if (
@@ -272,4 +332,38 @@ export function restoreHouse(c: Cat, day: number) {
   }
   if (!valid(h.key, h.camp?.days[7], 4)) delete h.key
   if (!valid(h.chime, h.key?.days[3], 5)) delete h.chime
+  const v = h.va
+  if (h.chime?.choices.length !== 5 || !v || !index(v.step, 6)) delete h.va
+  else {
+    if (v.step < 3 || !index(v.corner, 1)) {
+      v.step = Math.min(v.step, 2)
+      delete v.corner
+    }
+    if (v.step < 4 || !index(v.distance, 1)) {
+      v.step = Math.min(v.step, 3)
+      delete v.distance
+    }
+    if (v.step !== 6) delete v.cloth
+    else if (!validCloth(v.cloth)) v.cloth = freshCloth(0)
+    const pic = v.photo
+    if (
+      !pic ||
+      v.cloth?.stitch !== 3 ||
+      pic.color !== v.cloth.color ||
+      !index(pic.spot, 1) ||
+      !index(pic.day, day) ||
+      pic.day < h.chime.days[4] ||
+      !coats.includes(pic.coat)
+    )
+      delete v.photo
+    else if (!looks.includes(pic.look!)) delete pic.look
+  }
+  if (!h.va?.photo) clearGuest(h)
+}
+
+function clearGuest(h: House) {
+  if (h.theatre) {
+    delete h.theatre.star
+    if (h.theatre.cue > 6) h.theatre.cue = 6
+  }
 }

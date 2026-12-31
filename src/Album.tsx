@@ -31,6 +31,8 @@ const FriendAlbum = lazy(() => import("./FriendPhoto"))
 const BoatPhoto = lazy(() => import("./BoatPhoto"))
 const FairPhoto = lazy(() => import("./FairPhoto"))
 const GardenFriends = lazy(() => import("./GardenPhoto").then((m) => ({ default: m.GardenFriends })))
+const RugPicture = lazy(() => import("./RugArt").then((m) => ({ default: m.RugPicture })))
+const StagePictures = lazy(() => import("./TheatrePrint").then((m) => ({ default: m.StagePictures })))
 const KeepsakePhotos = lazy(() => import("./StreetArt").then((m) => ({ default: m.KeepsakePhotos })))
 const GiftMemory = lazy(() => import("./TrailGift").then((m) => ({ default: m.GiftMemory })))
 const MailCard = lazy(() => import("./PostcardPanel").then((m) => ({ default: m.MailCard })))
@@ -218,6 +220,8 @@ function Archive({ memory }: { memory: Memory }) {
         </div>
       )}
       <Suspense fallback={<small>Đang lấy ảnh…</small>}>
+        {!!c.house?.theatre?.cards?.length && <StagePictures key={memory.left} cat={c} />}
+        {c.house?.va?.photo && <RugPicture cat={c} />}
         {!!c.house?.parties?.length && <KeepsakePhotos key={memory.left} cat={c} />}
         {c.boat?.reply && <BoatPhoto cat={c} />}
         {!!c.regulars?.groups?.length && <FairPhoto cat={c} album />}
@@ -320,6 +324,8 @@ export default function Album() {
       {!m &&
         (current ? (
           <>
+            {!!g.cat!.house?.theatre?.cards?.length && <StagePictures cat={g.cat!} />}
+            {g.cat!.house?.va?.photo && <RugPicture cat={g.cat!} />}
             {!!g.cat!.house?.parties?.length && <KeepsakePhotos cat={g.cat!} />}
             {g.cat!.boat?.reply && <BoatPhoto cat={g.cat!} />}
             {!!g.cat!.regulars?.groups?.length && <FairPhoto cat={g.cat!} album />}

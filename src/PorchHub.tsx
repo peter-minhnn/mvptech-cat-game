@@ -96,6 +96,7 @@ export default function Porch({ page, title, go }: Props) {
           {link("celebrate", "Ngày đáng nhớ")}
           {g.career?.opened && link("workshop", "Góc chủ tiệm")}
           {h.key?.days.length === 4 && link("chime", "Tiếng chuông")}
+          {h.chime?.choices.length === 5 && link("va", h.va?.photo ? "Thăm Vá" : "Gặp Vá")}
         </div>
       </>
     )
@@ -327,9 +328,16 @@ export default function Porch({ page, title, go }: Props) {
       foreground = badge("bell")
       note = waiting ? "Hôm nay • " + choices[i - 1][k!.choices[i - 1]] : "Đã ghi vào Nhật ký"
       buttons = (
-        <button className="gold" onClick={() => go("album")}>
-          Kỷ vật
-        </button>
+        <>
+          <button className="soft" onClick={() => go("album")}>
+            Kỷ vật
+          </button>
+          {i === 5 && (
+            <button className="gold" onClick={() => go("va")}>
+              Gặp Vá
+            </button>
+          )}
+        </>
       )
     } else if (k?.found) {
       foreground = badge(story.move!.item)

@@ -18,6 +18,7 @@ import { nextGuest, patrons, stamps } from "./regulars"
 import { canExplore, personality } from "./room"
 import { ringBell } from "./audio"
 import { hints, WorkScene, type Hit } from "./WorkScene"
+import { canSew, takeOrder, wage } from "./weave"
 import "./work.css"
 
 const farewell = {
@@ -283,22 +284,35 @@ export default function Work() {
         </div>
       )}
       {g.cat && canExplore(g.cat) && (
-        <button
-          className="link career-link"
-          onClick={() => {
-            update((s) => {
-              ;(s.cat!.house ??= {}).page = "shop"
-            })
-            open("house")
-          }}
-        >
-          Tiệm nhỏ ·{" "}
-          {g.career?.opened
-            ? "Xem đơn"
-            : (g.career?.shifts ?? 0) >= 3
-              ? "Mở tiệm"
-              : (g.career?.shifts ?? 0) + "/3 ca"}
-        </button>
+        <div className="career-links">
+          <button
+            className="link career-link"
+            onClick={() => {
+              update((s) => {
+                ;(s.cat!.house ??= {}).page = "shop"
+              })
+              open("house")
+            }}
+          >
+            Tiệm nhỏ ·{" "}
+            {g.career?.opened
+              ? "Xem đơn"
+              : (g.career?.shifts ?? 0) >= 3
+                ? "Mở tiệm"
+                : (g.career?.shifts ?? 0) + "/3 ca"}
+          </button>
+          {canSew(g) && (
+            <button
+              className="link career-link"
+              onClick={() => {
+                update((state) => takeOrder(state))
+                open("tailor")
+              }}
+            >
+              Xưởng vá thảm · {g.cat?.house?.mend ? "Tiếp tục" : wage + " xu"}
+            </button>
+          )}
+        </div>
       )}
       {maxed ? (
         <small className="center">

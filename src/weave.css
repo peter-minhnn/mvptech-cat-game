@@ -1,0 +1,242 @@
+.weave-scene {
+  overflow: hidden;
+}
+.weave-scene canvas {
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.weave-hero {
+  left: 13%;
+  width: 36%;
+  bottom: 24%;
+}
+.weave-may {
+  right: 4%;
+  width: 29%;
+  bottom: 24%;
+}
+.va-guest {
+  left: 61%;
+  width: 30%;
+  bottom: 26%;
+  pointer-events: none;
+}
+.va-guest .cat-art {
+  width: 100%;
+  display: block;
+}
+.weave-scene[data-step="1"] .va-guest {
+  width: 22%;
+  left: 70.5%;
+  height: 20%;
+  bottom: 38%;
+  overflow: hidden;
+  clip-path: ellipse(49% 77% at 50% 23%);
+}
+.weave-scene[data-step="3"] .va-guest.beside {
+  left: 45%;
+}
+.va-towel {
+  left: 38%;
+  bottom: 21%;
+  width: 14%;
+  pointer-events: none;
+}
+.va-towel canvas {
+  width: 100%;
+}
+.weave-scene.scene-studio .weave-hero {
+  width: 32%;
+  bottom: 34%;
+  left: 26%;
+}
+.weave-scene.scene-studio .va-guest {
+  bottom: 35%;
+  left: 54%;
+  width: 25%;
+}
+.weave-scene[data-step="6"]:not(.scene-studio) .weave-hero {
+  left: 13%;
+  bottom: 22%;
+}
+.weave-scene[data-step="6"]:not(.scene-studio) .va-guest {
+  left: 48%;
+  bottom: 22%;
+}
+.weave-scene[data-step="6"] .weave-may {
+  right: 1%;
+  width: 26%;
+}
+.weave-scene:has(.weave-may) .va-guest {
+  left: 42%;
+  bottom: 24%;
+}
+.weave-scene:has(.weave-may) .weave-hero {
+  left: 7%;
+}
+.rug-grab,
+.rug-dest {
+  display: grid;
+  place-items: center;
+  width: 15%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  cursor: grab;
+  padding: 0;
+  background: transparent;
+  z-index: 3;
+}
+.rug-grab:before,
+.rug-dest:before {
+  content: "";
+  position: absolute;
+  min-width: 42px;
+  min-height: 42px;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: 100%;
+  height: 100%;
+}
+.rug-grab canvas,
+.rug-dest canvas {
+  /* Match the 36-unit hit area so percentage translations follow the pointer. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: rotate 0.22s ease-out;
+}
+.rug-grab[data-held] {
+  cursor: grabbing;
+}
+.rug-dest {
+  cursor: pointer;
+  z-index: 1;
+}
+.rug-dest[data-near] canvas {
+  scale: 1.13;
+  translate: 0 -6%;
+}
+.rug-grab:not([data-held])::after,
+.rug-dest[data-near]::after {
+  content: "";
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  left: 38%;
+  top: -24%;
+  background: var(--ink);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 35%,
+    75% 35%,
+    75% 67%,
+    62% 67%,
+    62% 100%,
+    38% 100%,
+    38% 67%,
+    25% 67%,
+    25% 35%,
+    0 35%
+  );
+}
+.rug-dest[data-near]::after {
+  background: #196448;
+}
+.weave-scene .sewing-cord {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+.rug-miss {
+  top: 3%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 1px 5px;
+  color: var(--ink);
+  background: var(--paper);
+  z-index: 4;
+}
+.weave .house-choices {
+  gap: 1em;
+}
+.weave + .actions {
+  column-gap: 6px;
+}
+.game.still .rug-grab canvas {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rug-grab canvas {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .va-towel {
+    animation: slide-towel 0.65s 0.63s ease-out backwards;
+  }
+  .game:not(.still) .weave-scene[data-step="1"] .va-guest .cat-art {
+    animation: hide-ear 2s steps(6) alternate 3;
+  }
+  .game:not(.still) .weave-scene[data-step="3"] .va-guest {
+    animation: va-enter 0.7s steps(10);
+  }
+  .game:not(.still) .weave-scene:has(.rug-dest[data-near]) .weave-hero {
+    animation: catch-thread 0.34s ease-out forwards;
+  }
+  .game:not(.still) .weave-scene[data-step="0"] .rug-grab canvas {
+    animation: mystery-roll 1.5s ease-out;
+  }
+  .game:not(.still) .weave-scene[data-step="0"] .rug-grab[data-held] canvas {
+    animation: none;
+  }
+}
+@keyframes mystery-roll {
+  0%,
+  30% {
+    translate: 24% 0;
+    rotate: 32deg;
+  }
+  60% {
+    translate: -18% 0;
+    rotate: -25deg;
+  }
+}
+@keyframes slide-towel {
+  from {
+    translate: 135% -16%;
+    rotate: 8deg;
+  }
+}
+@keyframes hide-ear {
+  0%,
+  40% {
+    translate: 0 16%;
+  }
+  100% {
+    translate: 0 -6%;
+  }
+}
+@keyframes va-enter {
+  from {
+    translate: 40% 0;
+  }
+}
+@keyframes catch-thread {
+  65% {
+    translate: 9% 6%;
+    rotate: 5deg;
+  }
+  100% {
+    translate: 4% 3%;
+  }
+}
+@media (max-width: 360px) {
+  .weave + .actions button {
+    font-size: 16px;
+    padding-inline: 5px;
+  }
+}

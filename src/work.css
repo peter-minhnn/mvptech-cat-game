@@ -1,7 +1,12 @@
+.career-links {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 8px;
+}
 .career-link {
-  align-self: center;
-  margin: 4px auto;
-  font-size: 1em;
+  min-height: 36px;
+  font-size: min(1em, 4.85vw);
+  line-height: 1.1;
 }
 .sheet:has(.job-pay, .shift-hud) {
   --pad: clamp(13px, 3.7vw, 20px);
@@ -719,6 +724,12 @@
   .job-poster h3 {
     padding: 7px 0;
     font-size: 1rem;
+  }
+}
+@media (max-height: 630px) and (orientation: portrait) {
+  .paper:has(.job-board) {
+    gap: 4px;
+    padding-bottom: 10px;
   }
 }
 @media (max-height: 630px) {

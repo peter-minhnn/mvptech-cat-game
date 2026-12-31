@@ -69,7 +69,10 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       [
         "work",
         "games",
+        "theatre",
+        "theatrePrint",
         "house",
+        "tailor",
         "food",
         "vet",
         "clean",
@@ -228,6 +231,9 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   const checkAction =
     (active === "explore" ||
       active === "house" ||
+      active === "theatre" ||
+      active === "theatrePrint" ||
+      active === "tailor" ||
       active === "vet" ||
       active === "story" ||
       active === "food" ||
