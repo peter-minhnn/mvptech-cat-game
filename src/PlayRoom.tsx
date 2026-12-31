@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { fishName } from "./boatState"
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react"
 import { Actions, Sheet, useGame } from "./shared"
 import { Check, Dices, MoonStar, PawPrint, Timer, Trophy, Start, Pause, X, ChevronRight } from "./icons"
@@ -8,6 +9,7 @@ import {
   available,
   boxes,
   boxX,
+  fishY,
   checkpoint,
   duration,
   games,
@@ -45,8 +47,7 @@ function useStill() {
   return reduced || !g.motion
 }
 
-function point(e: PointerEvent<HTMLButtonElement>, roomWidth: number): Point {
-  const rect = e.currentTarget.getBoundingClientRect()
+function point(e: PointerEvent<HTMLButtonElement>, roomWidth: number, rect: DOMRect): Point {
   return [
     ((e.clientX - rect.left) * roomWidth) / rect.width,
     ((e.clientY - rect.top) * roomHeight) / rect.height,
@@ -54,6 +55,8 @@ function point(e: PointerEvent<HTMLButtonElement>, roomWidth: number): Point {
 }
 
 function prompt(m: Match, still: boolean) {
+  if (m.mode === "fish" && m.phase === "reveal")
+    return m.hit ? "Bắt được cá sọc rồi!" : "Cá chấm bi đấy! Tìm hai vạch trắng nhé."
   if (m.phase === "reveal") return m.hit ? "Trúng rồi!" : "Hụt rồi, thử lại nhé!"
   if (m.mode === "boxes") {
     const row = boxes(m, still)
@@ -85,6 +88,7 @@ function Round({
   const canvas = useRef<HTMLCanvasElement>(null)
   const draw = useRef<ReturnType<typeof makeBoard>>(undefined)
   const drag = useRef<number>(undefined)
+  const area = useRef<DOMRect>(undefined)
   const grip = useRef<Grip>(undefined)
   const cursor = useRef<Point>(undefined)
   const nextWand = useRef<Point>(undefined)
@@ -184,12 +188,16 @@ function Round({
       if (document.hidden) pause()
     }
     // Sync moving toys and shuffles to the display, up to 60 fps.
-    const smooth = !still && (m.mode === "ball" || m.mode === "wand" || m.mode === "boxes")
+    const smooth = !still && m.mode !== "hide"
     let id: number
     const animate = () => {
       if (stopped) return
       const active =
-        drag.current !== undefined || m.phase !== "ready" || (m.mode === "boxes" && phaseTime(m) < 2500)
+        m.mode === "fish" ||
+        m.mode === "lights" ||
+        drag.current !== undefined ||
+        m.phase !== "ready" ||
+        (m.mode === "boxes" && phaseTime(m) < 2500)
       if (performance.now() - last >= (active ? 15 : 32)) frame()
       id = requestAnimationFrame(animate)
     }
@@ -221,8 +229,9 @@ function Round({
     }
   }
   const release = (e: PointerEvent<HTMLButtonElement>) => {
-    if (drag.current === e.pointerId) drag.current = grip.current = undefined
+    if (drag.current === e.pointerId) area.current = drag.current = grip.current = undefined
   }
+  const named = mode === "fish" ? fishName(c) : undefined
   const locked = mode === "lights" && !elapsed && !available(mode, new Date().getHours())
   const paused = !playing && !ended && elapsed > 0
   const caption = ended
@@ -279,20 +288,21 @@ function Round({
           e.currentTarget.setPointerCapture(e.pointerId)
           cursor.current = undefined
           drag.current = e.pointerId
-          const p = point(e, roomWidth)
+          area.current = e.currentTarget.getBoundingClientRect()
+          const p = point(e, roomWidth, area.current)
           if (mode === "ball") grip.current = grabBall(layout, p, e.timeStamp)
           else attempt(p)
         }}
         onPointerMove={(e) => {
           if (drag.current !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId)) return
-          const p = point(e, roomWidth)
+          const p = point(e, roomWidth, area.current!)
           if (grip.current) pullBall(layout, grip.current, p, e.timeStamp)
           if (mode === "wand" || mode === "lights") attempt(p)
         }}
         onPointerUp={(e) => {
           if (drag.current !== e.pointerId) return
           if (grip.current) {
-            const p = point(e, roomWidth)
+            const p = point(e, roomWidth, area.current!)
             pullBall(layout, grip.current, p, e.timeStamp)
             rollBall(live.current, layout, p, still, grip.current)
           }
@@ -306,11 +316,11 @@ function Round({
             e.preventDefault()
             const dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft")
             const dy = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp")
-            if (mode === "boxes") {
+            if (mode === "boxes" || mode === "fish") {
               const slot = Math.round((layout.fieldX(x) - 44) / 76)
               cursor.current = [
                 layout.xAt(boxX(Math.max(0, Math.min(2, slot + dx)))),
-                pawsY - 16 * layout.boxScale,
+                mode === "fish" ? layout.toyY(fishY) : pawsY - 16 * layout.boxScale,
               ]
               return
             }
@@ -322,7 +332,7 @@ function Round({
         }}
         onClick={(e) => {
           if (e.detail === 0 && drag.current === undefined)
-            attempt(cursor.current ?? [layout.centre, 145])
+            attempt(cursor.current ?? [layout.centre, mode === "fish" ? layout.toyY(fishY) : 145])
         }}
       >
         <canvas ref={canvas} width={roomWidth} height={roomHeight} aria-hidden />
@@ -331,7 +341,9 @@ function Round({
         <div className="round-caption box" role="status">
           <PawPrint className="accent" size={20} />
           <div>
-            {caption}
+            {named && !playing && !paused && !ended
+              ? "Tìm " + named + " có hai sọc trắng nhé!"
+              : caption}
             {ended && saved.prize && <small>{saved.prize}</small>}
           </div>
         </div>
@@ -386,6 +398,7 @@ const hints: Record<Activity, string> = {
   hide: "Tìm đôi tai",
   ball: "Lăn cuộn len",
   boxes: "Nhớ vị trí",
+  fish: "Tìm hai sọc trắng",
   lights: "Đuổi đốm sáng",
 }
 

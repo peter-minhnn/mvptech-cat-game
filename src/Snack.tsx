@@ -205,11 +205,9 @@ export default function Snack({ act }: { act: Act }) {
       ? flavor === "tuna" && !meal.food
         ? "batLeft"
         : "happy"
-      : reaction?.kind === "eat"
-        ? "nibble"
-        : reaction || !meal.food
-          ? "normal"
-          : catPose(g, full)
+      : reaction || !meal.food
+        ? "normal"
+        : catPose(g, full)
   function hint() {
     if (invite)
       return c.lunch
@@ -248,7 +246,7 @@ export default function Snack({ act }: { act: Act }) {
               animated
               pose={pose}
               follow={meal.food ? undefined : follow}
-              reaction={reaction && reaction.kind !== "love" ? { gesture: "sniff" } : undefined}
+              reaction={reaction && reaction.kind !== "love" ? { gesture: reaction.kind } : undefined}
             />
           </div>
         ),

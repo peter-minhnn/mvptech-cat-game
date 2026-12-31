@@ -1,5 +1,5 @@
 import type { Coat } from "./coats"
-import { catFrame, drawCat, ink, paper, pixels, type Point, type Pose } from "./pixels"
+import { catFrame, drawCat, sameFrame, ink, paper, pixels, type Point, type Pose } from "./pixels"
 import { meowTime } from "./audio"
 import {
   boxes,
@@ -10,6 +10,7 @@ import {
   hiding,
   phaseTime,
   receiver,
+  shoal,
   type Activity,
   type Match,
 } from "./play"
@@ -106,10 +107,67 @@ function box(ctx: Surface, x: number, y: number, k: number) {
   ctx.restore()
 }
 
+function paperFish(ctx: Surface, x: number, y: number, striped: boolean, flap: number, warm = true) {
+  const { rect: r, poly: p } = pixels(ctx)
+  x = Math.round(x)
+  y = Math.round(y)
+  const back = warm ? "#de5244" : "#35639c"
+  const belly = warm ? "#ffb947" : "#44b3af"
+  for (const edge of [2, 0]) {
+    p(edge ? ink : back, [
+      [x - 5, y],
+      [x - 19 - edge + flap, y - 9 - edge],
+      [x - 19 - edge + flap, y + 9 + edge],
+    ])
+    p(edge ? ink : back, [
+      [x - 12 - edge, y],
+      [x - 5 - edge, y - 10 - edge],
+      [x + 8 + edge, y - 10 - edge],
+      [x + 17 + edge, y],
+      [x + 8 + edge, y + 10 + edge],
+      [x - 5 - edge, y + 10 + edge],
+    ])
+  }
+  p(belly, [
+    [x - 10, y],
+    [x + 14, y],
+    [x + 7, y + 9],
+    [x - 4, y + 9],
+  ])
+  r(belly, x - 17 + flap, y - 4, 3, 8)
+  if (striped) {
+    for (const dx of [-5, 2]) {
+      r(paper, x + dx, y - 9, 3, 9)
+      r(paper, x + dx + 2, y, 3, 9)
+    }
+  } else {
+    for (const [dx, dy] of [
+      [-5, 0],
+      [0, -6],
+      [2, 3],
+    ])
+      r(paper, x + dx, y + dy, 4, 4)
+  }
+  r(ink, x + 8, y - 5, 5, 5)
+  r(paper, x + 9, y - 5, 2, 2)
+}
+
+// Rasterize the tail poses once. Nearest-neighbour sampling keeps the stripes sharp on narrow phones.
+function fishSheet() {
+  const sheet = document.createElement("canvas")
+  sheet.width = 44 * 5
+  sheet.height = 26 * 4
+  const pen = sheet.getContext("2d")!
+  for (let row = 0; row < 4; row++)
+    for (let i = 0; i < 5; i++) paperFish(pen, i * 44 + 23, row * 26 + 13, !!(row % 2), i - 2, row >= 2)
+  return sheet
+}
+
 export function icon(ctx: Surface, mode: Activity, coat: Coat) {
   const { rect: r, ellipse: e } = pixels(ctx)
   ctx.clearRect(0, 0, 56, 44)
-  if (mode === "wand") {
+  if (mode === "fish") paperFish(ctx, 29, 22, true, 0)
+  else if (mode === "wand") {
     strand(ctx, (t) => [21 + 28 * t, 9 - 6 * t], ink, 5)
     strand(ctx, (t) => [21 + 28 * t, 9 - 6 * t], "#eead51", 3)
     plume(ctx, 21, 15)
@@ -150,7 +208,8 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
   let previous: ReturnType<typeof catFrame> | undefined
   let previousPose: Pose | undefined
   let concealed = false
-  const { w, xAt, catX, toyY, centre, size } = l
+  const { w, xAt, catX, toyY, centre } = l
+  let fins: HTMLCanvasElement | undefined
   const swing = featherSpring()
   const { rect: r, ellipse: e } = pixels(ctx)
   return (
@@ -159,6 +218,7 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
     { grip, held = false, cursor, idleTime = 0, nextWand }: Controls = {},
   ) => {
     ctx.clearRect(0, 0, w, roomHeight)
+    const size = m.mode === "fish" ? Math.min(83, l.size) : l.size
     const t = still ? 0 : m.elapsed + idleTime
     const age = phaseTime(m),
       show = m.phase === "reveal",
@@ -175,11 +235,7 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
       frame.look = look * dir
       frame.lookY = pose === "pounce" ? -2 : pose === "bat" ? 2 : lift
       if (pose === "pounce" || pose === "bat") frame.reach = lift
-      if (
-        previousPose !== pose ||
-        !previous ||
-        (Object.keys(frame) as (keyof typeof frame)[]).some((key) => previous![key] !== frame[key])
-      ) {
+      if (previousPose !== pose || !sameFrame(previous, frame)) {
         drawCat(sprite, coat, pose, frame)
         previousPose = pose
         previous = frame
@@ -290,13 +346,22 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
       yarn(ctx, x, y, angle, radius, squash)
     } else {
       const lights = m.mode === "lights"
-      const [a, b] = lights && m.phase === "ready" ? firefly(m, still) : [m.x, m.y]
+      const fish = m.mode === "fish" ? shoal(m, still) : undefined
+      const target = fish?.find((f) => f.striped)
+      const [a, b] =
+        m.phase !== "ready"
+          ? [m.x, m.y]
+          : target
+            ? [target.x, target.y]
+            : lights
+              ? firefly(m, still)
+              : [m.x, m.y]
       const tx = xAt(a),
         ty = toyY(b)
       const start = catX(m.cat)
       const dir = tx === start ? (start > centre ? -1 : 1) : tx < start ? -1 : 1
       const reach = clamp(tx - dir * size * 0.36, size * 0.41, w - size * 0.41)
-      const leap = still ? 0 : Math.sin(Math.PI * clamp((progress - 0.28) / 0.72, 0, 1))
+      const leap = still || !moving ? 0 : Math.sin(Math.PI * clamp((progress - 0.28) / 0.72, 0, 1))
       const land = clamp((progress - 0.68) / 0.32, 0, 1)
       const run = clamp(progress / 0.64, 0, 1)
       const x = moving ? start + (reach - start) * run + (catX(a) - reach) * land : start
@@ -316,7 +381,30 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
         Math.round(clamp((tx - x) / 10, -3, 3)),
         pose === "pounce" ? raised : -2,
       )
-      if (lights) {
+      if (fish) {
+        fins ??= fishSheet()
+        ctx.imageSmoothingEnabled = false
+        const scale = Math.min(1, l.span / 190)
+        for (const f of fish) {
+          const selected = Math.abs(m.x - f.x) < 26
+          if (show && selected && m.hit) continue
+          const cx = xAt(f.x)
+          const cy = toyY(f.y) - (show && selected && !still ? 8 * Math.sin((Math.PI * age) / 520) : 0)
+          const row = Number(f.striped) + 2 * Number(f.warm)
+          const column = 2 + Math.round(2 * Math.sin(t / 130 + f.x))
+          ctx.drawImage(
+            fins,
+            column * 44,
+            row * 26,
+            44,
+            26,
+            Math.round(cx - 23 * scale),
+            Math.round(cy - 13 * scale),
+            Math.round(44 * scale),
+            Math.round(26 * scale),
+          )
+        }
+      } else if (lights) {
         for (let i = 0; i < 12; i++)
           spark(
             ctx,

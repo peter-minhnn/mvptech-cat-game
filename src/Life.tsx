@@ -9,6 +9,7 @@ import { Notes } from "./Notes"
 import { canInviteMuc, flavors } from "./flavor"
 import { LunchInvite } from "./LunchInvite"
 import { canSail, boatPage } from "./boatState"
+import { inProgress, offerGame } from "./play"
 import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight, Fish } from "./icons"
 import { Sheet, useGame, Line, Actions, CatImage } from "./shared"
 import { openAlbum, weeksAway } from "./albumPage"
@@ -802,6 +803,7 @@ function Story() {
   const friend = [9, 13].includes(age(g)) || monthTwo
   const showPhoto = age(g) === 14 && !outcome
   const actions = {
+    fish: "Vồ cá giấy",
     food: "Giờ ăn",
     play: "Chơi cùng bé",
     brush: "Chải lông",
@@ -813,18 +815,24 @@ function Story() {
       {age(g) !== 14 && (
         <small className={monthTwo ? "post-date" : "center"}>
           {monthTwo && <LetterMark choice={c.choices?.[32]} />}
-          Bưu điện bên cửa sổ · Ngày {age(g)}
+          {chapter.letter
+            ? "Cá giấy đưa thư · " + chapter.letter + "/3"
+            : "Bưu điện bên cửa sổ · Ngày " + age(g)}
         </small>
       )}
       {showPhoto ? (
         <Friend mode="reply" cat={c} day={age(g)} prompt={chapter.text} />
       ) : photo ? (
         <Friend mode="picture" cat={c} id={photo} />
-      ) : friend || (age(g) === 6 && charm) ? (
+      ) : friend || chapter.letter || (age(g) === 6 && charm) ? (
         <div className="story-pair">
           <CatImage animated coat={coatOf(c)} pose={outcome ? "happy" : catPose(g)} />
-          {charm && <WindowCharm {...charm} />}
-          {friend && <CatImage coat="calico" pose={outcome ? "happy" : "normal"} />}
+          {chapter.letter ? (
+            <WindowCharm shape={0} ribbon={1} pendant={undefined} />
+          ) : (
+            charm && <WindowCharm {...charm} />
+          )}
+          {(friend || chapter.letter) && <CatImage coat="calico" pose={outcome ? "happy" : "normal"} />}
         </div>
       ) : (
         <div className="center">
@@ -855,12 +863,15 @@ function Story() {
                 Chơi cùng Mực
               </button>
             )}
-            {next && (
+            {next && !(next === "fish" && inProgress(c) && c.match?.mode !== "fish") && (
               <button
                 className="gold"
                 onClick={() => {
                   close()
-                  open(next)
+                  if (next === "fish") {
+                    update((s) => offerGame(s.cat!, "fish"))
+                    open("games")
+                  } else open(next)
                 }}
               >
                 {actions[next]} <ChevronRight size={18} />
@@ -1030,6 +1041,7 @@ function NewDay() {
   const hello = c.missed ? undefined : greeting(c)
   const dream = c.log.find((entry) => entry.day === age(g) && entry.dream)
   const morning = c.log.find((entry) => entry.day === age(g) && entry.rest)
+  const recovery = c.log.find((entry) => entry.day === age(g) && entry.recovery)
   const warnings = [
     "",
     "Bé meo ở cửa, tô trống và chậu cát đầy. Chăm như ngày thường nhé.",
@@ -1050,7 +1062,9 @@ function NewDay() {
           size={149}
         />
       </div>
-      <p className="center">{warnings[c.missed] || dream?.text || levels[level(c)][2]}</p>
+      <p className="center">
+        {warnings[c.missed] || recovery?.text || dream?.text || levels[level(c)][2]}
+      </p>
       {morning?.rest && (
         <div className="rest-memory">
           <Suspense fallback={null}>

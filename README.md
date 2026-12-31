@@ -45,6 +45,9 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
+| Cá giấy đưa thư | Đặt tên cho chú cá Mực gấp rồi tìm chú trong trò **Vồ cá giấy**. |
+| Nghe tim bé | Kéo ống nghe đến trái tim, đưa bé đi khám rồi mang hai tô tới cho bé. |
+| Vồ cá giấy | Chạm cá có hai sọc trắng, tạm dừng và xoay máy. |
 | Thuyền giấy của Mực | Kéo thuyền từ ghế xuống chậu. Vuốt sang phải, mở thư rồi gửi hình cá vàng hoặc ngôi sao. |
 | Đua thuyền cùng Mực | Canh phao vào vạch xanh và bấm **Chèo**. Thử đua lại để vượt kỷ lục hoặc đi thả đèn sau năm nhịp. |
 | Đêm hoa đăng | Chọn một điều ước, kéo đèn xuống nước và lưu ảnh hai bé. |
@@ -108,6 +111,8 @@ Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ v
 
 ### Ba bữa cùng bé
 
+Kéo túi hạt đến tô đỏ và bình nước đến tô xanh, hoặc dùng **Đổ hạt** và **Thay nước** ở chân bảng. Kéo về chỗ cũ, thả hụt hoặc hủy giữa chừng sẽ giữ nguyên số xu và đồ ăn. Bé nhai khi được đổ hạt, ngẩng lên tìm nước khi khát và cúi xuống uống từng ngụm. Sau bữa đầu, nếu còn kịp ăn trong ngày, bảng sẽ nhắc giờ ăn tiếp theo.
+
 **Cho ăn** hiển thị bữa hiện tại và ba ô nhỏ. Hạt và nước cả ngày vẫn tốn **20 xu**, đã bao gồm trong phí nếu có người trông. Hãy cho bé cả hạt lẫn nước ở bữa đầu để hoàn thành phần Bụng. Hai bữa sau tùy chọn. Bỏ qua vẫn được tính ngày chăm tốt và có thể đi ngủ nếu đã làm đủ các việc khác.
 
 Sau mỗi bữa, chọn **Lăn bóng** rồi chuyền bóng ba lần để bé đói và khát trở lại. Nút này hiện khi bé có thể chơi và không có góc khác đang khám phá dở. Kết thúc một trò chơi có điểm, tập ở cây cào, chạy chơi với bạn hoặc quay lại sau 3 giờ cũng có thể mở bữa tiếp theo. Không cần chờ nếu bé vừa vận động. Mỗi ngày tối đa ba bữa.
@@ -151,6 +156,16 @@ Chỉ cần chèo đủ năm nhịp, dù về trước hay sau Mực. Chọn **T
 
 [Xem thuyền giấy, lá thư, cuộc đua và đêm hoa đăng](artwork/paper-boat.png)
 
+### Cá giấy đưa thư
+
+Từ hôm sau khi có ảnh đêm hoa đăng, vào những ngày không có thư theo lịch, Mực gửi ba lá thư mới. Mỗi lá chờ bạn trả lời. Bỏ lỡ vài ngày vẫn đọc tiếp được khi bé khỏe và thức.
+
+1. Trong **Phong bì quẫy đuôi**, chọn tên **Bọt** hoặc **Vây**. Khi chưa có trò khác đang chơi dở, bạn có thể bấm **Vồ cá giấy** ngay trong thư.
+2. Trong **Một chỗ bên mâm**, vẽ cho cá một tô hạt theo món tủ của bé hoặc một con sóng.
+3. Trong **Bức thư dài bằng hai căn nhà**, tìm lại bức vẽ và điều ước đêm hoa đăng. Bạn có thể nối hai mái nhà hoặc gấp tấm bản đồ thành thuyền.
+
+[Xem cảnh nghe tim, bữa ăn, lá thư và trò vồ cá](artwork/paper-fish.png)
+
 ### Vệt nắng trên thảm
 
 Chạm **Cửa sổ → Kéo rèm**. Trượt tua rua sang phải, hoặc dùng phím mũi tên, Home, End và các nút ở chân bảng. Thả giữa chừng để lưu độ mở trong ngày. Nếu thả ra ngoài mép trên hoặc dưới, rèm trở lại vị trí đã lưu. Chạm **Trở lại** để tiếp tục tìm dấu vết trên cửa sổ.
@@ -168,6 +183,12 @@ Nếu bé lỡ đi ngoài khay, chạm [vết trên sàn](artwork/floor.png) ho�
 Dọn sàn miễn phí, không tính là thay cát hay khám bệnh. Bạn có thể khám trước khi dọn, kể cả lúc hết xu. Viện phí được ghi lại để trả dần. Nếu bé dỗi, kiểm tra khay, dỗ bé rồi để bé nghỉ. Lần đầu dọn xong có một dòng trong Nhật ký.
 
 Mỗi ngày có tối đa một sự cố. Bước đang dọn được lưu riêng cho từng bé, kể cả khi qua ngày. Không phát sinh thêm khi còn vết cũ, khi bạn vắng, khi bé ngủ, nằm viện, có người trông hay đã chuyển nhà. Để thử nhanh mà vẫn giữ nguyên bản chính, mở hai [cảnh thử](#thử-trên-điện-thoại) đã có sẵn vết trên sàn.
+
+### Nghe tim và chăm bé sau khi khám
+
+Chọn **Khám sức khỏe**. Kéo ống nghe lên trái tim, chạm vào một trong hai hình hoặc dùng Tab và Enter. Nghe tim bao nhiêu lần cũng miễn phí. Khi tắt loa, bé vẫn phản ứng và có lời nhắn. Chỉ bấm **Khám** mới ghi nhận việc chăm sóc và viện phí nếu có.
+
+Sau khi đưa bé ốm đi khám, chọn **Mang bữa tới**. Nếu bé có đủ hạt và nước trong ngày, sáng hôm sau Nhật ký sẽ kể chuyện bé tự ra bếp. Nếu đã chọn khăn hoặc gối, câu chuyện sẽ nhắc lại món đó.
 
 ### Góc nghỉ của bé
 
@@ -356,6 +377,7 @@ Vào **Chơi → Trò chơi**, chọn một trò rồi bấm **Bắt đầu**. B
 | Trốn tìm | Chạm vào đôi tai ló lên ở cửa sổ, kệ sách, tủ, giỏ ngủ hoặc hộp trên thảm. |
 | Chuyền bóng | Nắm cuộn len, vuốt về phía bé rồi thả. Vuốt nhanh để bóng lăn nhanh lúc đầu. Bé đập chân lên cuộn len và đẩy lại. Cũng có thể chạm bé để chuyền. |
 | Đoán chiếc hộp | Ba hộp giống hệt nhau. Nhớ hộp bé chui vào rồi dõi theo 3 lần đổi chỗ. Từ 2 điểm, hộp đổi 4 lần. Từ 4 điểm, hộp đổi 5 lần và nhanh hơn. Chờ hộp dừng rồi chọn một lần. Khi giảm chuyển động, hộp đứng yên để bạn nhớ vị trí. |
+| Vồ cá giấy | Chạm cá có **hai sọc trắng** giữa hai chú cá chấm bi. Cá đổi chỗ sau mỗi cú vồ và bơi nhanh dần khi bé ghi điểm. Dùng ← hoặc → rồi Enter nếu chơi bằng bàn phím. Khi giảm chuyển động, cá đứng yên. Có thể chơi ngay từ ngày đầu, kể cả trước khi nhận thư. |
 | Bắt đom đóm | Chạm đom đóm bay trong phòng để bé nhảy bắt. Trò này mở từ 19 giờ đến trước 6 giờ theo giờ thiết bị. |
 
 Trên máy tính, sau khi bấm **Bắt đầu**, dùng các phím mũi tên để nhắm và Enter hoặc phím cách để chọn. Chơi miễn phí, không cần mua đồ. Đạt ít nhất 1 điểm khi hết giờ sẽ tính cho mục Vui nếu hôm đó chưa chơi. Kỷ lục lưu riêng theo từng trò và từng bé. Chơi lại không nhận thêm dấu chân hay quà chăm đủ.
@@ -478,7 +500,7 @@ Khi cả hai chậu đều đã có ảnh, vào **Nhật ký → Album** để x
 
 ## Bưu điện bên cửa sổ
 
-Sau khi đón bé, chạm ô thư màu vàng dưới bốn chỉ số để chọn một góc trú. Trong 30 ngày đầu có 19 câu chuyện. Thư từ trạm cứu hộ kể về Mực, bé tam thể đang chờ nhà mới. Lựa chọn của bạn thay đổi lời hồi âm, đồ đạc trong phòng, trò chơi và cách bày bữa ăn. Ngày 30, bạn chọn chủ đề cho những lá thư tháng sau.
+Sau khi đón bé, chạm ô thư màu vàng dưới bốn chỉ số để chọn một góc trú. Trong 30 ngày đầu có 19 câu chuyện theo lịch. Sau đêm hoa đăng, Mực còn gửi thêm [ba lá thư cá giấy](#cá-giấy-đưa-thư) vào những ngày trống. Thư từ trạm cứu hộ kể về Mực, bé tam thể đang chờ nhà mới. Lựa chọn của bạn thay đổi lời hồi âm, đồ đạc trong phòng, trò chơi và cách bày bữa ăn. Ngày 30, bạn chọn chủ đề cho những lá thư tháng sau.
 
 Ngày 6, gấp cá vàng hoặc sao giấy. Ngày 9, chọn một chiếc nơ từ phong bì của Mực. Ngày 13, giữ chuông nhỏ hoặc hạt thủy tinh và gửi món còn lại về trạm. Có 8 cách kết hợp nếu đọc đủ ba thư. Kỷ vật xuất hiện bên cửa sổ và trong nhật ký. Dù bỏ lỡ thư trước, bạn vẫn có thể nhận thư tiếp theo.
 
@@ -534,10 +556,11 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 | `src/gardenVisit.ts`, `src/GardenGuest.tsx`, `src/guestArt.ts`, `src/guest.css`, `src/GardenPhoto.tsx`, `src/gardenPhoto.css` | Khách theo loài hoa, chọn chỗ đậu, ảnh trong Album và bản PNG |
 | `src/RoomPanels.tsx`, `src/YarnRoll.tsx`, `src/picture.ts`, `src/roomArt.ts` | Trò tìm dấu vết, lăn bóng trên thảm, bộ ảnh và tranh phòng khách |
 | `src/gardenMail.ts`, `src/GardenLetter.tsx`, `src/SillCharm.tsx` | Thư của Mực, gợi ý vị khách tiếp theo và quà treo cửa |
-| `src/play.ts`, `src/PlayRoom.tsx`, `src/toyMotion.ts`, `src/play.css` | Luật năm trò, lưu lượt và kỷ lục, chuyển động đồ chơi, điều khiển cảm ứng và bàn phím |
+| `src/play.ts`, `src/PlayRoom.tsx`, `src/toyMotion.ts`, `src/play.css` | Luật sáu trò, lưu lượt và kỷ lục, chuyển động đồ chơi, điều khiển cảm ứng và bàn phím |
 | `src/skills.ts`, `src/Training.tsx`, `src/TrickCat.tsx`, `src/trainingArt.ts`, `src/training.css` | Kỹ năng, cử chỉ, động tác của bé và kỷ niệm ngày mưa |
 | `src/furniture.ts`, `src/playLayout.ts`, `src/playArt.ts`, `src/Wand.tsx` | Vị trí đồ đạc, vùng chạm, tư thế của bé và đồ chơi trong phòng khách |
 | `src/Care.tsx`, `src/CareTools.tsx`, `src/care.css` | Ba bữa ăn, thao tác chăm sóc, dụng cụ và cửa hàng |
+| `src/Checkup.tsx`, `src/checkup.css` | Ống nghe, tiếng tim và hướng dẫn sau khám |
 | `src/flavor.ts`, `src/Snack.tsx`, `src/snack.css` | Sở thích của từng bé, túi hạt, muỗng và tiếng sột soạt ở bữa phụ |
 | `src/LunchInvite.tsx`, `src/Lunch.tsx`, `src/lunchGame.ts`, `src/lunchArt.ts`, `src/lunch.css` | Mời Mực, trượt tô trên bệ cửa sổ, đổi món và lưu kỷ niệm |
 | `src/boatState.ts`, `src/boatGame.ts`, `src/BoatStory.tsx`, `src/BoatPond.tsx`, `src/BoatRace.tsx`, `src/BoatPhoto.tsx`, `src/boatArt.ts`, `src/boat.css` | Thả thuyền, gửi hình cho Mực, chèo năm nhịp và lưu ảnh hoa đăng theo bé |

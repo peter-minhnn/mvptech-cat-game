@@ -1,5 +1,5 @@
 import type { Coat } from "./coats"
-import { catFrame, drawCat, type Gesture, type Pose } from "./pixels"
+import { catFrame, drawCat, sameFrame, type Gesture, type Pose } from "./pixels"
 import { meowTime, type Voice } from "./audio"
 import { createContext, useContext, useRef, useEffect, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, X, PawPrint, Coins } from "./icons"
@@ -16,6 +16,7 @@ export type Context = {
   back: () => void
   close: () => void
   panel: Panel
+  preparing: boolean
   meow: (voice?: Voice) => void
   step: (days?: number) => void
   toggleTrial: () => boolean
@@ -53,12 +54,17 @@ export function CatImage({
     // While playing, the round clock drives this very same canvas.
     if (stage) return
     const ctx = canvas.current!.getContext("2d")!
+    let previous: ReturnType<typeof catFrame> | undefined
+    let lastPose: Pose | undefined
     const paint = (ms = reaction?.gesture === "tray" ? 2800 : reaction ? 400 : 0, meow = -1) => {
       const tracking = follow?.current
       const pose = tracking && tracking.walkingUntil > performance.now() ? "walking" : state
-      ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
       const frame = catFrame(pose, ms, meow, reaction?.gesture)
       if (tracking?.look && pose !== "walking") frame.look = tracking.look
+      if (lastPose === pose && sameFrame(previous, frame)) return
+      if (lastPose !== pose) ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
+      lastPose = pose
+      previous = frame
       drawCat(ctx, coat, pose, frame, gift)
     }
     if (!animated || !g.motion) return paint()

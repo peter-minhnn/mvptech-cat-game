@@ -7,6 +7,7 @@ export const activities = {
   hide: ["Trốn tìm", "Chạm vào đôi tai đang ló ra."],
   ball: ["Chuyền bóng", "Kéo thả bóng hoặc chạm bé."],
   boxes: ["Đoán chiếc hộp", "Dõi theo hộp có bé. Chờ trộn xong rồi chọn."],
+  fish: ["Vồ cá giấy", "Chạm cá có sọc để bé vồ. Cẩn thận cá chấm bi!"],
   lights: ["Bắt đom đóm", "Chạm đom đóm cho bé nhảy bắt."],
 } as const
 export type Activity = keyof typeof activities
@@ -47,6 +48,7 @@ export function newMatch(mode: Activity, seed = Math.floor(Math.random() * 10000
 export type Match = ReturnType<typeof newMatch> & {
   // Saved only between release and return, in field units so rotation is safe.
   roll?: { x: number; y: number; speed: number; ready: number }
+  fishPhase?: number
 }
 export function inProgress(c: Cat) {
   return !!(c.match && c.match.elapsed > 0 && c.match.elapsed < duration)
@@ -65,6 +67,22 @@ function pick(m: Match, n: number, offset = 0) {
 export const hideAt = (m: Match) => hiding[pick(m, hiding.length)]
 export const receiver = (m: Match) => (m.round % 2 ? 153 + pick(m, 53) : 35 + pick(m, 53))
 export const boxX = (index: number) => 44 + index * 76
+export const fishY = 24
+const swim = (m: Match) => m.elapsed / Math.max(245, 530 - m.score * 34)
+// Keep the same shoal during the leap, even after the score changes.
+export function shoal(m: Match, still: boolean) {
+  const striped = pick(m, 3, 7)
+  const t = still ? 0 : (m.fishPhase ?? swim(m))
+  return [0, 1, 2].map((lane) => {
+    const phase = t + lane * 2 + m.round
+    return {
+      x: boxX(lane) + (still ? 0 : 11 * Math.sin(phase)),
+      y: fishY + (still ? 0 : 10 * Math.cos(phase * 1.3)),
+      warm: lane === (m.seed + m.round) % 3,
+      striped: lane === striped,
+    }
+  })
+}
 export function firefly(m: Match, still: boolean): Point {
   const t = still ? 0 : m.elapsed / 430
   return [
@@ -157,6 +175,16 @@ export function aim(m: Match, point: Point | null, still: boolean) {
       transition(m, "flight")
       break
     }
+    case "fish": {
+      const target = shoal(m, still).find((f) => Math.abs(x - f.x) <= 26 && Math.abs(y - f.y) <= 23)
+      if (!target) return
+      m.fishPhase = still ? 0 : swim(m)
+      m.x = target.x
+      m.y = target.y
+      m.hit = target.striped
+      transition(m, "flight")
+      break
+    }
     case "hide": {
       if (!hiding.some(([a, b]) => Math.hypot(x - a, y - b) < 35)) return
       const [a, b] = hideAt(m)
@@ -174,17 +202,20 @@ export function aim(m: Match, point: Point | null, still: boolean) {
   }
 }
 export function flightTime(m: Match) {
+  if (m.mode === "fish") return 350 + Math.abs(m.x - m.cat)
   return m.mode === "ball" ? 460 : m.mode === "lights" ? 320 : 280 + Math.abs(m.x - m.cat) * 3
 }
 export function tick(m: Match, ms: number) {
   m.elapsed = Math.min(duration, m.elapsed + Math.max(0, ms))
   if (m.phase === "flight" && phaseTime(m) >= flightTime(m)) {
-    const success = m.mode === "ball" ? m.hit : m.mode !== "wand" || Math.abs(m.cat - m.x) > 30
+    const success =
+      m.mode === "ball" || m.mode === "fish" ? m.hit : m.mode !== "wand" || Math.abs(m.cat - m.x) > 30
     if (m.mode !== "ball") m.cat = m.x
     reveal(m, success)
   } else if (m.phase === "reveal" && phaseTime(m) >= (m.mode === "lights" ? 260 : 520)) {
     m.round++
     delete m.roll
+    delete m.fishPhase
     m.hit = false
     transition(m, "ready")
   }

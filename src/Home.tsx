@@ -1,6 +1,6 @@
 import { coatOf } from "./coats"
 import { canSail } from "./boatState"
-import { lazy, Suspense, useEffect, useState, useTransition } from "react"
+import { lazy, Suspense, useDeferredValue, useEffect, useState, useTransition } from "react"
 import { dreamFor, dreamLabel } from "./dream"
 import { floorWarning, pendingFloor } from "./floor"
 import {
@@ -36,10 +36,10 @@ import {
   type Cat,
 } from "./game"
 import { CarePanels } from "./Care"
-import { LifePanels } from "./Life"
 import { beginEncounter, invitationToBond, titles } from "./trust"
 import { rainyInvitation, startRain, selectTrick } from "./skills"
 
+const LifePanels = lazy(() => import("./Life").then(({ LifePanels }) => ({ default: LifePanels })))
 const Bond = lazy(() => import("./Bond"))
 const Work = lazy(() => import("./Work"))
 const NightStall = lazy(() => import("./NightStall"))
@@ -480,6 +480,10 @@ export function Home() {
 const carePanels: Panel[] = ["brush", "food", "clean", "vet", "play", "sitter", "sleep"]
 export function Panels() {
   const { panel, g } = useGame()
+  // Save the route on the tap, but let React stream in the journal without waiting on a fallback.
+  const reading = panel === "book" || panel === "story"
+  const showReading = useDeferredValue(reading)
+  if (reading && !showReading) return null
   if (panel === "intro") return null
   if (panel === "floor" && g.cat?.floor) return <FloorCleanup />
   if (panel === "rest" && g.cat?.rest && canExplore(g.cat)) return <RestCorner />

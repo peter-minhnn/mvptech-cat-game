@@ -1,15 +1,16 @@
-import { useEffect } from "react"
+import { useLayoutEffect } from "react"
 import { pendingFloor, spill } from "./floor"
 import { FloorMark } from "./FloorMark"
 import { useGame } from "./shared"
 
 export default function FloorSpot({ drawer }: { drawer: number }) {
-  const { g, open, update, panel } = useGame()
+  const { g, open, update, panel, preparing } = useGame()
   const c = g.cat!,
     f = pendingFloor(c)
   const day = g.day
-  const watching = !f && panel === "intro"
-  useEffect(() => {
+  // A lazy panel keeps the room visible until its tools load. Pause from the tap.
+  const watching = !f && panel === "intro" && !preparing
+  useLayoutEffect(() => {
     if (!watching) return
     let id: number
     const pause = () => window.clearTimeout(id)

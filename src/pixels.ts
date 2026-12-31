@@ -69,7 +69,7 @@ export const palettes: Record<Coat, [string, string, string, string, string, str
   persian: ["#f4c6a1", "#fff0d4", "#de967a", "#d78365", "#e98984", "#5ac9b1"],
 }
 
-export type Gesture = "bell" | "stroke" | "left" | "right" | "sniff" | "tray"
+export type Gesture = "bell" | "stroke" | "left" | "right" | "sniff" | "tray" | "sip" | "eat"
 
 // Independent rhythms, sampled at ten frames per second on the pixel grid.
 export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
@@ -83,7 +83,10 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
   const listening = gesture === "bell" && tick < 10
   const sniff = gesture === "sniff" && tick < 10
   const tray = gesture === "tray"
-  const stroking = gesture && !tray && gesture !== "bell" && !sniff && tick < 10
+  const meal = gesture === "sip" || gesture === "eat"
+  const tasting = meal && tick >= 3 && tick < 13
+  const bite = tasting && (tick - 3) % 3 < 2
+  const stroking = gesture && !meal && !tray && gesture !== "bell" && !sniff && tick < 10
   const lean = gesture === "left" ? -1 : gesture === "right" ? 1 : 0
   const look = listening ? 2 : glance(16) - glance(68)
   return {
@@ -99,8 +102,12 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
           : pose === "thirsty"
             ? 2 - glance(16)
             : look,
-    lookY: listening ? -2 : sniff ? 2 : 0,
-    lean: stroking && lean ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick] : 0,
+    lookY: listening ? -2 : sniff || tasting ? 2 : 0,
+    lean: tasting
+      ? (gesture === "sip" ? 1 : -1) * (bite ? 9 : 5)
+      : stroking && lean
+        ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick]
+        : 0,
     ear: listening ? [2, 5, 6, 4, 5, 6, 5, 4, 3, 1][tick] : Math.floor(tick / 49) % 2 ? -flick : flick,
     blink:
       (stroking && tick < 6) ||
@@ -123,8 +130,26 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
         : pose === "shy"
           ? ([2, 5, 8, 9, 9, 8, 6, 4, 3, 2, 1][(tick % 73) - 36] ?? 0)
           : 0,
-    mouth: nap || meow < 0.1 || meow >= 1.2 ? 0 : meow < 0.45 || meow > 0.95 ? 5 : 3,
+    mouth: tasting
+      ? bite
+        ? gesture === "sip"
+          ? 5
+          : 3
+        : 0
+      : nap || meow < 0.1 || meow >= 1.2
+        ? 0
+        : meow < 0.45 || meow > 0.95
+          ? 5
+          : 3,
   }
+}
+
+type Frame = ReturnType<typeof catFrame>
+// The sprite is quantized to pixels. Adjacent ticks often share the same image.
+export function sameFrame(a: Frame | undefined, b: Frame) {
+  if (!a) return false
+  for (const key in b) if (a[key as keyof Frame] !== b[key as keyof Frame]) return false
+  return true
 }
 
 export function drawCat(

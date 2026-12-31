@@ -67,7 +67,7 @@ export type Item = "pate" | "ball" | "wand" | "post"
 export type Trait = "close" | "playful" | "timid" | "foodie"
 export type Bedding = "blanket" | "pillow"
 export type Flavor = "tuna" | "chicken"
-type Entry = { day: number; text: string; dream?: true; path?: 0 | 1; rest?: Bedding }
+type Entry = { day: number; text: string; dream?: true; path?: 0 | 1; rest?: Bedding; recovery?: true }
 export type Cat = {
   name: string
   origin: number
@@ -82,6 +82,8 @@ export type Cat = {
   lunch?: { flavor: Flavor; slide: number; day?: number }
   boat?: Boat
   nextMealAt?: number
+  // Set only on the day the cat returns from a sick visit.
+  recovering?: boolean
   bond: number
   stamps: number
   firsts?: Partial<Record<Milestone, number>>
@@ -243,6 +245,7 @@ export function leave(g: Game, reason: Memory["reason"], owner?: string) {
   delete g.cat.rest
   delete g.cat.refill
   delete g.cat.nextMealAt
+  delete g.cat.recovering
   delete g.stall
   delete g.albumPage
   g.album.unshift({ cat: g.cat, reason, left: g.day, owner })
@@ -311,6 +314,21 @@ export function advance(g: Game, days: number) {
       if (age(g) % 30 === 0) saveReport(g)
     }
     g.day++
+    if (c.recovering) {
+      if (c.tasks.includes("food") && c.tasks.includes("water")) {
+        const rested = c.rest === "blanket" ? "tấm khăn" : c.rest === "pillow" ? "chiếc gối" : undefined
+        c.log.unshift({
+          day: age(g),
+          recovery: true,
+          text:
+            "Sáng sau buổi khám • " +
+            (rested ? "Từ " + rested + ", " : "Nghe tiếng mở tủ, ") +
+            c.name +
+            " rón rén ra bếp. Hôm qua mình phải mang tô tới tận nơi. Hôm nay bé tới trước cả mình.",
+        })
+      }
+      delete c.recovering
+    }
     if (c.rest === "blanket" || c.rest === "pillow") {
       c.log.unshift({
         day: age(g),
@@ -420,6 +438,7 @@ export function catPose(g: Game, petting = false) {
     const shy = age(g) === 1 && !c.tasks.includes("play") && !c.tasks.includes("treat")
     return shy ? "shy" : "hungry"
   }
+  if (!c.tasks.includes("water")) return "thirsty"
   if (complete(c)) return "content"
   if (c.tasks.includes("play") || c.tasks.includes("treat")) return "happy"
   return "normal"
@@ -481,7 +500,10 @@ export function care(g: Game, task: Task, gameWithToy = false): string {
       log(g, "Bác sĩ đã chăm sóc bé. Phí khám " + price + " xu, có thể trả dần.")
       c.checkup = age(g) + 30
     }
-    if (c.missed >= 3) c.missed = 0
+    if (c.missed >= 3) {
+      c.recovering = true
+      c.missed = 0
+    }
   }
   if (task === "treat") {
     if (!c.items.pate && g.coins < 25) return "Cần thêm xu mua pate. Thử làm một ca nhé!"

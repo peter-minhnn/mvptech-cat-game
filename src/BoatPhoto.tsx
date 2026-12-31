@@ -76,6 +76,7 @@ export default function BoatPhoto({ cat, full = false }: { cat: Cat; full?: bool
             <small>
               Ngày {photo.day} • {cat.name} và Mực
             </small>
+            {full && !boat.letters?.length && <small>Mực hẹn gửi thư vào một ngày vắng tin.</small>}
             {!full && button}
           </div>
         </section>

@@ -10,6 +10,12 @@ export type Boat = {
   strokes: number[]
   best?: number
   photo?: { day: number; coat: Coat; wish: Wish }
+  // Days on which the three follow-up letters were answered. Choices live in the journal.
+  letters?: number[]
+}
+export function fishName(c: Cat) {
+  const first = c.boat?.letters?.[0]
+  if (first) return c.choices?.[first] === 0 ? "Bọt" : "Vây"
 }
 export const laps = 5
 export function canSail(g: Game) {
@@ -63,4 +69,20 @@ export function restoreBoat(c: Cat, day: number) {
     (p.wish !== "home" && p.wish !== "travel")
   )
     delete b.photo
+  if (b.letters !== undefined) {
+    const days = b.letters
+    if (
+      !b.photo ||
+      !Array.isArray(days) ||
+      days.length > 3 ||
+      days.some(
+        (d, i) =>
+          !Number.isSafeInteger(d) ||
+          d <= (days[i - 1] ?? p!.day) ||
+          d > day ||
+          ![0, 1].includes(c.choices?.[d] ?? -1),
+      )
+    )
+      delete b.letters
+  }
 }

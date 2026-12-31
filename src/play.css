@@ -8,12 +8,10 @@
   text-align: left;
   gap: 0.85rem;
   padding: 0.36rem 0.68rem;
-  background: #ffedc2;
-  border-bottom: var(--px) solid #e5b679;
+  border-bottom: 2px dashed var(--sand);
 }
-.game-shelf button:nth-child(even) {
-  background: #f9decd;
-  border-color: #ddad95;
+.game-shelf button:last-child {
+  border-color: transparent;
 }
 .game-shelf canvas {
   width: 2.82rem;
@@ -22,13 +20,13 @@
 .game-shelf b {
   font-size: 1.13rem;
 }
-.game-shelf button:not(:disabled):hover {
-  background: var(--sun);
+@media (hover: hover) {
+  .game-shelf button:not(:disabled):hover b {
+    color: var(--accent);
+  }
 }
 .game-shelf button:disabled {
   opacity: 0.86;
-  background: #e3dfe6;
-  border-color: #c6bfce;
 }
 @media (max-height: 655px) {
   .paper:has(.game-shelf) {
@@ -61,9 +59,6 @@
     grid-column: span 2;
     padding-inline: 6px;
     gap: 5px;
-  }
-  .game-shelf button:nth-last-child(-n + 2) {
-    grid-column: span 3;
   }
   .game-shelf canvas {
     width: 1.75rem;

@@ -66,7 +66,9 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
     if (
       [
         "work",
+        "games",
         "food",
+        "vet",
         "clean",
         "brush",
         "floor",
@@ -221,6 +223,8 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   const active = signing && panel === "intro" ? "sign" : panel
   const checkAction =
     (active === "explore" ||
+      active === "vet" ||
+      active === "story" ||
       active === "food" ||
       active === "lunch" ||
       active === "boat" ||
@@ -233,7 +237,7 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       active === "recipes" ||
       active === "floor" ||
       active === "rest" ||
-      (g.cat?.floor && (active === "vet" || active === "clean" || active === "play")) ||
+      (g.cat?.floor && (active === "clean" || active === "play")) ||
       (active === "work" && !!g.stall)) &&
     children
   const idleVoice = soundOn && active === "intro" ? homeVoice : null
@@ -253,6 +257,7 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
         step,
         toggleTrial,
         panel: active,
+        preparing,
         checkAction,
       }}
     >

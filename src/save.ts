@@ -99,6 +99,7 @@ export function restore(raw: string, now = today(), trial = false) {
   // Validate before sync can turn last night's choice into a journal entry.
   const c = g.cat
   if (c) {
+    if (c.recovering !== true || !c.tasks.includes("health") || c.missed >= 3) delete c.recovering
     const validFlavor = (v: unknown) => v === "tuna" || v === "chicken"
     const taste = c.taste
     if (

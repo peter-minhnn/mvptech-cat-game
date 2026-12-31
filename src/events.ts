@@ -1,9 +1,14 @@
 import { age, log, type Cat, type Game } from "./game.ts"
 import { gamesWithMuc, pairPhotos } from "./friend.ts"
 import { isPair } from "./room.ts"
+import { fishName } from "./boatState.ts"
 
-type Choice = [label: string, result: string, next?: "food" | "play" | "brush" | "sitter" | "vet"]
-type Story = { title: string; text: string; choices: [Choice, Choice] }
+type Choice = [
+  label: string,
+  result: string,
+  next?: "food" | "play" | "brush" | "sitter" | "vet" | "fish",
+]
+type Story = { title: string; text: string; choices: [Choice, Choice]; letter?: number }
 const story = (title: string, text: string, a: Choice, b: Choice): Story => ({
   title,
   text,
@@ -125,6 +130,103 @@ export function storyFor(g: Game): Story | undefined {
   const c = g.cat
   if (!c?.signed || c.deadline || c.asleep || c.missed >= 2) return
   const day = age(g)
+  return calendarStory(c, day) ?? paperLetter(c, day)
+}
+
+// Send these only on quiet days. Skipping a day never skips a chapter.
+function paperLetter(c: Cat, day: number): Story | undefined {
+  const b = c.boat
+  if (!b?.photo || b.photo.day >= day) return
+  const days = b.letters ?? []
+  const i = days.at(-1) === day ? days.length - 1 : days.length
+  if (i === 0) {
+    const stamp = b.reply === "star" ? "ngôi sao" : "cá vàng"
+    return {
+      letter: 1,
+      title: "Phong bì quẫy đuôi",
+      text:
+        "Một cái đuôi thò ra khỏi phong bì in hình " +
+        stamp +
+        ". Mực nhắn “Tớ gấp bạn này từ tờ giấy còn dư hôm đua thuyền. Cậu đặt tên cho nó nhé!”",
+      choices: [
+        [
+          "Gọi là Bọt",
+          "“Bọt ơi!” Vừa gọi một tiếng, " +
+            c.name +
+            " đã nhảy chồm lên. Bọt bay một vòng rồi đáp xuống đầu bạn.",
+          "fish",
+        ],
+        [
+          "Gọi là Vây",
+          "Bạn vuốt phẳng chiếc vây bị gập. " + c.name + " khều nhẹ. Vây bơi ngược cả chiều gió!",
+          "fish",
+        ],
+      ],
+    }
+  }
+  const fish = fishName(c)
+  if (i === 1)
+    return {
+      letter: 2,
+      title: "Một chỗ bên mâm",
+      text:
+        "Đến bữa, " +
+        c.name +
+        " tha " +
+        fish +
+        " tới đặt cạnh tô. Mực viết sau chiếc đuôi “Cá giấy ăn gì nhỉ?”",
+      choices: [
+        [
+          "Vẽ một tô hạt",
+          "Bạn vẽ tô " +
+            (c.taste?.favorite === "chicken" ? "hạt gà" : "hạt cá ngừ") +
+            ". " +
+            c.name +
+            " tỉ mỉ đẩy một hạt thật vào giữa hình.",
+          "food",
+        ],
+        [
+          "Vẽ một con sóng",
+          "Bạn vẽ gợn nước xanh. Một cái mũi ướt chạm vào giấy. Thế là có cả bong bóng!",
+          "food",
+        ],
+      ],
+    }
+  if (i === 2) {
+    const place = c.choices?.[days[1]] === 0 ? "bên tô hạt tí hon" : "trên con sóng xanh"
+    const wish = b.photo.wish === "travel" ? "cùng đi thật xa" : "luôn có bạn ăn cùng"
+    return {
+      letter: 3,
+      title: "Bức thư dài bằng hai căn nhà",
+      text:
+        "Mực gửi nửa tấm bản đồ. Đặt cạnh bức vẽ của bạn, con đường từ nhà Mực kết thúc ngay " +
+        place +
+        ". Còn nhớ điều ước “" +
+        wish +
+        "” không?",
+      choices: [
+        [
+          "Nối hai mái nhà",
+          "Bạn dán hai tờ giấy lại. Bên này là dấu chân " +
+            c.name +
+            ", bên kia là dấu chân Mực. Ở giữa là " +
+            fish +
+            ", bác đưa thư đầu tiên biết bơi.",
+        ],
+        [
+          "Gấp thành thuyền",
+          "Thuyền bản đồ có hai bến. " +
+            c.name +
+            " đẩy thuyền đến chân bạn. Trong khoang, " +
+            fish +
+            " đang chở về một sợi ria của Mực.",
+        ],
+      ],
+    }
+  }
+}
+
+function calendarStory(c: Cat, day: number): Story | undefined {
   if (secondMonth.includes(day)) return secondMonthLetter(c, day)
   const name = c.name
   const picked = c.choices ?? {}
@@ -544,6 +646,7 @@ export function answerStory(g: Game, choice: 0 | 1) {
   const chapter = storyFor(g)
   if (!chapter) return
   const [label, result] = chapter.choices[choice]
+  if (chapter.letter && c.boat) (c.boat.letters ??= []).push(age(g))
   if (secondMonth.includes(age(g)) && c.mailPhoto === undefined) c.mailPhoto = mailPhoto(c) ?? null
   c.eventDone = g.day
   ;(c.choices ??= {})[age(g)] = choice

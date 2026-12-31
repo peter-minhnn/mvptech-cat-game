@@ -3,18 +3,7 @@ import { dreamFor, dreamLabel } from "./dream"
 import { ringBell } from "./audio"
 import type { Gesture } from "./pixels"
 import { lazy, useEffect, useRef, useState, useTransition } from "react"
-import {
-  Bell,
-  Cat,
-  CircleDot,
-  Dices,
-  Bone,
-  Stethoscope,
-  Fish,
-  Hospital,
-  MoonStar,
-  PawPrint,
-} from "./icons"
+import { Bell, Cat, CircleDot, Dices, Bone, Fish, Hospital, MoonStar, PawPrint } from "./icons"
 import { Sheet, Actions, Line, Money, CatImage, useGame } from "./shared"
 import { favouriteGame } from "./events"
 import { inProgress, offerGame } from "./play"
@@ -38,6 +27,7 @@ import {
 } from "./game"
 
 const CareTools = lazy(() => import("./CareTools"))
+const Checkup = lazy(() => import("./Checkup"))
 const Snack = lazy(() => import("./Snack"))
 
 const products = [
@@ -233,8 +223,7 @@ export function CarePanels() {
       finished = complete(s.cat!) && !complete(c)
     })
     if (completedTask && (task === "food" || task === "play" || task === "treat")) meow()
-    if (completedTask && !finished && c.missed >= 3 && task === "health")
-      msg = "Bé đã bớt mệt. Trải khăn cho bé nghỉ nhé?"
+    if (completedTask && !finished && c.missed >= 3 && task === "health") msg = ""
     if (completedTask && !finished && c.missed === 2 && task === "treat")
       msg = "Bé hết dỗi rồi, đang tìm chỗ gác cằm."
     // Leave the optional rest action in reach if soothing was the last task.
@@ -261,6 +250,8 @@ export function CarePanels() {
   const done = c.tasks.includes("health")
   const canExamine = panel === "vet" && !done
   const rest = c.rest && (panel === "vet" || panel === "play")
+  const bringMeal =
+    panel === "vet" && c.recovering && (!c.tasks.includes("food") || !c.tasks.includes("water"))
   const asleep = c.asleep
   const dream = dreamFor(c, age(g))
   return (
@@ -309,27 +300,7 @@ export function CarePanels() {
           {panel === "play" && <Petting act={act} />}
           {panel === "vet" && (
             <>
-              <div className="center">
-                <Stethoscope size={55} color="#52856a" />
-                <h3>
-                  {done
-                    ? "Bé đã được chăm sóc"
-                    : c.missed >= 5
-                      ? "Bé cần nhập viện"
-                      : c.missed >= 3
-                        ? "Bé bị ốm nhẹ"
-                        : price
-                          ? "Đến lịch khám định kỳ"
-                          : "Kiểm tra mắt, tai và lông"}
-                </h3>
-                <p>
-                  {done
-                    ? "Lần khám định kỳ tiếp theo vào ngày " + c.checkup + "."
-                    : price
-                      ? "Cô bác sĩ khám trước, bạn có thể trả dần."
-                      : "Dành chút thời gian xem bé có khỏe không nhé."}
-                </p>
-              </div>
+              <Checkup key={String(done)} done={done} price={price} />
               <Line
                 title={"Viện phí còn lại • " + c.vetDue + " xu"}
                 note={
@@ -485,11 +456,16 @@ export function CarePanels() {
               {feedback}
             </p>
           )}
-          {(rest || canExamine || needsMoney || (panel === "shop" && canExplore(c))) && (
+          {(rest || bringMeal || canExamine || needsMoney || (panel === "shop" && canExplore(c))) && (
             <Actions>
               {rest && (
                 <button className={c.rest === "ready" ? "gold" : "soft"} onClick={() => open("rest")}>
                   Góc nghỉ
+                </button>
+              )}
+              {bringMeal && (
+                <button className="soft" onClick={() => open("food")}>
+                  Mang bữa tới
                 </button>
               )}
               {canExamine && (

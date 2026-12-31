@@ -6,7 +6,7 @@ import { Brush, Droplets, Heart } from "./icons"
 import { Actions, CatImage, useGame } from "./shared"
 import "./care.css"
 
-type Tool = "food" | "water" | "brush" | "litter"
+type Tool = "food" | "water" | "brush" | "litter" | "listen"
 export type Act = (task: Task) => boolean
 type Touch = PointerEvent<HTMLButtonElement>
 type Drag = {
@@ -15,13 +15,14 @@ type Drag = {
   y: number
   origin: DOMRect
   fromCat: boolean
+  moved?: boolean
   targets: { button: HTMLButtonElement; bounds: DOMRect }[]
   over?: HTMLButtonElement
 }
 
 // Keep the hit area stationary while the transparent sprite follows the hand.
 // All measurements happen at pickup, never inside the move loop.
-function useTool(type: Tool, apply: (index: number) => boolean) {
+export function useTool(type: Tool, apply: (index: number) => boolean) {
   const ref = useRef<HTMLButtonElement>(null)
   const hand = useRef<Drag | null>(null)
   function targets() {
@@ -69,6 +70,7 @@ function useTool(type: Tool, apply: (index: number) => boolean) {
     const el = ref.current!
     const x = e.clientX - d.x,
       y = e.clientY - d.y
+    if (!d.moved && x * x + y * y >= 100) d.moved = true
     el.style.setProperty("--hold-x", Math.round(x) + "px")
     el.style.setProperty("--hold-y", Math.round(y) + "px")
     const over = d.targets.find(
@@ -83,7 +85,7 @@ function useTool(type: Tool, apply: (index: number) => boolean) {
       d.over = over?.button
       if (d.over) d.over.dataset.over = ""
     }
-    return over ?? (!d.fromCat && Math.hypot(x, y) < 10 ? d.targets[0] : undefined)
+    return over ?? (!d.fromCat && !d.moved ? d.targets[0] : undefined)
   }
   function reset() {
     const d = hand.current
@@ -94,9 +96,18 @@ function useTool(type: Tool, apply: (index: number) => boolean) {
   }
   // Rotation invalidates both the origin and the drop targets cached at pickup.
   useEffect(() => {
+    const cancelGrab = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !hand.current) return
+      event.preventDefault()
+      reset()
+    }
+    window.addEventListener("keydown", cancelGrab)
+    document.addEventListener("visibilitychange", reset)
     window.addEventListener("resize", reset)
     window.addEventListener("blur", reset)
     return () => {
+      window.removeEventListener("keydown", cancelGrab)
+      document.removeEventListener("visibilitychange", reset)
       window.removeEventListener("resize", reset)
       window.removeEventListener("blur", reset)
     }
@@ -231,18 +242,32 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
     c = g.cat!
   const { round, food: fed, water: fresh } = serving(c)
   const meal = c.choices?.[8]
-  const [sniff, react] = useState<{ gesture: "sniff" }>()
+  const [reaction, react] = useState<{ gesture: "sip" | "eat" }>()
+  useEffect(() => {
+    if (!reaction) return
+    const id = window.setTimeout(() => react(undefined), 1350)
+    return () => clearTimeout(id)
+  }, [reaction])
   const food = useTool("food", () => {
     if (!act("food")) return false
-    if (!tasting) react({ gesture: "sniff" })
+    if (!tasting) react({ gesture: "eat" })
     return true
   })
   const water = useTool("water", () => {
     if (!act("water")) return false
-    if (!tasting) react({ gesture: "sniff" })
+    if (!tasting) react({ gesture: "sip" })
     return true
   })
   const full = fed && fresh
+  const at = c.nextMealAt && new Date(c.nextMealAt)
+  const next =
+    at && at.toDateString() === new Date().toDateString()
+      ? "Bữa sau khoảng " +
+        String(at.getHours()).padStart(2, "0") +
+        " giờ " +
+        String(at.getMinutes()).padStart(2, "0") +
+        " hoặc sớm hơn nếu bé chơi."
+      : "Bé no rồi. Chơi thêm có thể làm bé đói trước giờ ngủ."
   const visit = c.room?.visit
   const canRoll =
     full && round < 3 && canExplore(c) && (!visit || visit.place === "toy" || visit.step === steps)
@@ -263,26 +288,34 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
       </div>
       <p className="center meal-hint" role="status">
         {tasting?.hint ??
-          (full
-            ? round === 3
-              ? "Bé đã ăn uống đủ ba bữa hôm nay."
-              : "Bé no rồi! Có thể ăn thêm sau khi chơi bóng hoặc sau 3 giờ."
-            : fed
-              ? "Bé khát rồi. Rót nước vào tô xanh nhé!"
-              : fresh
-                ? "Bé còn đói. Đổ hạt vào tô đỏ nhé!"
-                : round === 1
-                  ? "Kéo hạt và nước đến tô cùng màu, hoặc chạm từng món."
-                  : "Bé đói và khát rồi. Thêm hạt và nước nhé!")}
+          (c.recovering && round === 1
+            ? full
+              ? "Ăn xong, bé tựa cằm vào lòng bàn tay bạn."
+              : fed
+                ? "Bé ngẩng lên tìm tô nước xanh."
+                : fresh
+                  ? "Bé uống từng ngụm rồi ngửi túi hạt."
+                  : "Vừa về từ phòng khám, bé chờ bạn mang hai tô lại gần."
+            : full
+              ? round === 3
+                ? "Bé đã ăn uống đủ ba bữa hôm nay."
+                : next
+              : fed
+                ? "Bé khát rồi. Rót nước vào tô xanh nhé!"
+                : fresh
+                  ? "Bé còn đói. Đổ hạt vào tô đỏ nhé!"
+                  : round === 1
+                    ? "Kéo hạt và nước đến tô cùng màu, hoặc chạm từng món."
+                    : "Bé đói và khát rồi. Thêm hạt và nước nhé!")}
       </p>
       <div className="care-scene supper" data-flavor={tasting?.flavor}>
         {tasting?.bags}
         {tasting?.cat ?? (
           <CatImage
             animated
-            reaction={sniff}
+            reaction={reaction}
             coat={coatOf(c)}
-            pose={fed && !fresh && canExplore(c) ? "thirsty" : catPose(g, full)}
+            pose={reaction ? "normal" : catPose(g, full)}
           />
         )}
         {food.tool(tasting ? "Muỗng hạt" : "Cho ăn", fed, tasting?.spoon)}
@@ -303,7 +336,7 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
         {water.tool("Bình nước", fresh)}
       </div>
       <Actions>
-        {tasting && !fed && (
+        {!fed && (
           <button className="gold" onClick={() => food.tap()}>
             Đổ hạt
           </button>
@@ -315,7 +348,7 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
             </button>
           ) : (
             <button
-              className={canRoll || (tasting && !fed) ? "soft" : "gold"}
+              className={canRoll || !fed ? "soft" : "gold"}
               disabled={fresh}
               onClick={() => water.tap()}
             >

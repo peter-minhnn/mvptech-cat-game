@@ -181,6 +181,32 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .supper:has(.water[data-using]) [data-drop="water"] span::after {
+    content: "";
+    position: absolute;
+    top: 31%;
+    left: 23%;
+    width: 54%;
+    height: 14%;
+    border: 2px solid #ecffff;
+    border-radius: 50%;
+    animation: sip-ripple 360ms 270ms ease-out 3 both;
+  }
+}
+@keyframes sip-ripple {
+  from {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
   .game:not(.still) .supper:has(.food[data-using]) [data-drop="food"] span::before,
   .game:not(.still) .supper:has(.water[data-using]) [data-drop="water"] span::before {
     animation: meal-drop 230ms 155ms steps(6) 2;

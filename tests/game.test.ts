@@ -64,6 +64,8 @@ test("Bé dỗi cần được dỗ, bé ốm cần khám trước khi vui chơi
   care(g, "health")
   assert.equal(catPose(g), "hungry")
   care(g, "food")
+  assert.equal(catPose(g), "thirsty")
+  care(g, "water")
   assert.equal(catPose(g), "normal")
 })
 

@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   CloudMoonRain,
+  Heart,
   MoonStar,
   PawPrint,
   Timer,
@@ -25,12 +26,27 @@ import { stringFlags, hangGift, takeGroupPhoto } from "./fairGame"
 import { collectStall, deliver, flip, golden, mould, openStall, order, pour } from "./stall"
 import { visitRoom } from "./room"
 import { feedSnack, inviteMuc } from "./flavor"
-import { launchBoat, wave, readBoat, sendDrawing, paddle } from "./boatGame"
+import { launchBoat, wave, readBoat, sendDrawing, paddle, lightLantern } from "./boatGame"
 import { chooseShift } from "./shift"
 import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  paperMail: {
+    title: "Cá giấy đưa thư",
+    icon: BookHeart,
+    hint: "Mở phong bì của Mực, đặt tên chú cá rồi tìm chú trong đàn cá giấy.",
+  },
+  listen: {
+    title: "Nghe tim bé",
+    icon: Heart,
+    hint: "Áp ống nghe vào ngực bé, đi khám rồi mang nước và hạt tới. Nghe tim miễn phí.",
+  },
+  fish: {
+    title: "Vồ cá giấy",
+    icon: PawPrint,
+    hint: "Tìm cá có hai sọc trắng giữa đàn cá giấy. Thử chạm, tạm dừng và xoay máy.",
+  },
   boat: {
     title: "Thuyền giấy của Mực",
     icon: BookHeart,
@@ -261,7 +277,8 @@ function prepare(scene: Scene) {
     const c = g.cat!
     if (scene !== "album") g.day = 3
     if (scene === "windowLunch") g.day = 10
-    const sailing = scene === "boat" || scene === "regatta" || scene === "lantern"
+    const sailing =
+      scene === "boat" || scene === "regatta" || scene === "lantern" || scene === "paperMail"
     if (sailing) g.day = 10
     if (scene === "neighbors") {
       g.day = 10
@@ -291,7 +308,10 @@ function prepare(scene: Scene) {
     const atFair = scene === "fair" || scene === "stall" || scene === "recipes"
     c.coat = atFair ? "ginger" : "calico"
     c.greeted = c.eventDone = g.day
-    if (scene === "blanket" || scene === "pillow") {
+    if (scene === "listen") {
+      c.missed = 3
+      panels.push("vet")
+    } else if (scene === "blanket" || scene === "pillow") {
       const shy = scene === "blanket"
       c.missed = shy ? 3 : 2
       c.habits = shy ? ["timid", "timid"] : ["close", "close"]
@@ -395,9 +415,13 @@ function prepare(scene: Scene) {
         wave(g, 50)
         readBoat(g)
         sendDrawing(g, "star")
-        if (scene === "lantern") for (let i = 0; i < 5; i++) paddle(g, i, 2)
+        if (scene === "lantern" || scene === "paperMail") for (let i = 0; i < 5; i++) paddle(g, i, 2)
       }
-      panels.push(scene)
+      if (scene === "paperMail") {
+        lightLantern(g, "travel")
+        g.day = c.greeted = 12
+        panels.push("story")
+      } else panels.push(scene)
     }
     if (scene === "windowLunch") {
       c.coat = "ginger"
@@ -427,7 +451,7 @@ function prepare(scene: Scene) {
     }
     if (scene === "training") panels.push("play", "training")
     if (scene === "decor") panels.push("shop", "decor")
-    if (scene === "wand" || scene === "ball" || scene === "boxes") {
+    if (scene === "wand" || scene === "ball" || scene === "boxes" || scene === "fish") {
       c.match = newMatch(scene)
       panels.push("games")
     }

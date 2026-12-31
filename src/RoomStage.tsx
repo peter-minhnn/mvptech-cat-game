@@ -681,19 +681,9 @@ export function Room({
         )}
         {roam?.trip === "wand" && roam.phase !== "back" && <CarriedWand />}
       </button>
-      {/* Keep the current room visible until the trail and its styles are ready. */}
+      {/* The room boundary keeps the old scene during transitions without delaying new toys. */}
       {tracking && <TrailRoom stage={stage} width={w} mail={mail} ink={tracking.ink} />}
-      {playing && (
-        <Suspense
-          fallback={
-            <div className="notice" role="status">
-              Đang lấy đồ chơi…
-            </div>
-          }
-        >
-          <PlayRoom stage={stage} roomWidth={w} />
-        </Suspense>
-      )}
+      {playing && <PlayRoom stage={stage} roomWidth={w} />}
     </>
   )
 }
