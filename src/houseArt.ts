@@ -29,6 +29,76 @@ export function prop(ctx: Ctx, id: Item, x = 0, y = 0, scale = 1) {
     r(c, a, b, w, h)
   }
   switch (id) {
+    case "cake":
+      e(ink, 18, 27, 17, 5)
+      e(sky, 18, 26, 16, 4)
+      bar(5, 15, 26, 11, red)
+      r(sun, 5, 19, 26, 4)
+      e(ink, 18, 15, 14, 5)
+      e(paper, 18, 15, 13, 4)
+      for (const x of [8, 16, 24]) e(pink, x, 17, 2, 2)
+      r(blue, 17, 7, 3, 8)
+      r(yellow, 17, 3, 3, 4)
+      r(red, 18, 2, 1, 3)
+      break
+    case "scale":
+      bar(4, 9, 28, 22, blue)
+      r(sky, 4, 9, 28, 18)
+      bar(10, 9, 16, 8, paper)
+      r(red, 18, 11, 2, 5)
+      for (const x of [11, 24]) {
+        e(pine, x, 23, 3, 2)
+        r(pine, x - 2, 19, 2, 2)
+        r(pine, x + 1, 19, 2, 2)
+      }
+      break
+    case "clippers":
+      for (const s of [-1, 1]) {
+        const cx = 18 + s * 8
+        for (let i = 0; i < 15; i++) {
+          let x = 18 + s * Math.round((i - 7) * 0.85)
+          r(ink, x - 2, i + 6, 5, 4)
+          r(paper, x - 1, i + 7, 3, 2)
+        }
+        e(ink, cx, 25, 7, 7)
+        e(red, cx, 25, 6, 6)
+        e(ink, cx, 25, 4, 4)
+        e(pink, cx, 25, 3, 3)
+      }
+      e(ink, 18, 15, 3, 3)
+      e(yellow, 18, 15, 2, 2)
+      break
+    case "cotton":
+      for (const tint of [ink, sky, paper]) {
+        const d = tint === ink ? 0 : tint === sky ? 1 : 2
+        for (const [x, y] of [
+          [11, 21],
+          [17, 13],
+          [25, 20],
+          [18, 23],
+        ])
+          e(tint, x, y - d, 9 - d, 8 - d)
+      }
+      r(sky, 12, 18, 4, 2)
+      r(sky, 19, 23, 3, 2)
+      break
+    case "parcel":
+      bar(5, 12, 26, 18, pink)
+      bar(3, 9, 30, 7, red)
+      r(yellow, 15, 10, 6, 20)
+      for (const x of [13, 22]) {
+        e(ink, x, 7, 6, 4)
+        e(yellow, x, 7, 5, 3)
+        e(oak, x, 7, 2, 1)
+      }
+      break
+    case "badge":
+      bar(11, 19, 14, 13, red)
+      e(ink, 18, 14, 12, 12)
+      e(yellow, 18, 14, 11, 11)
+      e(oak, 18, 16, 5, 4)
+      for (const x of [12, 18, 24]) e(oak, x, x === 18 ? 8 : 10, 2, 2)
+      break
     case "key":
       ctx.save()
       ctx.translate(19, 17)

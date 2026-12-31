@@ -24,7 +24,13 @@ export function Sprite({ item, extra = "" }: { item: Item; extra?: string }) {
   }, [item])
   return <canvas width={36} height={36} ref={ref} className={"house-object " + extra} aria-hidden />
 }
-export type Actor = { coat: Coat; look?: Look | "muc"; pose: Pose; reaction?: { gesture: Gesture } }
+export type Actor = {
+  stage?: number
+  coat: Coat
+  look?: Look | "muc"
+  pose: Pose
+  reaction?: { gesture: Gesture }
+}
 type Touch = PointerEvent<HTMLElement>
 type Grip = {
   id: number
@@ -268,6 +274,8 @@ export default function HouseStage({
         {children}
         <CatImage
           className="actor main-cat"
+          own
+          maturity={hero.stage}
           animated
           pose={hero.pose}
           reaction={hero.reaction}

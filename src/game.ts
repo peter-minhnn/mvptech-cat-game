@@ -143,7 +143,16 @@ export type Shift = {
   started: boolean
 }
 export type Game = {
-  career?: { shifts: number; served: number; opened?: boolean; order?: { day: number; step: number } }
+  career?: {
+    shifts: number
+    served: number
+    opened?: boolean
+    display?: number
+    level?: number
+    assistant?: number
+    clients?: number[]
+    order?: { day: number; step: number }
+  }
   day: number
   date: number
   coins: number
@@ -592,6 +601,16 @@ export function payShift(g: Game, amount: number) {
   g.shifts++
   const career = (g.career ??= { shifts: 0, served: 0 })
   career.shifts++
+  if (
+    g.cat &&
+    canExplore(g.cat) &&
+    (g.day + career.shifts) % 4 === 0 &&
+    !((g.cat.house?.antics ?? 0) & 4)
+  ) {
+    const h = (g.cat.house ??= {})
+    h.mess = true
+    h.prank = 2
+  }
   g.coins += amount
 }
 export function finishShift(g: Game, id: number) {

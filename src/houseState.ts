@@ -2,6 +2,8 @@ import type { Cat } from "./game.ts"
 
 export const rooms = ["hall", "kitchen", "bed", "bath", "balcony", "garden"] as const
 export type RoomId = (typeof rooms)[number]
+const everydayPages = ["daily", "pair", "layout", "key", "shop"] as const
+const porchPages = ["porch", "groom", "street", "celebrate", "workshop", "chime"] as const
 export const pages = [
   "rooms",
   "prank",
@@ -11,18 +13,42 @@ export const pages = [
   "walk",
   "party",
   "album",
-  "daily",
-  "pair",
-  "layout",
-  "key",
-  "shop",
+  ...everydayPages,
+  ...porchPages,
 ] as const
 export type Page = (typeof pages)[number]
+export type PorchPage = (typeof porchPages)[number]
+export type EverydayPage = (typeof everydayPages)[number]
+export const isPorch = (p: Page): p is PorchPage => porchPages.some((v) => p === v)
+export const isEveryday = (p: Page): p is EverydayPage => everydayPages.some((v) => p === v)
 export const looks = ["bow", "flower", "leaf", "star"] as const
 export type Look = (typeof looks)[number]
 export type Habit = "stroke" | "ball" | "treat" | "clinic"
 export type Friend = { id: number; needs: number; days: number; look?: Look }
+export const toys = ["Bóng len", "Tay áo", "Lá bay"]
+export function keeps(h: House) {
+  const recent = h.toys ?? []
+  return recent.reduce(
+    (best, id) =>
+      recent.filter((v) => v === id).length >= recent.filter((v) => v === best).length ? id : best,
+    0,
+  )
+}
+export const growth = (day: number) => (day >= 120 ? 2 : day >= 30 ? 1 : 0)
+export type Chapter = { days: number[]; choices: number[]; found?: boolean }
+export type Snapshot = { day: number; look?: Look }
 export type House = {
+  toy?: number
+  toys?: number[]
+  playedOn?: number
+  groomed?: number
+  scales?: { day: number; grams: number }[]
+  wet?: boolean
+  mess?: boolean
+  district?: number
+  stops?: { visits: number; step: number; last: number }[]
+  parties?: Snapshot[]
+  chime?: Chapter
   // Each room item uses the same percentage coordinates in the editor and living room.
   furnishing?: { wall: number; pieces: Partial<Record<Piece, Point>>; sniff?: Piece }
   temperament?: Nature[]
@@ -30,7 +56,7 @@ export type House = {
   comfort?: { kind: number; step: number }
   pair?: { partner: number; step: number; played: number }
   closeness?: number[]
-  key?: { days: number[]; choices: number[]; found?: boolean }
+  key?: Chapter
   room?: RoomId
   page?: Page
   look?: Look
@@ -79,6 +105,9 @@ export function changeDay(c: Cat, away: number) {
   delete h.recipe
   delete h.comfort
   delete h.morning
+  delete h.groomed
+  delete h.mess
+  delete h.wet
   delete h.pair
   if (away > 1) h.away = away
   else delete h.away
@@ -121,6 +150,10 @@ export function restoreHouse(c: Cat, day: number) {
     ["festivals", 15],
     ["route", 2],
     ["focus", 2],
+    ["toy", 2],
+    ["playedOn", day],
+    ["groomed", 15],
+    ["district", 2],
     ["prank", 6],
     ["antics", 127],
     ["recipe", 1],
@@ -180,21 +213,35 @@ export function restoreHouse(c: Cat, day: number) {
     !h.closeness.every((n) => index(n, 999))
   )
     delete h.closeness
-  const t = h.camp
-  const k = h.key
+  if (h.wet !== true) delete h.wet
+  if (h.mess !== true) delete h.mess
+  if (Array.isArray(h.toys)) h.toys = h.toys.filter((i) => index(i, 2)).slice(-6)
+  else delete h.toys
   if (
-    !k ||
-    !Array.isArray(k.days) ||
-    !Array.isArray(k.choices) ||
-    k.days.length !== k.choices.length ||
-    k.days.length > 4 ||
-    !k.choices.every((n) => index(n, 1)) ||
-    k.days.some((d, i) => !index(d, day) || d < 1 || d <= (k.days[i - 1] ?? 0))
+    !Array.isArray(h.stops) ||
+    h.stops.length !== 3 ||
+    !h.stops.every((s) => s && index(s.last, day) && index(s.step, 1) && index(s.visits, day))
   )
-    delete h.key
-  else if (k.found !== true || k.days.length === 4) delete k.found
+    delete h.stops
+  if (Array.isArray(h.scales))
+    h.scales = h.scales
+      .filter((v) => v && index(v.day, day) && v.day > 0 && index(v.grams, 9000) && v.grams > 0)
+      .slice(0, 7)
+  else delete h.scales
+  if (Array.isArray(h.parties)) {
+    const dates = new Set<number>()
+    h.parties = h.parties.filter((v) => {
+      if (!v || !index(v.day, day) || v.day === 0 || dates.has(v.day)) return false
+      if (v.day !== 1 && v.day !== 7 && v.day % 15 !== 0) return false
+      dates.add(v.day)
+      if (!looks.includes(v.look!)) delete v.look
+      return true
+    })
+  } else delete h.parties
+  const t = h.camp
   if (!t) {
     delete h.key
+    delete h.chime
     return
   }
   if (
@@ -208,5 +255,21 @@ export function restoreHouse(c: Cat, day: number) {
   )
     delete h.camp
   else if (!index(t.step, t.days.length === 1 ? 1 : 0)) t.step = 0
-  if (h.camp?.days.length !== 8 || (h.key?.days[0] ?? day) < h.camp.days[7]) delete h.key
+  function valid(k: Chapter | undefined, start: number | undefined, length: number) {
+    if (
+      start === undefined ||
+      !k ||
+      !Array.isArray(k.days) ||
+      !Array.isArray(k.choices) ||
+      k.days.length !== k.choices.length ||
+      k.days.length > length ||
+      !k.choices.every((n) => index(n, 1)) ||
+      k.days.some((d, i) => !index(d, day) || d < start || d < 1 || d <= (k.days[i - 1] ?? 0))
+    )
+      return false
+    if (k.found !== true || k.days.length === length) delete k.found
+    return true
+  }
+  if (!valid(h.key, h.camp?.days[7], 4)) delete h.key
+  if (!valid(h.chime, h.key?.days[3], 5)) delete h.chime
 }

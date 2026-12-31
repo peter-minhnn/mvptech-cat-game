@@ -44,6 +44,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
     c = g.cat!
   const timer = useRef<number>(undefined)
   const [mood, setMood] = useState("")
+  const refused = useRef(false)
   const [bite, setBite] = useState(false)
   const [belly, showBelly] = useState(false)
   const [reaction, setReaction] = useState<{ gesture: Gesture }>()
@@ -66,7 +67,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
   const finish = (bitten = bite) => {
     clearTimeout(timer.current)
     showBelly(false)
-    if (!bitten) {
+    if (!bitten && !refused.current) {
       if (canExplore(c)) update((s) => learn(s.cat!, "stroke"))
       if (c.tasks.includes("play")) {
         if (canExplore(c) && c.habits?.at(-1) !== "close") update((s) => remember(s.cat!, "close"))
@@ -103,6 +104,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
           onPointerDown={(e) => {
             if (!e.isPrimary || e.button !== 0) return
             e.currentTarget.setPointerCapture(e.pointerId)
+            refused.current = false
             setBite(false)
             setMood("♥")
             const bounds = e.currentTarget.getBoundingClientRect()
@@ -114,7 +116,16 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
                 meow("happy")
                 setMood("Á! Bé cắn yêu rồi. Cho bé nghỉ nhé.")
               }, 3000)
-            } else stroke(e.clientX < bounds.left + bounds.width / 2)
+            } else {
+              stroke(e.clientX < bounds.left + bounds.width / 2)
+              if (canExplore(c))
+                timer.current = window.setTimeout(() => {
+                  refused.current = true
+                  setReaction({ gesture: "enough" })
+                  meow("normal")
+                  setMood("Bé đẩy tay bạn ra. Nghỉ một chút nhé!")
+                }, 3400)
+            }
           }}
           onPointerUp={(e) => {
             if (e.isPrimary && e.button === 0) finish()
@@ -127,6 +138,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
           }}
           onClick={(e) => {
             if (e.detail === 0) {
+              refused.current = false
               setBite(false)
               stroke()
               finish(false)
@@ -136,6 +148,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
         >
           <CatImage
             animated
+            own
             accessory={c.house?.look}
             coat={coatOf(c)}
             size={175}

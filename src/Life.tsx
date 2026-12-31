@@ -99,11 +99,19 @@ function Journal() {
       <small>Lỡ một ngày, dấu chân cũ vẫn ở đây. Hết 7 dấu, bé sẽ tặng bạn một món quà.</small>
       {canExplore(c) && (
         <Line
-          title={c.house?.camp?.days.length === 8 ? "Chiếc chìa khóa thứ ba" : "Căn cứ bí mật"}
+          title={
+            c.house?.key?.days.length === 4
+              ? "Tiếng chuông ngoài hiên"
+              : c.house?.camp?.days.length === 8
+                ? "Chiếc chìa khóa thứ ba"
+                : "Căn cứ bí mật"
+          }
           note={
-            c.house?.camp?.days.length === 8
-              ? "Cùng Mực • " + (c.house.key?.days.length ?? 0) + "/4 chương"
-              : "Cùng Mực • " + (c.house?.camp?.days.length ?? 0) + "/8 chương"
+            c.house?.key?.days.length === 4
+              ? "Cùng Mây • " + (c.house.chime?.days.length ?? 0) + "/5 chương"
+              : c.house?.camp?.days.length === 8
+                ? "Cùng Mực • " + (c.house.key?.days.length ?? 0) + "/4 chương"
+                : "Cùng Mực • " + (c.house?.camp?.days.length ?? 0) + "/8 chương"
           }
         >
           <button
@@ -111,12 +119,16 @@ function Journal() {
             onClick={() => {
               game.update((s) => {
                 const h = (s.cat!.house ??= {})
-                h.page = h.camp?.days.length === 8 ? "key" : "tent"
+                h.page = h.key?.days.length === 4 ? "chime" : h.camp?.days.length === 8 ? "key" : "tent"
               })
               open("house")
             }}
           >
-            {c.house?.camp?.days.length === 8 ? "Xem chìa khóa" : "Đến lều"}
+            {c.house?.key?.days.length === 4
+              ? "Nghe chuông"
+              : c.house?.camp?.days.length === 8
+                ? "Xem chìa khóa"
+                : "Đến lều"}
           </button>
         </Line>
       )}

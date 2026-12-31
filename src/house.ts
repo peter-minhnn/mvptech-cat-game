@@ -103,6 +103,12 @@ export function memory(c: Cat) {
 }
 
 export type Item =
+  | "cake"
+  | "scale"
+  | "clippers"
+  | "cotton"
+  | "parcel"
+  | "badge"
   | "key"
   | "cup"
   | "shelf"
@@ -199,6 +205,7 @@ export const pranks = [
   },
 ]
 export function trouble(g: Game) {
+  if (g.cat?.house?.mess && g.cat.house.prank === undefined) return 2
   const c = g.cat!,
     h = c.house
   return h?.prank ?? (age(g) - 1 + c.origin) % pranks.length
@@ -284,6 +291,13 @@ export function chapter(g: Game) {
       )
   }
 }
+export const bellChoices = [
+  ["Theo tiếng chuông", "Gọi Mây về"],
+  ["Hỏi Đốm", "Đọc mảnh giấy"],
+  ["Leo lên đồi", "Nấp dưới cây"],
+  ["Treo ở hiên", "Trao cho Muối"],
+  ["Để cửa mở", "Hẹn mỗi tối"],
+]
 export const keyChoices = [
   ["Đi cùng Mực", "Để bé dẫn đường"],
   ["Gõ cửa", "Đợi bên thềm"],
@@ -445,6 +459,7 @@ export function perform(g: Game, expected: Beat, choice = 0) {
     imprint(c, i === 0 || i === 2 || i === 3 ? "clumsy" : i === 1 ? "picky" : "curious")
     remember(c, i === 1 ? "timid" : "playful")
     if (i === 6 || i === 5) afterExercise(c)
+    if (i === 0 || i === 2 || i === 3) delete h.mess
     if (h.antics === 1 << i) log(g, pranks[i].name + " • " + pranks[i].end)
     return "ok"
   }
@@ -474,8 +489,10 @@ export function perform(g: Game, expected: Beat, choice = 0) {
       if (!((h.festivals ?? 0) & (1 << i)))
         log(g, festivals[i] + " • Dấu chân đầu tiên của mùa " + seasons[i].toLowerCase() + ".")
       h.festivals = (h.festivals ?? 0) | (1 << i)
-    } else if (key === "bath") care(g, "brush")
-    else if (key === "garden") afterExercise(c)
+    } else if (key === "bath") {
+      care(g, "brush")
+      h.wet = true
+    } else if (key === "garden") afterExercise(c)
     else if (key === "bed") remember(c, "close")
   }
   return "ok"

@@ -85,6 +85,8 @@ export type Gesture =
   | "startle"
   | "stretch"
   | "avoid"
+  | "peek"
+  | "enough"
 
 // Independent rhythms, sampled at ten frames per second on the pixel grid.
 export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
@@ -111,6 +113,8 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
   const lean = gesture === "left" ? -1 : gesture === "right" ? 1 : 0
   const look = listening ? 2 : glance(16) - glance(68)
   return {
+    peek: gesture === "peek" && tick < 9,
+    enough: gesture === "enough" && tick < 12,
     washing: washing ? 1 + (tick % 5) : 0,
     stretch,
     sneeze,
@@ -206,6 +210,7 @@ export function drawCat(
   frame = catFrame(pose, 0),
   gift?: string,
   accessory?: Look | "muc",
+  maturity = 1,
 ) {
   const brush = pixels(ctx)
   const { rect: r, ellipse: e, poly: p } = brush
@@ -439,9 +444,13 @@ export function drawCat(
       sulking ? 9 : hungry ? 4 : frame.stretch + Math.round(Math.abs(frame.lean) / 2),
     )
   }
+  if (maturity === 0 && !nap && !walking && !shy && !lying && !belly && pose !== "portrait") {
+    ctx.translate(0, -1)
+    // Stay on whole pixels. A kitten's pupils and cheeks are drawn a little larger below.
+  }
   // Pointy ears, cheeks and muzzle share a one-pixel silhouette.
   const folded = sulking || sick
-  const tip = (folded ? 6 : sad ? 8 : 3) + (round ? 6 : fluffy ? 3 : 0)
+  const tip = (folded ? 6 : sad ? 8 : maturity === 0 ? 5 : 3) + (round ? 6 : fluffy ? 3 : 0)
   const earShape = (flick: number): Point[] => [
     [13, 20],
     ...(round
@@ -629,9 +638,18 @@ export function drawCat(
   for (const side of [-1, 1]) {
     ctx.save()
     ctx.scale(side, 1)
-    r("#f09a83", 18, 43, 9, 3)
+    r("#f09a83", 18, 43, maturity === 0 ? 11 : 9, 3)
     r("#ffb298", 19, 43, 7)
-    if (blink || happy || nap) {
+    if (maturity === 2) {
+      r("#edd9bd", 10, 28, 10, 2)
+      r("#fff5dd", 12, 27, 5, 1)
+      r("#fcf3df", 19, 47, 6, 2)
+      r("#fcf3df", 24, 44, 4, 1)
+    }
+    if (nap && frame.peek && side === 1) {
+      e(ink, 14, 38, 5, 4)
+      r(white, 12, 35, 3, 3)
+    } else if (blink || happy || nap) {
       const y = nap ? 39 : 37
       const lid = dark || points ? cream : ink
       r(lid, 10, y, 9, 2)
@@ -658,7 +676,7 @@ export function drawCat(
       ctx.save()
       ctx.translate(side * look, hungry ? 2 : frame.lookY)
       if (!tabby) e(iris, 15, 37, 7, 7)
-      e(ink, 15, 37, 5, 6)
+      e(ink, 15, 37, maturity === 0 ? 6 : 5, maturity === 0 ? 7 : 6)
       r(ink, 11, 32, 9, 11)
       r("#8a5339", 13, 41, 6, 2)
       r(iris, 14, 41, 4)
@@ -721,6 +739,12 @@ export function drawCat(
   if (frame.sneeze) {
     r("#b5deec", 8, 56, 3, 2)
     r("#b5deec", 12, 61, 2, 3)
+  }
+  if (frame.enough) {
+    e(ink, 13, 53, 10, 11)
+    e(cream, 13, 53, 9, 10)
+    e("#ec9589", 13, 55, 5, 4)
+    for (const x of [8, 13, 18]) e("#ec9589", x, x === 13 ? 46 : 48, 2, 2)
   }
   if (frame.washing) {
     const x = -9 + frame.washing,

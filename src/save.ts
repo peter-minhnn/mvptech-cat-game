@@ -115,9 +115,20 @@ export function restore(raw: string, now = today(), trial = false) {
     delete g.career
   else {
     if (job.shifts < 3 || job.opened !== true) delete job.opened
+    if (!job.opened || ![1, 2].includes(job.level!) || job.served < (job.level === 2 ? 3 : 1))
+      delete job.level
+    if (!job.level || ![1, 2].includes(job.display!)) delete job.display
+    if (job.level !== 2 || job.assistant !== g.day) delete job.assistant
+    if (
+      !Array.isArray(job.clients) ||
+      job.clients.length !== 4 ||
+      !job.clients.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= job.served)
+    )
+      delete job.clients
     if (!job.opened || job.order?.day !== g.day || ![1, 2, 3].includes(job.order.step)) delete job.order
   }
   for (const m of g.album) {
+    if (m?.cat?.house?.parties !== undefined) restoreHouse(m.cat, m.left - m.cat.arrival + 1)
     if (m?.cat?.boat !== undefined) restoreBoat(m.cat, m.left - m.cat.arrival + 1)
   }
   const sameDay = trial || g.date >= now

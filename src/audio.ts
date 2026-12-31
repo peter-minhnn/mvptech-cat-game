@@ -219,6 +219,7 @@ export function voiceFor(cat: Cat | null): Voice | null {
 }
 
 type Call = {
+  rate: number
   voice: Voice
   idle: boolean
   start: number
@@ -236,14 +237,14 @@ const intervals = {
   happy: [25, 40],
 } as const
 
-export function startHomeMeows(voice: keyof typeof intervals) {
+export function startHomeMeows(voice: keyof typeof intervals, pitch = 1) {
   const [min, max] = intervals[voice]
   let timer: ReturnType<typeof setTimeout>
   const schedule = () => {
     const delay = min + Math.random() * (max - min)
     timer = setTimeout(() => {
       if (document.hidden) return
-      if (audioRunning() && !call) void meowSound(voice, true)
+      if (audioRunning() && !call) void meowSound(voice, true, pitch)
       schedule()
     }, delay * 1000)
   }
@@ -269,7 +270,7 @@ export function startHomeMeows(voice: keyof typeof intervals) {
 export function meowTime() {
   if (call?.file) return call.file.currentTime
   if (!call?.node) return -1
-  return (call.node.context.currentTime - call.start) * voices[call.voice].rate
+  return (call.node.context.currentTime - call.start) * call.rate
 }
 
 export function silenceMeow() {
@@ -289,7 +290,8 @@ async function playMeowFile(next: Call) {
   next.file = file
   file.currentTime = 0
   file.volume = voices[next.voice].volume
-  file.playbackRate = voices[next.voice].rate
+  file.preservesPitch = false
+  file.playbackRate = next.rate
   file.onended = () => {
     if (call === next) call = undefined
   }
@@ -305,37 +307,37 @@ async function playMeowFile(next: Call) {
 
 // Don't open the device during a denied autoplay. A rejected gesture can
 // still fall back to Web Audio, unless this call was cancelled or replaced.
-export async function autoGreet(voice: Voice, tapped = false) {
+export async function autoGreet(voice: Voice, tapped = false, pitch = 1) {
   if (context || typeof Audio === "undefined") {
     await resumeAudio()
     return
   }
   if (call) return
-  const next: Call = { voice, start: 0, idle: false }
+  const next: Call = { voice, rate: voices[voice].rate * pitch, start: 0, idle: false }
   call = next
   const played = await playMeowFile(next)
-  if (tapped && played === false && !document.hidden) return meowSound(voice)
+  if (tapped && played === false && !document.hidden) return meowSound(voice, false, pitch)
   if (call === next && !document.hidden) await resumeAudio()
 }
 
 // On Chromium the first AudioContext synchronously opens the output device.
 // Let the actual greeting open it asynchronously, then reuse the warm device.
 // Leave other engines (including Chrome on iOS) on their trusted-event path.
-export function greetOnTap(voice: Voice | null) {
+export function greetOnTap(voice: Voice | null, pitch = 1) {
   if (!voice || context || typeof Audio === "undefined" || !navigator.userAgent.includes("Chrome/"))
     return false
-  void autoGreet(voice, true)
+  void autoGreet(voice, true, pitch)
   return true
 }
 
-export async function meowSound(voice: Voice, idle = false) {
+export async function meowSound(voice: Voice, idle = false, pitch = 1) {
   if (call?.voice === voice && (call.node?.context.state === "running" || call.file?.paused === false)) {
     // Tapping the cat opens a panel. Keep the meow the player just heard.
     call.idle = false
     return
   }
   silenceMeow()
-  const next: Call = { voice, start: 0, idle }
+  const next: Call = { voice, rate: voices[voice].rate * pitch, start: 0, idle }
   call = next
   try {
     const ctx = await resumeAudio()
@@ -350,7 +352,7 @@ export async function meowSound(voice: Voice, idle = false) {
     gain.gain.value = voices[voice].volume
     const node = ctx.createBufferSource()
     node.buffer = buffer
-    node.playbackRate.value = voices[voice].rate
+    node.playbackRate.value = next.rate
     node.connect(gain).connect(ctx.destination)
     node.onended = () => {
       gain.disconnect()

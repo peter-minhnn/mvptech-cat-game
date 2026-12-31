@@ -3,7 +3,16 @@ import { Actions, Sheet, useGame } from "./shared"
 import { ChevronLeft, ChevronRight, Check, Download, PawPrint } from "./icons"
 import { age, serving, type Game } from "./game"
 import { coatOf } from "./coats"
-import { rooms, looks, pieces, type Page, type House as State, type RoomId } from "./houseState"
+import {
+  rooms,
+  looks,
+  pieces,
+  isEveryday,
+  isPorch,
+  type Page,
+  type House as State,
+  type RoomId,
+} from "./houseState"
 import {
   activeFriend,
   adoptFriend,
@@ -21,6 +30,7 @@ import {
   nextChapter,
   options,
   keyChoices,
+  bellChoices,
   pageOf,
   perform,
   pranks,
@@ -43,6 +53,7 @@ import type { Pose } from "./pixels"
 import "./house.css"
 import { contactSound } from "./audio"
 import { lazy } from "react"
+const Porch = lazy(() => import("./PorchHub"))
 const Everyday = lazy(() => import("./Everyday"))
 
 const smallJobs = [
@@ -55,6 +66,12 @@ const smallJobs = [
 const places = ["Bên suối", "Vườn bướm", "Đỉnh đồi"]
 const field: View[] = ["river", "meadow", "hill"]
 const tabTitles = {
+  porch: "Ngoài hiên",
+  groom: "Chăm chút",
+  street: "Khu phố mèo",
+  celebrate: "Ngày đáng nhớ",
+  workshop: "Góc chủ tiệm",
+  chime: "Tiếng chuông ngoài hiên",
   daily: "Bé hôm nay",
   pair: "Đôi bạn",
   layout: "Sắp xếp",
@@ -145,6 +162,16 @@ function Storybook({ g }: { g: Game }) {
           ))}
         </>
       )}
+      {!!h.chime?.days.length && (
+        <>
+          <h3>Tiếng chuông ngoài hiên</h3>
+          {h.chime.days.map((d, i) => (
+            <p key={d}>
+              Ngày {d} • {bellChoices[i][h.chime!.choices[i]]}
+            </p>
+          ))}
+        </>
+      )}
       {!!h.key?.days.length && (
         <>
           <h3>Chiếc chìa khóa thứ ba</h3>
@@ -177,8 +204,8 @@ export default function House() {
     update((game) => fn(getHouse(game.cat!)))
   }
   const go = (p: Page, r?: RoomId) => change((a) => enter(a, p, r))
-  if (page === "daily" || page === "pair" || page === "layout" || page === "key" || page === "shop")
-    return <Everyday key={page} page={page} title={tabTitles[page]} go={go} />
+  if (isPorch(page)) return <Porch key={page} page={page} title={tabTitles[page]} go={go} />
+  if (isEveryday(page)) return <Everyday key={page} page={page} title={tabTitles[page]} go={go} />
   const swipe = (by: number) => {
     slide(by)
     go("rooms", rooms[(rooms.indexOf(room) + by + rooms.length) % rooms.length])
@@ -311,6 +338,14 @@ export default function House() {
         <button onClick={() => go("album")}>Kỷ vật</button>
         <button onClick={() => go("daily")}>Bé hôm nay</button>
         <button onClick={() => go("layout")}>Sắp xếp</button>
+        <button
+          onPointerDown={() => {
+            void import("./PorchHub").catch(() => {})
+          }}
+          onClick={() => go("porch")}
+        >
+          Ra hiên
+        </button>
         {ending(h) && <button onClick={() => go("key")}>Chìa khóa thứ ba</button>}
       </div>
     )

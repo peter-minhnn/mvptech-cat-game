@@ -29,10 +29,12 @@ import {
 import "./style.css"
 import "./home.css"
 import { afterExercise, mealDue, today, sync, advance, age, type Game } from "./game"
+import { growth } from "./houseState"
 import { loadGame, saveGame, switchTrial } from "./save"
 import { AppContext, type Panel } from "./shared"
 import { Opening } from "./Intro"
 
+const voicePitch = (game: Game) => (game.cat?.signed ? [1.07, 1, 0.89][growth(age(game))] : 1)
 const Onboarding = lazy(() => import("./Onboarding"))
 
 // The opening only needs the street and adoption flow. Load the room and
@@ -96,7 +98,8 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   const soundOn = !g.mute && ready
   const waiting = !g.mute && !ready
   const meow = (voice = voiceFor(current.current.cat)) => {
-    if (voice && !current.current.mute && !document.hidden) void meowSound(voice)
+    if (voice && !current.current.mute && !document.hidden)
+      void meowSound(voice, false, voicePitch(current.current))
   }
   const toggleSound = () => {
     // A browser waiting for a gesture is different from a saved mute preference.
@@ -143,12 +146,12 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       if (event?.target instanceof Node && speaker.current?.contains(event.target)) return
       if (!event && !audioRunning()) {
         const voice = voiceFor(current.current.cat)
-        if (voice) void autoGreet(voice)
+        if (voice) void autoGreet(voice, false, voicePitch(current.current))
         return
       }
       if (!audioRunning() || firstTouch) {
         if (event || audioRunning()) playbackSession(true)
-        if (event && greetOnTap(voiceFor(current.current.cat))) {
+        if (event && greetOnTap(voiceFor(current.current.cat), voicePitch(current.current))) {
           firstTouch = false
           return
         }
@@ -242,10 +245,11 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       (g.cat?.floor && (active === "clean" || active === "play")) ||
       (active === "work" && !!g.stall)) &&
     children
+  const pitch = voicePitch(g)
   const idleVoice = soundOn && active === "intro" ? homeVoice : null
   useEffect(() => {
-    if (idleVoice && idleVoice !== "wet") return startHomeMeows(idleVoice)
-  }, [idleVoice])
+    if (idleVoice && idleVoice !== "wet") return startHomeMeows(idleVoice, pitch)
+  }, [idleVoice, pitch])
   return (
     <AppContext.Provider
       value={{

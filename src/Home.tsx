@@ -1,6 +1,6 @@
 import { coatOf } from "./coats"
 import { canSail } from "./boatState"
-import { prankIndex } from "./houseState"
+import { prankIndex, isPorch, isEveryday, type Page } from "./houseState"
 import { lazy, Suspense, useDeferredValue, useEffect, useState, useTransition } from "react"
 import { dreamFor, dreamLabel } from "./dream"
 import { floorWarning, pendingFloor } from "./floor"
@@ -41,7 +41,18 @@ import { beginEncounter, invitationToBond, titles } from "./trust"
 import { rainyInvitation, startRain, selectTrick } from "./skills"
 
 const LifePanels = lazy(() => import("./Life").then(({ LifePanels }) => ({ default: LifePanels })))
-const House = lazy(() => import("./DayHouse"))
+const loadHouse = () => import("./DayHouse")
+const House = lazy(loadHouse)
+// Fetch only the current room and its saved activity, in parallel with the press.
+// Navigation still requires a click, so cancelling a press never opens the panel.
+function warmHouse(page: Page = "rooms") {
+  const extra = isPorch(page)
+    ? import("./PorchHub")
+    : isEveryday(page)
+      ? import("./Everyday")
+      : undefined
+  void Promise.allSettled([loadHouse(), extra])
+}
 const Bond = lazy(() => import("./Bond"))
 const Work = lazy(() => import("./Work"))
 const NightStall = lazy(() => import("./NightStall"))
@@ -227,7 +238,8 @@ export function Home() {
   const pose = catPose(g, pet)
   const gift = done && c.stamps % 7 === 0 ? c.gifts.at(-1) : undefined
   const weather = useWeather(active ? age(g) : g.day)
-  const roam = useRoaming(cleaning ? null : c, weather)
+  const [onMat, setMat] = useState(false)
+  const roam = useRoaming(cleaning || onMat ? null : c, weather)
   const visiting = roam?.phase === "stay" ? roam.trip : undefined
   const suggest =
     !cleaning && !hungry && active && canExplore(c) && !story && !moment && !surprise
@@ -242,6 +254,13 @@ export function Home() {
     open("explore")
   }
   const invite = (trip: Trip) => {
+    if (trip === "fetch" || trip === "sprawl") {
+      update((s) => {
+        ;(s.cat!.house ??= {}).page = "porch"
+      })
+      open("house")
+      return
+    }
     if (
       trip === "sneeze" ||
       trip === "yawn" ||
@@ -321,6 +340,8 @@ export function Home() {
         cat={active ? c : null}
         weather={weather}
         roam={roam}
+        onMat={onMat}
+        setMat={setMat}
         pose={pose}
         sleepGift={dream?.ink}
         gift={gift}
@@ -437,7 +458,14 @@ export function Home() {
                           : message}
               </button>
               {canExplore(c) && (
-                <button aria-label="Nhà của bé" className="house-door box" onClick={() => open("house")}>
+                <button
+                  aria-label="Nhà của bé"
+                  className="house-door box"
+                  onPointerDown={(event) => {
+                    if (event.isPrimary && event.button === 0) warmHouse(c.house?.page)
+                  }}
+                  onClick={() => open("house")}
+                >
                   <svg
                     width="22"
                     height="22"

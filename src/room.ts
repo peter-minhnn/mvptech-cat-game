@@ -255,6 +255,11 @@ export type Trip =
   | "doze"
   | "drink"
   | "sniff"
+  | "ambush"
+  | "perch"
+  | "bench"
+  | "sprawl"
+  | "fetch"
   | "huddle"
   | "sneeze"
 const requests = {

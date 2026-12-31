@@ -272,18 +272,48 @@ export function order(g: Game) {
   const n = g.career?.served ?? 0,
     k = g.career?.shifts ?? 0
   const vip = n % 3 === 2
-  const guest = customers[vip ? 3 : (g.day + n) % 3]
+  const id = vip ? 3 : (n - Math.floor(n / 3)) % 3
+  const guest = customers[id]
+  const visits = g.career?.clients?.[id] ?? 0
   const mix = (g.day + n * 2) % 8
   const picks = [mix & 1, 2 + ((mix >> 1) & 1), 4 + (mix >> 2)]
   const step = g.career?.order?.day === g.day ? g.career.order.step : 0
   return {
     step,
     guest,
+    id,
+    visits,
     vip,
     picks,
 
-    pay: 45 + (rank(k) === 3 ? 10 : 0) + (vip ? 15 : 0),
+    pay: 45 + (g.career?.level ?? 0) * 5 + (visits ? 5 : 0) + (rank(k) === 3 ? 10 : 0) + (vip ? 15 : 0),
   }
+}
+export function assist(g: Game, step: number) {
+  const j = g.career
+  if (!j || j.level !== 2 || j.assistant === g.day || !serve(g, step, order(g).picks[step])) return false
+  j.assistant = g.day
+  return true
+}
+export function improve(g: Game, level: number) {
+  const j = g.career
+  if (
+    !g.cat ||
+    !canExplore(g.cat) ||
+    !j?.opened ||
+    (j.level ?? 0) !== level ||
+    level >= 2 ||
+    j.served < [1, 3][level]
+  )
+    return false
+  j.level = level + 1
+  log(
+    g,
+    level === 0
+      ? "Tiệm nhỏ • Tự đóng kệ mới. Mỗi đơn thêm 5 xu."
+      : "Tiệm nhỏ • Bé có chỗ ngồi phụ gói quà. Mỗi đơn thêm 5 xu.",
+  )
+  return true
 }
 export function serve(g: Game, step: number, index: number) {
   const j = g.career,
@@ -296,6 +326,8 @@ export function serve(g: Game, step: number, index: number) {
   if (step === 2) {
     payShift(g, o.pay)
     j.served++
+    const clients = (j.clients ??= [0, 0, 0, 0])
+    clients[o.id]++
     log(g, "Tiệm nhỏ • " + o.guest[0] + " nhận quà. +" + o.pay + " xu.")
   }
   return true

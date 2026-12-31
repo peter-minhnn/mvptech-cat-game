@@ -4,7 +4,8 @@ import { catFrame, drawCat, sameFrame, type Gesture, type Pose } from "./pixels"
 import { meowTime, type Voice } from "./audio"
 import { createContext, useContext, useRef, useEffect, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, X, PawPrint, Coins } from "./icons"
-import type { Game } from "./game"
+import { age, type Game } from "./game"
+import { growth } from "./houseState"
 
 import type { Panel } from "./save"
 export type { Panel } from "./save"
@@ -37,6 +38,8 @@ export function CatImage({
   reaction,
   follow,
   stage,
+  own,
+  maturity,
 }: {
   coat: Coat
   accessory?: Look | "muc"
@@ -49,9 +52,12 @@ export function CatImage({
   reaction?: { gesture: Gesture }
   follow?: { current: { look: number; walkingUntil: number } }
   stage?: RefObject<HTMLCanvasElement | null>
+  own?: boolean
+  maturity?: number
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { g } = useGame()
+  const years = maturity ?? (own ? growth(age(g)) : 1)
   const state = sleep ? "sleeping" : (pose ?? "normal")
   useEffect(() => {
     // While playing, the round clock drives this very same canvas.
@@ -68,7 +74,7 @@ export function CatImage({
       if (lastPose !== pose) ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
       lastPose = pose
       previous = frame
-      drawCat(ctx, coat, pose, frame, gift, accessory)
+      drawCat(ctx, coat, pose, frame, gift, accessory, years)
     }
     if (!animated || !g.motion) return paint()
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -90,7 +96,7 @@ export function CatImage({
       reduced.removeEventListener("change", sync)
       document.removeEventListener("visibilitychange", sync)
     }
-  }, [coat, state, gift, animated, g.motion, follow, stage, reaction, accessory])
+  }, [coat, state, gift, animated, g.motion, follow, stage, reaction, accessory, years])
   return (
     <canvas
       ref={stage ?? canvas}

@@ -1,0 +1,83 @@
+.porch-view {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+.house-scene .porch-prize {
+  width: 19%;
+  right: 8%;
+  bottom: 6%;
+  pointer-events: none;
+}
+.celebrate .porch-prize,
+.chime .porch-prize {
+  width: 17%;
+  right: 41%;
+  bottom: 2%;
+  z-index: 1;
+}
+.house-scene.groom .main-cat {
+  left: 26%;
+}
+.house-scene.celebrate.duo .side-cat {
+  left: 55%;
+}
+.house-scene.celebrate.duo .main-cat {
+  left: 15%;
+}
+.house-scene.celebrate.duo .place-here.cat {
+  right: 60%;
+}
+.house-scene.street.duo .place-here.friend {
+  right: 27%;
+}
+.house-scene.porch .actor {
+  left: 29%;
+}
+.dayhouse.porch .house-choices {
+  margin-block: 3px;
+}
+.dayhouse .porch-links {
+  row-gap: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .porch-prize {
+    animation: porch-present 0.48s ease-out;
+  }
+  .game:not(.still) .house-scene.street .side-cat {
+    animation: neighbor-hello 0.68s steps(7) both;
+  }
+}
+@keyframes porch-present {
+  0% {
+    translate: 0 -34%;
+  }
+  58% {
+    translate: 0 0;
+    scale: 1.1 0.87;
+  }
+  78% {
+    translate: 0 -7%;
+  }
+}
+@keyframes neighbor-hello {
+  0% {
+    translate: 40% 0;
+  }
+  45% {
+    translate: 18% -14%;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@media (max-height: 460px) {
+  .dayhouse.porch .house-choices button {
+    min-height: 29px;
+  }
+  .dayhouse.porch .house-choices {
+    gap: 0 9px;
+  }
+}

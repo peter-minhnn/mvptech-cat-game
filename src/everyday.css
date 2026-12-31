@@ -51,6 +51,12 @@
 .may canvas {
   width: 100%;
 }
+.house-scene .counter-decor {
+  left: 3%;
+  bottom: 23%;
+  width: 15%;
+  pointer-events: none;
+}
 .house-scene .counter-top {
   left: 0;
   bottom: 0;
@@ -160,6 +166,9 @@
   .game:not(.still) .relax-3.phase-0 .main-cat {
     animation: little-shiver 0.35s steps(4) 4;
   }
+  .game:not(.still) .counter.assisted .main-cat {
+    animation: pack-together 0.52s ease-out;
+  }
   .game:not(.still) .counter .side-cat {
     animation: customer-in 0.55s ease-out;
   }
@@ -212,6 +221,16 @@
   }
   70% {
     translate: 2%;
+  }
+}
+@keyframes pack-together {
+  40% {
+    translate: 12% 6%;
+    rotate: 7deg;
+  }
+  70% {
+    translate: 5% -6%;
+    rotate: -4deg;
   }
 }
 @keyframes customer-in {

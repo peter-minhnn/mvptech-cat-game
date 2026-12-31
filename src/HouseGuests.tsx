@@ -10,7 +10,7 @@ export default function HouseGuests({ trick, trip }: { trick: boolean; trip?: Tr
   const { g, panel, open, update } = useGame()
   const c = g.cat!,
     h = c.house,
-    idx = prankIndex(c, age(g))
+    idx = h?.mess ? 2 : prankIndex(c, age(g))
   function visit(page: "family" | "tent" | "prank", focus?: number) {
     update((s) => {
       const a = (s.cat!.house ??= {})
@@ -20,14 +20,13 @@ export default function HouseGuests({ trick, trip }: { trick: boolean; trip?: Tr
     })
     open("house")
   }
-  if (trick && idx >= 0)
-    return (
-      <button className="loose-thing" aria-label={pranks[idx].name} onClick={() => visit("prank")}>
-        <Sprite item={pranks[idx].move.item} />
-      </button>
-    )
   return (
     <>
+      {trick && idx >= 0 && (
+        <button className="loose-thing" aria-label={pranks[idx].name} onClick={() => visit("prank")}>
+          <Sprite item={pranks[idx].move.item} />
+        </button>
+      )}
       {pieces.map((p) => {
         const pos = h?.furnishing?.pieces[p]
         return (

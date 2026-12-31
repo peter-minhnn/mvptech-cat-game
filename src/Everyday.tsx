@@ -5,7 +5,7 @@ import { beat, ending, getHouse, residents, keyChoices, type Beat } from "./hous
 import { coatOf } from "./coats"
 import { neighbors } from "./neighbors"
 import { nature } from "./room"
-import { type Page } from "./houseState"
+import { type Page, type EverydayPage } from "./houseState"
 import { ringBell } from "./audio"
 import {
   moods,
@@ -24,6 +24,7 @@ import {
   labels,
   order,
   serve,
+  assist,
 } from "./living"
 import HouseStage, { Sprite, type Actor } from "./HouseStage"
 import type { View } from "./houseArt"
@@ -31,7 +32,7 @@ import ArrangeRoom from "./ArrangeRoom"
 import "./everyday.css"
 
 type Props = {
-  page: "daily" | "pair" | "layout" | "shop" | "key"
+  page: EverydayPage
   title: string
   go: (page: Page) => void
 }
@@ -287,9 +288,16 @@ export default function Everyday({ page, title, go }: Props) {
       }
     } else
       buttons = (
-        <button className="soft" onClick={() => go("album")}>
-          Kỷ vật
-        </button>
+        <>
+          <button className="soft" onClick={() => go("album")}>
+            Kỷ vật
+          </button>
+          {i === 4 && (
+            <button className="gold" onClick={() => go("chime")}>
+              Tiếng chuông
+            </button>
+          )}
+        </>
       )
   } else {
     const job = g.career,
@@ -301,8 +309,24 @@ export default function Everyday({ page, title, go }: Props) {
     intro = ranks[level] + " • " + shifts + " ca"
     view = "kitchen"
     hero.pose = "happy"
-    scene = "counter"
-    foreground = <div className="counter-top" aria-hidden />
+    scene = job?.assistant === g.day ? "counter assisted" : "counter"
+    foreground = (
+      <>
+        <div className="counter-top" aria-hidden />
+        {!!job?.level && (
+          <Sprite
+            item={job.display === 1 ? "flower" : job.display === 2 ? "light" : "bell"}
+            extra="counter-decor"
+          />
+        )}
+      </>
+    )
+    if (job?.opened)
+      buttons = (
+        <button className="soft" onClick={() => go("workshop")}>
+          Góc chủ tiệm
+        </button>
+      )
     if (!job?.opened) {
       text = canOpen
         ? "Ba ca đầu đã xong! Mở tiệm gói quà của " + c.name + " để nhận khách đầu tiên."
@@ -347,11 +371,16 @@ export default function Everyday({ page, title, go }: Props) {
       hero.pose = "bat"
       tag = name + "-" + step + "-" + pick
       intro = ranks[level] + " • " + name + (o.vip ? " ★" : "") + " · " + o.pay + " xu"
-      text = line
-      detail = "Đơn " + (step + 1) + "/3 • " + o.picks.map((n) => labels[n]).join(" + ")
+      text = o.visits
+        ? name + " lại ghé lần thứ " + (o.visits + 1) + ". Vẫn nhớ cách gói của bé! Thưởng 5 xu."
+        : line
+      detail = "Món " + (step + 1) + "/3 • " + o.picks.map((n) => labels[n]).join(" + ")
       move = beat("Gói " + labels[index].toLowerCase(), "", stock[index], "bag", stock[index] === "ball")
       extra = (
         <div className="house-choices">
+          {job.level === 2 && job.assistant !== g.day && (
+            <button onClick={() => run((s) => assist(s, step), "bell")}>Bé phụ gói</button>
+          )}
           {[0, 1].map((v) => (
             <button
               key={v}
@@ -404,7 +433,7 @@ export default function Everyday({ page, title, go }: Props) {
       </section>
       <Actions>
         {home}
-        {page === "shop" && (
+        {page === "shop" && !move && (
           <button className="soft" onClick={back}>
             Trở lại
           </button>

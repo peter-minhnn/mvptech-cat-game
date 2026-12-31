@@ -45,6 +45,12 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
+| Hất bóng trên thảm | Kéo rồi thả bóng cạnh chân bé. Thử hất nhẹ, hất mạnh và bắt lại khi đang lăn. |
+| Bé lớn tuổi | Nghe giọng bé, nhìn ria, đưa bé lên cân rồi chải lông. |
+| Một vòng khu phố | Gom thư cho Đốm, gỡ diều giúp Mận rồi ghé quầy cá của Muối. |
+| Hai thợ gói quà | Chọn món trưng bày, về tiệm và nhờ bé gói một món. |
+| Sinh nhật đầu tiên | Tặng bánh, tải ảnh và lật về các dịp trước. |
+| Chiếc chuông mất tích | Nối dây chuông và chọn người dẫn đường. |
 | Hai bé trú mưa | Chuyền bóng, làm hòa rồi mang gối đến cho hai bé. |
 | Tiếng sấm đầu mùa | Dựng lều, kéo đệm tới gần và ngồi cạnh bé. |
 | Sắp xếp phòng khách | Đổi màu tường, kéo len về phía thảm, thử thả lên tường rồi nắm lại. |
@@ -120,6 +126,18 @@ Trang đo khoảng cách giữa các khung hình khi game hiển thị, số kho
 
 Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ và bình nước tới tô xanh. Thả nhầm thì kéo lại, xu vẫn còn nguyên. Khi **Dọn cát**, cầm xẻng đưa tới từng cục cát. Trong **Chải lông**, kéo lược dọc lưng bé hoặc vuốt trực tiếp lên bé. Bạn cũng có thể chạm vào dụng cụ hay dùng Tab và Enter.
 
+### Ra hiên
+
+Ngay trong phòng, **kéo rồi thả quả bóng** ở chân bé. Hất nhanh để bóng lăn xa, nắm lại khi bóng còn lăn hoặc dùng phím ← và →. Chạm bóng để vào trò **Bóng len** như trước. Khi bé tha món đồ tới, bạn cũng có thể kéo ngay từ miệng bé.
+
+Mở **Nhà → Phòng khách → Ra hiên**. Chọn **Bóng len**, **Tay áo** hoặc **Lá bay** rồi bấm **Chơi trên thảm** để mang về phòng. Bé nhớ sáu lượt chơi gần nhất. Nếu hai món được chơi nhiều như nhau, bé thích món vừa chơi hơn.
+
+![Bắp chơi ngoài hiên, nhặt thư với Đốm, gặp Muối ở tiệm cá và dự hội thả diều với Mực](artwork/porch-days.png)
+
+- **Chăm chút** cho bé lên cân, gỡ lông, chăm móng và lau vành tai. Mỗi việc tính một lần mỗi ngày. Sổ cân giữ bảy lần gần nhất, số cân chỉ là thông số trong game. Bé trưởng thành từ ngày 30 và lớn tuổi từ ngày 120, tính từ hôm nhận nuôi. Dáng, tiếng kêu và nhịp chơi cũng thay đổi.
+- **Khu phố mèo** có Hẻm mái ngói, Công viên và Tiệm cá. Mỗi nơi có hai việc luân phiên. Kéo vật theo lời gợi ý hoặc nhấn nút dưới cùng. Bạn có thể ghé chỗ khác rồi quay lại làm nốt bước còn lại. Xong việc lần đầu, Đốm tặng chuông gió, Mận tặng cánh hoa và Muối tặng cá gỗ.
+- **Ngày đáng nhớ** bắt đầu từ ngày về nhà, tròn một tuần rồi mỗi 15 ngày có một dịp mới. Cứ 30 ngày là một sinh nhật. Chọn **Dịp trước** để tặng quà bù, kể cả khi đã qua nhiều ngày. Ảnh giữ lại phụ kiện bé đeo lúc nhận quà. Xem lại trong **Nhật ký → Album**.
+
 ### Bé hôm nay
 
 Mở **Nhà → Phòng khách → Bé hôm nay**. Có hôm bé hắt hơi vì bụi bông, có hôm lại tìm chỗ nấp khi nghe sấm. Mang món đồ bé cần đến gần rồi ngồi bên bé. Nếu vừa từ phòng khám về, bé cần một chiếc khăn ấm. Phần này không thay đổi lịch khám và không trừ điểm khi bạn bỏ qua. Cứ ba ngày, thử chạm **Có gì dưới gối?** để nhận một món quà nhỏ trong Nhật ký.
@@ -136,9 +154,17 @@ Mở **Đi làm thêm → Tiệm nhỏ**. Sau ca đầu tiên bạn thành thợ
 
 Mỗi ngày có một đơn gồm ba món. Đọc lời khách, chọn từng món rồi kéo tới túi hoặc chạm nút gói. Chọn nhầm có thể sửa ngay. Lượt và tiền chỉ thay đổi khi gói đủ ba món. Mỗi đơn dùng một ca và trả 45 xu. Cứ ba đơn, Mây ghé thăm và tặng thêm 15 xu. Từ sau ca thứ mười, nghệ nhân nhận thêm 10 xu mỗi đơn. Nếu rời giữa chừng, quay lại trong ngày để gói tiếp.
 
+Sau đơn đầu tiên, vào **Góc chủ tiệm** để đóng kệ, bày chuông, hoa hoặc đèn. Sau ba đơn, kê gối để bé phụ gói một món mỗi ngày. Mỗi lần nâng cấp thêm 5 xu mỗi đơn. Khách quay lại thưởng thêm 5 xu.
+
 ### Chiếc chìa khóa thứ ba
 
 Khi kết thúc tám chương **Căn cứ bí mật**, mở **Nhật ký → Xem chìa khóa** hoặc **Nhà → Phòng khách → Chìa khóa thứ ba**. Chiếc chìa có thể xuất hiện trong túi thư, trong ống chiếu hoặc dưới ô cửa sáng đèn. Cùng Mực tìm chủ nhân của chiếc gối rách qua bốn chương, mỗi ngày một chương. Xem lại lựa chọn của mình trong **Kỷ vật**.
+
+### Tiếng chuông ngoài hiên
+
+Sau khi chọn kết thúc cho **Chiếc chìa khóa thứ ba**, vào **Nhật ký → Nghe chuông** hoặc **Ra hiên → Tiếng chuông**. Sợi dây đứt bên cửa đưa bé đi tìm một chiếc chuông mất tích. Chỗ bạn để chiếc chìa quyết định đầu mối đầu tiên. Cùng Mây, Đốm, Mận và Muối đi qua năm chương, mỗi ngày một chương. Các lựa chọn dẫn tới ba đoạn kết. Mở **Kỷ vật** để đọc lại.
+
+![Chăm mèo lớn tuổi, nâng cấp tiệm, tìm chuông với Mây và mừng sinh nhật cùng Mực](artwork/porch-evening.png)
 
 ### Nhà của bé
 

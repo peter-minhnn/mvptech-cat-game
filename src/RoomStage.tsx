@@ -1,5 +1,6 @@
 import { coatOf } from "./coats"
-import { prankIndex } from "./houseState"
+import { prankIndex, growth, keeps } from "./houseState"
+import MatToy from "./MatToy"
 import { floorWarning, pendingFloor } from "./floor"
 import {
   lazy,
@@ -56,6 +57,11 @@ const Accent = lazy(() => import("./DecorArt").then((m) => ({ default: m.Accent 
 type Phase = "out" | "stay" | "back"
 type Roam = { trip: Trip; phase: Phase; trick?: Trick }
 const invitations: Record<Trip, string> = {
+  fetch: "Bé tha đồ tới. Kéo thử nhé!",
+  ambush: "Suỵt… Bé sắp vồ kìa!",
+  bench: "Chừa cho bạn nửa ghế nè!",
+  perch: "Bé nhảy lên bàn ngắm nhà.",
+  sprawl: "Bé nằm đè lên đồ chơi rồi!",
   wash: "Bé đang liếm chân, rửa mặt.",
   yawn: "Ngáp một cái dài ơi là dài…",
   stretch: "Duỗi chân ra một chút nào!",
@@ -168,9 +174,15 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
         inspected.current = placement
         return "sniff"
       }
+      if (!i && cat!.house?.mess) return "knock"
       if (!i && storm && cared !== 2) return "hide"
       if (!i && rain && friends) return "huddle"
       if (!i && age(g) % 4 === 2 && !cared) return "sneeze"
+      if (!i && cat!.house?.toys?.length) return "fetch"
+      if (i % 6 === 3)
+        return growth(age(g)) === 2
+          ? "bench"
+          : (["ambush", "perch", "bench", "sprawl", "fetch"] as const)[(age(g) + Math.floor(i / 6)) % 5]
       if (i % 5 === 1 && prankIndex(cat!, age(g)) !== -1) return "knock"
       if (i % 2 === 0) {
         const cycle: Trip[] = [
@@ -180,7 +192,7 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
           "doze",
           watered ? "drink" : "bowl",
           "window",
-          "dash",
+          growth(age(g)) === 2 ? "doze" : "dash",
         ]
         return cycle[(i / 2 + age(g) - 1) % cycle.length]
       }
@@ -188,7 +200,14 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
     }
     let id: number
     function start() {
-      const trick = !placed && !welcome.current && !storm ? showOff(cat!, turn.current) : undefined
+      const trick =
+        !placed &&
+        !welcome.current &&
+        !storm &&
+        turn.current % 6 !== 3 &&
+        !(turn.current === 0 && cat!.house?.toys?.length)
+          ? showOff(cat!, turn.current)
+          : undefined
       const trip: Trip =
         placed ??
         (inspect && !returning.current
@@ -205,7 +224,18 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
       welcome.current = false
       const run = returning.current || runsToYou
       returning.current = false
-      const duration = trip === "dash" ? 600 : trip === "welcome" ? 900 : trip === "paw" ? 380 : 1400
+      const duration =
+        trip === "ambush"
+          ? 700
+          : growth(age(g)) === 2
+            ? 1750
+            : trip === "dash"
+              ? 600
+              : trip === "welcome"
+                ? 900
+                : trip === "paw"
+                  ? 380
+                  : 1400
       function rest() {
         move(null)
         if (ready)
@@ -214,7 +244,7 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
       if (
         trip === "show" ||
         trip === "rug" ||
-        ["wash", "yawn", "stretch", "doze", "huddle", "sneeze"].includes(trip) ||
+        ["wash", "yawn", "stretch", "doze", "huddle", "sneeze", "fetch"].includes(trip) ||
         (trip === "welcome" && !run)
       ) {
         move({ trip, phase: "stay", trick })
@@ -288,6 +318,15 @@ function area(w: number, [x, y, width, height]: Spot): CSSProperties {
 function destination(w: number, trip: Trip): [number, number, number, Pose] {
   const { win, basket, drawer, scale, windowY, compact } = furniture(w)
   switch (trip) {
+    case "ambush":
+      return [drawer + 25 * scale, 173 - 31 * scale, 0.39, "normal"]
+    case "bench":
+      return [w * 0.72, 157, 0.38, "lying"]
+    case "perch":
+      return [w * 0.32, 143, 0.39, "normal"]
+    case "sprawl":
+      return [w / 2 + Math.min(w * 0.25, 42), 204, 0.66, "lying"]
+    case "fetch":
     case "welcome":
     case "wash":
     case "yawn":
@@ -416,6 +455,8 @@ export function Room({
   explore,
   invite,
   pet,
+  onMat,
+  setMat,
 }: {
   cat: Cat | null
   sleepGift?: PawInk
@@ -427,15 +468,32 @@ export function Room({
   explore: (p: Place) => void
   invite: (t: Trip) => void
   pet: () => void
+  onMat: boolean
+  setMat: (v: boolean) => void
 }) {
   const { g, open, panel } = useGame()
   const stage = useRef<HTMLCanvasElement>(null)
   const [loadingTrail, startTrail] = useTransition()
   const warning = floorWarning(g)
   const dirty = cat && !cat.asleep && pendingFloor(cat)
+  const [peek, peekAt] = useState(false)
+  useEffect(() => {
+    if (!peek) return
+    const timer = setTimeout(() => peekAt(false), 950)
+    return () => clearTimeout(timer)
+  }, [peek])
   const chase = useChase(
     cat,
-    !!(cat && !dirty && canExplore(cat) && pose !== "shy" && !roam && panel === "intro" && g.motion),
+    !!(
+      cat &&
+      !onMat &&
+      !dirty &&
+      canExplore(cat) &&
+      pose !== "shy" &&
+      !roam &&
+      panel === "intro" &&
+      g.motion
+    ),
   )
   const day = cat ? age(g) : undefined
   const [w, resize] = useState(270)
@@ -517,6 +575,7 @@ export function Room({
         : undefined
   const { drawer, scale, win, windowY, basket, frameX, frameY, compact } = furniture(w)
   const reach = canExplore(cat)
+  const toy = cat.house?.toy ?? 0
   const playing = panel === "games" && reach
   const round = playing && !!cat.match
   const tracking = panel === "trail" && mail && mail.reply
@@ -570,7 +629,7 @@ export function Room({
     sneeze: "sneeze",
     hide: "startle",
   }
-  const action = staying ? response[roam.trip] : undefined
+  const action = peek ? "peek" : staying ? response[roam.trip] : undefined
   const walking = !!roam && !staying
   const direction = roam?.phase === "back" ? !left : left
   const size = Math.min(k, (Math.min(x, w - x) * 2) / Math.min(w * 0.75, 119))
@@ -579,7 +638,14 @@ export function Room({
         "--dx": (x / w - 0.5) * 100 + "vw",
         "--dy": "calc(var(--ground) - " + ((270 - y) / 270) * 100 + "dvh)",
         "--scale": size,
-        "--duration": roam.trip === "dash" ? "600ms" : "1400ms",
+        "--duration":
+          roam.trip === "ambush"
+            ? "700ms"
+            : growth(age(g)) === 2
+              ? "1750ms"
+              : roam.trip === "dash"
+                ? "600ms"
+                : "1400ms",
       } as CSSProperties)
     : undefined
   return (
@@ -681,11 +747,15 @@ export function Room({
         !warning &&
         !dirty &&
         (!!layout ||
+          cat.house?.mess ||
           !!cat.house?.friends?.length ||
           roam?.trip === "knock" ||
           !!cat.house?.camp?.days[1]) && (
           <Suspense fallback={null}>
-            <HouseGuests trick={roam?.trip === "knock" && roam.phase === "stay"} trip={roam?.trip} />
+            <HouseGuests
+              trick={!!cat.house?.mess || (roam?.trip === "knock" && roam.phase === "stay")}
+              trip={roam?.trip}
+            />
           </Suspense>
         )}
       {roam?.trip === "knock" && roam.phase !== "out" && prankIndex(cat, age(g)) === -1 && (
@@ -709,16 +779,47 @@ export function Room({
       ) : (
         <div className="dish" />
       )}
-      <button
-        type="button"
-        className={"yarn" + (suggest === "toy" ? " sparkle" : "")}
-        disabled={!reach}
-        title="Bóng len"
-        aria-label="Bóng len"
-        onClick={() => explore("toy")}
-      >
-        <span />
-      </button>
+      {reach && !warning && !dirty ? (
+        <MatToy
+          cat={chase.button}
+          follow={chase.follow}
+          busy={setMat}
+          toy={toy}
+          offered={
+            roam?.trip === "fetch" ? (cat.house?.toys?.length ? keeps(cat.house) : toy) : undefined
+          }
+          explore={() => explore("toy")}
+          suggest={suggest === "toy"}
+        />
+      ) : (
+        <button className="yarn" disabled aria-label="Bóng len">
+          <span />
+        </button>
+      )}
+      {cat.house?.wet && (
+        <span className="wet-steps" aria-hidden>
+          {[0, 1, 2, 3].map((i) => (
+            <i key={i} />
+          ))}
+        </span>
+      )}
+      {(roam?.trip === "perch" || roam?.trip === "bench") && (
+        <span
+          aria-hidden
+          className={"jump-seat " + roam.trip}
+          style={area(w, [x - 25, y - 1, 50, 29])}
+        />
+      )}
+      {roam?.trip === "ambush" && staying && (
+        <span
+          aria-hidden
+          className="ambush-edge"
+          style={area(w, [drawer, 173 - 31 * scale, 50 * scale, 31 * scale])}
+        />
+      )}
+      {roam?.trip === "bench" && staying && (
+        <i className="bench-pad" aria-hidden style={area(w, [x - 20, y - 5, 40, 8])} />
+      )}
       <button
         ref={chase.button}
         tabIndex={round || tracking ? -1 : 0}
@@ -732,13 +833,20 @@ export function Room({
         }
         className={
           "pet" +
-          (cat.stamps >= 14 ? " grown" : "") +
+          (cat.stamps >= 14 || growth(age(g)) > 0 ? " grown" : "") +
           (roam ? " roam " + roam.phase + " to-" + roam.trip : "") +
           (walking && direction ? " west" : "")
         }
         style={style}
         onClick={(e) => {
           if (e.detail && chase.dragged.current) return
+          if (
+            (cat.asleep && !sleepGift) ||
+            (staying && (roam.trip === "doze" || roam.trip === "huddle"))
+          ) {
+            peekAt(true)
+            return
+          }
           if (staying) invite(roam.trip)
           else pet()
         }}
@@ -748,6 +856,7 @@ export function Room({
         ) : (
           <CatImage
             animated={panel === "intro"}
+            own
             accessory={cat.house?.look}
             stage={round || tracking ? stage : undefined}
             follow={!roam ? chase.follow : undefined}

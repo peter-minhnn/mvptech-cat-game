@@ -32,6 +32,32 @@ import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  tossMat: {
+    title: "Hất bóng trên thảm",
+    icon: Wand,
+    hint: "Kéo quả bóng bên chân bé, hất nhẹ rồi thử hất mạnh.",
+  },
+  seniorCat: {
+    title: "Bé lớn tuổi",
+    icon: Heart,
+    hint: "So giọng và ria của bé với mèo con. Cân rồi chải lông.",
+  },
+  streetTrip: {
+    title: "Một vòng khu phố",
+    icon: Camera,
+    hint: "Nhặt thư giúp Đốm rồi ghé công viên và tiệm cá.",
+  },
+  tinyShop: {
+    title: "Hai thợ gói quà",
+    icon: BriefcaseBusiness,
+    hint: "Chọn đồ trưng bày rồi về tiệm nhờ bé phụ gói.",
+  },
+  candle: { title: "Sinh nhật đầu tiên", icon: Camera, hint: "Tặng bánh, lưu ảnh và lật về dịp trước." },
+  frontBell: {
+    title: "Chiếc chuông mất tích",
+    icon: Bell,
+    hint: "Nối sợi dây rồi chọn cách tìm chuông.",
+  },
   cuddleTime: {
     title: "Hai bé trú mưa",
     icon: Heart,
@@ -537,6 +563,38 @@ function prepare(scene: Scene) {
         delete c.nextMealAt
         panels.push("food")
       } else panels.push("house")
+    }
+    if (
+      scene === "tossMat" ||
+      scene === "seniorCat" ||
+      scene === "streetTrip" ||
+      scene === "tinyShop" ||
+      scene === "candle" ||
+      scene === "frontBell"
+    ) {
+      g.day = c.eventDone = c.greeted = scene === "seniorCat" ? 120 : scene === "tossMat" ? 10 : 30
+      c.coat = "calico"
+      c.house = {
+        page:
+          scene === "seniorCat"
+            ? "groom"
+            : scene === "streetTrip"
+              ? "street"
+              : scene === "tinyShop"
+                ? "workshop"
+                : scene === "candle"
+                  ? "celebrate"
+                  : scene === "frontBell"
+                    ? "chime"
+                    : "rooms",
+      }
+      if (scene === "tinyShop")
+        g.career = { opened: true, level: 2, served: 5, shifts: 10, clients: [2, 1, 1, 1] }
+      if (scene === "frontBell") {
+        c.house.camp = { days: [1, 2, 3, 4, 5, 8, 14, 21], choices: [0, 0, 0, 0, 1, 1, 1, 1], step: 0 }
+        c.house.key = { days: [21, 22, 23, 24], choices: [1, 0, 1, 1] }
+      }
+      if (scene !== "tossMat") panels.push("house")
     }
     if (scene === "wand" || scene === "ball" || scene === "boxes" || scene === "fish") {
       c.match = newMatch(scene)

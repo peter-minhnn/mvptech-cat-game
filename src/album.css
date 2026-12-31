@@ -40,6 +40,17 @@
   bottom: 3%;
   left: 19%;
 }
+.moment-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 0 16px;
+  flex-wrap: wrap;
+}
+.moment-controls button {
+  padding: 6px 10px;
+  min-height: 40px;
+}
 .album-tabs {
   display: flex;
   gap: var(--gap);
