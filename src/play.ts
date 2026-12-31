@@ -1,12 +1,12 @@
-import { age, care, complete, remember, type Cat, type Game } from "./game.ts"
+import { afterExercise, age, care, complete, remember, type Cat, type Game } from "./game.ts"
 import { canExplore, sky } from "./room.ts"
 import type { Point } from "./pixels.ts"
 
 export const activities = {
   wand: ["Cần câu mèo", "Kéo lông vũ qua lại cho bé vồ."],
   hide: ["Trốn tìm", "Chạm vào đôi tai đang ló ra."],
-  ball: ["Chuyền bóng", "Chạm vào bé hoặc vuốt bóng về phía bé."],
-  boxes: ["Đoán chiếc hộp", "Nhớ hộp có bé. Chọn khi hộp dừng."],
+  ball: ["Chuyền bóng", "Kéo thả bóng hoặc chạm bé."],
+  boxes: ["Đoán chiếc hộp", "Dõi theo hộp có bé. Chờ trộn xong rồi chọn."],
   lights: ["Bắt đom đóm", "Chạm đom đóm cho bé nhảy bắt."],
 } as const
 export type Activity = keyof typeof activities
@@ -44,7 +44,10 @@ export function newMatch(mode: Activity, seed = Math.floor(Math.random() * 10000
     report: false,
   }
 }
-export type Match = ReturnType<typeof newMatch>
+export type Match = ReturnType<typeof newMatch> & {
+  // Saved only between release and return, in field units so rotation is safe.
+  roll?: { x: number; y: number; speed: number; ready: number }
+}
 export function inProgress(c: Cat) {
   return !!(c.match && c.match.elapsed > 0 && c.match.elapsed < duration)
 }
@@ -70,27 +73,44 @@ export function firefly(m: Match, still: boolean): Point {
   ]
 }
 
-// The box sprites and the hit test follow the same permutation.
+// Pick lanes and depth independently of the cat. Never undo the previous swap immediately.
+const lanes = [
+  [0, 1],
+  [1, 2],
+  [0, 2],
+]
 export function boxes(m: Match, still: boolean) {
   const initial = pick(m, 3)
   const order = [0, 1, 2]
-  const swaps = still ? 0 : m.score - Number(m.hit) < 3 ? 1 : 2
+  // The point is already credited when we reveal the answer.
+  const score = m.score - Number(m.hit)
+  const swaps = still ? 0 : score < 2 ? 3 : score < 4 ? 4 : 5
+  const interval = swaps === 3 ? 500 : swaps === 4 ? 380 : 310
   const t = phaseTime(m)
-  const ready = m.phase === "reveal" || t >= 1000 + swaps * 680
+  const ready = m.phase === "reveal" || t >= (still ? 1500 : 920 + swaps * interval)
   const positions = order.map(boxX)
+  const lift = [0, 0, 0]
+  let pair = pick(m, 3, 1)
   for (let i = 0; i < swaps; i++) {
-    const a = order.indexOf(initial)
-    const b = (a + 1 + pick(m, 2, 1 + i)) % 3
-    const p = ready ? 1 : clamp((t - 1000 - i * 680) / 680, 0, 1)
+    if (i) pair = (pair + 1 + pick(m, 2, 1 + i)) % 3
+    const [a, b] = lanes[pair]
+    const p = ready ? 1 : clamp((t - 920 - i * interval) / (interval - 35), 0, 1)
     const delta = ((boxX(b) - boxX(a)) * (1 - Math.cos(p * Math.PI))) / 2
     positions[order[a]] = boxX(a) + delta
     positions[order[b]] = boxX(b) - delta
-    if (p < 1) break
+    if (p < 1) {
+      // Separate the arcs even when both boxes cross the middle lane.
+      const arc = Math.sin(p * Math.PI)
+      const leftBehind = pick(m, 2, 9 + i)
+      lift[order[a]] = arc * (leftBehind ? 42 : -22)
+      lift[order[b]] = arc * (leftBehind ? -22 : 42)
+      break
+    }
     const temp = order[a]
     order[a] = order[b]
     order[b] = temp
   }
-  return { initial, positions, ready, peek: m.phase === "reveal" || t < 850 }
+  return { initial, positions, lift, swaps, ready, peek: m.phase === "reveal" || t < 780 }
 }
 export function launchX(from: Point, to: Point) {
   const dy = from[1] - to[1]
@@ -164,6 +184,7 @@ export function tick(m: Match, ms: number) {
     reveal(m, success)
   } else if (m.phase === "reveal" && phaseTime(m) >= (m.mode === "lights" ? 260 : 520)) {
     m.round++
+    delete m.roll
     m.hit = false
     transition(m, "ready")
   }
@@ -190,5 +211,6 @@ export function checkpoint(g: Game, m: Match) {
   const wasDone = complete(c)
   if (c.tasks.includes("play")) remember(c, "playful")
   saved.prize = care(g, "play", true)
+  afterExercise(c)
   saved.report = !wasDone && complete(c) && age(g) % 30 === 0
 }

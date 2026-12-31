@@ -1,0 +1,187 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { adopt, advance, care, leave, newGame, revive, type Game } from "../src/game.ts"
+import { cleanFloor, floorWarning, pendingFloor, spill } from "../src/floor.ts"
+import { restore, saveGame, switchTrial } from "../src/save.ts"
+
+function home(day = 3) {
+  const g = newGame()
+  adopt(g, 0, "Bắp")
+  advance(g, day - 1)
+  g.cat!.greeted = g.day
+  return g
+}
+function next(g: Game) {
+  cleanFloor(g, { ...g.cat!.floor! })
+}
+
+test("Chỉ cảnh báo thỉnh thoảng, ngăn được bằng dọn khay, dỗ hoặc khám", () => {
+  for (const [day, task] of [
+    [3, "litter"],
+    [3, "treat"],
+    [6, "health"],
+  ] as const) {
+    const g = home(day)
+    assert.ok(floorWarning(g))
+    care(g, task)
+    spill(g, day)
+    assert.equal(g.cat!.floor, undefined)
+  }
+  assert.equal(floorWarning(home(4)), false)
+  const g = home()
+  advance(g, 3)
+  spill(g, 6)
+  assert.equal(g.cat!.floor, undefined)
+  g.cat!.greeted = g.day
+  spill(g, 3)
+  assert.equal(g.cat!.floor, undefined)
+})
+
+test("Không phát sinh khi vắng, có người trông, ngủ, chưa nhận, nằm viện hoặc đổi nhà", () => {
+  for (const patch of [
+    { asleep: true },
+    { signed: false },
+    { deadline: 4 },
+    { sitterFrom: 3, sitterUntil: 3 },
+  ]) {
+    const g = home()
+    Object.assign(g.cat!, patch)
+    spill(g, g.day)
+    assert.equal(g.cat!.floor, undefined)
+  }
+  const g = home(1)
+  advance(g, 10)
+  assert.ok(g.cat!.deadline)
+  assert.equal(g.cat!.floor, undefined)
+  const h = home()
+  spill(h, h.day)
+  leave(h, "home")
+  assert.equal(h.album[0].cat.floor, undefined)
+  advance(h, 7)
+  adopt(h, 0, "Mận")
+  assert.equal(h.cat!.floor, undefined)
+  assert.equal(h.cat!.firstCleanup, undefined)
+})
+
+test("Hốt, bỏ túi, lau miễn phí. Không tính thay cát hay tự làm bé hết dỗi", () => {
+  const g = home(),
+    c = g.cat!
+  g.coins = 0
+  const before = structuredClone(g)
+  spill(g, g.day)
+  assert.equal(c.floor?.kind, "poop")
+  const old = { ...c.floor! }
+  next(g)
+  cleanFloor(g, old)
+  assert.equal(c.floor?.step, "bag")
+  next(g)
+  assert.equal(c.floor?.step, "wipe")
+  next(g)
+  next(g)
+  spill(g, g.day)
+  assert.equal(pendingFloor(c), undefined)
+  assert.equal(c.floor?.step, "done")
+  assert.equal(c.log.length, before.cat!.log.length + 1)
+  assert.match(c.log[0].text, /ngoài khay/)
+  delete c.floor
+  delete c.firstCleanup
+  c.log.shift()
+  assert.deepEqual(g, before)
+})
+
+test("Thấm và lau giữ nguyên bệnh. Có thể khám trước hoặc sau khi dọn, kể cả hết xu", () => {
+  for (const early of [true, false]) {
+    const g = home(6),
+      c = g.cat!
+    g.coins = 0
+    const debt = c.vetDue
+    spill(g, g.day)
+    assert.equal(c.floor?.kind, "pee")
+    next(g)
+    assert.equal(c.floor?.step, "wipe")
+    if (early) care(g, "health")
+    next(g)
+    assert.equal(c.floor?.step, "done")
+    assert.equal(c.missed, early ? 0 : 5)
+    if (!early) care(g, "health")
+    assert.equal(c.vetDue, debt + 250)
+    assert.equal(g.coins, 0)
+    assert.equal(c.missed, 0)
+  }
+})
+
+test("Lưu dở qua đêm, không chồng vết hay viết lại Nhật ký lần đầu", () => {
+  const g = home()
+  spill(g, g.day)
+  next(g)
+  const raw = JSON.stringify({ ...g, panels: ["floor"] })
+  assert.deepEqual(restore(raw, g.date).history, ["floor"])
+  const { history, g: h } = restore(raw, g.date + 3)
+  assert.deepEqual(history, [])
+  h.cat!.greeted = h.day
+  spill(h, h.day)
+  assert.deepEqual(h.cat!.floor, g.cat!.floor)
+  next(h)
+  next(h)
+  spill(h, h.day)
+  assert.equal(h.cat!.floor?.step, "done")
+  assert.equal(h.cat!.floor?.day, h.day)
+  care(h, "health")
+  advance(h, 3)
+  h.cat!.greeted = h.day
+  spill(h, h.day)
+  assert.equal(h.cat!.floor?.spot, "drawer")
+  next(h)
+  next(h)
+  next(h)
+  assert.equal(h.cat!.log.filter((e) => e.text.includes("ngoài khay")).length, 1)
+})
+
+test("Tạm giữ bước khi nhập viện và chỉ tiếp tục sau khi đón về", () => {
+  const g = home()
+  spill(g, g.day)
+  advance(g, 5)
+  assert.ok(g.cat!.deadline)
+  next(g)
+  assert.equal(g.cat!.floor?.step, "fresh")
+  g.coins = 5000
+  revive(g)
+  next(g)
+  assert.equal(g.cat!.floor?.step, "bag")
+})
+
+test("Bỏ bước lỗi mà giữ bản cũ và tách tiến độ chơi thử", () => {
+  const g = home()
+  spill(g, g.day)
+  const raw = JSON.stringify({ ...g, panels: ["floor"] })
+  const f = g.cat!.floor!
+  for (const floor of [
+    undefined,
+    null,
+    { ...f, day: 99 },
+    { ...f, day: 0 },
+    { ...f, step: "bag", kind: "pee" },
+    { ...f, kind: "water" },
+    { ...f, spot: "bed" },
+    { ...f, step: "oops" },
+  ]) {
+    const state = restore(JSON.stringify({ ...JSON.parse(raw), cat: { ...g.cat, floor } }), g.date)
+    assert.equal(state.g.cat!.floor, undefined)
+    assert.equal(state.g.cat!.name, "Bắp")
+    assert.deepEqual(state.history, [])
+  }
+  const data = new Map<string, string>()
+  const store = {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => data.set(k, v),
+    removeItem: (k: string) => data.delete(k),
+  } as unknown as Storage
+  next(g)
+  saveGame(g, ["floor"], store)
+  const trial = switchTrial(g, g.date, store)!
+  next(trial)
+  next(trial)
+  assert.ok(saveGame(trial, ["floor"], store))
+  assert.equal(trial.cat!.floor?.step, "done")
+  assert.equal(switchTrial(trial, g.date, store)!.cat!.floor?.step, "bag")
+})

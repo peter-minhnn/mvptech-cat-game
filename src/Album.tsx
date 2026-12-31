@@ -27,14 +27,19 @@ import "./album.css"
 const FestivalPrint = lazy(() => import("./PorchArt"))
 const GardenPlant = lazy(() => import("./GardenPlant"))
 const GardenPhoto = lazy(() => import("./GardenPhoto"))
+const FriendAlbum = lazy(() => import("./FriendPhoto"))
+const FairPhoto = lazy(() => import("./FairPhoto"))
+const GardenFriends = lazy(() => import("./GardenPhoto").then((m) => ({ default: m.GardenFriends })))
 const GiftMemory = lazy(() => import("./TrailGift").then((m) => ({ default: m.GiftMemory })))
 const MailCard = lazy(() => import("./PostcardPanel").then((m) => ({ default: m.MailCard })))
 
 function Festival({ cat, day }: { cat: Cat; day: number }) {
   const mail = postcardFor(cat, day)
   const blooms = mail?.giftDay ? plotsFor(cat, day).filter((p) => p.stage === "bloom") : []
+  const photos = blooms.filter((p) => p.plant?.visit?.photo)
   return (
     <>
+      {photos.length === 2 && <GardenFriends cat={cat} photos={photos} />}
       <FestivalPrint cat={cat} />
       {mail?.reply && (
         <section className="festival-print center" aria-label="Bưu thiếp từ Mực">
@@ -54,10 +59,9 @@ function Festival({ cat, day }: { cat: Cat; day: number }) {
               ))}
             </section>
           )}
-          {blooms.map(
-            (plot) =>
-              plot.plant?.visit?.photo && <GardenPhoto key={plot.flower} plot={plot} name={cat.name} />,
-          )}
+          {photos.map((plot) => (
+            <GardenPhoto key={plot.flower} plot={plot} name={cat.name} />
+          ))}
         </section>
       )}
     </>
@@ -212,6 +216,8 @@ function Archive({ memory }: { memory: Memory }) {
         </div>
       )}
       <Suspense fallback={<small>Đang lấy ảnh…</small>}>
+        {!!c.regulars?.groups?.length && <FairPhoto cat={c} album />}
+        {c.regulars?.visits.some((v) => v.photo) && <FriendAlbum cat={c} />}
         {festival(c) !== undefined && <Festival cat={c} day={day} />}
         {c.pairPhotos && <Friend mode="album" cat={c} />}
         {day >= 14 && <Friend mode="reply" cat={c} day={day} />}
@@ -310,6 +316,8 @@ export default function Album() {
       {!m &&
         (current ? (
           <>
+            {!!g.cat!.regulars?.groups?.length && <FairPhoto cat={g.cat!} album />}
+            {g.cat!.regulars?.visits.some((v) => v.photo) && <FriendAlbum cat={g.cat!} />}
             {festival(g.cat!) !== undefined && <Festival cat={g.cat!} day={age(g)} />}
             {g.cat!.pairPhotos && <Friend mode="album" cat={g.cat!} />}
           </>

@@ -1,7 +1,22 @@
-import { age, canMeet, jobs, newGame, origins, sync, today, type Game } from "./game.ts"
+import {
+  afterExercise,
+  age,
+  canMeet,
+  jobs,
+  mealDue,
+  newGame,
+  origins,
+  scheduleMeal,
+  serving,
+  sync,
+  today,
+  type Game,
+} from "./game.ts"
 import { postcardFor } from "./postcard.ts"
 import { dreamFor } from "./dream.ts"
 import { seedsFor } from "./garden.ts"
+import { fairGuests, restoreBook } from "./guestBook.ts"
+import { validStall } from "./stallState.ts"
 
 const general = ["settings", "work", "album", "help", "tomorrow"] as const
 const adoption = ["choose", "name", "sign"] as const
@@ -12,9 +27,16 @@ const home = [
   "decor",
   "book",
   "journey",
+  "regulars",
+  "recipes",
+  "playdate",
+  "outing",
+  "fair",
   "heart",
   "trust",
   "vet",
+  "floor",
+  "rest",
   "sitter",
   "leave",
   "interview",
@@ -33,6 +55,7 @@ const home = [
   "story",
   "newday",
   "explore",
+  "curtain",
   "photos",
   "recent",
   "friend",
@@ -65,6 +88,48 @@ export function restore(raw: string, now = today(), trial = false) {
   // Older saves had a fast-forward flag but no separate copy. Their progress is the main game.
   g.quick = trial
   const sameDay = trial || g.date >= now
+  // Validate before sync can turn last night's choice into a journal entry.
+  const c = g.cat
+  if (c) {
+    const extra = c.refill
+    if (
+      extra !== undefined &&
+      (!extra ||
+        !c.tasks.includes("food") ||
+        !c.tasks.includes("water") ||
+        (extra.round !== 2 && extra.round !== 3) ||
+        typeof extra.food !== "boolean" ||
+        typeof extra.water !== "boolean")
+    )
+      delete c.refill
+    const bowls = serving(c)
+    if (!bowls.food || !bowls.water || bowls.round === 3) delete c.nextMealAt
+    else if (!Number.isSafeInteger(c.nextMealAt) || c.nextMealAt! <= 0) {
+      // A legacy save has no timestamp. Start the wait without taking away a full bowl.
+      scheduleMeal(c)
+    }
+    if (sameDay && mealDue(c)) afterExercise(c)
+    const shade = c.room?.shade
+    if (
+      shade !== undefined &&
+      (!shade ||
+        !Number.isInteger(shade.open) ||
+        shade.open < 0 ||
+        shade.open > 100 ||
+        typeof shade.rain !== "boolean")
+    )
+      delete c.room!.shade
+  }
+  if (
+    c &&
+    c.rest !== undefined &&
+    (!c.signed ||
+      c.deadline ||
+      c.missed >= 2 ||
+      (c.rest !== "ready" && c.rest !== "blanket" && c.rest !== "pillow") ||
+      !(c.tasks.includes("health") || c.tasks.includes("treat")))
+  )
+    delete c.rest
   if (!trial) sync(g, now)
   if (g.draft && (g.cat || !origins[g.draft.origin] || typeof g.draft.name !== "string")) delete g.draft
   const shift = g.shift
@@ -82,14 +147,45 @@ export function restore(raw: string, now = today(), trial = false) {
   )
     delete g.shift
 
+  restoreBook(g)
+  const floor = g.cat?.floor
+  if (
+    g.cat &&
+    (!floor ||
+      !Number.isSafeInteger(floor.day) ||
+      floor.day < g.cat.arrival ||
+      floor.day > g.day ||
+      !["rug", "drawer"].includes(floor.spot) ||
+      !["pee", "poop"].includes(floor.kind) ||
+      !(
+        floor.step === "fresh" ||
+        floor.step === "wipe" ||
+        (floor.step === "bag" && floor.kind === "poop") ||
+        (floor.step === "done" && floor.day === g.day)
+      ))
+  )
+    delete g.cat.floor
+  if (g.stall && !validStall(g, g.stall)) delete g.stall
+
   // A new calendar day may have changed the cat's needs or even its home.
   const allowed = new Set<Panel>(sameDay ? general : [])
   if (!trial) allowed.delete("tomorrow")
   if (sameDay && g.cat?.signed && !g.cat.deadline) home.forEach((p) => allowed.add(p))
+  if (!g.cat?.floor || g.cat.asleep) allowed.delete("floor")
+  if (!g.cat?.rest || g.cat.asleep) allowed.delete("rest")
   if (!g.cat?.reports?.length) allowed.delete("report")
   if (allowed.has("dream") && !dreamFor(g.cat!, age(g))) allowed.delete("dream")
   if (!g.cat?.encounter || g.cat.asleep || g.cat.missed >= 2) allowed.delete("trust")
   if (!g.cat?.room?.visit || g.cat.asleep || g.cat.missed >= 2) allowed.delete("explore")
+  if (!allowed.has("explore") || g.cat?.room?.visit?.place !== "window") allowed.delete("curtain")
+  const book = g.cat?.regulars
+  if (!book?.visits.some((v) => v.recipe)) allowed.delete("recipes")
+  if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2 || fairGuests(book).length < 2) allowed.delete("fair")
+  if (!book?.visits.some((v) => v.job === book.invited && v.photo)) allowed.delete("outing")
+  if (g.cat?.regulars?.invited === undefined || g.cat.asleep || g.cat.missed >= 2) {
+    allowed.delete("playdate")
+    allowed.delete("outing")
+  }
   if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) {
     allowed.delete("games")
     allowed.delete("decor")

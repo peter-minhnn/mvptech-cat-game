@@ -2,17 +2,13 @@ import { coatOf } from "./coats"
 import { dreamFor, dreamLabel } from "./dream"
 import { ringBell } from "./audio"
 import type { Gesture } from "./pixels"
-import { useEffect, useRef, useState, useTransition, type PointerEvent } from "react"
+import { lazy, useEffect, useRef, useState, useTransition } from "react"
 import {
-  Bath,
   Bell,
-  Brush,
   Cat,
   CircleDot,
-  Droplets,
   Dices,
   Bone,
-  Soup,
   Stethoscope,
   Fish,
   Hospital,
@@ -37,8 +33,11 @@ import {
   remainingCare,
   vetPayments,
   healthPrice,
+  serving,
   type Task,
 } from "./game"
+
+const CareTools = lazy(() => import("./CareTools"))
 
 const products = [
   ["pate", "Pate thưởng", 25],
@@ -47,79 +46,6 @@ const products = [
   ["post", "Cây cào", 200],
 ] as const
 
-function Pantry({ act }: { act: (t: Task) => void }) {
-  const { g } = useGame()
-  const c = g.cat!
-  const bowl = useRef<HTMLButtonElement>(null)
-  const [move, setMove] = useState([0, 0])
-  const origin = useRef([0, 0])
-  const filled = c.tasks.includes("food")
-  const meal = c.choices?.[8]
-  const stop = (e: PointerEvent<HTMLButtonElement>) => {
-    const r = bowl.current!.getBoundingClientRect()
-    if (
-      Math.hypot(...move) < 10 ||
-      (e.clientX >= r.left - 12 &&
-        e.clientX <= r.right + 12 &&
-        e.clientY >= r.top - 12 &&
-        e.clientY <= r.bottom + 12)
-    )
-      act("food")
-    setMove([0, 0])
-  }
-  return (
-    <>
-      <p className="center">
-        {meal === 0
-          ? "Kéo túi hạt vào khay để bé tìm từng hạt."
-          : meal === 1
-            ? "Chạm túi hạt để chia bữa ăn ra hai đĩa."
-            : "Kéo túi hạt vào tô hoặc chạm vào túi."}{" "}
-        {c.sitterUntil >= g.day
-          ? "Người trông đã chuẩn bị sẵn hạt và nước."
-          : "Hạt và nước hôm nay hết 20 xu."}
-      </p>
-      <div className="tray">
-        <button
-          className="foodbag"
-          aria-label="Cho ăn"
-          disabled={filled}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId)
-            origin.current = [e.clientX, e.clientY]
-          }}
-          onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId))
-              setMove([e.clientX - origin.current[0], e.clientY - origin.current[1]])
-          }}
-          onPointerUp={stop}
-          onPointerCancel={() => setMove([0, 0])}
-          onClick={(e) => {
-            if (e.detail === 0) act("food")
-          }}
-          style={{ transform: "translate(" + move[0] + "px," + move[1] + "px)" }}
-        >
-          <Fish size={38} />
-          Hạt
-        </button>
-        <button ref={bowl} className="bowl" disabled={filled} onClick={() => act("food")}>
-          <span>
-            {Array.from({ length: meal === 1 ? 2 : 1 }, (_, i) => (
-              <Soup key={i} size={meal === 1 ? 44 : 72} fill={filled ? "#ffbe64" : "#f4e8cb"} />
-            ))}
-          </span>
-          {filled ? "Đã ăn no" : meal === 0 ? "Khay tìm hạt" : meal === 1 ? "Hai đĩa" : "Tô trống"}
-        </button>
-      </div>
-      <Actions>
-        <button className="gold" disabled={c.tasks.includes("water")} onClick={() => act("water")}>
-          <Droplets />
-          {c.tasks.includes("water") ? "Đã thay nước" : "Thay nước"}
-        </button>
-      </Actions>
-    </>
-  )
-}
 function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
   const { g, meow, open, update } = useGame(),
     c = g.cat!
@@ -285,58 +211,6 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
     </>
   )
 }
-function Clean({ act }: { act: (t: Task) => void }) {
-  const { g, update } = useGame(),
-    c = g.cat!
-  const scooped = c.scooped ?? []
-  const done = c.tasks.includes("litter")
-  return (
-    <>
-      <p className="center">
-        {done
-          ? "Khay cát đã sạch."
-          : c.sitterUntil >= g.day
-            ? "Người trông đã chuẩn bị cát mới. Bạn có thể giúp xúc cát."
-            : "Chạm vào từng cục cát để xúc. Cát mới hết 10 xu."}
-      </p>
-      <div className="sand">
-        {done ? (
-          <Sparkle />
-        ) : (
-          [0, 1, 2].map((i) => (
-            <button
-              key={i}
-              aria-label={"Xúc cát " + (i + 1)}
-              disabled={scooped.includes(i)}
-              onClick={() => {
-                if (scooped.length === 2) act("litter")
-                else
-                  update((s) => {
-                    s.cat!.scooped = [...scooped, i]
-                  })
-              }}
-            >
-              <CircleDot size={34} fill="currentColor" />
-            </button>
-          ))
-        )}
-      </div>
-      <Actions>
-        <button className="soft" disabled={c.tasks.includes("brush")} onClick={() => act("brush")}>
-          <Brush />
-          Chải lông
-        </button>
-      </Actions>
-    </>
-  )
-}
-function Sparkle() {
-  return (
-    <>
-      <Bath /> Sạch bong!
-    </>
-  )
-}
 export function CarePanels() {
   const [openingDecor, startOpening] = useTransition()
   const [openingDream, startDream] = useTransition()
@@ -351,15 +225,24 @@ export function CarePanels() {
       finished = false
     update((s) => {
       msg = care(s, task, gameWithToy)
-      completedTask = !c.tasks.includes(task) && s.cat!.tasks.includes(task)
+      completedTask =
+        task === "food" || task === "water"
+          ? !serving(c)[task] && serving(s.cat!)[task]
+          : !c.tasks.includes(task) && s.cat!.tasks.includes(task)
       finished = complete(s.cat!) && !complete(c)
     })
     if (completedTask && (task === "food" || task === "play" || task === "treat")) meow()
-    if (finished && (task !== "play" || age(g) % 30 === 0)) {
+    if (completedTask && !finished && c.missed >= 3 && task === "health")
+      msg = "Bé đã bớt mệt. Trải khăn cho bé nghỉ nhé?"
+    if (completedTask && !finished && c.missed === 2 && task === "treat")
+      msg = "Bé hết dỗi rồi, đang tìm chỗ gác cằm."
+    // Leave the optional rest action in reach if soothing was the last task.
+    if (finished && ((task !== "play" && c.missed < 2) || age(g) % 30 === 0)) {
       close()
       notify(msg)
       if (age(g) % 30 === 0) open("report")
-    } else say(msg)
+    } else say(completedTask && panel === "food" ? "" : msg)
+    return completedTask
   }
   const titles: Record<string, string> = {
     food: "Giờ ăn của bé",
@@ -375,6 +258,8 @@ export function CarePanels() {
   const needsMoney = g.coins < budget
   const installments = vetPayments(g)
   const done = c.tasks.includes("health")
+  const canExamine = panel === "vet" && !done
+  const rest = c.rest && (panel === "vet" || panel === "play")
   const asleep = c.asleep
   const dream = dreamFor(c, age(g))
   return (
@@ -415,40 +300,7 @@ export function CarePanels() {
               <Money amount={g.coins} />
             </div>
           )}
-          {panel === "food" && <Pantry act={act} />}
-          {panel === "clean" && <Clean act={act} />}
-          {panel === "brush" && (
-            <>
-              <p className="center">Vuốt dọc lưng bé hoặc chạm vào lược để chải lông.</p>
-              <button
-                className="stroke"
-                aria-label="Vuốt lưng"
-                disabled={c.tasks.includes("brush")}
-                onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-                onPointerUp={() => act("brush")}
-                onClick={(e) => {
-                  if (e.detail === 0) act("brush")
-                }}
-              >
-                <CatImage
-                  animated
-                  coat={coatOf(c)}
-                  pose={catPose(g, c.tasks.includes("brush"))}
-                  size={177}
-                />
-              </button>
-              <Actions>
-                <button
-                  className="gold"
-                  onClick={() => act("brush")}
-                  disabled={c.tasks.includes("brush")}
-                >
-                  <Brush />
-                  {c.tasks.includes("brush") ? "Đã chải lông" : "Chải lông"}
-                </button>
-              </Actions>
-            </>
-          )}
+          {(panel === "food" || panel === "clean" || panel === "brush") && <CareTools act={act} />}
           {panel === "play" && <Petting act={act} />}
           {panel === "vet" && (
             <>
@@ -473,18 +325,6 @@ export function CarePanels() {
                       : "Dành chút thời gian xem bé có khỏe không nhé."}
                 </p>
               </div>
-              {!done && (
-                <Actions>
-                  <button className="gold" onClick={() => act("health")}>
-                    <Hospital />
-                    {price
-                      ? "Khám • " + price + " xu"
-                      : c.stamps < 14 && c.origin === 0
-                        ? "Cho uống thuốc"
-                        : "Kiểm tra tại nhà"}
-                  </button>
-                </Actions>
-              )}
               <Line
                 title={"Viện phí còn lại • " + c.vetDue + " xu"}
                 note={
@@ -640,8 +480,23 @@ export function CarePanels() {
               {feedback}
             </p>
           )}
-          {(needsMoney || (panel === "shop" && canExplore(c))) && (
+          {(rest || canExamine || needsMoney || (panel === "shop" && canExplore(c))) && (
             <Actions>
+              {rest && (
+                <button className={c.rest === "ready" ? "gold" : "soft"} onClick={() => open("rest")}>
+                  Góc nghỉ
+                </button>
+              )}
+              {canExamine && (
+                <button className="gold" onClick={() => act("health")}>
+                  <Hospital />
+                  {price
+                    ? "Khám • " + price + " xu"
+                    : c.stamps < 14 && c.origin === 0
+                      ? "Cho uống thuốc"
+                      : "Kiểm tra tại nhà"}
+                </button>
+              )}
               {panel === "shop" && canExplore(c) && (
                 <button
                   className="gold"

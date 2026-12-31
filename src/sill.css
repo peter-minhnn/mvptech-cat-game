@@ -1,0 +1,30 @@
+.sill-charm {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top;
+  transform-origin: 50% 0;
+  animation: sill-breeze 2.1s ease-in-out alternate infinite;
+  pointer-events: none;
+}
+.room-sill {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.garden-world .sill-charm {
+  position: absolute;
+  left: 10%;
+  top: 4%;
+  width: min(11cqw, 11cqh);
+  height: auto;
+}
+@keyframes sill-breeze {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}

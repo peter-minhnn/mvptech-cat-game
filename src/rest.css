@@ -1,0 +1,289 @@
+.sheet:has(.rest-corner) {
+  --pad: clamp(12px, 4vw, 20px);
+  width: min(92vw, 550px);
+}
+.paper:has(.rest-corner) {
+  gap: 0.65rem;
+}
+.paper:has(.rest-corner) h2 {
+  font-size: clamp(21px, 5.6vw, 31px);
+}
+.rest-corner {
+  display: grid;
+  align-items: center;
+  gap: 0.76rem;
+}
+.rest-corner p {
+  text-align: center;
+  min-height: 2.25em;
+  text-wrap: balance;
+}
+.rest-room {
+  position: relative;
+  aspect-ratio: 3/2;
+  isolation: isolate;
+  box-shadow: 0 0 0 var(--px) var(--ink);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rest-room > * {
+  position: absolute;
+  pointer-events: none;
+}
+.rest-wall,
+.linen canvas {
+  width: 100%;
+}
+.rest-rug {
+  width: 46%;
+  left: 2%;
+  top: 54%;
+}
+.rest-bed {
+  width: 40%;
+  left: 56%;
+  top: 31%;
+}
+.rest-bed.lip {
+  z-index: 4;
+}
+.rest-pet {
+  inset: 0;
+  z-index: 3;
+}
+.rest-pet canvas {
+  position: absolute;
+  width: 32%;
+  left: 36%;
+  bottom: 45%;
+  transform-origin: 44% 94%;
+}
+.rest-room .linen {
+  width: 24%;
+  aspect-ratio: 48/28;
+  translate: -50% -50%;
+  top: 84%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: 2;
+}
+.linen::before {
+  content: "";
+  position: absolute;
+  inset: -6px -3px;
+}
+.linen::after {
+  content: "";
+  position: absolute;
+  width: 85%;
+  bottom: 2%;
+  height: 15%;
+  background: #64364559;
+  clip-path: polygon(
+    0 30%,
+    15% 30%,
+    15% 0,
+    85% 0,
+    85% 30%,
+    100% 30%,
+    100% 70%,
+    85% 70%,
+    85% 100%,
+    15% 100%,
+    15% 70%,
+    0 70%
+  );
+  z-index: -1;
+}
+.linen.blanket {
+  left: 27%;
+  --destination: translate(204.17%, -142.86%) scale(1.17, 0.87);
+}
+.linen.pillow {
+  left: 73%;
+  --destination: translate(-200%, -104.76%) scale(1.12, 0.94);
+}
+.rest-room .linen[data-carry] {
+  cursor: grabbing;
+  z-index: 6;
+}
+.rest-room .linen:disabled {
+  pointer-events: none;
+  opacity: 1;
+  transform: var(--destination);
+}
+.rest-room[data-choice="blanket"] .pillow,
+.rest-room[data-choice="pillow"] .blanket {
+  display: none;
+}
+.rest-pointer {
+  display: none;
+  width: 6%;
+  aspect-ratio: 1.5;
+  background: var(--ink);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 28%,
+    83% 28%,
+    83% 55%,
+    65% 55%,
+    65% 80%,
+    55% 80%,
+    55% 100%,
+    45% 100%,
+    45% 80%,
+    35% 80%,
+    35% 55%,
+    17% 55%,
+    17% 28%,
+    0 28%
+  );
+}
+.blanket[data-carry] ~ .rest-pointer {
+  display: block;
+  left: 73%;
+  top: 32%;
+}
+.pillow[data-carry] ~ .rest-pointer {
+  display: block;
+  left: 22%;
+  top: 45%;
+}
+.linen[data-near] ~ .rest-pointer {
+  background: #ffe064;
+}
+.rest-room[data-choice="blanket"] {
+  --step: translate(26%, 1%);
+}
+.rest-room[data-choice="pillow"] {
+  --step: translate(-25%, 6%);
+}
+.rest-room[data-choice]:not([data-phase="placing"]) .rest-pet {
+  transform: var(--step);
+}
+.rest-room[data-choice="pillow"][data-phase="walk"] .rest-pet canvas {
+  scale: -1 1;
+  left: 34%;
+}
+.rest-room[data-phase="greet"][data-trait="close"] .rest-pet canvas {
+  transform: rotate(-8deg);
+}
+.rest-corner + .actions button {
+  font-size: clamp(18px, 5.3vw, 23px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .linen canvas {
+    transition: transform 0.15s ease-out;
+  }
+  .game:not(.still) .linen[data-carry] canvas {
+    transform: translateY(-14%) scale(1.1) rotate(7deg);
+  }
+  .game:not(.still) .pillow[data-carry] canvas {
+    transform: translateY(-14%) scale(1.12) rotate(-9deg);
+  }
+  .game:not(.still) .linen[data-near] canvas {
+    transform: translateY(-5%) scale(1.05, 0.93);
+  }
+  .game:not(.still) .linen[data-carry]::after {
+    scale: 0.76;
+    opacity: 0.65;
+  }
+  .game:not(.still) .rest-room[data-phase="placing"] .linen:disabled {
+    animation: rest-drop 0.3s cubic-bezier(0.2, 0.75, 0.32, 1.2) both;
+  }
+  .game:not(.still) .rest-room[data-phase="walk"] .rest-pet {
+    animation: rest-walk 1.05s linear both;
+  }
+  .game:not(.still) .rest-room[data-phase="walk"][data-trait="timid"] .rest-pet {
+    animation-duration: 1.35s;
+  }
+  .game:not(.still) .rest-room[data-phase="greet"][data-trait="close"] .rest-pet canvas {
+    animation: rest-rub 1s ease-in-out;
+  }
+  .game:not(.still) .rest-room[data-phase="greet"]:not([data-trait="close"]) .rest-pet canvas {
+    animation: rest-sniff 0.48s ease-in-out 2;
+  }
+  .game:not(.still) .rest-rain {
+    left: 8%;
+    width: 21%;
+    top: 0;
+    height: 28%;
+    overflow: hidden;
+  }
+  .game:not(.still) .rest-rain::before {
+    content: "";
+    position: absolute;
+    top: -25%;
+    height: 16%;
+    background: #bbdcee;
+    width: 2%;
+    left: 14%;
+    box-shadow:
+      1.5rem -15px #cde3ee88,
+      0.6rem -26px #d5eeff,
+      2.2rem 24px #d5eeff;
+    animation: rest-drip 1.3s linear infinite;
+  }
+}
+@keyframes rest-drip {
+  to {
+    transform: translateY(1060%);
+  }
+}
+@keyframes rest-drop {
+  from {
+    transform: var(--release, none);
+  }
+  to {
+    transform: var(--destination);
+  }
+}
+@keyframes rest-walk {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: var(--step);
+  }
+}
+@keyframes rest-rub {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  36% {
+    transform: rotate(-12deg) translate(-4%, 3%);
+  }
+  75% {
+    transform: rotate(6deg) translate(2%, 2%);
+  }
+}
+@keyframes rest-sniff {
+  50% {
+    transform: translateY(4%) rotate(3deg);
+  }
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .sheet:has(.rest-corner) {
+    width: min(94vw, 750px);
+    --pad: 12px;
+    max-height: calc(100dvh - 26px);
+  }
+  .paper:has(.rest-corner) {
+    gap: 10px;
+  }
+  .paper:has(.rest-corner) .sheet-title {
+    padding-block: 3px;
+  }
+  .rest-corner {
+    grid-template-columns: min(56vw, calc(150dvh - 250px), 425px) 1fr;
+    font-size: 19px;
+  }
+  .paper > .rest-corner + .actions {
+    padding-block: 8px 12px;
+  }
+}

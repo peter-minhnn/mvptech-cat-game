@@ -1,0 +1,16 @@
+.fair-photo > h3 {
+  margin-bottom: 0.6em;
+}
+.fair-photo small {
+  margin: 0.28em auto 0.65em;
+}
+.fair-photo button {
+  min-width: 44px;
+}
+.fair-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  margin-bottom: 0.75em;
+}

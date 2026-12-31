@@ -17,7 +17,7 @@ test("Trang mở đầu có thông tin tìm kiếm và hoãn tải các màn ch�
   expect(rules).not.toMatch(/^Disallow:[ \t]*\/\s*$/im)
   const lazy = () =>
     assets.filter((path) =>
-      /\/(Onboarding|Home|Album|Bond|PlayRoom|PhoneCheck|Journey|play|Training|DecorShop|DecorArt|NeighborsPanel|PorchArt|PostcardPanel|TrailRoom|TrailGift|DreamRoom|GardenRoom|GardenPlant|guestArt|GardenPhoto)-.*\.js$/.test(
+      /\/(Onboarding|Home|Album|Bond|PlayRoom|PhoneCheck|Work|CareTools|GardenLetter|Journey|play|Training|DecorShop|DecorArt|NeighborsPanel|PorchArt|PostcardPanel|TrailRoom|TrailGift|DreamRoom|GardenRoom|GardenPlant|guestArt|GardenPhoto)-.*\.js$/.test(
         path,
       ),
     )

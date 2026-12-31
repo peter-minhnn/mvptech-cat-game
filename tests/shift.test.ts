@@ -11,10 +11,44 @@ import {
   remainingCare,
   vetPayments,
 } from "../src/game.ts"
-import { collectPay, scoreShift, shiftMs } from "../src/shift.ts"
+import { collectPay, scoreShift, shiftMs, laneAt, nextSeed, streak } from "../src/shift.ts"
 import { restore } from "../src/save.ts"
 
 const shift = (job: number) => ({ job, started: true, seed: 0, round: 0, score: 0, remaining: shiftMs })
+
+test("Không lặp đơn vừa làm, hai mép đường thuộc làn ngoài và kéo ra ngoài không chọn làn", () => {
+  for (let seed = 0; seed < 12; seed++) {
+    const options = new Set<number>()
+    for (let i = 0; i < 8; i++) {
+      const next = nextSeed(seed, i / 8)
+      assert.ok(next >= 0 && next < 12)
+      assert.notEqual(next % 3, seed % 3)
+      options.add(next)
+    }
+    assert.equal(options.size, 8)
+  }
+  assert.deepEqual(
+    [-1, 0, 99, 100, 199, 200, 300, 301].map((x) => laneAt(x, 300)),
+    [undefined, 0, 0, 1, 1, 2, 2, undefined],
+  )
+})
+
+test("Giữ chuỗi tốt nhất qua lần sai và tải lại ca cũ, lương giữ nguyên", () => {
+  const g = newGame()
+  adopt(g, 0, "Bắp")
+  g.shift = shift(5)
+  assert.deepEqual(streak(g.shift), { current: 0, best: 0 })
+  for (let i = 0; i < 3; i++) scoreShift(g.shift, true, 25000 - i, 2 + i)
+  scoreShift(g.shift, false, 22000, 9)
+  const s = restore(JSON.stringify({ ...g, panels: ["work"] })).g
+  assert.deepEqual(streak(s.shift!), { current: 0, best: 3 })
+  const coins = s.coins
+  for (let i = 0; i < 3; i++) scoreShift(s.shift!, true, 20000 - i, 2 + i)
+  assert.deepEqual(streak(s.shift!), { current: 3, best: 3 })
+  assert.ok(collectPay(s))
+  assert.equal(s.coins, coins + jobs[5][1])
+  assert.equal(collectPay(s), false)
+})
 
 test("Đủ 5 điểm ở cả sáu việc thì nhận xu ngay, tải lại không nhận hai lần", () => {
   for (const [job, [, pay]] of jobs.entries()) {

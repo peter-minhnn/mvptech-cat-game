@@ -160,12 +160,22 @@
 .trail-invite svg {
   width: min(100%, 5.6dvh);
   height: auto;
-  padding: 3px;
-  background: var(--paper);
-  box-shadow:
-    0 0 0 var(--px) var(--ink),
-    0 var(--px) 0 var(--px) var(--ink);
   transform: rotate(10deg);
+}
+.trail-invite svg,
+.print-spot svg {
+  paint-order: stroke;
+  stroke: var(--rim, var(--paper));
+  stroke-width: 2.5;
+  filter: drop-shadow(0 2px var(--ink));
+}
+.game .room-spot:is(.trail-invite, .garden-invite, .neighbor-letter):focus-visible,
+.game .yarn:focus-visible {
+  background: transparent;
+  filter: drop-shadow(0 0 4px var(--sun));
+}
+.yarn:focus-visible span {
+  border-color: var(--sun);
 }
 .neighbor-letter:focus-visible svg {
   color: #38609b;
@@ -357,88 +367,6 @@
   }
   .paper:has(.pet-time) > .actions:last-child {
     padding-block: 7px 12px;
-  }
-}
-.farewell {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: #ffe6b9;
-  padding: 5px 12px;
-}
-.at-door {
-  position: relative;
-  display: block;
-  width: 3.6rem;
-  height: 2.35rem;
-  background: linear-gradient(90deg, #7d443a 3%, #c77a50 3% 39%, #7d443a 39% 42%, transparent 42%);
-  border-bottom: var(--px) solid #bc7850;
-}
-.at-door::before {
-  content: "";
-  position: absolute;
-  left: 7%;
-  top: 6%;
-  width: 24%;
-  height: 30%;
-  border: 2px solid #864537;
-  background: #ffd99f;
-  box-shadow: 0 1.1rem #a25b40;
-}
-.at-door::after {
-  content: "";
-  position: absolute;
-  left: 10%;
-  top: 52%;
-  width: 6px;
-  height: 6px;
-  background: #ffdf65;
-  box-shadow: 0 2px #844435;
-}
-.at-door .cat-art {
-  position: absolute;
-  right: 0;
-  bottom: -10%;
-  width: 82%;
-}
-@media (max-height: 510px) and (orientation: landscape) {
-  .sheet:has(.shift-clock) {
-    --pad: 14px;
-    width: min(94vw, 800px);
-  }
-  .paper:has(.shift-clock) {
-    display: grid;
-    gap: 5px 16px;
-    font-size: 0.9rem;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-  }
-  .paper:has(.shift-clock) > :is(.sheet-title, footer) {
-    grid-column: 1/-1;
-  }
-  .paper:has(.shift-clock) > footer:last-child {
-    padding-block: 9px 13px;
-  }
-  .paper:has(.shift-clock) > :is(.shift-clock, progress, small, p) {
-    grid-column: 1;
-  }
-  .paper:has(.shift-clock) > :is(div.center, h3, .spa) {
-    grid-column: 2;
-    grid-row: 2/6;
-  }
-  .paper:has(.shift-clock) .drinks {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .paper:has(.shift-clock) footer button {
-    padding: 4px 6px 9px;
-    flex-direction: row;
-    min-height: 44px;
-  }
-  .paper:has(.shift-clock) .road svg {
-    width: 1em;
-  }
-  .paper:has(.shift-clock) .spa {
-    min-height: 0;
   }
 }
 .rug,
@@ -684,10 +612,52 @@ canvas.decor-accent {
   height: calc(2 * var(--px));
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   background: var(--ink);
-  animation: point 0.75s steps(3) infinite alternate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .find-clue::before {
+    animation: point 0.75s steps(3) infinite alternate;
+  }
 }
 .scratch .find-clue {
   touch-action: none;
+}
+.yarn-cat,
+.yarn-roll {
+  position: absolute;
+  image-rendering: pixelated;
+}
+.yarn-cat {
+  left: calc(109 / 192 * 100%);
+  top: 11%;
+  width: calc(86 / 192 * 100%);
+  transform-origin: 50% 92%;
+}
+.yarn-cat[data-ready="true"] {
+  transform: translateX(-3%) rotate(-3deg);
+}
+.yarn-roll {
+  inset: 0 auto auto 0;
+  width: calc(25 / 192 * 100%);
+  height: 25%;
+}
+.yarn-roll::before {
+  content: "";
+  position: absolute;
+  inset: 90% 8% -4%;
+  background: #2c1e3066;
+  clip-path: polygon(20% 0, 80% 0, 100% 40%, 100% 70%, 80% 100%, 20% 100%, 0 70%, 0 40%);
+}
+.yarn-roll canvas {
+  width: 100%;
+  display: block;
+}
+.yarn-roll .find-clue {
+  left: 50%;
+  top: 50%;
+  width: 135%;
+}
+.yarn-roll .find-clue[aria-disabled="true"]::before {
+  display: none;
 }
 @keyframes point {
   to {

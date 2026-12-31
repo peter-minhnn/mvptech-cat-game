@@ -11,6 +11,8 @@ for (const [at, first, second] of [
 ] as const) {
   test("Tải lại giữa cảnh " + titles[at], async ({ page, start }) => {
     const g = family(at)
+    // This checks a same-day reload, even if the test runs across midnight.
+    await page.clock.setFixedTime(new Date())
     if (at === 10) {
       g.motion = true
       g.mute = false

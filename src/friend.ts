@@ -1,4 +1,4 @@
-import { age, canMeet, log, type Cat, type Game, type Trait } from "./game.ts"
+import { afterExercise, age, canMeet, log, type Cat, type Game, type Trait } from "./game.ts"
 import { personality } from "./room.ts"
 
 export const gamesWithMuc = {
@@ -71,6 +71,7 @@ export function playWithMuc(g: Game, slot: number) {
   const scene = gamesWithMuc[trait]
   if (step >= pairSteps || scene.slots[step] !== slot) return false
   c.pairGame = { trait, step: step + 1 }
+  if (step + 1 === pairSteps && (trait === "playful" || trait === "timid")) afterExercise(c)
   if (step + 1 === pairSteps && !c.pairPhotos?.[trait]) {
     ;(c.pairPhotos ??= {})[trait] = age(g)
     log(g, "Ảnh đôi cùng Mực • " + scene.title + ". " + scene.ending)

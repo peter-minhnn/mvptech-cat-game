@@ -2,6 +2,10 @@ import { test as base, expect, type Locator, type Page } from "@playwright/test"
 import { adopt, advance, care, newGame, type Game } from "../../src/game"
 import { storageKey, trialKey, type Panel } from "../../src/save"
 
+import { stampJob, readLetter } from "../../src/regulars"
+import { invite, finishPlaydate, preferences } from "../../src/playdateGame"
+import { discover, packGift, visits } from "../../src/visitGame"
+
 export { expect }
 
 export const test = base.extend<{ start: (game?: Game) => Promise<void> }>({
@@ -63,6 +67,20 @@ export function family(days = 0) {
     for (const task of ["food", "water", "litter", "health", "play"] as const) care(g, task)
   }
   g.cat!.greeted = g.day
+  return g
+}
+
+export function friends(count = 2) {
+  const g = family(3)
+  for (const i of [1, 3, 5].slice(0, count)) {
+    stampJob(g, i)
+    stampJob(g, 0, i)
+    readLetter(g, i)
+    invite(g, i)
+    finishPlaydate(g, preferences[i].favorite)
+    packGift(g, i === 1 ? "star" : "flower")
+    for (const [spot] of visits[i].clues) discover(g, spot)
+  }
   return g
 }
 

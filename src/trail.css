@@ -108,55 +108,44 @@
 .print-spot span {
   display: grid;
   place-items: center;
-  width: clamp(31px, 5.4dvh, 56px);
-  height: clamp(31px, 5.4dvh, 56px);
+  width: clamp(30px, 5dvh, 51px);
   color: var(--stamp);
-  background: var(--paper);
-  box-shadow:
-    0 var(--px) 0 var(--px) var(--ink),
-    0 0 0 var(--px) var(--ink);
   position: relative;
   margin-bottom: 12px;
 }
-.print-spot span::before,
 .print-spot span::after {
   content: "";
   position: absolute;
-  top: 100%;
-  width: 50%;
-  height: 34%;
+  top: 112%;
+  width: 46%;
+  height: 24%;
   background: var(--ink);
   clip-path: polygon(
     0 0,
     100% 0,
     100% 33%,
-    75% 33%,
-    75% 66%,
-    65% 66%,
-    65% 100%,
-    35% 100%,
-    35% 66%,
-    25% 66%,
-    25% 33%,
+    80% 33%,
+    80% 66%,
+    60% 66%,
+    60% 100%,
+    40% 100%,
+    40% 66%,
+    20% 66%,
+    20% 33%,
     0 33%
   );
-  translate: 0 var(--px);
-}
-.print-spot span::after {
-  background: var(--paper);
-  translate: 0 -1px;
-  scale: 0.7 0.7;
-  transform-origin: 50% 0;
 }
 .print-spot svg {
-  width: 73%;
+  width: 100%;
   height: auto;
 }
-.print-spot:is(:hover, :focus-visible, .pointed) span {
-  background: var(--sun);
+.game .print-spot:focus-visible,
+.game .trail-gift button:focus-visible {
+  background: transparent;
 }
-.print-spot:is(:hover, :focus-visible, .pointed) span::after {
-  background: var(--sun);
+.print-spot:is(:hover, :focus-visible, .pointed) span {
+  --rim: var(--sun);
+  scale: 1.12;
 }
 .print-spot.pointed span {
   animation: hint-bob 0.55s steps(4) infinite alternate;

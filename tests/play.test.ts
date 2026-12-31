@@ -83,6 +83,42 @@ test("Bóng trúng theo đường vuốt, nảy về trước lượt mới và 
   assert.equal(m.score, 2)
 })
 
+test("Ba hộp trộn 3, 4 rồi 5 lần, không đảo lại ngay, vị trí đáp án không phụ thuộc làn", () => {
+  for (const [score, count, ms] of [
+    [0, 3, 500],
+    [2, 4, 380],
+    [4, 5, 310],
+  ]) {
+    const ends = [new Set<number>(), new Set<number>(), new Set<number>()]
+    for (let seed = 0; seed < 120; seed++) {
+      const m = { ...newMatch("boxes", seed), score }
+      let last = -1
+      for (let i = 0; i < count; i++) {
+        m.elapsed = 920 + i * ms + Math.floor(ms / 2)
+        const row = boxes(m, false)
+        assert.equal(row.swaps, count)
+        assert.equal(row.ready || row.peek, false)
+        assert.equal(row.lift.filter((v) => v > 0).length, 1)
+        assert.equal(row.lift.filter((v) => v < 0).length, 1)
+        const fixed = row.positions[row.lift.indexOf(0)]
+        assert.notEqual(fixed, last)
+        last = fixed
+      }
+      m.elapsed = 920 + count * ms
+      const row = boxes(m, false)
+      assert.ok(row.ready)
+      ends[row.initial].add(row.positions[row.initial])
+      aim(m, [row.positions[(row.initial + 1) % 3], 90], false)
+      aim(m, [row.positions[row.initial], 90], false)
+      assert.equal(m.score, score)
+    }
+    assert.deepEqual(
+      ends.map((s) => s.size),
+      [3, 3, 3],
+    )
+  }
+})
+
 test("Hộp trộn xong mới được đoán. Vị trí lúc mở giống lúc chọn, kể cả lượt thứ ba", () => {
   for (const still of [true, false]) {
     const m = newMatch("boxes", 111)

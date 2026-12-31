@@ -116,18 +116,31 @@ export function plume(ctx: Surface, x: number, y: number, sway = 0) {
   ctx.restore()
 }
 
-export function fishingRod(ctx: Surface, w: number, x: number, y: number, t: number) {
+export function fishingRod(
+  ctx: Surface,
+  w: number,
+  x: number,
+  y: number,
+  t: number,
+  swing = 0,
+  held = false,
+) {
   const wave = Math.sin(t / 320)
-  const tipX = Math.min(w - Math.min(96, w * 0.54), x + Math.min(26, w * 0.12)) + wave * 2
-  const tipY = Math.max(49, y - 71 + Math.sin(t / 480) * 2)
+  const tipX = Math.min(w - Math.min(96, w * 0.54), x + Math.min(26, w * 0.12)) + wave * 2 - swing * 0.35
+  const tipY = Math.max(49, y - 71 + Math.sin(t / 480) * 2 + (held ? 3 : 0))
   const line = (u: number): Point => [
-    tipX + (x - tipX) * u + Math.sin(Math.PI * u) * (4 + wave * 2),
+    tipX + (x - tipX) * u + Math.sin(Math.PI * u) * (held ? -swing * 0.55 : 4 + wave * 2 - swing),
     tipY + (y - tipY - 9) * u,
   ]
   strand(ctx, line, ink, 2)
   strand(ctx, line, "#ffdea2", 1)
-  cane(ctx, [tipX, tipY], [w + 1, tipY + Math.min(67, (w - tipX) * 0.53)], 8)
-  plume(ctx, x, y, Math.round(wave * 3))
+  cane(
+    ctx,
+    [tipX, tipY],
+    [w + 1, tipY + Math.min(67, (w - tipX) * 0.53)],
+    8 + (held ? 3 : 0) + Math.abs(swing) * 0.4,
+  )
+  plume(ctx, x, y, Math.round(wave * 3 + swing))
 }
 
 export function smallWand(ctx: Surface) {

@@ -45,12 +45,14 @@ export type Pose =
   | "wet"
   | "shy"
   | "hungry"
+  | "thirsty"
   | "sulking"
   | "sick"
   | "content"
   | "walking"
   | "pounce"
   | "bat"
+  | "batLeft"
   | "peeking"
   | "belly"
   | "nibble"
@@ -67,7 +69,7 @@ export const palettes: Record<Coat, [string, string, string, string, string, str
   persian: ["#f4c6a1", "#fff0d4", "#de967a", "#d78365", "#e98984", "#5ac9b1"],
 }
 
-export type Gesture = "bell" | "stroke" | "left" | "right" | "sniff"
+export type Gesture = "bell" | "stroke" | "left" | "right" | "sniff" | "tray"
 
 // Independent rhythms, sampled at ten frames per second on the pixel grid.
 export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
@@ -80,13 +82,23 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
   const flick = [2, 4, 2, 1][(tick % 49) - 12] ?? 0
   const listening = gesture === "bell" && tick < 10
   const sniff = gesture === "sniff" && tick < 10
-  const stroking = gesture && gesture !== "bell" && !sniff && tick < 10
+  const tray = gesture === "tray"
+  const stroking = gesture && !tray && gesture !== "bell" && !sniff && tick < 10
   const lean = gesture === "left" ? -1 : gesture === "right" ? 1 : 0
   const look = listening ? 2 : glance(16) - glance(68)
   return {
     breath: sniff ? breath + [0, 1, 3, 1, 0, 1, 3, 1, 0, 0][tick] : breath,
-    stride: pose === "walking" ? tick % 6 : 0,
-    look: nap || pose === "sick" ? 0 : pose === "hungry" ? -2 + glance(16) : look,
+    approach: tray && tick < (pose === "sick" ? 18 : 12),
+    stride: tray ? Math.floor(tick / 2) % 6 : pose === "walking" ? tick % 6 : 0,
+    look: tray
+      ? -3
+      : nap || pose === "sick"
+        ? 0
+        : pose === "hungry"
+          ? -2 + glance(16)
+          : pose === "thirsty"
+            ? 2 - glance(16)
+            : look,
     lookY: listening ? -2 : sniff ? 2 : 0,
     lean: stroking && lean ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick] : 0,
     ear: listening ? [2, 5, 6, 4, 5, 6, 5, 4, 3, 1][tick] : Math.floor(tick / 49) % 2 ? -flick : flick,
@@ -98,11 +110,13 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
     wave: pose === "happy" ? ([1, 3, 5, 3, 1, 3, 5, 3, 1][(tick % 40) - 4] ?? 0) : 0,
     shiver: pose === "wet" || pose === "shy" ? ([1, -1, 1, -1][(tick % 57) - 6] ?? 0) : 0,
     reach:
-      gesture && (pose === "bat" || pose === "pounce")
-        ? ([2, 5, 9, 10, 9, 5, 2][tick % 18] ?? 0)
-        : pose === "hungry"
-          ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0)
-          : 0,
+      tray && pose === "sulking"
+        ? ([2, 6, 9, 6, 2, 6, 9, 6, 2, 6, 9, 6, 2][tick - 14] ?? 0)
+        : gesture && (pose === "bat" || pose === "pounce")
+          ? ([2, 5, 9, 10, 9, 5, 2][tick % 18] ?? 0)
+          : pose === "hungry"
+            ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0)
+            : 0,
     duck:
       pose === "peeking"
         ? Math.round(6 + 6 * Math.sin(ms / 420))
@@ -132,7 +146,7 @@ export function drawCat(
   const tailFur = points || calico ? stripe : fur
   const { blink, tail, breath, look, wave, shiver, mouth } = frame
   const shy = pose === "shy" || pose === "peeking",
-    walking = pose === "walking",
+    walking = pose === "walking" || frame.approach,
     sick = pose === "sick",
     sulking = pose === "sulking",
     hungry = pose === "hungry",
@@ -144,6 +158,10 @@ export function drawCat(
   const cream = coat === "white" ? "#fffdf0" : "#fff4da"
   ctx.clearRect(0, 0, 112, 112)
   ctx.save()
+  if (frame.approach) {
+    ctx.translate(112, 0)
+    ctx.scale(-1, 1)
+  }
   ctx.translate(shy ? 56 : walking ? 67 : 49, 0)
   ctx.save()
   // Tail curls up to the right, with a cream tip.
@@ -264,7 +282,7 @@ export function drawCat(
       r(stripe, 28, 87, 3, 16)
       r(stripe, 36, 88, 3, 14)
     } else if (calico || points) e(stripe, 32, 96, 13, 8)
-    ctx.translate(-6, (sick || lying ? 34 : 42) - breath)
+    ctx.translate(-6 + (sick ? look : 0), (sick || lying ? 34 : 42) - breath)
   } else if (pose !== "portrait") {
     // Body, chest and tabby marks.
     e(ink, 0, 82, 28, 25)
@@ -303,10 +321,11 @@ export function drawCat(
       for (let y = 86; y < 99; y += 2)
         for (let x = -10; x <= 10; x += 2)
           if ((x * x) / 144 + (y - 82) ** 2 / 320 < 1 && (x + y) % 4 === 0) r("#f3dab1", x, y)
-    if (hungry) {
+    if (hungry || pose === "batLeft" || (sulking && frame.reach)) {
       e(ink, -22, 93, 10, 10)
       e(fur, -22, 93, 9, 9)
-      paw(-27 - frame.reach, 99 - frame.reach)
+      if (pose === "batLeft") paw(-33, 90)
+      else paw(-27 - frame.reach, 99 - frame.reach)
     } else paw(-10, 102)
     if (sulking) {
       e(ink, 9, 100, 33, 8)
@@ -553,7 +572,10 @@ export function drawCat(
       r(white, 12 + side * 2, 38, 2, 2)
     } else if (sick) {
       r(ink, 10, 38, 10, 2)
-      r(ink, 13, 40, 6, 2)
+      if (look) {
+        r(ink, 12 + side * look, 39, 7, 5)
+        r(white, 13 + side * look, 40, 2, 2)
+      } else r(ink, 13, 40, 6, 2)
       r(stripe, 10, 33, 4)
       r(stripe, 14, 34, 6)
       r("#da665b", 19, 43, 8, 3)
@@ -651,7 +673,7 @@ export function drawCat(
     paw(-17, 65)
     paw(17, 65)
   }
-  if (hungry) drawFishThought(brush, 17 - breath)
+  if (hungry || pose === "thirsty") drawBowlThought(brush, 17 - breath, pose === "thirsty")
   if (pose === "pounce") {
     const y = 76 - frame.reach
     // The shoulder stays attached to the chest as the paw reaches for the toy.
@@ -730,12 +752,23 @@ function drawBox(brush: Brush) {
   drawHeart(brush, 0, 78, "#905032")
 }
 
-function drawFishThought({ rect: r, ellipse: e, poly: p }: Brush, y: number) {
+function drawBowlThought({ rect: r, ellipse: e, poly: p }: Brush, y: number, thirsty: boolean) {
   for (const border of [1, 0]) {
     const color = border ? ink : paper
     e(color, 46, y, 14 + border, 10 + border)
     e(color, 40, y + 13, 2 + border, 2 + border)
     e(color, 38, y + 18, 1 + border, 1 + border)
+  }
+  if (thirsty) {
+    p("#337abc", [
+      [46, y - 8],
+      [52, y + 1],
+      [40, y + 1],
+    ])
+    e("#337abc", 46, y + 2, 5, 5)
+    e("#64cbea", 46, y + 1, 4, 4)
+    r("#fff", 43, y, 2, 3)
+    return
   }
   p("#4365a4", [
     [49, y],

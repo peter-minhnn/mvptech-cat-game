@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  useTransition,
   type ReactNode,
 } from "react"
 import { createRoot } from "react-dom/client"
@@ -15,6 +16,7 @@ import "@fontsource/vt323/400.css"
 import {
   audioRunning,
   autoGreet,
+  greetOnTap,
   meowSound,
   onAudioChange,
   playbackSession,
@@ -26,7 +28,7 @@ import {
 } from "./audio"
 import "./style.css"
 import "./home.css"
-import { today, sync, advance, age, type Game } from "./game"
+import { afterExercise, mealDue, today, sync, advance, age, type Game } from "./game"
 import { loadGame, saveGame, switchTrial } from "./save"
 import { AppContext, type Panel } from "./shared"
 import { Opening } from "./Intro"
@@ -57,7 +59,13 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setMessage(""), 3400)
   }
-  const open = (p: Panel) => setHistory((h) => (h.at(-1) === p ? h : [...h, p]))
+  const [preparing, prepare] = useTransition()
+  const open = (p: Panel) => {
+    const show = () => setHistory((h) => (h.at(-1) === p ? h : [...h, p]))
+    // Keep the existing scene until the lazy sprites are ready to paint.
+    if (["work", "food", "clean", "brush", "floor", "rest", "curtain"].includes(p)) prepare(show)
+    else show()
+  }
   const close = () => setHistory([])
   // Go back from the visible sheet, even if another panel is still loading.
   const back = () => setHistory(history.slice(0, -1))
@@ -122,6 +130,10 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       }
       if (!audioRunning() || firstTouch) {
         if (event || audioRunning()) playbackSession(true)
+        if (event && greetOnTap(voiceFor(current.current.cat))) {
+          firstTouch = false
+          return
+        }
         void resumeAudio()
         if (event) {
           firstTouch = false
@@ -131,10 +143,11 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       if (opening && audioRunning()) void setRain(true)
     }
     const checkDay = () => {
-      if (!document.hidden && !current.current.quick && current.current.date < today()) {
+      if (document.hidden) return
+      if (!current.current.quick && current.current.date < today()) {
         update((s) => sync(s))
         close()
-      }
+      } else if (mealDue(current.current.cat)) update((s) => afterExercise(s.cat!))
     }
     const pause = () => {
       away = true
@@ -191,13 +204,38 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   }, [soundOn, g.mute, opening, g.cat?.asleep, g.cat?.deadline])
   const signing = !!g.cat && !g.cat.signed && age(g) > 0
   const active = signing && panel === "intro" ? "sign" : panel
+  const checkAction =
+    (active === "explore" ||
+      active === "food" ||
+      active === "curtain" ||
+      active === "playdate" ||
+      active === "outing" ||
+      active === "fair" ||
+      active === "recipes" ||
+      active === "floor" ||
+      active === "rest" ||
+      (g.cat?.floor && (active === "vet" || active === "clean" || active === "play")) ||
+      (active === "work" && !!g.stall)) &&
+    children
   const idleVoice = soundOn && active === "intro" ? homeVoice : null
   useEffect(() => {
     if (idleVoice && idleVoice !== "wet") return startHomeMeows(idleVoice)
   }, [idleVoice])
   return (
     <AppContext.Provider
-      value={{ g, update, notify, open, close, back, meow, step, toggleTrial, panel: active }}
+      value={{
+        g,
+        update,
+        notify,
+        open,
+        close,
+        back,
+        meow,
+        step,
+        toggleTrial,
+        panel: active,
+        checkAction,
+      }}
     >
       <div className={"game " + (g.motion ? "" : "still")}>
         {opening ? (
@@ -231,7 +269,7 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
           >
             {g.quick ? <span className="trial-tag">Thử</span> : <Settings />}
           </button>
-          {children}
+          {!checkAction && children}
         </header>
         {["choose", "name", "sign", "coat"].includes(active) && (
           <Suspense
@@ -250,9 +288,9 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
             <Panels />
           </Suspense>
         )}
-        {message && (
+        {(message || preparing) && (
           <div className="notice" role="status">
-            {message}
+            {message || "Đang chuẩn bị…"}
           </div>
         )}
         {failed && (

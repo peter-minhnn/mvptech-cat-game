@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { floorWarning, pendingFloor } from "./floor"
 import {
   lazy,
   startTransition,
@@ -12,9 +13,9 @@ import {
 } from "react"
 import { festival, invitation } from "./neighbors"
 import { mailFor, type PawInk } from "./postcard"
-import { currentPlot, plotsFor } from "./gardenGame"
+import { currentPlot, plotsFor, sillFor } from "./gardenGame"
 import { PawPrint } from "./icons"
-import { age, level, type Cat } from "./game"
+import { age, level, serving, type Cat } from "./game"
 import { greeting } from "./trust"
 import { learned, names, showOff, type Trick } from "./skills"
 import { TrickCat } from "./TrickCat"
@@ -41,9 +42,13 @@ import type { Pose } from "./pixels"
 import "./room.css"
 
 const PlayRoom = lazy(() => import("./PlayRoom"))
+const FloorSpot = lazy(() => import("./FloorSpot"))
+const tray = { gesture: "tray" } as const
 const TrailRoom = lazy(() => import("./TrailRoom"))
 const SleepToy = lazy(() => import("./TrailGift"))
 const GardenPlant = lazy(() => import("./GardenPlant"))
+const SillCharm = lazy(() => import("./SillCharm"))
+const JobCharm = lazy(() => import("./JobCharm"))
 const Piece = lazy(() => import("./DecorArt").then((m) => ({ default: m.Piece })))
 const Accent = lazy(() => import("./DecorArt").then((m) => ({ default: m.Accent })))
 type Phase = "out" | "stay" | "back"
@@ -77,7 +82,8 @@ export const tripPlace: Partial<Record<Trip, Place>> = {
   knock: "drawer",
 }
 export function invitationText(place: Trip, weather: Sky, cat: Cat, trick?: Trick) {
-  if (place === "bowl" && cat.tasks.includes("food"))
+  if (place === "bowl" && serving(cat).food && !serving(cat).water) return "Bé đang tìm nước uống!"
+  if (place === "bowl" && serving(cat).food)
     return cat.tasks.includes("treat") ? "Bé liếm sạch đĩa rồi!" : "Bé ngó nghiêng tìm pate…"
   if (place === "show" && trick) return "Xem bé " + names[trick].toLowerCase() + " nè!"
   if (place === "welcome") return greeting(cat).text
@@ -356,9 +362,11 @@ export function Room({
   const { g, open, panel } = useGame()
   const stage = useRef<HTMLCanvasElement>(null)
   const [loadingTrail, startTrail] = useTransition()
+  const warning = floorWarning(g)
+  const dirty = cat && !cat.asleep && pendingFloor(cat)
   const chase = useChase(
     cat,
-    !!(cat && canExplore(cat) && pose !== "shy" && !roam && panel === "intro" && g.motion),
+    !!(cat && !dirty && canExplore(cat) && pose !== "shy" && !roam && panel === "intro" && g.motion),
   )
   const day = cat ? age(g) : undefined
   const [w, resize] = useState(270)
@@ -441,6 +449,12 @@ export function Room({
   const round = playing && !!cat.match
   const tracking = panel === "trail" && mail && mail.reply
   const plot = currentPlot(cat, plots)
+  const sill = sillFor(cat, plots)
+  const display = cat.regulars?.display
+  // Sit on the two books in drawRoom. Under the window, leave the sill clear.
+  const bookX = drawer + Math.round(50 * scale) - 17
+  const bookTop = 163 - Math.round(31 * scale)
+  const charmSize = bookX + 10 <= win - 2 ? 20 : Math.min(20, bookTop - windowY - 62)
   const spot = (place: Place | "frame", bounds: Spot, key: string = place) => {
     if (place !== "frame" && !reach) return null
     const label =
@@ -485,6 +499,19 @@ export function Room({
   return (
     <>
       <Scene draw={draw} />
+      {display !== undefined && !round && !tracking && (
+        <Suspense fallback={null}>
+          <div
+            className="job-display"
+            role="img"
+            aria-label="Kỷ vật khách quen"
+            data-job={display}
+            style={area(w, [bookX, bookTop - (11 * charmSize) / 24, charmSize, charmSize])}
+          >
+            <JobCharm job={display} />
+          </div>
+        </Suspense>
+      )}
       {weather.rain && (panel === "intro" || round || tracking) && (
         <div className="window-rain" aria-hidden style={area(w, [win + 24, windowY + 28, 40, 50])}>
           {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -496,6 +523,13 @@ export function Room({
         <div className="charm-hook" style={area(w, [win + 24, windowY + 14, 16, 24])}>
           <WindowCharm {...charm} />
         </div>
+      )}
+      {sill && (
+        <Suspense fallback={null}>
+          <div className="room-sill" data-item={sill} style={area(w, [win + 10, windowY + 14, 12, 20])}>
+            <SillCharm item={sill} />
+          </div>
+        </Suspense>
       )}
       {spot("window", [win + 24, windowY + 20, 48, 34])}
       {spot("plant", [win + 16, windowY + 47, 24, 24])}
@@ -569,7 +603,13 @@ export function Room({
           <Piece id={bed} front className="room-bed lip" style={bedStyle} />
         )}
       </Suspense>
-      <div className="dish" />
+      {(warning || dirty) && !playing && !tracking ? (
+        <Suspense fallback={null}>
+          <FloorSpot drawer={(100 * (drawer + 25 * scale)) / w} />
+        </Suspense>
+      ) : (
+        <div className="dish" />
+      )}
       <button
         type="button"
         className={"yarn" + (suggest === "toy" ? " sparkle" : "")}
@@ -611,7 +651,7 @@ export function Room({
             animated={panel === "intro"}
             stage={round || tracking ? stage : undefined}
             follow={!roam ? chase.follow : undefined}
-            reaction={design?.reaction ?? hello}
+            reaction={warning && panel === "intro" ? tray : (design?.reaction ?? hello)}
             pose={
               round
                 ? "normal"

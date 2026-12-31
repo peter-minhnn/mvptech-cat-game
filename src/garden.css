@@ -34,6 +34,21 @@
   top: 0;
   right: max(var(--margin), env(safe-area-inset-right));
 }
+.garden header .garden-envelope {
+  left: max(var(--margin), env(safe-area-inset-left));
+  right: auto;
+  padding-inline: 0;
+}
+.garden-envelope svg {
+  width: 75%;
+  height: 75%;
+}
+.garden-envelope.gold svg {
+  animation: mail-bob 1.6s steps(4) infinite alternate;
+}
+.garden header:has(.garden-envelope) h2 {
+  margin-inline: calc(var(--tool) + var(--margin) + 5px);
+}
 .garden h2 {
   text-shadow: 0 var(--px) #ffdca7;
   outline: none;
@@ -303,6 +318,13 @@
   }
   .garden header .round {
     right: 0;
+  }
+  .garden header .garden-envelope {
+    left: 0;
+  }
+  .garden header:has(.garden-envelope) h2 {
+    margin-inline: calc(var(--tool) + 5px);
+    font-size: clamp(17px, 3vw, 22px);
   }
   .garden footer {
     width: 100%;

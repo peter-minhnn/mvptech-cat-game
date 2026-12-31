@@ -84,6 +84,21 @@
   background: #ffedbc;
 }
 /* Follow the live room, including after the player exits a sample. */
+.sheet-title:has(.check-finish) {
+  grid-template-columns: auto 1fr 36px;
+}
+.sheet-title:has(.plain + .check-finish) {
+  grid-template-columns: 36px auto 1fr 36px;
+}
+.sheet-title .check-finish {
+  min-height: 34px;
+  padding: 0 5px 3px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.sheet-title:has(.check-finish) h2 {
+  font-size: min(1.14rem, 5.8vw);
+}
 .tools:has(.check-finish) {
   display: grid;
   grid-template-columns: repeat(2, var(--tool));

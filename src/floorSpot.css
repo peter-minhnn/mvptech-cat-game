@@ -1,0 +1,68 @@
+.floor-spot {
+  --width: clamp(48px, min(19vw, 11dvh), 118px);
+  position: absolute;
+  width: var(--width);
+  min-height: 44px;
+  left: max(calc(var(--width) / 2 + 4px), 50% - var(--size) * 0.51);
+  translate: -50% 0;
+  bottom: calc(var(--ground) + 5px);
+  z-index: 2;
+}
+.floor-spot[data-place="drawer"] {
+  bottom: max(calc(var(--ground) + 6px), 27dvh - var(--width) * 0.3);
+}
+.floor-spot canvas {
+  width: 100%;
+}
+:is(.floor-spot, .floor-target)::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 16px;
+  height: 10px;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 33%,
+    80% 33%,
+    80% 66%,
+    61% 66%,
+    61% 100%,
+    39% 100%,
+    39% 66%,
+    20% 66%,
+    20% 33%,
+    0 33%
+  );
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) :is(.floor-spot, .floor-target)::before {
+    animation: floor-hint 0.8s steps(4) infinite alternate;
+  }
+}
+@keyframes floor-hint {
+  to {
+    transform: translateY(-5px);
+  }
+}
+.floor-spot[data-place="tray"] ~ .pet:has(.sick) {
+  animation: check-tray 1.8s steps(16) forwards;
+}
+.floor-spot[data-place="tray"] ~ .pet:has(.sulking) {
+  animation: avoid-tray 4s steps(12) forwards;
+}
+@keyframes check-tray {
+  to {
+    transform: translateX(-7%);
+  }
+}
+@keyframes avoid-tray {
+  30%,
+  68% {
+    transform: translateX(-9%);
+  }
+  100% {
+    transform: translateX(9%);
+  }
+}

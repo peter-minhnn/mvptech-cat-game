@@ -1,4 +1,4 @@
-import type { Cat } from "./game"
+import { hungryAgain, type Cat } from "./game.ts"
 
 // Overlap the ends of the uncorrelated rain recording with an equal-power blend.
 // The sample following the last mixed sample is the first sample of this loop.
@@ -171,7 +171,7 @@ export function voiceFor(cat: Cat | null): Voice | null {
   if (cat.asleep || cat.deadline) return null
   if (!cat.signed) return "normal"
   if (cat.missed >= 3) return "sick"
-  if (!cat.tasks.includes("food")) return "hungry"
+  if (!cat.tasks.includes("food") || hungryAgain(cat)) return "hungry"
   if (cat.tasks.includes("play") || cat.tasks.includes("treat")) return "happy"
   return "normal"
 }
@@ -251,15 +251,19 @@ async function playMeowFile(next: Call) {
   file.onended = () => {
     if (call === next) call = undefined
   }
-  await file.play().catch(() => {
-    if (call === next) call = undefined
-  })
+  try {
+    await file.play()
+    return true
+  } catch {
+    if (call !== next) return
+    call = undefined
+    return false
+  }
 }
 
-// A cold AudioContext can block the first frame even when autoplay is denied.
-// Try the actual greeting with no preloading. A touch can still unlock Web
-// Audio immediately, without waiting for this play() promise to settle.
-export async function autoGreet(voice: Voice) {
+// Don't open the device during a denied autoplay. A rejected gesture can
+// still fall back to Web Audio, unless this call was cancelled or replaced.
+export async function autoGreet(voice: Voice, tapped = false) {
   if (context || typeof Audio === "undefined") {
     await resumeAudio()
     return
@@ -267,8 +271,19 @@ export async function autoGreet(voice: Voice) {
   if (call) return
   const next: Call = { voice, start: 0, idle: false }
   call = next
-  await playMeowFile(next)
+  const played = await playMeowFile(next)
+  if (tapped && played === false && !document.hidden) return meowSound(voice)
   if (call === next && !document.hidden) await resumeAudio()
+}
+
+// On Chromium the first AudioContext synchronously opens the output device.
+// Let the actual greeting open it asynchronously, then reuse the warm device.
+// Leave other engines (including Chrome on iOS) on their trusted-event path.
+export function greetOnTap(voice: Voice | null) {
+  if (!voice || context || typeof Audio === "undefined" || !navigator.userAgent.includes("Chrome/"))
+    return false
+  void autoGreet(voice, true)
+  return true
 }
 
 export async function meowSound(voice: Voice, idle = false) {

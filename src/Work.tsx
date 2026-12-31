@@ -1,362 +1,352 @@
-import { coatOf, defaultCoat } from "./coats"
-import { useEffect, useState } from "react"
-import {
-  Bike,
-  Bubbles,
-  Camera,
-  Cat,
-  ClipboardPlus,
-  Coffee,
-  CupSoda,
-  Dessert,
-  Droplet,
-  Fish,
-  Soup,
-  Timer,
-  Trash2,
-  Waves,
-} from "./icons"
-import { Actions, CatImage, Line, Money, Sheet, useGame } from "./shared"
+import { useEffect, useState, useTransition } from "react"
+import { newCards, openStall, stallPay } from "./stall"
+import { coatOf } from "./coats"
+import { Pause, Timer, PawPrint, ChevronLeft, ChevronRight } from "./icons"
+import { Actions, CatImage, Money, Sheet, useGame } from "./shared"
 import { jobs, remainingCare } from "./game"
-import { collectPay, goal, scoreShift, shiftMs } from "./shift"
+import {
+  chooseShift,
+  collectPay,
+  goal,
+  nextSeed,
+  scoreShift,
+  shiftMs,
+  startShift,
+  streak,
+} from "./shift"
+import { nextGuest, patrons, stamps } from "./regulars"
 import { canExplore, personality } from "./room"
-const icons = [Coffee, Cat, Bubbles, Camera, Bike, ClipboardPlus]
-const hints = [
-  "Chọn đúng món khách gọi. Đừng chạm vào bé mèo nằm giữa lối!",
-  "Đọc dáng tai và đuôi, rồi chọn điều bé cần.",
-  "Chà lên những chùm bọt xà phòng trước khi bé nhảy khỏi chậu.",
-  "Chờ bé mở mắt nhìn máy ảnh rồi bấm chụp.",
-  "Chọn làn đường khô để xe giao pate không cán vũng nước.",
-  "Xem mỗi chuồng cần gì rồi dọn dẹp hoặc cho ăn.",
-]
-const cues = [
-  ["Tai hướng về trước, đuôi dựng cong nhẹ", "Chơi cùng bé"],
-  ["Tai cụp, đuôi quất mạnh", "Để bé yên"],
-  ["Đuôi thẳng đứng, cọ vào tô", "Cho ăn"],
-]
-const drinks = [
-  ["Cà phê", Coffee],
-  ["Bánh kem", Dessert],
-  ["Trà sữa", CupSoda],
-  ["Mèo ngủ", Cat],
-] as const
-const random = (max: number) => Math.floor(Math.random() * max)
+import { ringBell } from "./audio"
+import { hints, WorkScene, type Hit } from "./WorkScene"
+import "./work.css"
+
+const farewell = {
+  close: "Bé ôm lấy chân bạn. Về sớm nhé!",
+  timid: "Bé ló đầu ra khỏi hộp, nhìn theo bạn.",
+  playful: "Bé giấu chìa khóa dưới chân. Chơi thêm tí nữa đi!",
+  foodie: "Bé chạy ra cửa. Nhớ mua pate nhé!",
+}
 function Shift() {
-  const { g, update, notify, close } = useGame()
-  const { job, remaining, round, seed, score, started } = g.shift!
+  const { g, update, close, notify } = useGame()
+  const shift = g.shift!
+  const { job, remaining, started, round, score, seed } = shift
+  const [name, pay] = jobs[job]
   const [until, start] = useState(0)
+  const [feedback, respond] = useState<Hit>()
   const earned = started && score >= goal
   const left = earned ? 0 : Math.ceil(remaining / 1000)
-  const [feedback, respond] = useState("")
   const running = until > 0 && left > 0
   const paused = started && left > 0 && !running
-  const Icon = icons[job]
-  const play = () => {
-    if (!paused)
-      update((s) => {
-        Object.assign(s.shift!, { started: true, remaining: shiftMs, round: 0, score: 0 })
-      })
+  const { best } = streak(shift)
+  const visits = g.cat?.regulars?.visits ?? []
+  const first = g.cat && !visits.some((v) => v.job === job)
+  const guest = shift.guest === undefined ? undefined : patrons[shift.guest]
+  const reunion = guest && shift.served && !visits.find((v) => v.job === shift.guest)?.reunion
+
+  function play() {
+    if (!paused) update((s) => startShift(s.shift!))
     start(performance.now() + (paused ? remaining : shiftMs))
-    respond("")
+    respond(undefined)
+  }
+  function pause() {
+    update((s) => {
+      if (s.shift && s.shift.score < goal)
+        s.shift.remaining = Math.max(0, Math.ceil(until - performance.now()))
+    })
+    start(0)
   }
   useEffect(() => {
     if (!running) return
-    const tick = () =>
+    function tick() {
       update((s) => {
         if (s.shift && s.shift.score < goal)
           s.shift.remaining = Math.max(0, Math.ceil(until - performance.now()))
       })
-    const pause = () => {
+    }
+    function hide() {
+      if (document.hidden) stop()
+    }
+    function stop() {
       tick()
       start(0)
     }
-    const hide = () => {
-      if (document.hidden) pause()
-    }
     const timer = setTimeout(tick, Math.max(0, Math.ceil(until - performance.now()) - (left - 1) * 1000))
     document.addEventListener("visibilitychange", hide)
-    window.addEventListener("pagehide", pause)
+    window.addEventListener("pagehide", stop)
     return () => {
       clearTimeout(timer)
       document.removeEventListener("visibilitychange", hide)
-      window.removeEventListener("pagehide", pause)
+      window.removeEventListener("pagehide", stop)
     }
   }, [until, running, left, remaining, update])
   useEffect(() => {
-    if (!running || ![3, 4].includes(job)) return
-    const id = setInterval(
+    if (!running || (job !== 3 && job !== 4)) return
+    const time = job === 3 ? (round % 2 === 0 ? 850 : 1450) : Math.max(1500, 2550 - score * 200)
+    const timer = setTimeout(
       () =>
         update((s) => {
-          if (s.shift) s.shift.round++
+          const work = s.shift
+          if (!work || work.round !== round || work.score >= goal) return
+          if (job === 4) work.seed = nextSeed(work.seed)
+          work.round++
         }),
-      job === 3 ? 1050 : 1800,
+      time,
     )
-    return () => clearInterval(id)
-  }, [job, running, update])
-  const hit = (good: boolean) => {
+    return () => clearTimeout(timer)
+  }, [job, running, round, update, score])
+  useEffect(() => {
+    if (!feedback) return
+    const timer = setTimeout(() => respond(undefined), 1100)
+    return () => clearTimeout(timer)
+  }, [feedback])
+
+  function hit(good: boolean, slot: number) {
     const time = until - performance.now()
     if (!running || time <= 0) return
+    let applied = false
     update((s) => {
-      if (s.shift) scoreShift(s.shift, good, time, (seed + 1 + random(11)) % 12)
+      if (!s.shift || s.shift.round !== round || s.shift.score >= goal) return
+      scoreShift(s.shift, good, time, nextSeed(seed))
+      applied = true
     })
-    respond(good ? "Đúng rồi! +1" : "Ôi, hụt rồi! −1")
+    if (!applied) return
+    respond({ good, slot, seed, round, visitor: !shift.served ? guest?.name : undefined })
+    if (good && !g.mute && (score + 1 === goal || shift.streak === 2)) void ringBell()
   }
-  const pose = seed % 3
-  const asleep = round % 2 === 0
-  const lane = round % 3
+  function cash() {
+    let paid = false
+    update((s) => {
+      paid = collectPay(s)
+    })
+    if (!paid) return
+    close()
+    const reward = "Nhận " + pay + " xu" + (job === 5 && g.cat ? " và bóng len của trạm!" : "!")
+    notify(reunion || first ? reward + " Thư mới trong Nhật ký." : reward)
+  }
   return (
-    <Sheet title={jobs[job][0]}>
-      {!running ? (
+    <Sheet title={name}>
+      {running ? (
         <>
-          <div className="center">
-            <Icon size={50} />
-          </div>
-          {paused ? (
-            <>
-              <h3 className="center">
-                Tạm nghỉ • {score}/{goal} điểm • còn {left} giây
-              </h3>
-              <p>{hints[job]}</p>
-            </>
-          ) : !started ? (
-            <>
-              <p>{hints[job]}</p>
-              <p>
-                Bạn có 30 giây. Đủ {goal} điểm là nhận ngay {jobs[job][1]} xu. Mỗi lần sai mất 1 điểm.
-                Bạn có thể thử lại nếu chưa đủ điểm.
-              </p>
-            </>
-          ) : (
-            <h3 className="center">
-              {score >= goal ? "Hoàn thành ca làm!" : "Chưa đủ điểm"} • {score} điểm
-            </h3>
-          )}
-          <Actions>
-            {!earned && (
-              <button
-                className="soft"
-                onClick={() =>
-                  update((s) => {
-                    delete s.shift
-                  })
-                }
-              >
-                Chọn việc khác
-              </button>
-            )}
-            {earned ? (
-              <button
-                className="gold"
-                onClick={() => {
-                  let paid = false
-                  update((s) => {
-                    paid = collectPay(s)
-                  })
-                  if (!paid) return
-                  close()
-                  notify(
-                    "Nhận " +
-                      jobs[job][1] +
-                      " xu" +
-                      (job === 5 && g.cat ? " và bóng len của trạm!" : "!"),
-                  )
-                }}
-              >
-                Nhận {jobs[job][1]} xu
-              </button>
-            ) : (
-              <button className="gold" onClick={play}>
-                {paused ? "Tiếp tục" : started ? "Thử lại" : "Bắt đầu"}
-              </button>
-            )}
-          </Actions>
-        </>
-      ) : (
-        <>
-          <div className="line shift-clock">
-            <span>
-              <Timer size={18} /> {left} giây
+          <div className="shift-hud">
+            <span className={left <= 5 ? "accent" : ""}>
+              <Timer size={19} />
+              {left} giây
             </span>
-            {g.cat && canExplore(g.cat) && (
-              <span className="at-door" role="img" aria-label={g.cat.name + " nằm chờ bạn bên cửa"}>
+            {g.cat && canExplore(g.cat) ? (
+              <span className="waiting-pet" role="img" aria-label={g.cat.name + " nằm chờ bạn bên cửa"}>
                 <CatImage coat={coatOf(g.cat)} pose="lying" animated />
               </span>
+            ) : (
+              <span />
             )}
             <span>
               {score}/{goal} điểm
             </span>
+            <button className="plain" aria-label="Tạm nghỉ" onClick={pause}>
+              <Pause size={21} />
+            </button>
           </div>
-          <progress value={left} max={30} />
-          <small className="center">{hints[job]}</small>
-          <p className="center accent">{feedback || "Cố lên nhé!"}</p>
-          {job === 0 && (
-            <>
-              <h3 className="center">Khách gọi {drinks[pose][0].toLowerCase()}</h3>
-              <footer className="drinks">
-                {[0, 1, 2, 3].map((i) => {
-                  const id = (i + seed) % 4,
-                    Drink = drinks[id][1]
-                  return (
-                    <button key={i} className="soft" onClick={() => hit(id === pose)}>
-                      <Drink />
-                      {drinks[id][0]}
-                    </button>
-                  )
-                })}
-              </footer>
-            </>
-          )}
-          {job === 1 && (
-            <>
-              <div className="center">
-                <CatImage coat={defaultCoat(pose)} size={95} />
-                <h3>{cues[pose][0]}</h3>
+          <div className="work-time" aria-hidden>
+            <i style={{ transform: "scaleX(" + remaining / shiftMs + ")" }} />
+          </div>
+        </>
+      ) : (
+        <div className="job-pay">
+          <span>
+            {paused
+              ? "Tạm nghỉ • " + score + "/" + goal + " điểm"
+              : started
+                ? earned
+                  ? "Hoàn thành ca làm!"
+                  : "Chưa đủ điểm"
+                : goal + " điểm · 30 giây"}
+          </span>
+          <Money amount={pay} />
+        </div>
+      )}
+      <WorkScene
+        key={running ? "active" : "preview"}
+        shift={shift}
+        job={job}
+        running={running}
+        hit={hit}
+        feedback={feedback}
+      />
+      {!running && (
+        <>
+          <div className="shift-note">
+            {earned && (first || reunion) ? (
+              <div className="work-letter">
+                <PawPrint size={22} />
+                {first
+                  ? "Dấu " + (visits.length + 1) + "/6 · " + patrons[job].name + " gửi thư"
+                  : "Lời nhắn mới từ " + guest?.name}
               </div>
-              <Actions>
-                {cues.map((q, i) => (
-                  <button key={i} className="soft" onClick={() => hit(i === pose)}>
-                    {q[1]}
-                  </button>
+            ) : started && !paused ? (
+              <div className="pay-stamps">
+                {Array.from({ length: goal }, (_, i) => (
+                  <PawPrint key={i} size={27} className={i < score ? "stamped" : ""} />
                 ))}
-              </Actions>
-            </>
-          )}
-          {job === 2 && (
-            <div
-              className="spa"
-              onPointerMove={(e) => {
-                if (e.buttons !== 1) return
-                const target = document.elementFromPoint(e.clientX, e.clientY)
-                if (target?.closest(".bubble")) hit(true)
-              }}
-            >
-              <CatImage coat="grey" size={155} />
-              <button
-                className="bubble"
-                aria-label="Chà bọt"
-                style={{ left: 10 + (seed % 4) * 20 + "%", top: 10 + Math.floor(seed / 4) * 27 + "%" }}
-                onClick={() => hit(true)}
-              >
-                <Bubbles size={38} />
+              </div>
+            ) : null}
+            <p>
+              {!started || paused
+                ? guest && !shift.served
+                  ? guest.name + " ghé quán! Kéo món quen lên đĩa hoặc chạm để phục vụ."
+                  : hints[job]
+                : earned
+                  ? best === goal
+                    ? "Năm lần liền không trượt! Tuyệt quá!"
+                    : best > 0
+                      ? "Chuỗi tốt nhất của bạn là " + best + " lần liên tiếp."
+                      : "Ca làm xong rồi, về với bé thôi!"
+                  : "Hết giờ rồi. Thử lại nhé, vẫn còn nguyên lượt làm."}
+            </p>
+            {(!started || paused) && (
+              <small>
+                {paused
+                  ? "Còn " + left + " giây. Tiếp tục từ chỗ vừa dừng."
+                  : "Đúng +1, sai −1. Thử lại không mất ca."}
+              </small>
+            )}
+            {job === 5 && g.cat && (
+              <small className="accent">Trạm tặng bé một cuộn len khi xong việc.</small>
+            )}
+          </div>
+          <Actions>
+            {earned ? (
+              <button className="gold" onClick={cash}>
+                Nhận {pay} xu
               </button>
-            </div>
-          )}
-          {job === 3 && (
-            <>
-              <div className="center">
-                <CatImage coat={defaultCoat(pose)} size={165} sleep={asleep} />
-              </div>
-              <Actions>
-                <button className="gold" onClick={() => hit(!asleep)}>
-                  <Camera />
-                  Chụp ảnh
+            ) : (
+              <>
+                <button
+                  className="soft"
+                  onClick={() =>
+                    update((s) => {
+                      delete s.shift
+                    })
+                  }
+                >
+                  Chọn việc khác
                 </button>
-              </Actions>
-            </>
-          )}
-          {job === 4 && (
-            <footer className="lanes">
-              {[0, 1, 2].map((i) => (
-                <button className="road" key={i} onClick={() => hit(lane === i)}>
-                  {lane === i ? (
-                    <>
-                      <Fish />
-                      Đường khô
-                    </>
-                  ) : (
-                    <>
-                      <Waves className="puddle" />
-                      Vũng nước
-                    </>
-                  )}
-                  <Bike />
+                <button className="gold" onClick={play}>
+                  {paused ? "Tiếp tục" : started ? "Thử lại" : "Bắt đầu"}
                 </button>
-              ))}
-            </footer>
-          )}
-          {job === 5 && (
-            <>
-              <div className="center">
-                <CatImage coat={defaultCoat(pose)} size={110} />
-                <h3>{["Khay cát bẩn", "Hết thức ăn", "Chén nước cạn"][pose]}</h3>
-              </div>
-              <Actions>
-                <button className="soft" onClick={() => hit(pose === 0)}>
-                  <Trash2 />
-                  Dọn cát
-                </button>
-                <button className="soft" onClick={() => hit(pose === 1)}>
-                  <Soup />
-                  Cho ăn
-                </button>
-                <button className="soft" onClick={() => hit(pose === 2)}>
-                  <Droplet />
-                  Thêm nước
-                </button>
-              </Actions>
-            </>
-          )}
+              </>
+            )}
+          </Actions>
         </>
       )}
     </Sheet>
   )
 }
-export function Work() {
+
+export default function Work() {
   const { g, update } = useGame()
+  const [preparing, prepare] = useTransition()
+  const book = g.cat?.regulars
+  const groups = book?.groups ?? []
+  const [photo, select] = useState(() =>
+    Math.max(
+      0,
+      groups.findIndex((p) => newCards(book!, p.guests).length > 0),
+    ),
+  )
   if (g.shift && !g.cat?.asleep) return <Shift />
-  const select = (job: number) =>
-    update((s) => {
-      s.shift = { job, score: 0, round: 0, seed: random(12), started: false, remaining: 30000 }
-    })
-  const maxed = g.shifts >= g.limit || g.cat?.asleep
+  const maxed = g.shifts >= g.limit || g.cat?.asleep || !!g.stall
   const shortage = remainingCare(g) - g.coins
   const companion = g.cat && canExplore(g.cat) && !maxed ? personality(g.cat) : undefined
-  const farewell = {
-    close: "Bé ôm lấy chân bạn. Về sớm nhé!",
-    timid: "Bé ló đầu ra khỏi hộp, nhìn theo bạn.",
-    playful: "Bé giấu chìa khóa dưới chân. Chơi thêm tí nữa đi!",
-    foodie: "Bé chạy ra cửa. Nhớ mua pate nhé!",
-  }
+  const collected = g.cat ? stamps(g.cat) : []
+  const guest = !maxed ? nextGuest(g) : undefined
   return (
     <Sheet title="Làm thêm">
+      <div className="job-pay">
+        <span>
+          Còn {g.limit - g.shifts}/{g.limit} ca hôm nay
+        </span>
+        <Money amount={g.coins} />
+      </div>
       {companion && (
-        <div className="farewell">
+        <div className="work-goodbye">
           <CatImage
             coat={coatOf(g.cat!)}
             animated
-            size={74}
+            size={62}
             pose={companion === "timid" ? "peeking" : companion === "foodie" ? "hungry" : "happy"}
           />
-          <span>{farewell[companion]}</span>
+          <span>
+            {guest === undefined
+              ? farewell[companion]
+              : patrons[guest].name + " đang đợi ở quán cà phê!"}
+          </span>
         </div>
       )}
-      <Line
-        title={"Còn " + (g.limit - g.shifts) + "/" + g.limit + " ca hôm nay"}
-        note={maxed ? "Hẹn ngày mai nhé!" : "Đủ " + goal + " điểm là nhận xu. Tối đa 30 giây."}
-      >
-        <Money amount={g.coins} />
-      </Line>
-      {shortage > 0 && (
-        <small className="accent">Còn thiếu {shortage} xu cho thức ăn và cát hôm nay.</small>
-      )}
-      {jobs.map(([name, pay], i) => {
-        const Icon = icons[i]
-        return (
-          <Line
-            key={i}
-            title={
-              <>
-                <Icon size={19} /> {name}
-              </>
-            }
-            note={i === 5 && g.cat ? "Tặng bóng len để chơi cùng bé" : undefined}
-          >
-            <button className="gold" onClick={() => select(i)} disabled={maxed}>
-              {pay} xu
-            </button>
-          </Line>
+      {maxed ? (
+        <small className="center">
+          {g.stall ? "Chăm bé khỏe rồi quay lại quầy bánh nhé!" : "Hẹn ngày mai nhé!"}
+        </small>
+      ) : (
+        shortage > 0 && (
+          <small className="accent">Còn thiếu {shortage} xu cho thức ăn và cát hôm nay.</small>
         )
-      })}
+      )}
+      {g.cat && book && groups[photo] && (
+        <div className="market-board">
+          <button
+            className="gold market-job"
+            disabled={preparing || !!maxed || !canExplore(g.cat)}
+            onClick={() => prepare(() => update((s) => openStall(s, photo)))}
+          >
+            <PawPrint size={21} /> {preparing ? "Đang nhóm bếp…" : "Quầy bánh chợ đêm"}{" "}
+            <Money amount={stallPay} />
+          </button>
+          <div className="market-guests">
+            {groups.length > 1 && (
+              <button
+                className="plain"
+                aria-label="Cặp trước"
+                disabled={preparing}
+                onClick={() => select((photo + groups.length - 1) % groups.length)}
+              >
+                <ChevronLeft size={19} />
+              </button>
+            )}
+            <span aria-live="polite">
+              {groups[photo].guests.map((i) => patrons[i].name).join(" và ")}
+              {newCards(book, groups[photo].guests).length > 0 && <b> · Có thẻ mới</b>}
+            </span>
+            {groups.length > 1 && (
+              <button
+                className="plain"
+                aria-label="Cặp sau"
+                disabled={preparing}
+                onClick={() => select((photo + 1) % groups.length)}
+              >
+                <ChevronRight size={19} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="job-board">
+        {jobs.map(([name, pay], job) => (
+          <div key={job} className="line job-poster">
+            <WorkScene job={job} previewGuest={job === 0 ? guest : undefined} />
+            <h3 id={"job-" + job}>{name}</h3>
+            <span className="gold" aria-hidden>
+              {collected.includes(job) && <PawPrint className="job-stamp" size={18} />}
+              <Money amount={pay} />
+            </span>
+            <button
+              aria-label={pay + " xu"}
+              aria-describedby={"job-" + job}
+              disabled={preparing || maxed}
+              onClick={() => update((s) => chooseShift(s, job))}
+            />
+          </div>
+        ))}
+      </div>
     </Sheet>
   )
 }

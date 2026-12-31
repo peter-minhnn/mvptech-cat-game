@@ -5,6 +5,9 @@ import type { Visit } from "./neighbors.ts"
 import type { Postcard } from "./postcard.ts"
 import { endDream, type Night } from "./dream.ts"
 import type { Garden } from "./garden.ts"
+import type { GuestBook } from "./guestBook.ts"
+import type { Stall } from "./stallState.ts"
+import type { Floor } from "./floor.ts"
 import type { Encounter, Milestone } from "./trust.ts"
 import type { Activity, Match } from "./play.ts"
 import { coatOf, defaultCoat, type Coat } from "./coats.ts"
@@ -61,7 +64,8 @@ export const candidates = [
 export type Task = "food" | "water" | "litter" | "brush" | "play" | "health" | "treat"
 export type Item = "pate" | "ball" | "wand" | "post"
 export type Trait = "close" | "playful" | "timid" | "foodie"
-type Entry = { day: number; text: string; dream?: true; path?: 0 | 1 }
+export type Bedding = "blanket" | "pillow"
+type Entry = { day: number; text: string; dream?: true; path?: 0 | 1; rest?: Bedding }
 export type Cat = {
   name: string
   origin: number
@@ -70,6 +74,9 @@ export type Cat = {
   signed: boolean
   lastVisit: number
   tasks: Task[]
+  // The first bowls belong to the care checklist. Later servings never undo it.
+  refill?: { round: 2 | 3; food: boolean; water: boolean }
+  nextMealAt?: number
   bond: number
   stamps: number
   firsts?: Partial<Record<Milestone, number>>
@@ -80,6 +87,9 @@ export type Cat = {
   greeted: number
   sitterFrom: number
   missed: number
+  floor?: Floor
+  firstCleanup?: boolean
+  rest?: "ready" | Bedding
   vetDue: number
   checkup: number
   sitterUntil: number
@@ -100,6 +110,7 @@ export type Cat = {
   postcard?: Postcard
   dream?: Night
   garden?: Garden
+  regulars?: GuestBook
   mailPhoto?: Trait | null
   room?: RoomMemories
   match?: Match
@@ -112,6 +123,10 @@ export type Report = { days: number; litter: number; paid: number; unfed: number
 export type Memory = { cat: Cat; reason: "shelter" | "home" | "farewell"; left: number; owner?: string }
 export type Shift = {
   job: number
+  guest?: number
+  served?: boolean
+  streak?: number
+  best?: number
   remaining: number
   score: number
   round: number
@@ -135,6 +150,7 @@ export type Game = {
   next: number
   draft?: { origin: number; name: string; coat?: Coat; named?: boolean }
   shift?: Shift
+  stall?: Stall
 }
 export function today(now = new Date()) {
   return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
@@ -156,6 +172,12 @@ export const newGame = (): Game => ({
 export const age = (g: Game) => (g.cat ? g.day - g.cat.arrival + 1 : 0)
 export function canExplore(c: Cat) {
   return c.signed && !c.asleep && !c.deadline && c.missed < 2
+}
+export function settle(g: Game, item: Bedding) {
+  const c = g.cat
+  if (!c || !canExplore(c) || c.rest !== "ready") return false
+  c.rest = item
+  return true
 }
 export function canMeet(g: Game) {
   return !!g.cat && canExplore(g.cat) && age(g) >= 7
@@ -212,6 +234,11 @@ export function adopt(g: Game, origin: number, name: string) {
 }
 export function leave(g: Game, reason: Memory["reason"], owner?: string) {
   if (!g.cat) return
+  delete g.cat.floor
+  delete g.cat.rest
+  delete g.cat.refill
+  delete g.cat.nextMealAt
+  delete g.stall
   delete g.albumPage
   g.album.unshift({ cat: g.cat, reason, left: g.day, owner })
   g.cat = null
@@ -256,6 +283,7 @@ export function advance(g: Game, days: number) {
   if (days <= 0) return
   delete g.albumPage
   delete g.shift
+  delete g.stall
   const target = g.day + days
   while (g.day < target) {
     const c = g.cat
@@ -278,16 +306,31 @@ export function advance(g: Game, days: number) {
       if (age(g) % 30 === 0) saveReport(g)
     }
     g.day++
+    if (c.rest === "blanket" || c.rest === "pillow") {
+      c.log.unshift({
+        day: age(g),
+        rest: c.rest,
+        text:
+          c.rest === "blanket"
+            ? "Sáng ra, trên khăn còn in một dấu chân bé xíu. Bé đặt chân mình vào, vừa khít!"
+            : "Bé dụi má vào gối cả đêm. Hai góc gối gập lại thành đôi tai mèo.",
+      })
+    }
+    delete c.rest
     if (c.dream) endDream(c, age(g))
     g.shifts = 0
     g.limit = age(g) % 30 === 3 && c.signed ? 2 : 3
     c.tasks = []
+    delete c.refill
+    delete c.nextMealAt
+    if (c.floor?.step === "done") delete c.floor
     delete c.pairGame
     delete c.encounter
     delete c.scooped
     delete c.match
     if (c.room) {
       delete c.room.visit
+      delete c.room.shade
       c.room.explored = []
     }
     c.asleep = false
@@ -334,6 +377,31 @@ const essentials = (c: Cat) =>
   c.tasks.includes("health")
 export const complete = (c: Cat) => essentials(c) && c.missed === 0
 
+export function serving(c: Cat) {
+  return c.refill ?? { round: 1, food: c.tasks.includes("food"), water: c.tasks.includes("water") }
+}
+
+export function hungryAgain(c: Cat) {
+  return !!c.refill && (!c.refill.food || !c.refill.water)
+}
+
+export function afterExercise(c: Cat) {
+  const { round, food, water } = serving(c)
+  if (!canExplore(c) || !food || !water || round === 3) return
+  c.refill = { round: round === 1 ? 2 : 3, food: false, water: false }
+  delete c.nextMealAt
+}
+
+// Use the existing day check, including on return from the background.
+export function mealDue(c: Cat | null, now = Date.now()) {
+  return !!c && c.nextMealAt !== undefined && now >= c.nextMealAt && canExplore(c)
+}
+
+export function scheduleMeal(c: Cat) {
+  const { round, food, water } = serving(c)
+  if (food && water && round < 3) c.nextMealAt = Date.now() + 3 * 3600000
+}
+
 // Derive the pose from today's care so returning to a save shows the same cat.
 export function catPose(g: Game, petting = false) {
   const c = g.cat
@@ -342,6 +410,7 @@ export function catPose(g: Game, petting = false) {
   if (c.deadline || c.missed >= 3) return "sick"
   if (c.missed === 2) return "sulking"
   if (petting) return "happy"
+  if (c.refill && hungryAgain(c)) return c.refill.food ? "thirsty" : "hungry"
   if (!c.tasks.includes("food")) {
     const shy = age(g) === 1 && !c.tasks.includes("play") && !c.tasks.includes("treat")
     return shy ? "shy" : "hungry"
@@ -385,8 +454,19 @@ export function vetPayments(g: Game) {
 
 export function care(g: Game, task: Task, gameWithToy = false): string {
   const c = g.cat!
-  if (!c?.signed || c.deadline || c.asleep || c.tasks.includes(task)) return ""
+  if (!c?.signed || c.deadline || c.asleep) return ""
+  if (c.refill && (task === "food" || task === "water")) {
+    if (!canExplore(c) || c.refill[task]) return ""
+    c.refill[task] = true
+    scheduleMeal(c)
+    if (hungryAgain(c)) return task === "food" ? "Bé ngó sang tô nước…" : "Bé ngửi túi hạt…"
+    return c.refill.round === 3
+      ? "No căng rồi! Bé liếm mép, rửa mặt."
+      : "Bé ăn xong, quấn đuôi quanh chân bạn."
+  }
+  if (c.tasks.includes(task)) return ""
   const wasDone = complete(c)
+  const recovering = (task === "health" && c.missed >= 3) || (task === "treat" && c.missed === 2)
   if (c.missed >= 3 && !c.tasks.includes("health") && task !== "health")
     return "Bé cần được khám trước. Bác sĩ cho trả dần."
   if (task === "health") {
@@ -407,11 +487,13 @@ export function care(g: Game, task: Task, gameWithToy = false): string {
   const price = c.sitterUntil < g.day && (task === "food" || task === "litter") ? prices[task] : 0
   if (g.coins < price) return "Chưa đủ xu. Thử làm một ca nhé!"
   g.coins -= price
+  if (recovering) c.rest = "ready"
   if (task === "litter") c.litter++
   if (task === "brush") remember(c, "close")
   if (task === "play") remember(c, gameWithToy ? "playful" : "close")
   if (task === "treat" || (task === "food" && !c.tasks.length)) remember(c, "foodie")
   c.tasks.push(task)
+  if (task === "food" || task === "water") scheduleMeal(c)
   if (c.missed === 1 && essentials(c)) c.missed = 0
   if (!wasDone && complete(c)) {
     c.stamps++
@@ -440,7 +522,15 @@ export function needs(g: Game) {
   const c = g.cat!,
     has = (t: Task) => c.tasks.includes(t)
   return [
-    has("food") && has("water") ? 100 : has("food") || has("water") ? 65 : c.missed ? 10 : 35,
+    c.refill
+      ? 60 + Number(c.refill.food) * 20 + Number(c.refill.water) * 20
+      : has("food") && has("water")
+        ? 100
+        : has("food") || has("water")
+          ? 65
+          : c.missed
+            ? 10
+            : 35,
     has("litter") ? 100 : c.missed ? 15 : 45,
     has("health")
       ? 100
@@ -460,14 +550,14 @@ export const jobs = [
   ["Giao pate", 35],
   ["Phụ trạm cứu hộ", 25],
 ] as const
+export function payEntry(id: number) {
+  return jobs[id][0] + " • +" + jobs[id][1] + " xu" + (id === 5 ? " và một quả bóng len của trạm." : ".")
+}
 export function finishShift(g: Game, id: number) {
-  if (g.shifts >= g.limit || g.cat?.asleep) return
+  if (g.stall || g.shifts >= g.limit || g.cat?.asleep || !Number.isInteger(id) || !jobs[id]) return
   delete g.shift
   g.shifts++
   g.coins += jobs[id][1]
   if (id === 5 && g.cat) g.cat.items.ball++
-  log(
-    g,
-    jobs[id][0] + " • +" + jobs[id][1] + " xu" + (id === 5 ? " và một quả bóng len của trạm." : "."),
-  )
+  log(g, payEntry(id))
 }

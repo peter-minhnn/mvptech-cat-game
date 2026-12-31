@@ -1,4 +1,13 @@
-import { age, canExplore, log, remember, type Cat, type Game, type Trait } from "./game.ts"
+import {
+  afterExercise,
+  age,
+  canExplore,
+  log,
+  remember,
+  type Cat,
+  type Game,
+  type Trait,
+} from "./game.ts"
 export { canExplore }
 
 export const personalities = {
@@ -123,10 +132,35 @@ export function isPair(id?: WallPhoto): id is Trait {
 export const photos = Object.keys(moments) as Moment[]
 export type Visit = { place: Place; moment: Moment; step: number }
 export type RoomMemories = {
+  shade?: { open: number; rain: boolean }
+  firstMorning?: number
   explored: Place[]
   photos: Partial<Record<Moment, number>>
   frame?: WallPhoto
   visit?: Visit
+}
+
+export function slideCurtain(g: Game, open: number, rain: boolean) {
+  const c = g.cat
+  const room = c?.room
+  if (
+    !c ||
+    !canExplore(c) ||
+    room?.visit?.place !== "window" ||
+    !Number.isInteger(open) ||
+    open < 0 ||
+    open > 100
+  )
+    return
+  room.shade = { open, rain }
+  if (open !== 100 || room.firstMorning) return
+  room.firstMorning = age(g)
+  log(
+    g,
+    rain
+      ? "Giọt mưa trượt xuống ô cửa. " + c.name + " đặt chân lên kính, chờ giọt tiếp theo."
+      : "Mình mở rèm. " + c.name + " vồ trượt vệt nắng hai lần rồi nằm đè lên nó. Lần này bắt được rồi!",
+  )
 }
 
 export function momentAt(place: Place, day: number): Moment {
@@ -174,6 +208,7 @@ export function followClue(g: Game) {
   if (!c || !canExplore(c) || !room || !visit || visit.step >= steps) return
   if (++visit.step !== steps) return
   const { place, moment } = visit
+  if (moment === "ball" || moment === "scratch") afterExercise(c)
   if (!room.explored.includes(place)) {
     room.explored.push(place)
     remember(c, moments[moment].trait)

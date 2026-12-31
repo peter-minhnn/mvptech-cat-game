@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { coatOf } from "./coats"
-import type { Perch } from "./garden"
+import type { Perch, Sill } from "./garden"
 import { flowers, type Plot } from "./gardenGame"
 import { greetGuest, guestFor, takePhoto } from "./gardenVisit"
 import { drawGuest } from "./guestArt"
 import { drawGarden } from "./gardenArt"
 import GardenPlant from "./GardenPlant"
+import SillCharm from "./SillCharm"
 import { Camera, Download } from "./icons"
 import { Scene } from "./scenes"
 import { CatImage, useGame } from "./shared"
@@ -14,7 +15,7 @@ import "./guest.css"
 const listening = { gesture: "bell" } as const
 const watching = { current: { look: 2, walkingUntil: 0 } }
 
-export default function GardenGuest({ plot }: { plot: Plot }) {
+export default function GardenGuest({ plot, sill }: { plot: Plot; sill?: Sill }) {
   const { g, update, close, meow, notify } = useGame()
   const { flower, plant } = plot
   const kind = flowers[flower]
@@ -74,6 +75,7 @@ export default function GardenGuest({ plot }: { plot: Plot }) {
     <>
       <div className="garden-world" data-stage="bloom" data-perch={perch ?? "sky"}>
         <Scene draw={drawGarden} />
+        {sill && <SillCharm item={sill} />}
         <button
           className="garden-cat"
           aria-label={choosing ? "Mời đậu trên đầu bé" : "Vuốt ve " + g.cat!.name}

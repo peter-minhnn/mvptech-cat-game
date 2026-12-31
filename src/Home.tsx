@@ -1,6 +1,7 @@
 import { coatOf } from "./coats"
 import { lazy, Suspense, useEffect, useState, useTransition } from "react"
 import { dreamFor, dreamLabel } from "./dream"
+import { floorWarning, pendingFloor } from "./floor"
 import {
   BookHeart,
   Heart,
@@ -24,6 +25,8 @@ import {
   canMeet,
   catPose,
   complete,
+  hungryAgain,
+  serving,
   level,
   levels,
   needs,
@@ -33,17 +36,21 @@ import {
 } from "./game"
 import { CarePanels } from "./Care"
 import { LifePanels } from "./Life"
-import { Work } from "./Work"
 import { beginEncounter, invitationToBond, titles } from "./trust"
 import { rainyInvitation, startRain, selectTrick } from "./skills"
 
 const Bond = lazy(() => import("./Bond"))
+const Work = lazy(() => import("./Work"))
+const NightStall = lazy(() => import("./NightStall"))
 const Training = lazy(() => import("./Training"))
 const Decor = lazy(() => import("./DecorShop"))
 const Neighbors = lazy(() => import("./NeighborsPanel"))
 const Postcard = lazy(() => import("./PostcardPanel"))
 const DreamRoom = lazy(() => import("./DreamRoom"))
 const GardenRoom = lazy(() => import("./GardenRoom"))
+const FloorCleanup = lazy(() => import("./FloorCleanup"))
+const RestCorner = lazy(() => import("./RestCorner"))
+const Curtain = lazy(() => import("./Curtain"))
 
 const stats = [
   ["Bụng", "food"],
@@ -156,16 +163,36 @@ function Waiting() {
 function thought(
   c: Cat,
   pose: ReturnType<typeof catPose>,
+  warning: boolean,
   story?: string,
   gift?: string,
 ): [string, Panel] {
   if (c.asleep) return ["Zzz…", "sleep"]
+  if (warning)
+    return pose === "sick"
+      ? ["Bé nhìn khay, kêu khẽ. Đi khám ›", "vet"]
+      : ["Bé cào cạnh khay. Dọn cát nhé! ›", "clean"]
+  if (pendingFloor(c))
+    return [
+      c.floor?.step === "fresh" ? "Bé lỡ đi ngoài khay. Dọn nhé! ›" : "Mình dọn sàn tiếp nhé! ›",
+      "floor",
+    ]
   if (story) return [story + " ›", "story"]
   if (pose === "sick")
     return [c.missed >= 5 ? "Bé cần nhập viện ngay." : "Bé bỏ ăn rồi. Đi khám nhé!", "vet"]
   if (pose === "sulking") return ["Bé dỗi rồi. Dỗ bằng pate nhé!", "play"]
+  if (c.refill && hungryAgain(c))
+    return [
+      c.refill.food
+        ? "Bé khát, thêm nước nhé! ›"
+        : c.refill.water
+          ? "Bé đói rồi, thêm hạt nhé! ›"
+          : "Bé đói và khát rồi! ›",
+      "food",
+    ]
   if (pose === "shy") return ["Bé đang sợ. Ngồi gần thôi, đừng vội bế.", "food"]
   if (pose === "hungry") return [c.missed ? "Meo! Tô trống rồi…" : "Tới giờ ăn chưa?", "food"]
+  if (c.tasks.includes("food") && !c.tasks.includes("water")) return ["Bé ngó tô nước trống… ›", "food"]
   if (pose === "content")
     return [gift ? "Bé vừa tha về " + gift.toLowerCase() + "." : "Mình nghỉ nhé?", "sleep"]
   const check = !c.tasks.includes("health")
@@ -184,18 +211,21 @@ export function Home() {
   const enterDream = () => startDream(() => open("dream"))
   const done = active && complete(c)
   const bars = active ? needs(g) : []
-  const story = c?.eventDone !== g.day ? storyFor(g)?.title : undefined
+  const warning = floorWarning(g)
+  const cleaning = warning || (active && !c.asleep && pendingFloor(c))
+  const story = !cleaning && c?.eventDone !== g.day ? storyFor(g)?.title : undefined
   const unlocked = c && invitationToBond(c)
-  const moment = done && !story ? unlocked : undefined
-  const surprise = !story && !moment && rainyInvitation(g)
+  const hungry = active && !c.asleep && hungryAgain(c)
+  const moment = !cleaning && done && !story ? unlocked : undefined
+  const surprise = !cleaning && !story && !moment && rainyInvitation(g)
   const [pet, setPet] = useState(false)
   const pose = catPose(g, pet)
   const gift = done && c.stamps % 7 === 0 ? c.gifts.at(-1) : undefined
   const weather = useWeather(active ? age(g) : g.day)
-  const roam = useRoaming(c, weather)
+  const roam = useRoaming(cleaning ? null : c, weather)
   const visiting = roam?.phase === "stay" ? roam.trip : undefined
   const suggest =
-    active && canExplore(c) && !story && !moment && !surprise
+    !cleaning && !hungry && active && canExplore(c) && !story && !moment && !surprise
       ? visiting
         ? tripPlace[visiting]
         : done && !gift
@@ -207,7 +237,7 @@ export function Home() {
     open("explore")
   }
   const invite = (trip: Trip) => {
-    if (trip === "bowl") return open(c?.tasks.includes("food") ? "play" : "food")
+    if (trip === "bowl" && c) return open(serving(c).food && serving(c).water ? "play" : "food")
     if (trip === "show" && roam?.trick) {
       const trick = roam.trick
       update((s) => selectTrick(s.cat!, trick))
@@ -224,8 +254,8 @@ export function Home() {
       open("play")
     }
   }
-  const request = !story && !moment && !surprise && visiting
-  const [message, target] = active ? thought(c, pose, story, gift) : (["", "heart"] as const)
+  const request = !hungry && !story && !moment && !surprise && visiting
+  const [message, target] = active ? thought(c, pose, warning, story, gift) : (["", "heart"] as const)
   useEffect(() => {
     if (pet) {
       const id = setTimeout(() => setPet(false), 1450)
@@ -339,7 +369,8 @@ export function Home() {
             </div>
             <button
               className={
-                "thought box" + (story || suggest || request || moment || surprise ? " letter" : "")
+                "thought box" +
+                (cleaning || story || suggest || request || moment || surprise ? " letter" : "")
               }
               onClick={() => {
                 if (dream) return enterDream()
@@ -398,6 +429,9 @@ export function Home() {
             </button>
             <button className="round" title="Nhật ký" aria-label="Nhật ký" onClick={() => open("book")}>
               <BookHeart />
+              {c.regulars?.visits.some((v) => !v.read || v.recipe?.step === 0) && (
+                <span className="new-letter" aria-hidden />
+              )}
             </button>
             <button
               className={"round " + (done ? "ready" : "")}
@@ -416,6 +450,7 @@ export function Home() {
                 key={label}
                 className="care-btn box"
               >
+                {panel === "food" && hungry && <i className="new-letter" aria-hidden />}
                 <Icon />
                 {label}
               </button>
@@ -443,7 +478,11 @@ const carePanels: Panel[] = ["brush", "food", "clean", "vet", "play", "sitter", 
 export function Panels() {
   const { panel, g } = useGame()
   if (panel === "intro") return null
-  if (panel === "work") return <Work />
+  if (panel === "floor" && g.cat?.floor) return <FloorCleanup />
+  if (panel === "rest" && g.cat?.rest && canExplore(g.cat)) return <RestCorner />
+  if (panel === "curtain" && g.cat?.room?.visit?.place === "window" && canExplore(g.cat))
+    return <Curtain />
+  if (panel === "work") return g.stall && g.cat && canExplore(g.cat) ? <NightStall /> : <Work />
   if (panel === "neighbors" && canMeet(g)) return <Neighbors />
   if (panel === "postcard" && canMeet(g)) return <Postcard />
   if (panel === "garden" && canMeet(g)) return <GardenRoom />

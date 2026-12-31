@@ -1,9 +1,10 @@
 import { coatOf, type Coat } from "./coats"
 import { lazy, startTransition, useLayoutEffect, useRef, useState } from "react"
-import { canMeet } from "./game"
+import { canMeet, hungryAgain } from "./game"
 import { Camera, Check, PawPrint } from "./icons"
 import { Actions, Sheet, useGame } from "./shared"
 import { drawPicture, target } from "./picture"
+import { YarnRoll } from "./YarnRoll"
 import { inProgress, offerGame } from "./play"
 import {
   followClue,
@@ -43,7 +44,8 @@ export function Explore() {
   const visit = c.room!.visit!
   const { step, place, moment } = visit
   const info = moments[moment]
-  const done = step === steps
+  const [rolling, setRolling] = useState(false)
+  const done = step === steps && !rolling
   const point = target(moment, step)
   const swipe = useRef<{ start: number; progress: number } | null>(null)
   const advance = (count = 1) => {
@@ -55,8 +57,18 @@ export function Explore() {
   return (
     <Sheet title={done ? info.title : places[place]}>
       <div className={"play-picture " + place}>
-        <Picture coat={coatOf(c)} moment={moment} step={step} />
-        {!done && (
+        {moment === "ball" ? (
+          <YarnRoll
+            coat={coatOf(c)}
+            step={step}
+            advance={advance}
+            rolling={rolling}
+            setRolling={setRolling}
+          />
+        ) : (
+          <Picture coat={coatOf(c)} moment={moment} step={step} />
+        )}
+        {!done && moment !== "ball" && (
           <button
             className="find-clue"
             aria-label={info.action + " " + (step + 1) + "/" + steps}
@@ -99,8 +111,13 @@ export function Explore() {
         </h3>
         <p>{done ? info.ending : info.action}</p>
       </div>
-      {(done || (place === "window" && canMeet(g))) && (
+      {(done || place === "window") && (
         <Actions>
+          {place === "window" && (
+            <button className="gold" onClick={() => open("curtain")}>
+              Kéo rèm
+            </button>
+          )}
           {place === "window" && canMeet(g) && (
             <button className="gold" onClick={() => startTransition(() => open("neighbors"))}>
               Bạn bên cửa sổ
@@ -108,6 +125,17 @@ export function Explore() {
           )}
           {done && (
             <>
+              {(place === "toy" || place === "scratch") && hungryAgain(c) && (
+                <button
+                  className="gold"
+                  onClick={() => {
+                    close()
+                    open("food")
+                  }}
+                >
+                  Bữa thứ {c.refill?.round}
+                </button>
+              )}
               {(place === "toy" || place === "drawer") && !inProgress(c) && (
                 <button
                   className="soft"

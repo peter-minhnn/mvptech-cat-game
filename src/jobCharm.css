@@ -1,0 +1,32 @@
+.job-charm {
+  display: block;
+  pointer-events: none;
+}
+.job-display {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.job-display .job-charm {
+  width: 100%;
+  height: 100%;
+}
+.night .job-display {
+  filter: brightness(0.85);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .job-display {
+    animation: set-on-books 280ms steps(6) both;
+  }
+}
+@keyframes set-on-books {
+  from {
+    transform: translateY(-8%) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-5%) rotate(4deg);
+  }
+}

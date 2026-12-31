@@ -42,8 +42,11 @@ export function greetGuest(g: Game, flower: Flower, perch: Perch) {
 export function takePhoto(g: Game, flower: Flower, perch: Perch) {
   const plant = displayedBloom(g, flower)
   if (!plant?.visit || plant.visit.perch !== perch || plant.visit.photo) return false
+  // Both photos can be taken the same day, in either order, even on an older save.
+  const first = gardenFor(g).find((p) => p.plant?.visit?.photo)
   plant.visit.photo = { day: age(g), coat: coatOf(g.cat!) }
   savePlant(g.cat!, flower, plant)
+  g.cat!.garden!.firstPhoto = first?.flower ?? flower
   const guest = guestFor(flower)
   log(g, guest.name + " ghé vườn • " + guest[perch])
   return true

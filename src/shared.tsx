@@ -9,6 +9,7 @@ import type { Panel } from "./save"
 export type { Panel } from "./save"
 export type Context = {
   g: Game
+  checkAction?: ReactNode
   update: (fn: (s: Game) => void) => void
   notify: (text: string) => void
   open: (p: Panel) => void
@@ -52,7 +53,7 @@ export function CatImage({
     // While playing, the round clock drives this very same canvas.
     if (stage) return
     const ctx = canvas.current!.getContext("2d")!
-    const paint = (ms = reaction ? 400 : 0, meow = -1) => {
+    const paint = (ms = reaction?.gesture === "tray" ? 2800 : reaction ? 400 : 0, meow = -1) => {
       const tracking = follow?.current
       const pose = tracking && tracking.walkingUntil > performance.now() ? "walking" : state
       ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
@@ -111,7 +112,7 @@ export function Sheet({
   wide?: boolean
   lock?: boolean
 }) {
-  const { back, close, panel } = useGame()
+  const { back, close, panel, checkAction } = useGame()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!
@@ -162,14 +163,20 @@ export function Sheet({
             "decor",
             "neighbors",
             "journey",
+            "regulars",
+            "recipes",
+            "playdate",
+            "outing",
+            "fair",
             "postcard",
           ].includes(panel) && !lock ? (
             <button className="plain" aria-label="Trở lại" onClick={back}>
               <ChevronLeft />
             </button>
-          ) : (
+          ) : checkAction ? null : (
             <PawPrint className="accent" size={25} />
           )}
+          {checkAction}
           <h2>{title}</h2>
           {!lock ? (
             <button className="plain" aria-label="Đóng" onClick={close}>

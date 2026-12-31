@@ -83,12 +83,17 @@ export function plotsFor(c: Cat, day: number): Plot[] {
 export function currentPlot(c: Cat, plots: Plot[]) {
   return plots.find((p) => p.flower === c.garden?.shown) ?? plots[0]
 }
+export function sillFor(c: Cat, plots: Plot[]) {
+  const item = c.garden?.sill
+  if ((item === "bell" || item === "fish") && plots.some((p) => p.plant?.visit?.photo)) return item
+}
 export function gardenFor(g: Game) {
   return canMeet(g) ? plotsFor(g.cat!, age(g)) : []
 }
 
 export function savePlant(c: Cat, flower: Flower, plant: Plant) {
-  c.garden = { shown: flower, plots: { ...c.garden?.plots, [flower]: plant } }
+  c.garden = { ...c.garden, shown: flower, plots: { ...c.garden?.plots, [flower]: plant } }
+  delete c.garden.preview
 }
 
 export function plantSeed(g: Game, flower: Flower, pot: Pot) {

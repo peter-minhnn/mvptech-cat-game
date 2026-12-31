@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react"
 import { coatOf } from "./coats"
-import type { Pot } from "./garden"
+import type { Pot, Sill } from "./garden"
 import {
   beads,
   countDrops,
@@ -10,6 +10,7 @@ import {
   gardenFor,
   plantSeed,
   pots,
+  sillFor,
   water,
   type Bead,
   type Plot,
@@ -17,10 +18,13 @@ import {
 import { drawGarden } from "./gardenArt"
 import GardenPlant from "./GardenPlant"
 import GardenGuest from "./GardenGuest"
+import SillCharm from "./SillCharm"
 import { Check, Droplets, X } from "./icons"
 import { Scene } from "./scenes"
 import { CatImage, useGame } from "./shared"
 import "./garden.css"
+
+const GardenLetter = lazy(() => import("./GardenLetter"))
 
 function Dew() {
   return (
@@ -37,7 +41,7 @@ const potIds = Object.keys(pots) as Pot[]
 const positions = ["bên trái", "ở giữa", "bên phải"]
 const sniff = { gesture: "sniff" } as const
 
-function Bed({ plot }: { plot: Plot }) {
+function Bed({ plot, sill }: { plot: Plot; sill?: Sill }) {
   const { g, update, meow, close } = useGame()
   const { stage, plant, flower } = plot
   const kind = flowers[flower]
@@ -84,6 +88,7 @@ function Bed({ plot }: { plot: Plot }) {
     <>
       <div className="garden-world" data-stage={stage}>
         <Scene draw={drawGarden} />
+        {sill && <SillCharm item={sill} />}
         {thirsty &&
           beads.map(
             (drop, i) =>
@@ -185,6 +190,10 @@ function Bed({ plot }: { plot: Plot }) {
 export default function GardenRoom() {
   const { g, update, close, back } = useGame()
   const plots = gardenFor(g)
+  const hasPhoto = plots.some((p) => p.plant?.visit?.photo)
+  const sill = sillFor(g.cat!, plots)
+  const [reading, read] = useState(false)
+  const [opening, start] = useTransition()
   const plot =
     plots.find((p) => p.stage === "seed" && p.flower === g.cat?.garden?.preview) ??
     currentPlot(g.cat!, plots)
@@ -207,6 +216,22 @@ export default function GardenRoom() {
       }}
     >
       <header>
+        {hasPhoto && (
+          <button
+            className={"garden-envelope round " + (sill ? "" : "gold")}
+            aria-label="Thư mời từ khu vườn"
+            title="Thư mời từ khu vườn"
+            disabled={opening}
+            onClick={() => start(() => read(true))}
+          >
+            <svg aria-hidden width="28" height="24" viewBox="0 0 28 24" shapeRendering="crispEdges">
+              <path fill="currentColor" d="M2 3h24v18H2z" />
+              <path fill="#fffdf0" d="M4 5h20v14H4z" />
+              <path fill="#b4774a" d="M4 6h3v2h3v2h8V8h3V6h3v2h-2v2h-3v2H9v-2H6V8H4z" />
+              <path fill="#d74952" d="M9 10h4v2h2v-2h4v4h-2v2h-2v2h-2v-2h-2v-2H9z" />
+            </svg>
+          </button>
+        )}
         <h2 id="garden-title" tabIndex={-1} ref={title}>
           Vườn sao bên cửa sổ
         </h2>
@@ -230,10 +255,13 @@ export default function GardenRoom() {
         )}
       </header>
       {plot.stage === "bloom" ? (
-        <GardenGuest key={plot.flower} plot={plot} />
+        <GardenGuest key={plot.flower} plot={plot} sill={sill} />
       ) : (
-        <Bed key={plot.flower} plot={plot} />
+        <Bed key={plot.flower} plot={plot} sill={sill} />
       )}
+      <Suspense fallback={null}>
+        {reading && hasPhoto && <GardenLetter plots={plots} sill={sill} dismiss={() => read(false)} />}
+      </Suspense>
     </dialog>
   )
 }

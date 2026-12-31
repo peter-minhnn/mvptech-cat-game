@@ -1,0 +1,59 @@
+import { receiver } from "../../src/play"
+import { catchY, playLayout, roomHeight, serveY } from "../../src/playLayout"
+import { button, expect, family, saved, test } from "./game"
+
+test("Kéo len thấy bóng dịch theo tay, thả về phía bé rồi giữ điểm khi tạm dừng", async ({
+  page,
+  start,
+}) => {
+  const g = family(3)
+  g.motion = true
+  await start(g)
+  await button(page, "Chơi").tap()
+  const dialog = page.getByRole("dialog")
+  await button(dialog, "Trò chơi").tap()
+  await button(dialog, "Chuyền bóng").tap()
+  const round = page.getByRole("region", { name: "Chuyền bóng" })
+  const board = button(round, /^Chuyền bóng\./)
+  const canvas = board.locator("canvas")
+  await expect(canvas).toBeVisible()
+  const w = await canvas.evaluate((el: HTMLCanvasElement) => el.width)
+  const l = playLayout(w)
+  const match = (await saved(page))?.cat?.match
+  const goal = l.xAt(receiver(match!))
+  await button(round, "Bắt đầu").tap()
+  await expect(board).toBeEnabled()
+  const area = (await board.boundingBox())!
+  const x = (n: number) => area.x + (n / w) * area.width
+  const y = (n: number) => area.y + (n / roomHeight) * area.height
+  await page.mouse.move(x(l.centre), y(serveY))
+  await page.mouse.down()
+  await page.mouse.move(x(goal), y(catchY - 7), { steps: 5 })
+  // Measure only purple pixels on the transparent toy layer. A stationary ball
+  // with a moving dotted line must not pass this check.
+  await expect
+    .poll(() =>
+      canvas.evaluate((el: HTMLCanvasElement) => {
+        const pixels = el.getContext("2d")!.getImageData(0, 0, el.width, el.height).data
+        let sum = 0,
+          count = 0
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 2] - pixels[i] > 20 && pixels[i + 3] === 255) {
+            sum += (i / 4) % el.width
+            count++
+          }
+        }
+        return count ? sum / count : el.width
+      }),
+    )
+    .toBeLessThan(l.centre - 5)
+  await expect(round.getByText("0 điểm", { exact: true })).toBeVisible()
+  await page.mouse.up()
+  await expect(round.getByText("1 điểm", { exact: true })).toBeVisible()
+  await button(round, "Tạm dừng").tap()
+  await expect(button(round, "Tiếp tục")).toBeVisible()
+  await page.reload()
+  await expect(round.getByText("1 điểm", { exact: true })).toBeVisible()
+  await button(round, "Đóng").tap()
+  await expect(page.locator(".pet .cat-art")).toHaveCSS("transform", "none")
+})

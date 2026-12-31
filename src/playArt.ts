@@ -13,8 +13,9 @@ import {
   type Activity,
   type Match,
 } from "./play"
-import { catchY, pawsY, roomHeight, serveY, type Layout } from "./playLayout"
+import { catchY, pawsY, roomHeight, type Layout } from "./playLayout"
 import { fishingRod, plume, strand } from "./Wand"
+import { ballPose, featherSpring, type Grip } from "./toyMotion"
 
 type Surface = CanvasRenderingContext2D
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(x, max))
@@ -26,19 +27,31 @@ function spark(ctx: Surface, x: number, y: number, size = 4, color = paper) {
   if (size >= 3) r(color, x - 1, y - 1, 3, 3)
 }
 
-function yarn(ctx: Surface, x: number, y: number) {
+function yarn(ctx: Surface, x: number, y: number, angle = 0, radius = 14, squash = 0) {
   const { ellipse: e, rect: r } = pixels(ctx)
-  e(ink, x, y, 14, 14)
-  e("#654598", x, y, 12, 12)
-  e("#a37acb", x - 1, y - 2, 11, 10)
+  const press = Math.round(squash * 2)
+  const rx = radius + press,
+    ry = radius - press
+  y += press
+  e(ink, x, y, rx, ry)
+  e("#654598", x, y, rx - 2, ry - 2)
+  e("#a37acb", x - 1, y - 2, rx - 3, ry - 4)
+  // Turn just the stitches, snapped to the pixel grid. The lamp stays overhead.
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  function stitch(color: string, u: number, v: number) {
+    r(color, x + ((u * c - v * s) * rx) / 14 - 0.5, y + ((u * s + v * c) * ry) / 14 - 0.5, 2, 2)
+  }
   for (let i = -8; i <= 8; i++) {
     const dx = Math.round(Math.sin(i * 0.18) * 2)
-    r("#7047a0", x + i, y + dx + 1, 2, 2)
-    r("#d6acf0", x + i, y + dx - 1, 2, 2)
-    if (i < 1) r("#f6cefa", x + i + 1, y - i - 9, 2, 2)
-    if (i < 0) r("#9062bb", x + i + 4, y - i - 10, 2, 2)
-    if (i > 0) r("#bf8edf", x + i, y + 11 - i, 2, 2)
+    stitch("#7047a0", i, dx + 1)
+    stitch("#d6acf0", i, dx - 1)
+    if (i < 1) stitch("#f6cefa", i + 1, -i - 9)
+    if (i < 0) stitch("#9062bb", i + 4, -i - 10)
+    if (i > 0) stitch("#bf8edf", i, 10 - i)
   }
+  r("#ffe5ff", x - 5, y - ry + 4, 4, 2)
+  r("#ffe5ff", x - 7, y - ry + 6, 2, 2)
 }
 
 function bug(ctx: Surface, x: number, y: number, t: number) {
@@ -56,8 +69,7 @@ function bug(ctx: Surface, x: number, y: number, t: number) {
   e("#fff489", x, y + 2, 6, 6)
   r(paper, x - 3, y, 4, 4)
 }
-const bands = ["#4a8cbc", "#d45158", "#369580"]
-function box(ctx: Surface, x: number, y: number, id: number, k: number) {
+function box(ctx: Surface, x: number, y: number, k: number) {
   ctx.save()
   ctx.translate(Math.round(x), Math.round(y))
   ctx.scale(k, k)
@@ -84,16 +96,13 @@ function box(ctx: Surface, x: number, y: number, id: number, k: number) {
     ctx.restore()
   }
   r(ink, -30, -3, 61, 9)
-  r(bands[id], -28, -1, 57, 5)
+  r("#369580", -28, -1, 57, 5)
   r("#ffffff66", -28, -1, 55)
   r("#ffd68c", -5, 28, 10, 7)
   r("#8d512f", -23, 25, 10)
   r("#8d512f", -23, 28, 6)
-  for (let i = 0; i <= id; i++) {
-    const a = i * 13 - id * 6
-    e("#81432d", a, 19, 4, 3)
-    for (const j of [-1, 0, 1]) e("#81432d", a + 4 * j, 13 + Math.abs(j), 1, 1)
-  }
+  e("#81432d", 0, 19, 4, 3)
+  for (const j of [-1, 0, 1]) e("#81432d", 4 * j, 13 + Math.abs(j), 1, 1)
   ctx.restore()
 }
 
@@ -107,7 +116,7 @@ export function icon(ctx: Surface, mode: Activity, coat: Coat) {
   } else if (mode === "ball") {
     strand(ctx, (t) => [25 + 26 * t, 32 + Math.sin(8 * t) * 4], "#64438d", 3)
     yarn(ctx, 21, 21)
-  } else if (mode === "boxes") box(ctx, 28, 10, 1, 0.71)
+  } else if (mode === "boxes") box(ctx, 28, 10, 0.71)
   else if (mode === "lights") {
     e("#403462", 28, 22, 21, 21)
     bug(ctx, 28, 23, 0)
@@ -130,19 +139,25 @@ export function icon(ctx: Surface, mode: Activity, coat: Coat) {
   }
 }
 
-type Controls = { guide?: number; cursor?: Point; idleTime?: number; nextWand?: Point }
+type Controls = { grip?: Grip; held?: boolean; cursor?: Point; idleTime?: number; nextWand?: Point }
 const dvh = (value: number) => (value * 100) / roomHeight + "dvh"
 
 // Only toys paint onto the transparent foreground. The original room and
 // cat remain mounted underneath, including the player's furniture and coat.
 export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: Layout) {
   const sprite = pet.getContext("2d")!
-  // The toys move at 25 fps. Reuse the cat canvas until a feature of the sprite changes.
+  // Reuse the cat canvas until a feature of the sprite changes.
   let previous: ReturnType<typeof catFrame> | undefined
   let previousPose: Pose | undefined
+  let concealed = false
   const { w, xAt, catX, toyY, centre, size } = l
+  const swing = featherSpring()
   const { rect: r, ellipse: e } = pixels(ctx)
-  return (m: Match, still: boolean, { guide, cursor, idleTime = 0, nextWand }: Controls = {}) => {
+  return (
+    m: Match,
+    still: boolean,
+    { grip, held = false, cursor, idleTime = 0, nextWand }: Controls = {},
+  ) => {
     ctx.clearRect(0, 0, w, roomHeight)
     const t = still ? 0 : m.elapsed + idleTime
     const age = phaseTime(m),
@@ -210,7 +225,7 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
         0,
         100 - visible,
       )
-      box(ctx, centre, l.rims[4][1], 0, l.hideScale)
+      box(ctx, centre, l.rims[4][1], l.hideScale)
       if (show && m.hit) cheer(x, y - k * 0.6)
     } else if (m.mode === "boxes") {
       const row = boxes(m, still),
@@ -218,12 +233,17 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
       const ex = xAt(row.positions[row.initial])
       const k = 68 * s
       const rim = pawsY - 35 * s
-      cat(show && m.hit ? "happy" : "normal", ex, rim + k * 0.34, k, 1, 0, 0, row.peek ? 34 : 100)
-      for (const [id, n] of row.positions.entries()) {
-        const x = xAt(n)
-        const jump = Math.sin((Math.PI * (n - 44)) / 76) ** 2 * s
-        e("#48273755", x, pawsY, Math.round(32 * s), Math.ceil(5 * s))
-        box(ctx, x, rim - jump * (id === row.initial ? 30 : -10), id, s)
+      if (row.peek) cat(show && m.hit ? "happy" : "normal", ex, rim + k * 0.34, k, 1, 0, 0, 34)
+      else if (!concealed) {
+        pet.style.clipPath = "inset(0 0 100% 0)"
+        pet.parentElement?.style.setProperty("--shadow", "scale(0)")
+      }
+      concealed = !row.peek
+      for (const id of [0, 1, 2].sort((a, b) => row.lift[b] - row.lift[a])) {
+        const x = xAt(row.positions[id])
+        const depth = row.lift[id] * s
+        e("#48273755", x, pawsY - depth, Math.round(32 * s), Math.ceil(5 * s))
+        box(ctx, x, rim - depth, s)
       }
       if (show && m.hit) cheer(ex, rim - k * 0.67)
       if (show && !m.hit) {
@@ -234,41 +254,40 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
     } else if (m.mode === "ball") {
       const goal = receiver(m),
         k = Math.min(87, w * 0.44)
-      const tMove = still ? 1 : Math.min(1, age / 260)
+      const tMove = still ? 1 : clamp((m.elapsed - (m.roll?.ready ?? m.since)) / 260, 0, 1)
       const prev = m.round ? receiver({ ...m, round: m.round - 1 }) : goal
       const cx = catX(prev + (goal - prev) * tMove, k)
-      const u = moving ? progress : show && !still ? Math.max(0, 1 - age / 440) : 0
-      const x = xAt(120 + (m.x - 120) * u)
-      const y = serveY + (catchY - serveY) * u
+      const { x, y, ground, lift, squash, angle, radius } = ballPose(m, l, still, grip)
       const face = centre < cx ? -1 : 1
       const bat = !still && m.hit && ((moving && progress > 0.55) || (show && age < 170))
-      const pose = bat
-        ? "bat"
-        : show && m.hit
-          ? "happy"
-          : m.round && tMove < 1 && m.phase === "ready"
-            ? "walking"
-            : "normal"
+      const pose = bat ? "bat" : show && m.hit ? "happy" : m.round && tMove < 1 ? "walking" : "normal"
       cat(
         pose,
         cx,
         catchY + 7,
         k,
         face,
-        2 * face,
-        bat ? Math.round(10 * clamp((u - 0.55) / 0.45, 0, 1)) : 2,
+        Math.round(clamp((x - cx) / 9, -3, 3)),
+        bat ? Math.round(10 * (moving ? clamp((progress - 0.55) / 0.45, 0, 1) : 1 - age / 170)) : 2,
       )
-      if (guide !== undefined)
-        for (let i = 1; i < 9; i++)
-          r(paper, xAt(120 + ((guide - 120) * i) / 9), serveY + ((catchY - serveY) * i) / 9, 3, 3)
+      if (grip?.target !== undefined) {
+        const end = xAt(grip.target)
+        const n = Math.ceil(Math.hypot(end - x, catchY - ground) / 8)
+        for (let i = 1; i < n; i++)
+          r(paper, x + ((end - x) * i) / n, ground + ((catchY - ground) * i) / n, 3, 3)
+        spark(ctx, end, catchY, 4, "#ffef95")
+      }
       if (show && m.hit) cheer(cx, catchY - k)
-      e("#2b21435c", x, y + 7, 13, 4)
-      ctx.save()
-      ctx.translate(Math.round(x), Math.round(y))
-      if (!still) ctx.rotate((Math.round(u * 6) * Math.PI) / 2)
-      strand(ctx, (t) => [7 + 14 * t, 9 + Math.sin(t * 6) * 2], "#553b7b", 2)
-      yarn(ctx, 0, 0)
-      ctx.restore()
+      e("#2b21435c", x, ground + radius - 1, radius - Math.round(lift * 0.5), 4)
+      const side = x < centre ? 1 : -1
+      const tail = (u: number): Point => [
+        x + side * (4 + 20 * u),
+        y + radius - 3 + 2 * Math.sin(8 * u + angle) + u * lift,
+      ]
+      strand(ctx, tail, "#553b7b", 3)
+      strand(ctx, tail, "#c593f1")
+      if (grip) e("#ffed95", x, y, radius + 2, radius + 2)
+      yarn(ctx, x, y, angle, radius, squash)
     } else {
       const lights = m.mode === "lights"
       const [a, b] = lights && m.phase === "ready" ? firefly(m, still) : [m.x, m.y]
@@ -314,7 +333,17 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
         const restY = caught ? ty - Math.max(0, ty - (pawsY - size - 21)) * liftAway : ty
         const fx = nextWand ? xAt(nextWand[0]) : tx
         const fy = nextWand ? toyY(nextWand[1]) : restY
-        fishingRod(ctx, w, fx, fy - 9 + Math.sin(t / 350) * 2, t)
+        const sway = still ? 0 : swing(fx, m.elapsed, held)
+        const drift = held ? 0 : sway * 0.65
+        fishingRod(
+          ctx,
+          w,
+          fx + drift,
+          fy - 9 + Math.sin(t / 350) * 2 - (drift * drift) / 12,
+          t,
+          sway,
+          held,
+        )
         if (pose === "pounce") {
           // Let the paw on the room canvas curl in front of the feathers.
           const k = size / 112

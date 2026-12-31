@@ -7,6 +7,7 @@ export const kinds = { blue: ["sun", "cloud"], red: ["heart", "paw"] } as const
 export type Flower = (typeof kinds)[keyof typeof kinds][number]
 export type Pot = "peach" | "sea" | "honey"
 export type Perch = "head" | "flower"
+export type Sill = "bell" | "fish"
 export type Visit = { perch: Perch; day: number; photo?: { day: number; coat: Coat } }
 export type Plant = {
   pot: Pot
@@ -16,7 +17,13 @@ export type Plant = {
   bloom?: number
   visit?: Visit
 }
-export type Garden = { plots: Partial<Record<Flower, Plant>>; shown: Flower; preview?: Flower }
+export type Garden = {
+  plots: Partial<Record<Flower, Plant>>
+  shown: Flower
+  preview?: Flower
+  firstPhoto?: Flower
+  sill?: Sill
+}
 export type Seed = { flower: Flower; day: number }
 
 // One seed per ending, in discovery order, including mornings recorded before the garden existed.

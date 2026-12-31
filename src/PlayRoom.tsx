@@ -7,18 +7,20 @@ import {
   aim,
   available,
   boxes,
+  boxX,
   checkpoint,
   duration,
   games,
-  launchX,
   newMatch,
+  phaseTime,
   tick,
   wandTarget,
   type Activity,
   type Match,
 } from "./play"
 import { icon, makeBoard } from "./playArt"
-import { playLayout, roomHeight, serveY, catchY } from "./playLayout"
+import { pawsY, playLayout, roomHeight, serveY } from "./playLayout"
+import { grabBall, pullBall, rollBall, type Grip } from "./toyMotion"
 import type { Point } from "./pixels"
 import "./play.css"
 
@@ -55,7 +57,11 @@ function prompt(m: Match, still: boolean) {
   if (m.phase === "reveal") return m.hit ? "Trúng rồi!" : "Hụt rồi, thử lại nhé!"
   if (m.mode === "boxes") {
     const row = boxes(m, still)
-    return row.ready ? "Bé ở hộp nào?" : row.peek ? "Nhớ hộp bé chui vào nhé." : "Nhìn kỹ nhé…"
+    return row.ready
+      ? "Bé ở hộp nào?"
+      : row.peek || still
+        ? "Nhớ hộp bé chui vào nhé."
+        : "Đang trộn · " + row.swaps + " lần"
   }
   if (m.mode === "wand") return m.cat < 120 ? "Đưa lông vũ sang phải." : "Đưa lông vũ sang trái."
   return activities[m.mode][1]
@@ -78,8 +84,8 @@ function Round({
   const field = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const draw = useRef<ReturnType<typeof makeBoard>>(undefined)
-  const drag = useRef<Point>(undefined),
-    guide = useRef<number>(undefined)
+  const drag = useRef<number>(undefined)
+  const grip = useRef<Grip>(undefined)
   const cursor = useRef<Point>(undefined)
   const nextWand = useRef<Point>(undefined)
   const [playing, setPlaying] = useState(false)
@@ -104,7 +110,7 @@ function Round({
     const pet = stage.current!
     draw.current = makeBoard(canvas.current!.getContext("2d")!, pet, coat, playLayout(roomWidth, grown))
     draw.current(live.current, still)
-    cursor.current = guide.current = drag.current = nextWand.current = undefined
+    cursor.current = grip.current = drag.current = nextWand.current = undefined
     return () => {
       pet.style.removeProperty("transform")
       pet.style.removeProperty("clip-path")
@@ -120,7 +126,11 @@ function Round({
     return () => window.clearInterval(id)
   }, [playing, elapsed, still])
   useLayoutEffect(() => {
-    if (!playing) return
+    if (!playing) {
+      // A pause can interrupt a grip. Redraw the grounded toy without its guide.
+      if (live.current.elapsed) draw.current?.(live.current, still)
+      return
+    }
     const m = live.current
     field.current?.focus({ preventScroll: true })
     let last = performance.now()
@@ -140,7 +150,8 @@ function Round({
         nextWand.current = undefined
       }
       draw.current!(m, still, {
-        guide: guide.current,
+        grip: grip.current,
+        held: drag.current !== undefined,
         cursor: cursor.current,
         nextWand: nextWand.current,
       })
@@ -163,6 +174,7 @@ function Round({
     }
     const pause = () => {
       if (stopped) return
+      grip.current = drag.current = undefined
       frame()
       if (!stopped) save()
       stopped = true
@@ -171,37 +183,45 @@ function Round({
     const hidden = () => {
       if (document.hidden) pause()
     }
-    const id = window.setInterval(frame, 40)
+    // Sync moving toys and shuffles to the display, up to 60 fps.
+    const smooth = !still && (m.mode === "ball" || m.mode === "wand" || m.mode === "boxes")
+    let id: number
+    const animate = () => {
+      if (stopped) return
+      const active =
+        drag.current !== undefined || m.phase !== "ready" || (m.mode === "boxes" && phaseTime(m) < 2500)
+      if (performance.now() - last >= (active ? 15 : 32)) frame()
+      id = requestAnimationFrame(animate)
+    }
+    id = smooth ? requestAnimationFrame(animate) : window.setInterval(frame, 40)
     document.addEventListener("visibilitychange", hidden)
     window.addEventListener("pagehide", pause)
     frame()
     return () => {
-      clearInterval(id)
+      if (smooth) cancelAnimationFrame(id)
+      else window.clearInterval(id)
       document.removeEventListener("visibilitychange", hidden)
       window.removeEventListener("pagehide", pause)
       if (!stopped) save()
-      drag.current = guide.current = cursor.current = nextWand.current = undefined
+      drag.current = grip.current = cursor.current = nextWand.current = undefined
     }
   }, [playing, still, update])
 
   const attempt = (p: Point) => {
-    const target = layout.input(mode, p)
     const m = live.current
+    if (mode === "ball") return rollBall(m, layout, p, still)
+    const target = layout.input(mode, p)
     const ready = m.phase === "ready"
     aim(m, target, still)
     if (mode === "wand" && target) {
       const [x, y] = wandTarget(target)
       nextWand.current = x === m.x && y === m.y ? undefined : [x, y]
-      // Turn toward the feather on this input. Subsequent drag samples share the 40 ms clock.
-      if (ready && m.phase === "flight") draw.current?.(m, still, { cursor: cursor.current })
+      if (ready && m.phase === "flight")
+        draw.current?.(m, still, { cursor: cursor.current, held: drag.current !== undefined })
     }
   }
-  const throwAt = (a: Point, b: Point) => {
-    const start = layout.input("ball", a)!
-    const end = layout.input("ball", b)!
-    // A drag ending on the body is a direct pass, just like a tap.
-    if (b[1] < catchY && a[1] > catchY) return end[0]
-    return launchX(start, end)
+  const release = (e: PointerEvent<HTMLButtonElement>) => {
+    if (drag.current === e.pointerId) drag.current = grip.current = undefined
   }
   const locked = mode === "lights" && !elapsed && !available(mode, new Date().getHours())
   const paused = !playing && !ended && elapsed > 0
@@ -213,7 +233,9 @@ function Round({
         ? "Đã tạm dừng · Còn " + Math.ceil((duration - elapsed) / 1000) + " giây"
         : playing
           ? message
-          : activities[mode][1]
+          : mode === "boxes" && still
+            ? "Nhớ vị trí của bé. Chờ hộp đóng rồi chọn."
+            : activities[mode][1]
   return (
     <section
       className={"round-stage mode-" + mode + (playing ? " running" : "")}
@@ -252,32 +274,46 @@ function Round({
         aria-label={activities[mode][0] + ". Dùng phím mũi tên để nhắm, nhấn Enter để chơi."}
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return
+          if (!playing || !e.isPrimary || e.button !== 0 || drag.current !== undefined) return
+          if (mode === "ball" && live.current.phase !== "ready") return
           e.currentTarget.setPointerCapture(e.pointerId)
           cursor.current = undefined
-          drag.current = point(e, roomWidth)
-          if (mode !== "ball") attempt(drag.current)
+          drag.current = e.pointerId
+          const p = point(e, roomWidth)
+          if (mode === "ball") grip.current = grabBall(layout, p, e.timeStamp)
+          else attempt(p)
         }}
         onPointerMove={(e) => {
-          if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+          if (drag.current !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId)) return
           const p = point(e, roomWidth)
-          if (mode === "ball") guide.current = throwAt(drag.current, p)
+          if (grip.current) pullBall(layout, grip.current, p, e.timeStamp)
           if (mode === "wand" || mode === "lights") attempt(p)
         }}
         onPointerUp={(e) => {
-          if (!e.isPrimary || !drag.current) return
-          if (mode === "ball") aim(live.current, [throwAt(drag.current, point(e, roomWidth)), 0], still)
-          drag.current = guide.current = undefined
+          if (drag.current !== e.pointerId) return
+          if (grip.current) {
+            const p = point(e, roomWidth)
+            pullBall(layout, grip.current, p, e.timeStamp)
+            rollBall(live.current, layout, p, still, grip.current)
+          }
+          release(e)
         }}
-        onPointerCancel={() => {
-          drag.current = guide.current = undefined
-        }}
+        onPointerCancel={release}
+        onLostPointerCapture={release}
         onKeyDown={(e) => {
           const [x, y] = cursor.current ?? [layout.centre, mode === "ball" ? serveY : 143]
           if (e.key.startsWith("Arrow")) {
             e.preventDefault()
             const dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft")
             const dy = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp")
+            if (mode === "boxes") {
+              const slot = Math.round((layout.fieldX(x) - 44) / 76)
+              cursor.current = [
+                layout.xAt(boxX(Math.max(0, Math.min(2, slot + dx)))),
+                pawsY - 16 * layout.boxScale,
+              ]
+              return
+            }
             cursor.current = [
               Math.max(7, Math.min(roomWidth - 7, x + dx * Math.min(18, roomWidth / 10))),
               Math.max(68, Math.min(serveY, y + dy * 12)),
@@ -285,7 +321,8 @@ function Round({
           }
         }}
         onClick={(e) => {
-          if (e.detail === 0) attempt(cursor.current ?? [layout.centre, 145])
+          if (e.detail === 0 && drag.current === undefined)
+            attempt(cursor.current ?? [layout.centre, 145])
         }}
       >
         <canvas ref={canvas} width={roomWidth} height={roomHeight} aria-hidden />

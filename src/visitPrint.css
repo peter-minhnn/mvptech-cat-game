@@ -1,0 +1,58 @@
+.sheet:has(.paper > .visit-print) {
+  width: min(92vw, 490px);
+  --pad: clamp(12px, 4vw, 20px);
+}
+.visit-print button {
+  min-height: 44px;
+}
+@media (max-width: 365px), (max-height: 690px) {
+  .visit-print {
+    font-size: 18px;
+  }
+  .visit-print h3 {
+    font-size: 1.15em;
+  }
+  .visit-print small {
+    font-size: 1em;
+  }
+  .visit-print figcaption {
+    padding-block: 5px 1px;
+  }
+  .visit-print p {
+    margin: 5px auto 10px;
+  }
+  .paper:has(> .visit-print) {
+    gap: 8px;
+  }
+  .paper > .visit-print + footer:last-child {
+    padding-block: 9px 14px;
+  }
+}
+@media (min-width: 500px) and (max-height: 680px) {
+  .sheet:has(.paper > .visit-print) {
+    --pad: 10px;
+    width: min(94vw, 750px);
+    max-height: calc(100dvh - 24px);
+  }
+  .paper:has(> .visit-print) .sheet-title {
+    padding-block: 2px;
+  }
+  .visit-print {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    font-size: clamp(16px, 5dvh, 19px);
+  }
+  .visit-print canvas {
+    max-width: 70dvh;
+    justify-self: center;
+  }
+  .visit-print figcaption {
+    padding: 0;
+  }
+  .visit-print button {
+    padding-inline: 6px;
+  }
+}

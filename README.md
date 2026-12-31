@@ -45,6 +45,26 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
+| Bữa thứ hai | Cho bé uống trước, kéo hạt sang tô đỏ. Chọn **Lăn bóng**, chuyền đủ ba lần rồi mở **Bữa thứ 3**. |
+| Vệt nắng trên thảm | Thử kéo tua rua qua lại lúc mưa. Mở hết rèm, chờ bé tha gối tới rồi chọn **Đón nắng**. |
+| Góc nghỉ · Giỏ ấm | Kéo khăn mềm vào giỏ cá voi. Thử kéo hụt, thả tay rồi kéo lại. Bé nhút nhát sẽ ngửi khăn và cuộn mình vào giỏ. |
+| Góc nghỉ · Gối mềm | Kéo gối sang thảm cúc. Bé quấn người sẽ dụi má rồi nằm xuống. Thử lại bằng nút **Đặt gối** khi xoay ngang. |
+| Bé ốm · Vũng tè | Chạm vũng tè cạnh thảm. Kéo khăn để thấm, chọn **Khám bệnh** khi có 0 xu, khám trả dần rồi về phòng lau khô. |
+| Bé dỗi · Dọn phân | Chạm vết cạnh tủ. Kéo xẻng để hốt, kéo tiếp vào túi xanh, lau sàn rồi kiểm tra khay và dỗ bé. |
+| Sổ bánh của bé | Đọc thẻ Đậu, thử chọn sai rồi kéo khuôn đúng vào đĩa. Trang trí, lật thẻ và mở thẻ Mít. Nút **Kết quả** nằm cạnh tiêu đề. |
+| Đoán chiếc hộp | Theo dõi hộp bé chui vào. Chờ câu **Bé ở hộp nào?** rồi chọn. Đoán đúng hai và bốn lượt để thử hai mức trộn nhanh hơn. |
+| Quầy bánh chợ đêm | Chọn khuôn theo đơn của Đậu hoặc Mít. Kéo ca bột đến chảo, thử tạm nghỉ rồi lật bánh lúc vàng. Thử để cháy một chiếc, nướng lại và giao đủ ba chiếc. |
+| Ngày hội khu phố | Kéo dây cờ sang cột bên phải. Thử treo sao gỗ và hoa vải cùng bên, rồi đổi móc. Chọn **Đổi bên**, chạm Cam và chụp ảnh. Bấm **Kết quả** để xem thời gian phản hồi của ba bước trang trí và lúc chụp. |
+| Sang nhà Đậu | Kéo quà vào túi rồi cùng Đậu tìm chiếc chăn. Thử chạm nhầm, bật **Gợi ý** và xoay máy. Bấm **Kết quả** để xem thời gian mở phòng và phản hồi khi tìm đúng. |
+| Sáu lời mời | Chọn thư của một bạn rồi bấm **Ghé nhà**. Ở nhà Mít, chạm chậu cây, kéo rèm sang bên và chụp ảnh. Về phòng, mở **Nhật ký → Album → Ghé thăm** để xem lại. |
+| Bóng len trên thảm | Chạm bóng theo mũi tên ba lần. Ở lượt cuối, đợi bé đẩy bóng trở lại. Bấm **Kết quả** ngay trên thanh tiêu đề để xem nhịp khung hình. |
+| Tép đến chơi nhà | Kéo một món đến chỗ Tép hoặc chạm để chọn. Thử đưa nhầm món, rồi đưa gối cho hai bé ngủ và chọn **Lưu ảnh đôi**. |
+| Tép ghé quán | Nhận đơn đầu của Tép. Thử đưa nhầm món, chọn **Tạm nghỉ** rồi **Tiếp tục**. Sau khi nhận lương, vào **Nhật ký → Khách quen của bé → Mở sổ** để đọc phần mới trong thư của Tép. |
+| Khách quen của bé | Có sẵn sáu dấu. Chạm ô có phong bì, chọn **Trưng trong phòng** rồi **Về phòng**. Kỷ vật nằm trên chồng sách bên trái. |
+| Làm thêm · Sáu công việc | Chọn quán cà phê, kéo món lên đĩa rồi **Tạm nghỉ**. Thử **Tiếp tục** hoặc **Chọn việc khác** để sang ca giao pate. |
+| Chuyền bóng | Kéo cuộn len sang một bên, vuốt về phía bé rồi thả. Thử đổi tốc độ và chạm bé để chuyền. |
+| Giờ ăn của bé | Thử kéo túi hạt nhầm sang tô xanh, sau đó thả vào tô đỏ. Rót nước rồi về phòng thử dọn cát và chải lông. |
+| Thư mời từ khu vườn | Chạm phong bì, chọn **Cá giấy** rồi **Treo lên**. Chọn **Về với bé** để xem bậu cửa. |
 | Hành trình của bé | Bé Cam đã tìm được một dấu xanh. Chạm **Chụp ảnh** để xem cách mở, bấm **Hôm nay** rồi **Tìm tiếp**. Thử xoay máy, đóng trò và chọn **Kết quả**. |
 | Khách ghé vườn · Bướm Mơ | Chạm bướm, mời bạn đậu trên đầu bé rồi **Chụp ảnh**. Thử **Lưu ảnh**, chọn **Về với bé** rồi **Kết quả**. |
 | Khách ghé vườn · Sẻ Nâu | Chọn **Làm quen**, chạm chậu hoa rồi **Đổi chỗ**. Thử xoay máy, chụp ảnh và xem lại trong **Nhật ký → Album**. |
@@ -77,6 +97,147 @@ Trang đo khoảng cách giữa các khung hình khi game hiển thị, số kho
 - Âm thanh mặc định bật. Nếu trình duyệt chặn tự phát, chạm vào màn hình để nghe. Nút loa nhớ lựa chọn tắt tiếng. Game ngừng phát khi ẩn trang và thử phát lại khi bạn quay về.
 - Trong phòng khách, bé tự kêu cách nhau 7–12 giây khi đói, 14–22 giây khi ốm, 18–30 giây khi bình thường và 25–40 giây khi vui. Bé ngừng gọi khi ngủ, nằm viện, khi bạn mở bảng khác, ẩn tab hoặc tắt loa.
 
+## Chăm bé bằng tay
+
+Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ và bình nước tới tô xanh. Thả nhầm thì kéo lại, xu vẫn còn nguyên. Khi **Dọn cát**, cầm xẻng đưa tới từng cục cát. Trong **Chải lông**, kéo lược dọc lưng bé hoặc vuốt trực tiếp lên bé. Bạn cũng có thể chạm vào dụng cụ hay dùng Tab và Enter.
+
+### Ba bữa cùng bé
+
+**Cho ăn** hiển thị bữa hiện tại và ba ô nhỏ. Hạt và nước cả ngày vẫn tốn **20 xu**, đã bao gồm trong phí nếu có người trông. Hãy cho bé cả hạt lẫn nước ở bữa đầu để hoàn thành phần Bụng. Hai bữa sau tùy chọn. Bỏ qua vẫn được tính ngày chăm tốt và có thể đi ngủ nếu đã làm đủ các việc khác.
+
+Sau mỗi bữa, chọn **Lăn bóng** rồi chuyền bóng ba lần để bé đói và khát trở lại. Nút này hiện khi bé có thể chơi và không có góc khác đang khám phá dở. Kết thúc một trò chơi có điểm, tập ở cây cào, chạy chơi với bạn hoặc quay lại sau 3 giờ cũng có thể mở bữa tiếp theo. Không cần chờ nếu bé vừa vận động. Mỗi ngày tối đa ba bữa.
+
+Khi bé muốn ăn thêm, nút **Cho ăn** có chấm đỏ và Bụng còn 60. Cho hạt hoặc nước trước đều được. Khi còn thiếu một tô, chỉ số lên 80. Đủ cả hai thì trở lại 100. Game lưu riêng từng tô ngay khi bạn đặt đúng. Chơi thêm lúc đang ăn dở không làm mất bữa. Sang ngày mới bắt đầu lại từ bữa đầu.
+
+### Vệt nắng trên thảm
+
+Chạm **Cửa sổ → Kéo rèm**. Trượt tua rua sang phải, hoặc dùng phím mũi tên, Home, End và các nút ở chân bảng. Thả giữa chừng để lưu độ mở trong ngày. Nếu thả ra ngoài mép trên hoặc dưới, rèm trở lại vị trí đã lưu. Chạm **Trở lại** để tiếp tục tìm dấu vết trên cửa sổ.
+
+Bé sẽ tha khăn hoặc gối từng chọn ở Góc nghỉ đến bên cửa sổ. Nếu chưa có, bé vẫn chơi trên thảm. Mở hết rèm lần đầu để lưu một câu chuyện vào Nhật ký. Đổi giữa **Ngắm mưa** và **Đón nắng** ngay trong cảnh này mà không thay đổi thời tiết của phòng.
+
+[Xem hình ba bữa và cảnh kéo rèm](artwork/meals.png)
+
+### Khi bé đi ngoài khay
+
+Trong game chính, thỉnh thoảng bé đang dỗi sẽ cào cạnh khay bẩn, còn bé ốm sẽ đi chậm và nhìn về khay. Chạm khay hoặc lời nhắc để **Dọn cát** khi bé dỗi hoặc **Khám bệnh** khi bé ốm. Bạn cũng có thể dỗ bé đang dỗi bằng pate. Làm kịp thì tránh được sự cố. Bạn có 15 giây trong phòng. Khi mở bảng khác hoặc ẩn trang, thời gian chờ sẽ bắt đầu lại từ lúc bạn quay về.
+
+Nếu bé lỡ đi ngoài khay, chạm [vết trên sàn](artwork/floor.png) hoặc lời nhắc trên đầu bé. Với vũng tè, kéo khăn để thấm rồi lau khô. Với phân, dùng xẻng hốt, đưa vào túi rồi lau lại. Có thể chạm vào dụng cụ, chạm đích hoặc dùng Tab và Enter ở các nút cuối bảng. Kéo hụt hay hủy kéo vẫn giữ nguyên bước.
+
+Dọn sàn miễn phí, không tính là thay cát hay khám bệnh. Bạn có thể khám trước khi dọn, kể cả lúc hết xu. Viện phí được ghi lại để trả dần. Nếu bé dỗi, kiểm tra khay, dỗ bé rồi để bé nghỉ. Lần đầu dọn xong có một dòng trong Nhật ký.
+
+Mỗi ngày có tối đa một sự cố. Bước đang dọn được lưu riêng cho từng bé, kể cả khi qua ngày. Không phát sinh thêm khi còn vết cũ, khi bạn vắng, khi bé ngủ, nằm viện, có người trông hay đã chuyển nhà. Để thử nhanh mà vẫn giữ nguyên bản chính, mở hai [cảnh thử](#thử-trên-điện-thoại) đã có sẵn vết trên sàn.
+
+### Góc nghỉ của bé
+
+Sau khi **khám cho bé đang ốm** hoặc **dỗ bé đang dỗi bằng pate**, chạm **Góc nghỉ** ở chân bảng. Nếu đã đóng, mở lại từ **Khám sức khỏe** hoặc **Chơi** trong ngày, lúc bé còn thức. Bạn có thể bỏ qua mà vẫn chăm bé và cho bé ngủ như thường lệ.
+
+Trong [Góc nghỉ](artwork/rest.png), đặt một món cho bé. Kéo khăn sang giỏ bên phải hoặc đưa gối đến thảm bên trái. Mũi tên đổi màu khi có thể thả tay. Nếu kéo hụt, đồ sẽ trượt về chỗ cũ. Bạn cũng có thể chạm trực tiếp vào món đồ hoặc dùng Tab và Enter ở hai nút bên dưới. Bé dùng đúng giỏ và thảm đang bày trong phòng. Tùy tính cách, bé sẽ ngửi, dụi má hoặc giẫm chân thử độ êm.
+
+Game lưu ngay khi bạn đặt đồ. Mở lại trong ngày sẽ thấy bé đang nằm nghỉ. Sáng hôm sau, xem dấu chân in trên khăn hoặc hai nếp gấp hình tai mèo trên gối và đọc lại câu chuyện trong **Nhật ký**. Góc nghỉ miễn phí, không tự kết thúc ngày, không thay đổi điểm chăm, giấc mơ hay bước dọn sàn.
+
+## Làm thêm
+
+Chạm **Đi làm thêm** hoặc số xu để mở [bảng công việc](artwork/work.png). Sáu công việc đầu có 30 giây mỗi ca. Đúng được một điểm, sai mất một điểm, thấp nhất là 0. Đủ 5 điểm thì nhận lương ngay. Chuông reo khi làm đúng ba lần liền và khi đủ điểm nếu loa đang bật. Sau ảnh hội đầu tiên, bạn có thể mở thêm [Quầy bánh chợ đêm](#quầy-bánh-chợ-đêm).
+
+| Công việc | Cách chơi | Lương |
+| --- | --- | ---: |
+| Quán cà phê mèo | Nhìn món khách gọi rồi kéo lên đĩa giữa quầy. | 40 xu |
+| Trông mèo hàng xóm | Nhìn dáng bé để chọn cuộn len, đệm ngủ hoặc thức ăn. | 40 xu |
+| Spa mèo | Giữ miếng bọt biển và chà qua từng chùm bọt. Có thể rê tay trực tiếp trên bồn. | 45 xu |
+| Chụp ảnh mèo | Chờ bé mở mắt rồi chạm vào ống kính hoặc bấm **Chụp ảnh**. | 45 xu |
+| Giao pate | Lái xe sang làn có đồng cá rồi thả. Tránh hai vũng nước. | 35 xu |
+| Phụ trạm cứu hộ | Đưa dụng cụ tới đúng chuồng của Mây, Tép hoặc Nếp. Nếu đang nuôi mèo, bé còn được tặng bóng len. | 25 xu |
+
+Mọi ca đều chơi được bằng cách chạm hoặc dùng bàn phím. Chọn **Tạm nghỉ** để giữ thời gian, điểm và chuỗi làm đúng. Mở lại trong ngày và chọn **Tiếp tục**. Hết giờ mà chưa đủ điểm thì được thử lại. Game chỉ trừ lượt khi nhận lương.
+
+[Xem cảnh chơi của cả sáu công việc](artwork/shifts.png)
+
+### Quầy bánh chợ đêm
+
+Sau khi chụp ảnh ở [Ngày hội khu phố](#ngày-hội-khu-phố), chọn **Đi làm thêm → Quầy bánh chợ đêm** khi bé thức và khỏe. Hai bạn trong cùng một ảnh hội sẽ ghé quầy. Khi có nhiều ảnh, dùng hai mũi tên bên dưới tên quầy để đổi cặp khách trước khi bắt đầu. Game ưu tiên ảnh gần nhất có khách chưa tặng thẻ. Ảnh đã lưu từ bản trước cũng được tính.
+
+1. Nhìn hình bánh trên đầu khách rồi chọn khuôn cá, sao hoặc tim.
+2. Kéo ca bột vào chảo hoặc bấm **Rót bột**. Khi bánh vàng, chạm vào chảo hoặc bấm **Lật bánh**. Nếu bánh cháy, chọn **Nướng lại** để làm lại chiếc đó.
+3. Kéo bánh đến khách, chạm vào bạn ấy hoặc chọn tên ở cuối màn hình. Bé sẽ mang bánh tới tận nơi.
+
+Giao đủ ba chiếc rồi bấm **Nhận 50 xu**. Ca này không có đồng hồ 30 giây. Chỉ cần canh lửa sau mỗi lần rót. Tạm nghỉ, đóng quầy hay chuyển ứng dụng đều giữ đơn đang làm trong ngày. Đổi việc sẽ bỏ ca dở. Mỗi lần nhận lương dùng một ca trong hạn mức chung.
+
+[Xem quầy bánh và trò đoán hộp trên màn hình điện thoại](artwork/stall.png)
+
+### Sổ bánh của bé
+
+Khi bạn **nhận lương** ở chợ đêm, mỗi vị khách lần đầu ghé quầy sẽ tặng một thẻ. Mở **Nhật ký → Sổ bánh** để đọc. Nếu đã có biên nhận từ v1.18, game khôi phục thẻ khi chỉ có một cặp trong ảnh hội vào thời điểm đó. Nếu có nhiều cặp và không biết ai đã ghé, bạn có thể chọn cặp mình muốn cho ca sau.
+
+- Chạm vào chân dung một bạn. Đoán khuôn cá, sao hay tim từ lời kể, sau đó tìm món trang trí theo gợi ý màu sắc. Kéo từng món lên đĩa hoặc chọn bằng nút ở cuối màn hình. Trên máy tính, dùng Tab và Enter.
+- Chọn nhầm thì thử lại. Game lưu từng bước cho từng bạn. Bạn có thể chuyển thẻ hoặc đóng sổ giữa chừng. Nếu bé ngủ, dỗi hoặc ốm, bạn vẫn đọc được thẻ và có thể làm tiếp lúc bé thức, khỏe.
+- Làm xong, chọn **Lật thẻ** để đọc lại lời nhắn, **Xem bánh** để xem đoạn kết hoặc **Thẻ tiếp** để tìm món khác. Chạm ổ khóa để biết cách nhận thẻ còn thiếu.
+
+Có sáu công thức khác nhau. Ca lặp lại giữ nguyên những bánh đã làm. Mở sổ và làm bánh miễn phí, không dùng ca, không thay đổi điểm chăm sóc.
+
+[Xem lời nhắn, trang trí và bánh đã hoàn thành](artwork/recipes.png)
+
+## Khách quen của bé
+
+Nhận lương lần đầu ở mỗi công việc trong sáu ca dưới đây để thêm một con dấu vào sổ của bé. Khi thấy chấm đỏ trên **Nhật ký**, chọn **Khách quen của bé → Mở sổ**. Chạm ô có phong bì để đọc thư, hoặc ô chưa có dấu để xem cần làm ca nào.
+
+| Ca làm | Bạn mới | Món quen ở quán | Kỷ vật |
+| --- | --- | --- | --- |
+| Quán cà phê mèo | Sữa | Trà sữa | Tách cá |
+| Trông mèo hàng xóm | Đậu | Cà phê | Cuộn len |
+| Spa mèo | Bông | Trà sữa | Vịt bông |
+| Chụp ảnh mèo | Mít | Bánh kem | Máy ảnh |
+| Giao pate | Cốm | Cà phê | Xe giao hàng |
+| Phụ trạm cứu hộ | Tép | Bánh kem | Nhà của Tép |
+
+Thử bắt đầu ở **Phụ trạm cứu hộ**. Khi về nhà, bạn nhận được thư của Tép báo tin đã có gia đình mới. Trong ca cà phê sau đó, Tép có thể dẫn chị chủ đến gọi bánh kem. Nếu đưa nhầm món, Tép vẫn đợi. Đưa đúng món, hoàn thành ca rồi nhận lương để đọc tiếp câu chuyện trong lá thư cũ.
+
+Quán đón một khách quen ở đầu mỗi ca, ưu tiên những bạn từ công việc khác chưa ghé lần nào. Mỗi câu chuyện chỉ thêm lời nhắn gặp lại một lần. Mở thư, trưng quà và xem lại đều miễn phí. Trong phòng có một chỗ trưng trên tủ bên trái. Chọn **Trưng trong phòng** để đổi món hoặc **Cất kỷ vật** để dọn chỗ.
+
+Mỗi bé giữ sổ riêng. Với bản lưu cũ, game tìm dòng nhận lương đầu tiên của từng công việc trong Nhật ký để khôi phục dấu. Xu, bóng len và số ca còn lại giữ nguyên.
+
+[Xem sổ tem, kỷ vật và lần gặp lại Tép](artwork/regulars.png)
+
+## Mời bạn đến nhà
+
+Sau lần gặp lại ở quán cà phê, mở **Nhật ký → Khách quen của bé → Mở sổ**. Chọn lá thư vừa có thêm lời nhắn. Khi bé đang thức và đủ khỏe, bấm nút mời ở cuối thư, chẳng hạn **Mời Đậu chơi**.
+
+Kéo món đồ đến chỗ khách, chạm vào món đó hoặc dùng Tab rồi Enter. Mỗi bạn thích một món. Đậu và Cốm muốn chuyền bóng len, Sữa và Mít thích vồ lông vũ, Bông và Tép muốn ngủ chung gối. Chọn nhầm có thể thử lại ngay. Lời mời không tốn xu hay ca làm.
+
+Lần đầu chọn đúng, game lưu ảnh và một dòng Nhật ký ngay khi hoạt cảnh bắt đầu. Tải lại trong ngày để tiếp tục. Chọn **Chơi lại** để xem hai bé chơi lần nữa. Ảnh đầu tiên và ngày chụp được giữ nguyên. Vào **Nhật ký → Album → Album tình bạn** để xem lại từng đôi, kể cả khi bé đã về nhà mới. **Lưu ảnh đôi** tải một tệp PNG 1024 × 608 về máy.
+
+[Xem thư mời, lượt chuyền bóng với Đậu và ảnh ngủ trưa với Tép](artwork/playdate.png)
+
+## Sang nhà bạn chơi
+
+Sau khi có ảnh đôi, chọn **Thư mời** ngay dưới ảnh. Nếu đã có ảnh từ lần chơi trước, mở **Nhật ký → Khách quen của bé → Mở sổ**, chọn thư của bạn rồi bấm **Ghé nhà**. Bé cần thức và đủ khỏe để đi chơi.
+
+Kéo **Cá giấy**, **Hoa vải** hoặc **Sao gỗ** vào túi. Bạn cũng có thể chạm món quà hoặc dùng Tab và Enter. Mỗi món có một màn chào khác nhau. Cùng hai bé lần theo ba manh mối trong phòng. Nếu bí, bấm **Gợi ý** để xem nên tìm ở đâu. Chọn nhầm không mất xu hay ca làm.
+
+| Bạn | Chuyện trong thư |
+| --- | --- |
+| Sữa | Chiếc chuông cửa quán bỗng im bặt, dù đuôi Sữa vẫn quẫy. |
+| Đậu | Một sợi len tím là dấu vết cuối cùng của chiếc chăn ông hay đắp cho Đậu. |
+| Bông | Cả đàn sắp đến giờ ăn mà vẫn thiếu một bạn vịt con. |
+| Mít | Ảnh hẹn giờ cứ thiếu một chiếc tai. Kéo hoặc chạm rèm để đón nắng rồi thử chụp lại. |
+| Cốm | Giúp Cốm chuẩn bị một chuyến giao hàng bí mật cho bố. |
+| Tép | Tìm chiếc vòng đỏ trước khi vệt nắng cuối ngày biến mất. |
+
+Game nhớ món quà và từng manh mối của mỗi bạn. Nếu rời phòng, mở lại lá thư và chọn **Tìm tiếp**. Tìm đủ ba manh mối sẽ lưu ảnh và một dòng Nhật ký. Chọn **Xem ảnh → Lưu ảnh chuyến đi** để tải PNG 1024 × 784. Trong **Album tình bạn**, chuyển giữa **Ở nhà** và **Ghé thăm**. Chơi lại vẫn giữ ngày chụp, màu lông và món quà ban đầu.
+
+[Xem cảnh chọn quà, tìm chăn và ảnh của hai bé](artwork/outing.png)
+
+## Ngày hội khu phố
+
+Khi đã tìm đủ ba manh mối ở nhà hai người bạn khác nhau, mở **Nhật ký → Ngày hội khu phố → Vào hội**. Các chuyến thăm đã hoàn thành ở bản trước vẫn được tính. Bé cần thức và đủ khỏe để ra sân.
+
+1. Nếu còn nhiều nhóm chưa có ảnh, chọn **Đổi bạn** để xem từng cặp. Kéo đầu dây cờ từ cột trái sang cột phải hoặc bấm **Giăng cờ**.
+2. Hai bạn mang theo món quà bạn đã tặng khi ghé nhà. Kéo từng món từ nút dưới cùng lên một móc sáng. Có thể chạm thẳng vào móc hoặc dùng Tab và Enter. Mỗi móc treo một món. Rời hội giữa chừng thì vào **Nhật ký → Bày tiếp**.
+3. Chọn **Đổi bên** để hai bạn chạy qua đổi chỗ cùng quà. Chạm một bé để bé giơ chân chào trong ảnh, chạm lại để bỏ chọn. Bấm **Chụp ảnh** rồi **Lưu ảnh nhóm** để tải PNG 1216 × 896.
+
+Mỗi cặp bạn có một ảnh cùng bé và một dòng Nhật ký. Với sáu người bạn, bé có thể sưu tầm 15 ảnh. Mở **Nhật ký → Album → Ngày hội khu phố** để lật ảnh, kể cả khi bé đã về nhà mới. Đi hội không tốn xu hay ca làm.
+
+[Xem cảnh treo quà, tạo dáng và ảnh ngày hội](artwork/fair.png)
+
 ## Hành trình của bé
 
 Từ phòng khách, mở **Nhật ký → Hành trình của bé**. Bản đồ dùng ngày ở nhà và kỷ niệm của bé đang nuôi. Bạn có thể vào ngay bằng bản lưu cũ. Dấu tích xanh đánh dấu mốc đã hoàn thành. Ô vàng gợi ý việc tiếp theo. Chạm mốc đã mở để vào hoạt động, hoặc chạm ổ khóa để đọc gợi ý rồi chọn **Hôm nay**.
@@ -101,6 +262,7 @@ Nhật ký hiển thị 30 dòng mới nhất. Chọn **Đọc thêm** để đ�
 Sau khi cho ăn, để màn hình phòng khách mở khoảng 9 giây. Bé có thể nhảy lên bậu cửa, chui vào hộp, ngủ trong giỏ hoặc tha bóng về. Khi bé dừng ở một góc, chạm vào bé để chơi cùng. Khi tắt chuyển động hoặc bật giảm chuyển động trên thiết bị, bạn vẫn có thể chạm vào từng đồ vật.
 
 - Chạm **cửa sổ**, **tủ gỗ**, **chậu cây**, **giỏ ngủ** hoặc **bóng len**. Mua thêm **cây cào** trong cửa hàng để mở góc thứ sáu. Chạm ba lần theo vị trí mũi tên hoặc vuốt từ trên xuống ở cây cào. Trò đang mở tự lưu từng bước trong ngày.
+- Với **Bóng len**, chạm khi mũi tên xuất hiện. Bé đón bóng, đẩy ngược lại và trả bóng ở lượt cuối. Chạm nhanh trong lúc bóng đang lăn chỉ tính một lượt. Tắt **Chuyển động** để đến ngay vị trí kế tiếp. Sau ba lượt, chọn **Chuyền bóng** để vào trò tính điểm có kéo và thả.
 - Chạm **khung ảnh** hoặc vào **Nhật ký → Khoảnh khắc** để xem 10 ảnh và gợi ý tìm ảnh còn thiếu. Tấm đầu tiên tự treo lên tường. Chọn một tấm khác rồi bấm **Treo lên tường** để đổi. Chơi lại vẫn giữ ngày chụp đầu tiên.
 - Chạm **tên bé** để xem tính cách. Bé có thể quấn người, tinh nghịch, nhút nhát hoặc ham ăn. Cách chăm và các trò vừa chơi ảnh hưởng tới những nơi bé thích ghé. Mỗi góc chỉ tác động một lần mỗi ngày. Chơi trong phòng không thay cho các việc chăm hằng ngày.
 - Ánh sáng theo giờ thiết bị, chuyển sang hoàng hôn lúc 17 giờ, đêm lúc 19 giờ và sáng lúc 6 giờ. Thời tiết mô phỏng theo tuần kể từ ngày đón bé. Ngày thứ 3 có mưa, ngày thứ 6 có giông và ngày thứ 7 có khách bên cửa sổ.
@@ -148,10 +310,10 @@ Vào **Chơi → Trò chơi**, chọn một trò rồi bấm **Bắt đầu**. B
 
 | Trò chơi | Cách chơi |
 | --- | --- |
-| Cần câu mèo | Kéo chùm lông qua lại trên thảm hoặc chạm sang phía đối diện. Bé nhìn theo, chạy lấy đà và giơ chân vồ. |
+| Cần câu mèo | Kéo chùm lông qua lại trên thảm hoặc chạm sang phía đối diện. Đổi hướng để thấy dây căng và lông vũ đung đưa khi bé vồ. |
 | Trốn tìm | Chạm vào đôi tai ló lên ở cửa sổ, kệ sách, tủ, giỏ ngủ hoặc hộp trên thảm. |
-| Chuyền bóng | Vuốt cuộn len về phía bé theo đường ngắm hoặc chạm bé để chuyền. Bé đẩy bóng lại rồi đổi chỗ. |
-| Đoán chiếc hộp | Nhớ hộp bé chui vào, chờ đổi chỗ rồi chọn. Từ 3 điểm có hai lần đổi. Khi giảm chuyển động, hộp đứng yên. |
+| Chuyền bóng | Nắm cuộn len, vuốt về phía bé rồi thả. Vuốt nhanh để bóng lăn nhanh lúc đầu. Bé đập chân lên cuộn len và đẩy lại. Cũng có thể chạm bé để chuyền. |
+| Đoán chiếc hộp | Ba hộp giống hệt nhau. Nhớ hộp bé chui vào rồi dõi theo 3 lần đổi chỗ. Từ 2 điểm, hộp đổi 4 lần. Từ 4 điểm, hộp đổi 5 lần và nhanh hơn. Chờ hộp dừng rồi chọn một lần. Khi giảm chuyển động, hộp đứng yên để bạn nhớ vị trí. |
 | Bắt đom đóm | Chạm đom đóm bay trong phòng để bé nhảy bắt. Trò này mở từ 19 giờ đến trước 6 giờ theo giờ thiết bị. |
 
 Trên máy tính, sau khi bấm **Bắt đầu**, dùng các phím mũi tên để nhắm và Enter hoặc phím cách để chọn. Chơi miễn phí, không cần mua đồ. Đạt ít nhất 1 điểm khi hết giờ sẽ tính cho mục Vui nếu hôm đó chưa chơi. Kỷ lục lưu riêng theo từng trò và từng bé. Chơi lại không nhận thêm dấu chân hay quà chăm đủ.
@@ -266,6 +428,12 @@ Chạm vị khách hoặc bấm **Làm quen**. Chạm bé hoặc bông hoa để
 
 [Xem Bướm Mơ và Sẻ Nâu ghé vườn](artwork/guests.png)
 
+## Thư mời từ khu vườn
+
+Sau bức ảnh đầu tiên, chạm [phong bì của Mực](artwork/garden-letter.png) trong vườn. Mực kể lại chuyện vị khách đã đậu ở đâu và mách cách đón bạn còn lại. Chọn **Chuông gió** hoặc **Cá giấy**, bấm **Treo lên** rồi **Về với bé** để xem món quà bên cửa sổ. Có thể mở lại thư để đổi món.
+
+Khi cả hai chậu đều đã có ảnh, vào **Nhật ký → Album** để xem ảnh chung và lưu PNG. Bản lưu cũ đã có đủ ảnh cũng mở được ngay.
+
 ## Bưu điện bên cửa sổ
 
 Sau khi đón bé, chạm ô thư màu vàng dưới bốn chỉ số để chọn một góc trú. Trong 30 ngày đầu có 19 câu chuyện. Thư từ trạm cứu hộ kể về Mực, bé tam thể đang chờ nhà mới. Lựa chọn của bạn thay đổi lời hồi âm, đồ đạc trong phòng, trò chơi và cách bày bữa ăn. Ngày 30, bạn chọn chủ đề cho những lá thư tháng sau.
@@ -322,11 +490,26 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 | `src/dream.ts`, `src/dreamGame.ts`, `src/DreamRoom.tsx`, `src/dreamArt.ts`, `src/dream.css` | Tiến độ trong đêm, câu chuyện sáng hôm sau, bầu trời và vật thể tương tác |
 | `src/garden.ts`, `src/gardenGame.ts`, `src/GardenRoom.tsx`, `src/GardenPlant.tsx`, `src/gardenArt.ts`, `src/garden.css` | Hạt từ giấc mơ, tiến độ tưới từng chậu, cảnh vườn và hình cây dùng chung với phòng và Album |
 | `src/gardenVisit.ts`, `src/GardenGuest.tsx`, `src/guestArt.ts`, `src/guest.css`, `src/GardenPhoto.tsx`, `src/gardenPhoto.css` | Khách theo loài hoa, chọn chỗ đậu, ảnh trong Album và bản PNG |
-| `src/RoomPanels.tsx`, `src/picture.ts`, `src/roomArt.ts` | Trò tìm dấu vết, bộ ảnh và tranh phòng khách |
-| `src/play.ts`, `src/PlayRoom.tsx`, `src/play.css` | Luật năm trò, lưu lượt và kỷ lục, giao diện, điều khiển cảm ứng và bàn phím |
+| `src/RoomPanels.tsx`, `src/YarnRoll.tsx`, `src/picture.ts`, `src/roomArt.ts` | Trò tìm dấu vết, lăn bóng trên thảm, bộ ảnh và tranh phòng khách |
+| `src/gardenMail.ts`, `src/GardenLetter.tsx`, `src/SillCharm.tsx` | Thư của Mực, gợi ý vị khách tiếp theo và quà treo cửa |
+| `src/play.ts`, `src/PlayRoom.tsx`, `src/toyMotion.ts`, `src/play.css` | Luật năm trò, lưu lượt và kỷ lục, chuyển động đồ chơi, điều khiển cảm ứng và bàn phím |
 | `src/skills.ts`, `src/Training.tsx`, `src/TrickCat.tsx`, `src/trainingArt.ts`, `src/training.css` | Kỹ năng, cử chỉ, động tác của bé và kỷ niệm ngày mưa |
 | `src/furniture.ts`, `src/playLayout.ts`, `src/playArt.ts`, `src/Wand.tsx` | Vị trí đồ đạc, vùng chạm, tư thế của bé và đồ chơi trong phòng khách |
-| `src/Care.tsx`, `src/Work.tsx`, `src/shift.ts` | Thao tác chăm sóc, cửa hàng, sáu việc làm thêm và nhận lương |
+| `src/Care.tsx`, `src/CareTools.tsx`, `src/care.css` | Ba bữa ăn, thao tác chăm sóc, dụng cụ và cửa hàng |
+| `src/Curtain.tsx`, `src/curtainArt.ts`, `src/curtain.css` | Kéo rèm, đón nắng và ngắm mưa cùng bé |
+| `src/Work.tsx`, `src/WorkScene.tsx`, `src/workArt.ts`, `src/shift.ts`, `src/work.css` | Sáu cảnh làm thêm, thao tác, chuỗi làm đúng, tạm nghỉ và nhận lương |
+| `src/stallState.ts`, `src/stall.ts`, `src/NightStall.tsx`, `src/stallArt.ts`, `src/stall.css` | Quầy bánh, đơn của khách dự hội, kéo rót, canh lửa, giao bánh và lưu ca |
+| `src/recipes.ts`, `src/RecipeBook.tsx`, `src/recipeArt.ts`, `src/recipes.css` | Sáu thẻ từ khách quen, lời kể, lựa chọn và tranh trong Sổ bánh |
+| `src/floor.ts`, `src/FloorSpot.tsx`, `src/FloorCleanup.tsx`, `src/FloorMark.tsx`, `src/floorArt.ts` | Cảnh báo bên khay, hai kiểu sự cố, dụng cụ và bước dọn của từng bé |
+| `src/RestCorner.tsx`, `src/restArt.ts`, `src/BeddingArt.tsx`, `src/rest.css`, `src/useCarry.ts` | Góc nghỉ, khăn và gối nền trong suốt, phản hồi kéo thả và kỷ niệm buổi sáng |
+| `src/cakeArt.ts`, `src/useCarry.ts` | Hình bánh và thao tác kéo dùng chung ở quầy và trong sổ |
+| `src/guestBook.ts`, `src/regulars.ts`, `src/RegularsPanel.tsx`, `src/regulars.css` | Dấu nghề, thư và món quen, khách trở lại quán, khôi phục dấu từ Nhật ký cũ |
+| `src/playdateGame.ts`, `src/Playdate.tsx`, `src/playdate.css`, `src/FriendPhoto.tsx`, `src/friendPhoto.css` | Mời khách đến nhà, gợi ý trong thư, hoạt cảnh hai bé và Album tình bạn |
+| `src/visitGame.ts`, `src/Outing.tsx`, `src/visitArt.ts`, `src/outing.css` | Sáu lá thư, cảnh nhà từng bạn, manh mối và thao tác kéo rèm |
+| `src/PackGift.tsx`, `src/packGiftArt.ts`, `src/packGift.css`, `src/VisitPrint.tsx`, `src/visitPrint.css` | Kéo quà vào túi, vẽ và lưu ảnh chuyến đi |
+| `src/fairGame.ts`, `src/Fair.tsx`, `src/fair.css` | Chọn cặp bạn dự hội, kéo cờ, treo quà và đổi chỗ |
+| `src/fairArt.ts`, `src/FairPhoto.tsx`, `src/fairPhoto.css` | Sân hội, dây cờ, ảnh nhóm trong Album và xuất PNG |
+| `src/JobCharm.tsx`, `src/jobCharm.css` | Sáu kỷ vật dùng chung trong sổ và phòng khách |
 | `src/FriendPanel.tsx`, `src/friend.ts`, `src/friendArt.ts` | Chơi cùng Mực, ảnh đôi và tranh trong thư |
 | `src/Bond.tsx`, `src/trust.ts`, `src/bondArt.ts`, `src/bond.css` | Mốc gắn bó, lời chào và năm kỷ niệm có tương tác |
 | `src/Life.tsx`, `src/Notes.tsx`, `src/events.ts`, `src/WindowCharm.tsx` | Nhật ký, thẻ 30 ngày, chuyện trong nhà, kỷ vật và cài đặt |
@@ -338,6 +521,6 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 ## Giao diện pixel art
 
 - [src/pixel.css](src/pixel.css) định nghĩa bảng màu, đơn vị lưới `--px`, phông VT323 hỗ trợ tiếng Việt, nút, khung, thanh công cụ và hộp thoại. Dùng `.box` cho khung, `.gold` cho hành động chính, `.soft` cho nút phụ. Dùng `Sheet`, `Line` và `Actions` từ [src/shared.tsx](src/shared.tsx) khi thêm màn mới.
-- [src/style.css](src/style.css) bố trí màn mở đầu và đón mèo. [src/home.css](src/home.css) bố trí phòng, chăm sóc, nhật ký và việc làm thêm.
+- [src/style.css](src/style.css) bố trí màn mở đầu và đón mèo. [src/home.css](src/home.css) bố trí phòng và nhật ký. [src/care.css](src/care.css) và [src/work.css](src/work.css) đi cùng các cảnh tương tác khi mở từng hoạt động.
 - [src/pixels.ts](src/pixels.ts) vẽ mèo trên lưới 112 × 112. [src/scenes.tsx](src/scenes.tsx) vẽ cảnh mưa và quản lý kích thước Canvas. [src/roomArt.ts](src/roomArt.ts) vẽ phòng khách. [src/icons.tsx](src/icons.tsx) chứa biểu tượng SVG theo lưới 16 × 16. Tranh WebP cũ được giữ trong `artwork/original/`, ngoài bản build.
 - [src/audio.ts](src/audio.ts) giải mã tiếng mưa bằng Web Audio, bỏ 80 ms ở hai đầu, trộn chồng 1,25 giây và lặp trực tiếp trên bộ đệm. Các lần kêu dùng lại cùng bản ghi với âm lượng, cao độ và khoảng nghỉ tùy trạng thái. Hai tệp MP3 gốc trong `public/sounds/` được tạo bằng Sound.

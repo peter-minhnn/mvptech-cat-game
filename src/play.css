@@ -240,6 +240,12 @@
 .game .play-board:focus-visible {
   background: none;
 }
+.round-stage:is(.mode-wand, .mode-ball) .play-board {
+  cursor: grab;
+}
+.round-stage:is(.mode-wand, .mode-ball) .play-board:active {
+  cursor: grabbing;
+}
 .play-board canvas {
   display: block;
   width: 100%;

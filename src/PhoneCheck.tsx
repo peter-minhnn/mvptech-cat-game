@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react"
-import { adopt, advance, care, leave, newGame, treasures } from "./game"
+import { adopt, advance, afterExercise, care, leave, newGame, treasures } from "./game"
 import {
   Bell,
   BookHeart,
   Camera,
+  BriefcaseBusiness,
   Check,
   ChevronRight,
   CloudMoonRain,
@@ -14,12 +15,120 @@ import {
 } from "./icons"
 import { measurePhone, type Reading } from "./phoneMeter"
 import { plantSeed, water } from "./gardenGame"
+import { greetGuest, takePhoto } from "./gardenVisit"
 import { catFrame, drawCat } from "./pixels"
 import { newMatch } from "./play"
+import { readLetter, stampJob } from "./regulars"
+import { finishPlaydate, invite, preferences } from "./playdateGame"
+import { discover, packGift, visits } from "./visitGame"
+import { stringFlags, hangGift, takeGroupPhoto } from "./fairGame"
+import { collectStall, deliver, flip, golden, mould, openStall, order, pour } from "./stall"
+import { visitRoom } from "./room"
+import { chooseShift } from "./shift"
 import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  lunch: {
+    title: "Bữa thứ hai",
+    icon: PawPrint,
+    hint: "Bé vừa chạy chơi về. Kéo nước và hạt tới từng tô rồi thử chơi bóng để mở bữa thứ ba.",
+  },
+  curtain: {
+    title: "Vệt nắng trên thảm",
+    icon: CloudMoonRain,
+    hint: "Trượt rèm sang phải, thử đổi hướng và thả tay. Ngắm mưa rồi thử đón nắng cùng bé.",
+  },
+  blanket: {
+    title: "Góc nghỉ · Giỏ ấm",
+    icon: MoonStar,
+    hint: "Bé vừa đi khám về. Kéo khăn vào giỏ cá voi và chờ bé ngửi khăn rồi nép vào giỏ.",
+  },
+  pillow: {
+    title: "Góc nghỉ · Gối mềm",
+    icon: PawPrint,
+    hint: "Bé đã hết dỗi. Kéo gối đến thảm cúc để bé dụi má và nằm xuống.",
+  },
+  wetFloor: {
+    title: "Bé ốm · Vũng tè",
+    icon: PawPrint,
+    hint: "Chạm vũng tè cạnh thảm, kéo khăn thấm rồi lau khô. Thử khám cho bé khi hết xu.",
+  },
+  dirtyFloor: {
+    title: "Bé dỗi · Dọn phân",
+    icon: PawPrint,
+    hint: "Chạm cạnh chân tủ. Kéo xẻng hốt phân, đưa vào túi rồi lau sàn. Kiểm tra khay và dỗ bé nhé!",
+  },
+  recipes: {
+    title: "Sổ bánh của bé",
+    icon: BookHeart,
+    hint: "Đọc lời nhắn của Đậu và Mít. Kéo khuôn rồi thêm món trang trí vào đĩa. Lật thẻ để đọc lại chuyện.",
+  },
+  boxes: {
+    title: "Đoán chiếc hộp",
+    icon: PawPrint,
+    hint: "Dõi theo bé qua ba chiếc hộp giống nhau. Đoán đúng hai lượt để tăng tốc.",
+  },
+  stall: {
+    title: "Quầy bánh chợ đêm",
+    icon: BriefcaseBusiness,
+    hint: "Chọn khuôn, rót bột và lật khi bánh vàng. Giao đủ ba bánh cho Đậu và Mít.",
+  },
+  fair: {
+    title: "Ngày hội khu phố",
+    icon: Camera,
+    hint: "Cùng Đậu và Mít kéo dây cờ, treo quà hai bên rồi chụp ảnh cả ba bé.",
+  },
+  outing: {
+    title: "Sang nhà Đậu",
+    icon: PawPrint,
+    hint: "Kéo quà vào túi rồi cùng Đậu lần theo sợi len để tìm chiếc chăn thất lạc.",
+  },
+  houses: {
+    title: "Sáu lời mời",
+    icon: BookHeart,
+    hint: "Chọn một bạn trong sổ, ghé nhà bạn ấy rồi xem ảnh chuyến đi trong Album.",
+  },
+  yarn: {
+    title: "Bóng len trên thảm",
+    icon: PawPrint,
+    hint: "Chạm ba lần vào cuộn len. Xem bóng lăn đến chân bé rồi lăn ngược về.",
+  },
+  playdate: {
+    title: "Tép đến chơi nhà",
+    icon: BookHeart,
+    hint: "Đọc lời nhắn, kéo món Tép thích đến gần bạn rồi xem ảnh đôi trong Album.",
+  },
+  cafe: {
+    title: "Tép ghé quán",
+    icon: BriefcaseBusiness,
+    hint: "Đón Tép từ trạm cứu hộ, phục vụ món quen rồi nhận lương. Vào Nhật ký xem thư mới.",
+  },
+  regulars: {
+    title: "Khách quen của bé",
+    icon: BookHeart,
+    hint: "Mở thư của từng bạn, chọn một trong sáu kỷ vật rồi về phòng xem trên tủ.",
+  },
+  work: {
+    title: "Làm thêm · Sáu công việc",
+    icon: BriefcaseBusiness,
+    hint: "Kéo món lên đĩa, chà bọt hoặc lái xe giao pate. Thử tạm nghỉ rồi tiếp tục.",
+  },
+  ball: {
+    title: "Chuyền bóng",
+    icon: PawPrint,
+    hint: "Giữ cuộn len, kéo sang bên rồi thả. Thử lăn chậm và vuốt nhanh.",
+  },
+  care: {
+    title: "Giờ ăn của bé",
+    icon: PawPrint,
+    hint: "Kéo túi hạt và bình nước đến đúng tô. Sau đó thử chải lông và xúc cát.",
+  },
+  gardenMail: {
+    title: "Thư mời từ khu vườn",
+    icon: BookHeart,
+    hint: "Chạm phong bì, chọn một món quà từ Mực rồi treo lên bậu cửa.",
+  },
   journey: {
     title: "Hành trình của bé",
     icon: BookHeart,
@@ -129,7 +238,7 @@ function prepare(scene: Scene) {
       c.neighbors = [{ day: 7, answer: 1 }]
       panels.push("neighbors")
     }
-    const visiting = scene === "butterfly" || scene === "sparrow"
+    const visiting = scene === "butterfly" || scene === "sparrow" || scene === "gardenMail"
     const gardening = scene === "garden" || scene === "bloom" || visiting
     const dreaming = scene === "fishDream" || scene === "pawDream" || gardening
     if (scene === "postcard" || scene === "trail" || scene === "journey" || dreaming) {
@@ -149,9 +258,25 @@ function prepare(scene: Scene) {
       } else panels.push(scene)
     }
     c.arrival = 1
-    c.coat = "calico"
+    const atFair = scene === "fair" || scene === "stall" || scene === "recipes"
+    c.coat = atFair ? "ginger" : "calico"
     c.greeted = c.eventDone = g.day
-    for (const task of ["food", "water", "litter", "health", "play"] as const) care(g, task)
+    if (scene === "blanket" || scene === "pillow") {
+      const shy = scene === "blanket"
+      c.missed = shy ? 3 : 2
+      c.habits = shy ? ["timid", "timid"] : ["close", "close"]
+      c.coat = shy ? "calico" : "ginger"
+      g.decor = { basket: "whale", rug: "daisy", owned: ["whale", "daisy"] }
+      care(g, shy ? "health" : "treat")
+      panels.push("rest")
+    } else if (scene === "wetFloor" || scene === "dirtyFloor") {
+      const sick = scene === "wetFloor"
+      c.missed = sick ? 3 : 2
+      if (sick) g.coins = 0
+      else c.items.pate = 1
+      c.floor = { day: g.day, step: "fresh", kind: sick ? "pee" : "poop", spot: sick ? "rug" : "drawer" }
+    } else if (scene !== "care")
+      for (const task of ["food", "water", "litter", "health", "play"] as const) care(g, task)
     if (dreaming) {
       c.asleep = true
       if (gardening) {
@@ -164,16 +289,86 @@ function prepare(scene: Scene) {
           c.sitterFrom = c.sitterUntil = g.day
           advance(g, 1)
           if (visiting) for (const drop of [1, 2, 4] as const) water(g, flower, "bud", drop)
+          if (scene === "gardenMail") {
+            greetGuest(g, flower, "head")
+            takePhoto(g, flower, "head")
+          }
         }
         c.greeted = c.eventDone = g.day
       }
     }
     c.bond = c.stamps = g.day
     if (scene === "bell") panels.push("play")
+    if (scene === "work") panels.push("work")
+    if (scene === "outing" || scene === "houses" || atFair) {
+      for (const job of scene === "outing" ? [1] : atFair ? [1, 3] : [0, 1, 2, 3, 4, 5]) {
+        stampJob(g, job)
+        stampJob(g, 0, job)
+        readLetter(g, job)
+        invite(g, job)
+        finishPlaydate(g, preferences[job].favorite)
+        if (atFair) {
+          packGift(g, job === 1 ? "star" : "flower")
+          for (const [spot] of visits[job].clues) discover(g, spot)
+        }
+      }
+      if (scene === "stall" || scene === "recipes") {
+        stringFlags(g, [1, 3])
+        hangGift(g, 1, false)
+        hangGift(g, 3, true)
+        takeGroupPhoto(g)
+        openStall(g)
+        if (scene === "recipes") {
+          const stall = g.stall!
+          for (let i = 0; i < 3; i++) {
+            const { shape, side } = order(stall)
+            mould(stall, shape)
+            pour(stall)
+            flip(stall, golden)
+            deliver(stall, side)
+          }
+          collectStall(g)
+          panels.push("book", "recipes")
+        } else panels.push("work")
+      } else panels.push("book", scene === "fair" ? "fair" : "regulars")
+      if (scene === "outing") panels.push("outing")
+    }
+    if (scene === "yarn") {
+      visitRoom(g, "toy")
+      panels.push("explore")
+    }
+    if (scene === "playdate") {
+      stampJob(g, 5)
+      stampJob(g, 0, 5)
+      readLetter(g, 5)
+      invite(g, 5)
+      panels.push("book", "regulars", "playdate")
+    }
+    if (scene === "cafe") {
+      stampJob(g, 5)
+      readLetter(g, 5)
+      chooseShift(g, 0)
+      panels.push("work")
+    }
+    if (scene === "regulars") {
+      for (const job of [5, 0, 1, 2, 3, 4]) stampJob(g, job)
+      panels.push("book", "regulars")
+    }
+    if (scene === "care") panels.push("food")
+    if (scene === "lunch") {
+      afterExercise(c)
+      panels.push("food")
+    }
+    if (scene === "curtain") {
+      visitRoom(g, "window")
+      c.rest = "pillow"
+      g.decor = { rug: "daisy", basket: "whale", owned: ["daisy", "whale"] }
+      panels.push("explore", "curtain")
+    }
     if (scene === "training") panels.push("play", "training")
     if (scene === "decor") panels.push("shop", "decor")
-    if (scene === "wand") {
-      c.match = newMatch("wand")
+    if (scene === "wand" || scene === "ball" || scene === "boxes") {
+      c.match = newMatch(scene)
       panels.push("games")
     }
   }
@@ -206,6 +401,17 @@ function Results({ scene, reading: r, reset }: { scene: Scene; reading: Reading;
   ]
   if (scene === "wand") lines.unshift(["Phản hồi · " + r.taps + " chạm", duration(r.wand)])
   if (scene === "album") lines.unshift(["Mở ảnh đầu tiên", duration(r.album)])
+  if (scene === "fair")
+    lines.unshift(
+      ["Phản hồi · " + r.decorations + " bước", duration(r.decorate)],
+      ["Chụp ảnh nhóm", duration(r.group)],
+    )
+  if (scene === "outing" || scene === "houses") {
+    lines.unshift(
+      ["Từ chọn quà đến vào nhà", duration(r.gift)],
+      ["Phản hồi · " + r.clues + " manh mối", duration(r.discovery)],
+    )
+  }
   const listen = scene === "rain" || scene === "bell"
   const report = [
     "Mèo Ơi! · " + scenes[scene].title + " · " + r.width + " × " + r.height,

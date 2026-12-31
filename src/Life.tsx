@@ -10,6 +10,7 @@ import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight, Fish } from "
 import { Sheet, useGame, Line, Actions, CatImage } from "./shared"
 import { openAlbum, weeksAway } from "./albumPage"
 import { canExplore } from "./room"
+import { fairGuests } from "./guestBook"
 import { startRain } from "./skills"
 import { festival, finale, invitation, visits } from "./neighbors"
 import { mailFor } from "./postcard"
@@ -36,6 +37,11 @@ import {
 
 const Album = lazy(() => import("./Album"))
 const Journey = lazy(() => import("./Journey"))
+const RegularsPanel = lazy(() => import("./RegularsPanel"))
+const RecipeBook = lazy(() => import("./RecipeBook"))
+const Playdate = lazy(() => import("./Playdate"))
+const Outing = lazy(() => import("./Outing"))
+const Fair = lazy(() => import("./Fair"))
 
 function Journal() {
   const game = useGame()
@@ -45,9 +51,20 @@ function Journal() {
   const [tracking, startTrail] = useTransition()
   const [gardening, startGarden] = useTransition()
   const [traveling, startJourney] = useTransition()
+  const [openingBook, startBook] = useTransition()
+  const [openingFair, startFair] = useTransition()
+  const [openingRecipes, startRecipes] = useTransition()
   const { g, open } = game,
     c = g.cat!
   const news = g.album.find((m) => weeksAway(m, g.day) > 0)
+  const customers = c.regulars?.visits ?? []
+  const unread = customers.filter((v) => !v.read).length
+  const outings = customers.filter((v) => v.photo && !v.trip?.day).length
+  const friends = fairGuests(c.regulars).length
+  const groups = c.regulars?.groups?.length ?? 0
+  const cards = customers.filter((v) => v.recipe)
+  const baked = cards.filter((v) => v.recipe?.step === 2).length
+  const total = (friends * (friends - 1)) / 2
   const mark = ((c.stamps - 1) % 7) + 1
   const charm = windowCharm(c)
   const next = invitation(g)
@@ -75,6 +92,80 @@ function Journal() {
         ))}
       </div>
       <small>Lỡ một ngày, dấu chân cũ vẫn ở đây. Hết 7 dấu, bé sẽ tặng bạn một món quà.</small>
+      <Line
+        title="Khách quen của bé"
+        note={
+          customers.length
+            ? [
+                unread && unread + " thư mới",
+                outings && outings + " lời mời",
+                customers.length + "/6 dấu",
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : "Nhận lương để có dấu đầu tiên."
+        }
+      >
+        <button
+          className={unread || outings ? "gold" : "soft"}
+          disabled={openingBook}
+          onClick={() => startBook(() => open("regulars"))}
+        >
+          {openingBook ? "Đang mở…" : "Mở sổ"}
+        </button>
+      </Line>
+      {groups > 0 && (
+        <Line
+          title="Sổ bánh của bé"
+          note={
+            cards.length
+              ? cards.length + "/6 thẻ · Đã làm " + baked + " bánh"
+              : "Nhận lương ở Quầy bánh chợ đêm để mở thẻ."
+          }
+        >
+          {cards.length > 0 && (
+            <button
+              className={cards.length > baked ? "gold" : "soft"}
+              disabled={openingRecipes}
+              onClick={() => startRecipes(() => open("recipes"))}
+            >
+              {openingRecipes ? "Đang mở…" : "Sổ bánh"}
+            </button>
+          )}
+        </Line>
+      )}
+      {friends > 0 && (
+        <Line
+          title="Ngày hội khu phố"
+          note={
+            friends < 2
+              ? "Ghé thêm một nhà để mở hội nhé!"
+              : !canExplore(c)
+                ? "Đợi bé thức và khỏe lại nhé!"
+                : c.regulars?.fair
+                  ? "Dây cờ vẫn chờ bé đấy!"
+                  : groups
+                    ? groups + "/" + total + " ảnh nhóm"
+                    : "Bạn bè mang quà đến rồi!"
+          }
+        >
+          {friends >= 2 && canExplore(c) && (
+            <button
+              className={groups < total ? "gold" : "soft"}
+              disabled={openingFair}
+              onClick={() => startFair(() => open("fair"))}
+            >
+              {openingFair
+                ? "Đang mở…"
+                : c.regulars?.fair
+                  ? "Bày tiếp"
+                  : groups === total
+                    ? "Xem hội"
+                    : "Vào hội"}
+            </button>
+          )}
+        </Line>
+      )}
       {plots.length > 0 && (
         <Line
           title="Vườn sao bên cửa sổ"
@@ -714,17 +805,62 @@ function Story() {
 export function LifePanels() {
   const { g, panel, close } = useGame()
   if (panel === "settings") return <SettingsPanel />
-  // Keep the journal visible and usable while the first photo loads.
-  if (panel === "album" || ((panel === "book" || panel === "journey") && g.cat))
+  if (panel === "fair" && g.cat && canExplore(g.cat) && fairGuests(g.cat.regulars).length >= 2)
+    return (
+      <Suspense
+        fallback={
+          <div className="notice" role="status">
+            Đang mở hội…
+          </div>
+        }
+      >
+        <Fair />
+      </Suspense>
+    )
+  if (
+    (panel === "playdate" || panel === "outing") &&
+    g.cat?.regulars?.invited !== undefined &&
+    canExplore(g.cat)
+  )
     return (
       <Suspense
         fallback={
           <div role="status" className="notice">
-            {panel === "journey" ? "Đang mở hành trình…" : "Đang lấy ảnh…"}
+            {panel === "outing" ? "Đang sang nhà bạn…" : "Đang đón bạn…"}
           </div>
         }
       >
-        {panel === "album" ? <Album /> : panel === "journey" ? <Journey /> : <Journal />}
+        {panel === "outing" ? <Outing /> : <Playdate />}
+      </Suspense>
+    )
+  // Keep the journal visible and usable while the first photo loads.
+  if (
+    panel === "album" ||
+    ((panel === "book" || panel === "journey" || panel === "regulars" || panel === "recipes") && g.cat)
+  )
+    return (
+      <Suspense
+        fallback={
+          <div role="status" className="notice">
+            {panel === "regulars" || panel === "recipes"
+              ? "Đang mở sổ…"
+              : panel === "journey"
+                ? "Đang mở hành trình…"
+                : "Đang lấy ảnh…"}
+          </div>
+        }
+      >
+        {panel === "album" ? (
+          <Album />
+        ) : panel === "journey" ? (
+          <Journey />
+        ) : panel === "regulars" ? (
+          <RegularsPanel />
+        ) : panel === "recipes" ? (
+          <RecipeBook />
+        ) : (
+          <Journal />
+        )}
       </Suspense>
     )
   if (panel === "help")
@@ -760,8 +896,9 @@ export function LifePanels() {
           có thể dùng các phím mũi tên để nhắm và Enter để chọn trong trò chơi.
         </p>
         <p>
-          Ăn và cát tốn 30 xu mỗi ngày. Bạn được làm tối đa 3 ca. Đạt 5 điểm trong 30 giây là nhận xu
-          ngay. Phòng khám cho trả dần và chừa tiền ăn, cát hôm nay.
+          Ăn và cát tốn 30 xu mỗi ngày. Sau khi chơi bóng hoặc sau 3 giờ, bé có thể ăn uống thêm, tối đa
+          3 bữa. Chỉ bữa đầu tính vào dấu chân. Bạn được làm tối đa 3 ca. Đạt 5 điểm trong 30 giây là
+          nhận xu ngay. Phòng khám cho trả dần và chừa tiền ăn, cát hôm nay.
         </p>
         <p>
           Vào Cửa hàng → Trang trí phòng để thử giỏ và thảm. Chạm vào tranh để chơi với bé. Mỗi mẫu chỉ
@@ -801,11 +938,13 @@ export function LifePanels() {
   return null
 }
 
+const BeddingArt = lazy(() => import("./BeddingArt"))
 function NewDay() {
   const { g, update, meow, close, open } = useGame(),
     c = g.cat!
   const hello = c.missed ? undefined : greeting(c)
   const dream = c.log.find((entry) => entry.day === age(g) && entry.dream)
+  const morning = c.log.find((entry) => entry.day === age(g) && entry.rest)
   const warnings = [
     "",
     "Bé meo ở cửa, tô trống và chậu cát đầy. Chăm như ngày thường nhé.",
@@ -827,6 +966,14 @@ function NewDay() {
         />
       </div>
       <p className="center">{warnings[c.missed] || dream?.text || levels[level(c)][2]}</p>
+      {morning?.rest && (
+        <div className="rest-memory">
+          <Suspense fallback={null}>
+            <BeddingArt item={morning.rest} morning />
+          </Suspense>
+          <p>{morning.text}</p>
+        </div>
+      )}
       {c.missed > 0 && (
         <small className="center">
           Đã bỏ lỡ {c.missed} ngày. Sau 7 ngày bé sẽ mất một mạng. Phòng khám luôn cho trả dần.

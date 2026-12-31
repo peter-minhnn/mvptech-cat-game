@@ -39,11 +39,21 @@ export function median(values: number[]) {
 export function measurePhone() {
   const frames = frameStats()
   const touches: number[] = []
+  const clues: number[] = []
+  const decorations: number[] = []
+  let group: number | null = null
+  let gift: number | null = null
   let album: number | null = null
   let returns = 0
   let paused = document.hidden
   let raf = 0
-  let pending: { start: number; kind: "wand" | "album"; changed: () => boolean } | undefined
+  let pending:
+    | {
+        start: number
+        kind: "wand" | "album" | "gift" | "clue" | "decorate" | "group"
+        changed: () => boolean
+      }
+    | undefined
 
   function tick(now: number) {
     frames.frame(now)
@@ -51,9 +61,13 @@ export function measurePhone() {
       const ms = performance.now() - pending.start
       if (pending.changed()) {
         if (pending.kind === "album") album = Math.round(ms)
+        else if (pending.kind === "gift") gift = Math.round(ms)
+        else if (pending.kind === "clue") clues.push(Math.round(ms))
+        else if (pending.kind === "decorate") decorations.push(Math.round(ms))
+        else if (pending.kind === "group") group = Math.round(ms)
         else touches.push(Math.round(ms))
         pending = undefined
-      } else if (pending.kind === "wand" && ms > 1000) pending = undefined
+      } else if (pending.kind !== "album" && ms > 1000) pending = undefined
     }
     raf = requestAnimationFrame(tick)
   }
@@ -61,7 +75,44 @@ export function measurePhone() {
   function input(event: Event) {
     if (paused || !(event.target instanceof Element)) return
     const target = event.target
-    if (event.type === "click" && target.closest("[data-open-mail]") && album === null) {
+    if (
+      (event.type === "click" || event.type === "pointerup") &&
+      target.closest(".fair-hook,.fair-rope,.fair + footer .gold")
+    ) {
+      const scene = document.querySelector<HTMLElement>(".fair")
+      const step = scene?.dataset.step
+      if (!scene) return
+      pending =
+        step === "3"
+          ? {
+              start: performance.now(),
+              kind: "group",
+              changed: () => !!document.querySelector(".fair-photo canvas"),
+            }
+          : {
+              start: performance.now(),
+              kind: "decorate",
+              changed: () => scene.isConnected && scene.dataset.step !== step,
+            }
+      return
+    }
+    const spot = target.closest<HTMLButtonElement>(".outing-spots button")
+    if (event.type === "click" && spot && !spot.disabled) {
+      pending = {
+        start: performance.now(),
+        kind: "clue",
+        changed: () => spot.isConnected && spot.disabled,
+      }
+    } else if (
+      (event.type === "pointerup" || event.type === "click") &&
+      target.closest(".pack-options button")
+    ) {
+      pending = {
+        start: performance.now(),
+        kind: "gift",
+        changed: () => !!document.querySelector(".outing-stage"),
+      }
+    } else if (event.type === "click" && target.closest("[data-open-mail]") && album === null) {
       pending = {
         start: performance.now(),
         kind: "album",
@@ -94,6 +145,7 @@ export function measurePhone() {
   const events = new AbortController()
   const options = { capture: true, signal: events.signal }
   document.addEventListener("pointerdown", input, options)
+  document.addEventListener("pointerup", input, options)
   document.addEventListener("click", input, options)
   document.addEventListener("visibilitychange", visibility, options)
   window.addEventListener("pagehide", pause, options)
@@ -108,7 +160,13 @@ export function measurePhone() {
       return {
         ...frames.result(),
         returns,
+        decorations: decorations.length,
+        decorate: median(decorations),
+        group,
         album,
+        gift,
+        clues: clues.length,
+        discovery: median(clues),
         taps: touches.length,
         wand: median(touches),
         width: window.innerWidth,

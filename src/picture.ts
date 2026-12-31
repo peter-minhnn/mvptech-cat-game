@@ -155,12 +155,16 @@ export function motif(ctx: CanvasRenderingContext2D, moment: Moment, x: number, 
       break
     case "ball":
       e(ink, 0, 0, 12, 12)
-      e("#80559b", 0, 0, 11, 11)
+      e("#634181", 0, 0, 11, 11)
+      e("#905ab1", -1, -1, 10, 9)
       for (let i = 0; i < 8; i++) {
-        r("#e1b9ec", i - 8, 3 - i, 3, 2)
+        r("#e9bffa", i - 9, 2 - i, 3, 2)
         r("#b887da", i - 2, 7 - i, 3, 2)
         r("#5f4485", i, i - 8, 2, 2)
+        r("#d69de9", i + 1, i - 9, 2, 2)
       }
+      r("#fff0fb", -7, -7, 4, 2)
+      r("#e9bffa", -8, -5, 2, 2)
   }
   ctx.restore()
 }
@@ -194,7 +198,7 @@ export function windowGuest(ctx: CanvasRenderingContext2D, moment: Moment, x: nu
   ctx.restore()
 }
 
-export function drawPicture(ctx: CanvasRenderingContext2D, coat: Coat, moment: Moment, step = 3) {
+export function drawBackdrop(ctx: CanvasRenderingContext2D, moment: Moment, step: number) {
   const { rect: r, ellipse: e } = pixels(ctx)
   ctx.imageSmoothingEnabled = false
   const end = step === 3
@@ -258,6 +262,12 @@ export function drawPicture(ctx: CanvasRenderingContext2D, coat: Coat, moment: M
     e(paper, 95, 79, 70, 10)
     e("#6590c4", 95, 79, 65, 8)
   }
+  return { end, dream, wood }
+}
+
+export function drawPicture(ctx: CanvasRenderingContext2D, coat: Coat, moment: Moment, step = 3) {
+  const { end, dream, wood } = drawBackdrop(ctx, moment, step)
+  const { rect: r, ellipse: e } = pixels(ctx)
   const nap = dream || (end && moment === "sock")
   kitten(
     ctx,

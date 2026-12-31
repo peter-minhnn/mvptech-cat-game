@@ -11,7 +11,11 @@ export function weeksAway(m: Memory, day: number) {
 
 // The departure day is stable even when cats have the same name.
 export function albumSelection(g: Game) {
-  const current = !!g.cat && (pairPhotos(g.cat).length > 0 || festival(g.cat) !== undefined)
+  const current =
+    !!g.cat &&
+    (pairPhotos(g.cat).length > 0 ||
+      festival(g.cat) !== undefined ||
+      !!g.cat.regulars?.visits.some((visit) => visit.photo))
   const selected = g.album.find((m) => m.left === g.albumPage?.left)
   const memory = selected ?? (current ? undefined : g.album[0])
   const total = memory ? weeksAway(memory, g.day) : 0

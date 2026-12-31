@@ -1,11 +1,20 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { adopt, advance, age, care, leave, newGame, type Game } from "../src/game.ts"
-import { currentPlot, displayPlant, gardenFor, plantSeed, plotsFor, water } from "../src/gardenGame.ts"
+import {
+  currentPlot,
+  displayPlant,
+  gardenFor,
+  plantSeed,
+  plotsFor,
+  sillFor,
+  water,
+} from "../src/gardenGame.ts"
 import type { Flower, Pot } from "../src/garden.ts"
 import type { PawInk } from "../src/postcard.ts"
 import { restore } from "../src/save.ts"
 import { greetGuest, guestFor, takePhoto } from "../src/gardenVisit.ts"
+import { hangOrnament, letterFor } from "../src/gardenMail.ts"
 
 function sleep(g: Game, first: 0 | 1, step: 1 | 2 | 3 = 3) {
   for (const task of ["food", "water", "litter", "health", "play"] as const) care(g, task)
@@ -42,6 +51,59 @@ function flowersReady() {
   collect(g, "paw", "bud")
   return g
 }
+
+test("Thư mời theo đúng khách, chỗ đậu và thứ tự chụp dù cùng ngày", () => {
+  const g = flowersReady()
+  const c = g.cat!
+  const read = () => letterFor(c, gardenFor(g))
+  assert.equal(read(), undefined)
+  assert.equal(hangOrnament(g, "fish"), false)
+  greetGuest(g, "paw", "flower")
+  assert.equal(read(), undefined)
+  takePhoto(g, "paw", "flower")
+  const first = read()!
+  assert.match(first.text, /Sẻ Nâu đậu trên hoa Dấu nắng/)
+  assert.match(first.hint, /Bướm Mơ.*Tim đào/)
+  assert.equal(first.together, false)
+  assert.equal(hangOrnament(g, "fish"), true)
+  assert.equal(hangOrnament(g, "fish"), false)
+  assert.equal(hangOrnament(g, "bell"), true)
+  displayPlant(g, "heart")
+  greetGuest(g, "heart", "head")
+  takePhoto(g, "heart", "head")
+  assert.equal(read()!.text, first.text)
+  assert.equal(read()!.together, true)
+  assert.equal(sillFor(c, gardenFor(g)), "bell")
+  assert.equal(c.log.filter((e) => e.text.startsWith("Thư mời từ khu vườn")).length, 1)
+  const restored = resume(g).g
+  assert.equal(sillFor(restored.cat!, gardenFor(restored)), "bell")
+  assert.deepEqual(letterFor(restored.cat!, gardenFor(restored)), read())
+})
+
+test("Thư tự đến với ảnh cũ, chỉ treo khi bé thức, không dùng vật sai hoặc ảnh hỏng", () => {
+  const g = morning()
+  plantSeed(g, "sun", "peach")
+  collect(g, "sun", "soil")
+  sleep(g, 0)
+  collect(g, "sun", "bud")
+  greetGuest(g, "sun", "head")
+  takePhoto(g, "sun", "head")
+  const c = g.cat!
+  delete c.garden!.firstPhoto
+  const letter = letterFor(c, gardenFor(g))!
+  assert.match(letter.text, /Bướm Mơ đậu trên đầu Bắp/)
+  assert.match(letter.hint, /Sẻ Nâu.*Mây hồng/)
+  c.asleep = true
+  assert.equal(hangOrnament(g, "bell"), false)
+  c.asleep = false
+  assert.equal(hangOrnament(g, "constructor" as "bell"), false)
+  Object.assign(c.garden!, { sill: "bad" })
+  assert.equal(sillFor(c, gardenFor(g)), undefined)
+  assert.equal(hangOrnament(g, "bell"), true)
+  c.garden!.plots.sun!.visit!.photo!.day = 99
+  assert.equal(sillFor(c, gardenFor(g)), undefined)
+  assert.equal(letterFor(c, gardenFor(g)), undefined)
+})
 
 test("Khách theo loài hoa, chỉ đến chậu đang trưng khi hoa nở và bé có thể chơi", () => {
   assert.deepEqual(
