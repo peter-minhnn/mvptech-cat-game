@@ -18,10 +18,12 @@ import { seedsFor } from "./garden.ts"
 import { fairGuests, restoreBook } from "./guestBook.ts"
 import { validStall } from "./stallState.ts"
 import { canSail, restoreBoat } from "./boatState.ts"
+import { restoreHouse } from "./houseState.ts"
 
 const general = ["settings", "work", "album", "help", "tomorrow"] as const
 const adoption = ["choose", "name", "sign"] as const
 const home = [
+  "house",
   "coat",
   "promise",
   "shop",
@@ -129,6 +131,7 @@ export function restore(raw: string, now = today(), trial = false) {
     )
       delete c.lunch
     restoreBoat(c, age(g))
+    restoreHouse(c, age(g))
     const extra = c.refill
     if (
       extra !== undefined &&
@@ -210,6 +213,7 @@ export function restore(raw: string, now = today(), trial = false) {
   const allowed = new Set<Panel>(sameDay ? general : [])
   if (!trial) allowed.delete("tomorrow")
   if (sameDay && g.cat?.signed && !g.cat.deadline) home.forEach((p) => allowed.add(p))
+  if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) allowed.delete("house")
   if (!g.cat?.floor || g.cat.asleep) allowed.delete("floor")
   if (!g.cat?.lunch || !canMeet(g)) allowed.delete("lunch")
   if (!canSail(g)) allowed.delete("boat")

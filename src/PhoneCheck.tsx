@@ -32,6 +32,19 @@ import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  rollPaper: {
+    title: "Cuộn giấy trốn chạy",
+    icon: PawPrint,
+    hint: "Kéo giấy về giỏ, thử đổi hướng và thả hụt.",
+  },
+  tinyCamp: {
+    title: "Căn cứ bí mật",
+    icon: BookHeart,
+    hint: "Căng khăn rồi kê thêm chiếc gối cho hai bé.",
+  },
+  housemates: { title: "Bạn cùng nhà", icon: Heart, hint: "Chăm Nếp, chọn thêm bạn và thử kẹp tóc." },
+  hill: { title: "Dã ngoại trên đồi", icon: Camera, hint: "Soi dấu chân, thả diều rồi treo chuông." },
+  snowParty: { title: "Đêm tuyết đầu mùa", icon: MoonStar, hint: "Lăn cầu tuyết và quấn khăn." },
   paperMail: {
     title: "Cá giấy đưa thư",
     icon: BookHeart,
@@ -450,6 +463,27 @@ function prepare(scene: Scene) {
       panels.push("explore", "curtain")
     }
     if (scene === "training") panels.push("play", "training")
+    if (
+      scene === "tinyCamp" ||
+      scene === "housemates" ||
+      scene === "rollPaper" ||
+      scene === "hill" ||
+      scene === "snowParty"
+    ) {
+      if (scene === "snowParty") g.day = c.greeted = 23
+      c.coat = "ginger"
+      c.house =
+        scene === "tinyCamp"
+          ? { page: "tent", camp: { days: [2], step: 0, choices: [0] } }
+          : scene === "housemates"
+            ? { page: "family", focus: 1, friends: [{ id: 0, days: 0, needs: 0 }] }
+            : scene === "hill"
+              ? { page: "walk", room: "garden", route: 2 }
+              : scene === "rollPaper"
+                ? { page: "prank", prank: 2 }
+                : { page: "party", room: "garden" }
+      panels.push("house")
+    }
     if (scene === "decor") panels.push("shop", "decor")
     if (scene === "wand" || scene === "ball" || scene === "boxes" || scene === "fish") {
       c.match = newMatch(scene)

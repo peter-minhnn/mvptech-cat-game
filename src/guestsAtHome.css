@@ -1,0 +1,51 @@
+.house-friend,
+.home-tent,
+.loose-thing {
+  position: absolute;
+  z-index: 1;
+  width: min(19vw, 18dvh);
+  bottom: calc(var(--ground) + 4dvh);
+  right: max(1vw, 50% - var(--size) * 0.94);
+}
+.house-friend.buddy-1 {
+  left: max(1vw, 50% - var(--size) * 0.94);
+  right: auto;
+}
+.home-tent {
+  width: min(23vw, 20dvh);
+  left: max(1vw, 50% - var(--size) * 1.23);
+  bottom: calc(var(--ground) + 15dvh);
+}
+@media (max-aspect-ratio: 1/1) {
+  .home-tent {
+    width: min(20vw, 14dvh);
+    left: 1.5vw;
+    bottom: 41%;
+  }
+}
+.home-tent canvas,
+.loose-thing canvas {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.loose-thing {
+  width: min(16vw, 12dvh);
+  right: 51%;
+  bottom: calc(var(--ground) + 5dvh);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .loose-thing canvas {
+    animation: thing-roll 1.15s cubic-bezier(0.16, 0.5, 0.46, 1);
+  }
+  @keyframes thing-roll {
+    0% {
+      transform: translate(-15vw, -12dvh) rotate(-110deg);
+    }
+    42% {
+      transform: translate(-8vw, 0) rotate(-60deg);
+    }
+    68% {
+      transform: translate(-4vw, -3dvh) rotate(-20deg);
+    }
+  }
+}

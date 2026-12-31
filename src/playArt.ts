@@ -202,7 +202,13 @@ const dvh = (value: number) => (value * 100) / roomHeight + "dvh"
 
 // Only toys paint onto the transparent foreground. The original room and
 // cat remain mounted underneath, including the player's furniture and coat.
-export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: Layout) {
+export function makeBoard(
+  ctx: Surface,
+  pet: HTMLCanvasElement,
+  coat: Coat,
+  l: Layout,
+  accessory?: import("./houseState").Look,
+) {
   const sprite = pet.getContext("2d")!
   // Reuse the cat canvas until a feature of the sprite changes.
   let previous: ReturnType<typeof catFrame> | undefined
@@ -236,7 +242,7 @@ export function makeBoard(ctx: Surface, pet: HTMLCanvasElement, coat: Coat, l: L
       frame.lookY = pose === "pounce" ? -2 : pose === "bat" ? 2 : lift
       if (pose === "pounce" || pose === "bat") frame.reach = lift
       if (previousPose !== pose || !sameFrame(previous, frame)) {
-        drawCat(sprite, coat, pose, frame)
+        drawCat(sprite, coat, pose, frame, undefined, accessory)
         previousPose = pose
         previous = frame
       }

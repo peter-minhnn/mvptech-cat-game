@@ -1,6 +1,6 @@
 # Mèo Ơi!
 
-Game nuôi mèo tiếng Việt, chạy trong trình duyệt trên điện thoại và máy tính. Mỗi ngày người chơi chăm một bé mèo, làm thêm tối đa ba ca và giữ lời hứa đón bé về nhà.
+Game nuôi mèo tiếng Việt, chạy trong trình duyệt trên điện thoại và máy tính. Mỗi ngày bạn chăm bé, làm thêm tối đa ba ca và khám phá [sáu phòng trong nhà](#nhà-của-bé). Bạn có thể đón thêm hai bạn mèo hoặc cùng Mực dựng [Căn cứ bí mật](#căn-cứ-bí-mật).
 
 ## Chạy tại máy
 
@@ -45,6 +45,11 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
+| Cuộn giấy trốn chạy | Kéo cuộn giấy qua giỏ rồi kéo ngược lại. Thử buông hụt và nắm lại ngay. |
+| Căn cứ bí mật | Kéo khăn lên thùng rồi đặt gối. Thử đóng bảng sau bước đầu và mở lại. |
+| Bạn cùng nhà | Chăm Nếp, đón thêm một bạn rồi thử đeo nơ riêng cho từng bé. |
+| Dã ngoại trên đồi | Soi dấu chân, thả diều rồi treo chuông lên cành. |
+| Đêm tuyết đầu mùa | Lăn cầu tuyết, choàng khăn rồi xem huy hiệu trong **Kỷ vật**. |
 | Cá giấy đưa thư | Đặt tên cho chú cá Mực gấp rồi tìm chú trong trò **Vồ cá giấy**. |
 | Nghe tim bé | Kéo ống nghe đến trái tim, đưa bé đi khám rồi mang hai tô tới cho bé. |
 | Vồ cá giấy | Chạm cá có hai sọc trắng, tạm dừng và xoay máy. |
@@ -108,6 +113,35 @@ Trang đo khoảng cách giữa các khung hình khi game hiển thị, số kho
 ## Chăm bé bằng tay
 
 Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ và bình nước tới tô xanh. Thả nhầm thì kéo lại, xu vẫn còn nguyên. Khi **Dọn cát**, cầm xẻng đưa tới từng cục cát. Trong **Chải lông**, kéo lược dọc lưng bé hoặc vuốt trực tiếp lên bé. Bạn cũng có thể chạm vào dụng cụ hay dùng Tab và Enter.
+
+### Nhà của bé
+
+Khi bé đã về nhà, còn thức và đủ khỏe để chơi, chạm **Nhà** cạnh lời nhắn. Vuốt ngang trong cảnh, dùng hai nút mũi tên hoặc nhấn phím trái, phải khi đang chọn một nút trong phòng. Kéo vật tới đích, chạm vật hoặc dùng nút ở chân bảng. Khi thả hụt, bạn có thể thử lại ngay. Mở lại trong ngày để tiếp tục từ bước đã xong.
+
+![Cuộn giấy, chơi cùng Tiêu, lăn tuyết và lều của hai bé](artwork/house.png)
+
+| Phòng | Cùng bé làm gì? |
+| --- | --- |
+| Phòng khách | Mở **Bé bày trò**, đón **Bạn cùng nhà**, chọn phụ kiện trong **Tủ đồ**, xem **Kỷ vật** hoặc bắt đầu chuyện **Chiếc khăn biết đi**. |
+| Nhà bếp | Chọn cá ngừ hoặc thịt gà, thả vào nồi rồi mang tô đến cho bé. Dùng chung phần hạt với **Giờ ăn**, nơi bạn rót nước và dọn những bữa còn lại. |
+| Phòng ngủ | Đặt gối, đắp khăn cho bé hoặc vào **Căn cứ**. |
+| Phòng tắm | Xoa bọt, xả nước rồi sấy khô. Bước cuối tính luôn lượt chải lông trong ngày. |
+| Ban công | Gieo hạt, tưới mầm, ngắm chim hoặc **Dự hội**. |
+| Sân vườn | Gọi chim, chuyền bóng cho bạn, đi **Dã ngoại** hoặc **Dự hội**. Từ phòng khách vuốt sang phải là đến sân. |
+
+Đôi khi bé tự nghịch đồ trong phòng. Chạm món vừa rơi hoặc chọn **Bé bày trò → Trò khác** để gặp cả bảy tình huống. Bé có thể gạt cốc, trốn trong túi, kéo giấy, giấu tất, cào ghế, đuổi bướm hay rượt bóng lúc khuya. Mỗi trò xong một lần trong ngày. Bé nhớ những lần được vuốt đầu, chơi bóng, ăn pate và hồi phục sau khi ốm. Thử lặp lại một sở thích vài lần rồi xem bé rủ bạn làm gì.
+
+**Dã ngoại và lễ hội.** Suối đá, Vườn bướm và Đồi cỏ đều có ba chặng và một kỷ vật riêng. Về đích lần đầu mở kẹp Chồi non. Mỗi mùa kéo dài bảy ngày tính từ lúc đón bé. Hội mai vàng, Đua diều, Rước đèn trăng và Đêm tuyết đầu mùa lần lượt quay lại sau một vòng 28 ngày. Huy hiệu đầu tiên mở kẹp Sao băng. Nơ anh đào và Hoa cúc có sẵn.
+
+**Bạn cùng nhà.** Chọn tối đa hai bạn trong ba bé Nếp, Tiêu và Mơ. Chạm bé trong phòng hoặc chọn tên để cho ăn, rót nước, chải lông, khám tai và chơi chung. Mỗi bạn có bộ phụ kiện đang đeo và số ngày chăm đủ riêng. Các việc này tự nguyện, không trừ xu, không tính thêm thưởng hay ngày vắng cho bé đầu. Các bạn gắn với nhà của bé hiện tại.
+
+### Căn cứ bí mật
+
+Vào **Nhật ký → Đến lều** hoặc chọn **Chiếc khăn biết đi** trong phòng khách. Một chiếc khăn biến mất, hai dấu chân in lên gối, rồi một tiếng ngáy lạ vang lên trong lều. Khi dựng xong lều ở chương hai, chạm thẳng vào lều trong phòng chính để quay lại. Nếu đã đặt tên cho [cá giấy của Mực](#cá-giấy-đưa-thư), tên ấy cũng xuất hiện trong truyện.
+
+Tính ngày mang khăn là ngày 1, tám chương mở sớm nhất vào các ngày 1, 2, 3, 4, 5, 8, 14 và 21. Mỗi ngày chơi được một chương. Nếu lỡ hẹn, chương đang chờ vẫn còn nguyên. Từ ngày tân gia có thể **Lưu ảnh** hai bé cùng món trang trí đã chọn. Ba lựa chọn cuối dẫn đến ba kết thúc. Xem lại các lựa chọn trong **Nhà → Phòng khách → Kỷ vật**.
+
+Muốn thử nhiều chương ngay, dùng **Cài đặt → Chơi thử nhiều ngày** trên bản sao. Nhớ chăm bé trước khi sang ngày mới. Năm cảnh ở [trang thử điện thoại](#thử-trên-điện-thoại) dùng dữ liệu mẫu tách biệt.
 
 ### Ba bữa cùng bé
 
@@ -547,6 +581,9 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 | `src/Onboarding.tsx`, `src/PromiseText.tsx`, `src/kittens.css` | Chọn mèo, đặt tên, ký giấy hứa và đổi ngoại hình |
 | `src/coats.ts`, `src/profiles.ts`, `src/pixels.ts` | Mã ngoại hình, tên gợi ý, dáng tai, mắt và họa tiết lông |
 | `src/room.ts`, `src/RoomStage.tsx`, `src/room.css` | Tính cách, thời tiết, di chuyển và vùng chạm đồ vật |
+| `src/houseState.ts`, `src/house.ts` | Trạng thái từng bé, đổi ngày, khôi phục bản lưu, luật chơi trong nhà và các nhánh truyện |
+| `src/DayHouse.tsx`, `src/HouseStage.tsx`, `src/house.css`, `src/houseArt.ts` | Sáu phòng, dã ngoại, lễ hội, kéo và lăn vật, vẽ cảnh và lưu ảnh lều |
+| `src/HouseGuests.tsx`, `src/guestsAtHome.css` | Lều, bạn cùng nhà và đồ vật bé làm rơi trong phòng chính |
 | `src/decor.ts`, `src/DecorShop.tsx`, `src/DecorArt.tsx`, `src/decor.css` | Mẫu giỏ và thảm, phản ứng của bé, giá mua, xem trước và đặt đồ |
 | `src/neighbors.ts`, `src/neighborStories.ts`, `src/NeighborsPanel.tsx`, `src/PorchArt.tsx`, `src/neighbors.css` | Lịch ghé thăm, lựa chọn, hội thoại, tranh cửa sổ và ảnh đêm hội |
 | `src/postcard.ts`, `src/postcardStory.ts`, `src/PostcardPanel.tsx`, `src/postcardArt.ts`, `src/mucArt.ts`, `src/postcard.css` | Ngày nhận thư, lời Mực, hai mặt thiếp, dấu chân hồi âm và ảnh PNG |

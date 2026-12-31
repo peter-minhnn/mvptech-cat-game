@@ -9,6 +9,7 @@ import {
   type Trait,
 } from "./game.ts"
 export { canExplore }
+import { learn } from "./houseState.ts"
 
 export const personalities = {
   close: ["Quấn người", "Bé thích được chải lông rồi cuộn tròn bên bạn."],
@@ -208,6 +209,7 @@ export function followClue(g: Game) {
   if (!c || !canExplore(c) || !room || !visit || visit.step >= steps) return
   if (++visit.step !== steps) return
   const { place, moment } = visit
+  if (moment === "ball") learn(c, "ball")
   if (moment === "ball" || moment === "scratch") afterExercise(c)
   if (!room.explored.includes(place)) {
     room.explored.push(place)
@@ -245,6 +247,12 @@ const requests = {
 } as const
 export function nextTrip(c: Cat, weather: Sky, turn: number): Trip {
   if (!c.tasks.includes("food")) return "paw"
+  if (turn % 4 === 0 && !weather.storm) {
+    const m = c.house?.memories
+    if ((m?.ball ?? 0) >= 3 && (m?.ball ?? 0) > (m?.stroke ?? 0)) return "toy"
+    if ((m?.stroke ?? 0) >= 3) return "paw"
+    if ((m?.treat ?? 0) >= 3) return "bowl"
+  }
   if (turn % 2 === 0) return outing(c, weather, turn / 2)
   const cycle = requests[personality(c)]
   return cycle[Math.floor(turn / 2) % cycle.length]

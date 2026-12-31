@@ -97,6 +97,25 @@ function Journal() {
         ))}
       </div>
       <small>Lỡ một ngày, dấu chân cũ vẫn ở đây. Hết 7 dấu, bé sẽ tặng bạn một món quà.</small>
+      {canExplore(c) && (
+        <Line
+          title="Căn cứ bí mật"
+          note={"Cùng Mực • " + (c.house?.camp?.days.length ?? 0) + "/8 chương"}
+        >
+          <button
+            className="soft"
+            onClick={() => {
+              game.update((s) => {
+                const h = (s.cat!.house ??= {})
+                h.page = "tent"
+              })
+              open("house")
+            }}
+          >
+            Đến lều
+          </button>
+        </Line>
+      )}
       {c.taste && (
         <Line
           title={

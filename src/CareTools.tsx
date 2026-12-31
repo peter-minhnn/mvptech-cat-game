@@ -315,6 +315,7 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
             animated
             reaction={reaction}
             coat={coatOf(c)}
+            accessory={c.house?.look}
             pose={reaction ? "normal" : catPose(g, full)}
           />
         )}

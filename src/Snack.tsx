@@ -246,6 +246,7 @@ export default function Snack({ act }: { act: Act }) {
               animated
               pose={pose}
               follow={meal.food ? undefined : follow}
+              accessory={c.house?.look}
               reaction={reaction && reaction.kind !== "love" ? { gesture: reaction.kind } : undefined}
             />
           </div>

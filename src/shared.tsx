@@ -1,4 +1,5 @@
 import type { Coat } from "./coats"
+import type { Look } from "./houseState"
 import { catFrame, drawCat, sameFrame, type Gesture, type Pose } from "./pixels"
 import { meowTime, type Voice } from "./audio"
 import { createContext, useContext, useRef, useEffect, type ReactNode, type RefObject } from "react"
@@ -26,6 +27,7 @@ export const useGame = () => useContext(AppContext)
 
 export function CatImage({
   coat,
+  accessory,
   sleep = false,
   pose,
   gift,
@@ -37,6 +39,7 @@ export function CatImage({
   stage,
 }: {
   coat: Coat
+  accessory?: Look | "muc"
   sleep?: boolean
   pose?: Pose
   gift?: string
@@ -65,7 +68,7 @@ export function CatImage({
       if (lastPose !== pose) ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
       lastPose = pose
       previous = frame
-      drawCat(ctx, coat, pose, frame, gift)
+      drawCat(ctx, coat, pose, frame, gift, accessory)
     }
     if (!animated || !g.motion) return paint()
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -87,7 +90,7 @@ export function CatImage({
       reduced.removeEventListener("change", sync)
       document.removeEventListener("visibilitychange", sync)
     }
-  }, [coat, state, gift, animated, g.motion, follow, stage, reaction])
+  }, [coat, state, gift, animated, g.motion, follow, stage, reaction, accessory])
   return (
     <canvas
       ref={stage ?? canvas}

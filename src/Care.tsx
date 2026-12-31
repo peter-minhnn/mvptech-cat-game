@@ -1,6 +1,7 @@
 import { coatOf } from "./coats"
 import { dreamFor, dreamLabel } from "./dream"
 import { ringBell } from "./audio"
+import { learn } from "./houseState"
 import type { Gesture } from "./pixels"
 import { lazy, useEffect, useRef, useState, useTransition } from "react"
 import { Bell, Cat, CircleDot, Dices, Bone, Fish, Hospital, MoonStar, PawPrint } from "./icons"
@@ -57,6 +58,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
     clearTimeout(timer.current)
     showBelly(false)
     if (!bitten) {
+      if (canExplore(c)) update((s) => learn(s.cat!, "stroke"))
       if (c.tasks.includes("play")) {
         if (canExplore(c) && c.habits?.at(-1) !== "close") update((s) => remember(s.cat!, "close"))
         meow()
@@ -125,6 +127,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
         >
           <CatImage
             animated
+            accessory={c.house?.look}
             coat={coatOf(c)}
             size={175}
             reaction={reaction}

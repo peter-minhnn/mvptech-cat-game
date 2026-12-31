@@ -1,4 +1,5 @@
 import type { RoomMemories } from "./room.ts"
+import { changeDay, learn, type House } from "./houseState.ts"
 import type { Boat } from "./boatState.ts"
 import type { Lessons } from "./skills.ts"
 import type { Decor } from "./decor.ts"
@@ -69,6 +70,7 @@ export type Bedding = "blanket" | "pillow"
 export type Flavor = "tuna" | "chicken"
 type Entry = { day: number; text: string; dream?: true; path?: 0 | 1; rest?: Bedding; recovery?: true }
 export type Cat = {
+  house?: House
   name: string
   origin: number
   coat?: Coat
@@ -314,6 +316,7 @@ export function advance(g: Game, days: number) {
       if (age(g) % 30 === 0) saveReport(g)
     }
     g.day++
+    changeDay(c, days)
     if (c.recovering) {
       if (c.tasks.includes("food") && c.tasks.includes("water")) {
         const rested = c.rest === "blanket" ? "tấm khăn" : c.rest === "pillow" ? "chiếc gối" : undefined
@@ -501,6 +504,7 @@ export function care(g: Game, task: Task, gameWithToy = false): string {
       c.checkup = age(g) + 30
     }
     if (c.missed >= 3) {
+      learn(c, "clinic")
       c.recovering = true
       c.missed = 0
     }
@@ -518,6 +522,7 @@ export function care(g: Game, task: Task, gameWithToy = false): string {
   if (task === "litter") c.litter++
   if (task === "brush") remember(c, "close")
   if (task === "play") remember(c, gameWithToy ? "playful" : "close")
+  if (task === "treat") learn(c, "treat")
   if (task === "treat" || (task === "food" && !c.tasks.length)) remember(c, "foodie")
   c.tasks.push(task)
   if (task === "food" || task === "water") scheduleMeal(c)

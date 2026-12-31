@@ -112,7 +112,13 @@ function Round({
   }, [meow])
   useLayoutEffect(() => {
     const pet = stage.current!
-    draw.current = makeBoard(canvas.current!.getContext("2d")!, pet, coat, playLayout(roomWidth, grown))
+    draw.current = makeBoard(
+      canvas.current!.getContext("2d")!,
+      pet,
+      coat,
+      playLayout(roomWidth, grown),
+      c.house?.look,
+    )
     draw.current(live.current, still)
     cursor.current = grip.current = drag.current = nextWand.current = undefined
     return () => {
@@ -120,7 +126,7 @@ function Round({
       pet.style.removeProperty("clip-path")
       pet.parentElement?.style.removeProperty("--shadow")
     }
-  }, [stage, roomWidth, grown, coat, still])
+  }, [stage, roomWidth, grown, coat, still, c.house?.look])
   useEffect(() => {
     if (playing || elapsed || still) return
     const start = performance.now()

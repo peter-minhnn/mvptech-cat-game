@@ -67,6 +67,7 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       [
         "work",
         "games",
+        "house",
         "food",
         "vet",
         "clean",
@@ -223,6 +224,7 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   const active = signing && panel === "intro" ? "sign" : panel
   const checkAction =
     (active === "explore" ||
+      active === "house" ||
       active === "vet" ||
       active === "story" ||
       active === "food" ||

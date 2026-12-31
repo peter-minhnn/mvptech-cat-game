@@ -1,4 +1,5 @@
 import type { Coat } from "./coats"
+import type { Look } from "./houseState"
 
 // All drawing is done on a low-resolution integer grid, then scaled by the browser.
 export type Point = [number, number]
@@ -158,6 +159,7 @@ export function drawCat(
   pose: Pose,
   frame = catFrame(pose, 0),
   gift?: string,
+  accessory?: Look | "muc",
 ) {
   const brush = pixels(ctx)
   const { rect: r, ellipse: e, poly: p } = brush
@@ -676,6 +678,68 @@ export function drawCat(
       r("#a3ddee", x, y, 2, 5)
       r("#eefaff", x, y + 1, 1, 2)
     }
+  }
+  if (accessory && !sick) {
+    ctx.save()
+    if (accessory === "muc") ctx.translate(nap ? 20 : 0, nap ? 10 : 67)
+    else ctx.translate(-20, tip + 16)
+    if (accessory === "bow" || accessory === "muc") {
+      for (const s of [-1, 1]) {
+        e(ink, s * 7, 0, 7, 8)
+        e("#c7454f", s * 7, 0, 6, 7)
+        e("#f67872", s * 8, -2, 4, 4)
+        r(paper, s * 8 - 1, -5, 3, 2)
+      }
+      e(ink, 0, 0, 4, 5)
+      e("#ffce61", 0, 0, 3, 4)
+    } else if (accessory === "flower") {
+      for (const [x, y] of [
+        [0, -7],
+        [7, -1],
+        [4, 6],
+        [-4, 6],
+        [-7, -1],
+      ]) {
+        e("#904855", x, y, 5, 5)
+        e(paper, x, y, 4, 4)
+      }
+      e("#df8742", 0, 0, 5, 5)
+      e("#ffe65f", 0, -1, 4, 4)
+    } else if (accessory === "leaf") {
+      r("#284543", -1, -8, 3, 13)
+      for (const s of [-1, 1]) {
+        e(ink, 6 * s, s * 3 - 5, 7, 5)
+        e("#82c76c", 6 * s, s * 3 - 5, 6, 4)
+        r("#fff599", 6 * s - 2, s * 3 - 7, 4, 2)
+      }
+    } else {
+      p(ink, [
+        [0, -13],
+        [5, -5],
+        [14, -3],
+        [7, 3],
+        [8, 13],
+        [0, 8],
+        [-9, 12],
+        [-7, 3],
+        [-14, -4],
+        [-5, -5],
+      ])
+      p("#ffd655", [
+        [0, -10],
+        [4, -3],
+        [10, -2],
+        [5, 2],
+        [6, 9],
+        [0, 6],
+        [-6, 9],
+        [-5, 2],
+        [-10, -2],
+        [-4, -3],
+      ])
+      r(paper, -4, -1, 4, 3)
+    }
+    ctx.restore()
   }
   if (sick) {
     // A folded cold compress follows the forehead.

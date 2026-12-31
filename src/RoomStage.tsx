@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { prankIndex } from "./houseState"
 import { floorWarning, pendingFloor } from "./floor"
 import {
   lazy,
@@ -42,6 +43,7 @@ import type { Pose } from "./pixels"
 import "./room.css"
 
 const PlayRoom = lazy(() => import("./PlayRoom"))
+const HouseGuests = lazy(() => import("./HouseGuests"))
 const FloorSpot = lazy(() => import("./FloorSpot"))
 const tray = { gesture: "tray" } as const
 const TrailRoom = lazy(() => import("./TrailRoom"))
@@ -152,7 +154,9 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
             ? "show"
             : rug !== "blue" && fed && !storm && turn.current % 8 === 3
               ? "rug"
-              : nextTrip(cat!, { light, storm, rain }, turn.current))
+              : turn.current % 5 === 1 && prankIndex(cat!, age(g)) !== -1
+                ? "knock"
+                : nextTrip(cat!, { light, storm, rain }, turn.current))
       if (!placed && !welcome.current) turn.current++
       placed = undefined
       welcome.current = false
@@ -589,7 +593,17 @@ export function Room({
       {nook !== undefined &&
         spot("basket", [compact ? w - 17 : basket - 45, compact ? 138 : 161, 31, 23], "nook")}
       {post && spot("scratch", [compact ? 14 : win + 25, compact ? 195 : 166, 24, 40])}
-      {roam?.trip === "knock" && roam.phase !== "out" && (
+      {reach &&
+        !round &&
+        !tracking &&
+        !warning &&
+        !dirty &&
+        (!!cat.house?.friends?.length || roam?.trip === "knock" || !!cat.house?.camp?.days[1]) && (
+          <Suspense fallback={null}>
+            <HouseGuests trick={roam?.trip === "knock" && roam.phase === "stay"} roaming={!!roam} />
+          </Suspense>
+        )}
+      {roam?.trip === "knock" && roam.phase !== "out" && prankIndex(cat, age(g)) === -1 && (
         <span
           aria-hidden
           className="tumble"
@@ -649,6 +663,7 @@ export function Room({
         ) : (
           <CatImage
             animated={panel === "intro"}
+            accessory={cat.house?.look}
             stage={round || tracking ? stage : undefined}
             follow={!roam ? chase.follow : undefined}
             reaction={warning && panel === "intro" ? tray : (design?.reaction ?? hello)}

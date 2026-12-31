@@ -1,5 +1,6 @@
 import { coatOf } from "./coats"
 import { canSail } from "./boatState"
+import { prankIndex } from "./houseState"
 import { lazy, Suspense, useDeferredValue, useEffect, useState, useTransition } from "react"
 import { dreamFor, dreamLabel } from "./dream"
 import { floorWarning, pendingFloor } from "./floor"
@@ -40,6 +41,7 @@ import { beginEncounter, invitationToBond, titles } from "./trust"
 import { rainyInvitation, startRain, selectTrick } from "./skills"
 
 const LifePanels = lazy(() => import("./Life").then(({ LifePanels }) => ({ default: LifePanels })))
+const House = lazy(() => import("./DayHouse"))
 const Bond = lazy(() => import("./Bond"))
 const Work = lazy(() => import("./Work"))
 const NightStall = lazy(() => import("./NightStall"))
@@ -240,6 +242,15 @@ export function Home() {
     open("explore")
   }
   const invite = (trip: Trip) => {
+    if (trip === "knock" && c && prankIndex(c, age(g)) !== -1) {
+      update((s) => {
+        const h = (s.cat!.house ??= {})
+        h.page = "prank"
+        h.prank = prankIndex(c, age(g))
+      })
+      open("house")
+      return
+    }
     if (trip === "bowl" && c) return open(serving(c).food && serving(c).water ? "play" : "food")
     if (trip === "show" && roam?.trick) {
       const trick = roam.trick
@@ -370,47 +381,65 @@ export function Home() {
                 ))}
               </div>
             </div>
-            <button
-              className={
-                "thought box" +
-                (cleaning || story || suggest || request || moment || surprise ? " letter" : "")
-              }
-              onClick={() => {
-                if (dream) return enterDream()
-                if (moment) {
-                  update((s) => beginEncounter(s.cat!, moment))
-                  open("trust")
-                } else if (surprise) {
-                  update(startRain)
-                  open("rainPaw")
-                } else if (request) invite(request)
-                else if (suggest) explore(suggest)
-                else open(target)
-              }}
-            >
-              {story && <BookHeart size={19} />}
-              {(moment || surprise) && <Heart size={19} fill="#ff9284" />}
-              {(suggest || request) && <PawPrint size={18} />}
-              {dream
-                ? openingDream
-                  ? "Đang vào giấc mơ…"
-                  : g.quick
-                    ? dreamLabel(dream) + " ›"
-                    : dream.step === 3
-                      ? "Sáng mai xem Nhật ký nhé!"
-                      : dream.ink === "blue"
-                        ? "Đuôi cá vừa động đậy… ›"
-                        : "Có sao trên gối kìa! ›"
-                : surprise
-                  ? "Bí mật ngày mưa ›"
-                  : moment
-                    ? titles[moment] + " ›"
-                    : pet && pose === "happy"
-                      ? "Rừ rừ…"
-                      : request || suggest
-                        ? invitationText(request || suggest!, weather, c, roam?.trick)
-                        : message}
-            </button>
+            <div className="home-row">
+              <button
+                className={
+                  "thought box" +
+                  (cleaning || story || suggest || request || moment || surprise ? " letter" : "")
+                }
+                onClick={() => {
+                  if (dream) return enterDream()
+                  if (moment) {
+                    update((s) => beginEncounter(s.cat!, moment))
+                    open("trust")
+                  } else if (surprise) {
+                    update(startRain)
+                    open("rainPaw")
+                  } else if (request) invite(request)
+                  else if (suggest) explore(suggest)
+                  else open(target)
+                }}
+              >
+                {story && <BookHeart size={19} />}
+                {(moment || surprise) && <Heart size={19} fill="#ff9284" />}
+                {(suggest || request) && <PawPrint size={18} />}
+                {dream
+                  ? openingDream
+                    ? "Đang vào giấc mơ…"
+                    : g.quick
+                      ? dreamLabel(dream) + " ›"
+                      : dream.step === 3
+                        ? "Sáng mai xem Nhật ký nhé!"
+                        : dream.ink === "blue"
+                          ? "Đuôi cá vừa động đậy… ›"
+                          : "Có sao trên gối kìa! ›"
+                  : surprise
+                    ? "Bí mật ngày mưa ›"
+                    : moment
+                      ? titles[moment] + " ›"
+                      : pet && pose === "happy"
+                        ? "Rừ rừ…"
+                        : request || suggest
+                          ? invitationText(request || suggest!, weather, c, roam?.trick)
+                          : message}
+              </button>
+              {canExplore(c) && (
+                <button aria-label="Nhà của bé" className="house-door box" onClick={() => open("house")}>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 18 18"
+                    aria-hidden
+                    shapeRendering="crispEdges"
+                  >
+                    <path fill="currentColor" d="M1 8h2V6h2V4h2V2h4v2h2v2h2v2h2v3h-2v6H3v-6H1z" />
+                    <path fill="#ffe6a0" d="M4 9h2V7h2V5h2v2h2v2h2v7H4z" />
+                    <path fill="#aa473a" d="M7 10h4v6H7z" />
+                  </svg>
+                  Nhà
+                </button>
+              )}
+            </div>
           </section>
           <nav className="extras" aria-label="Tiện ích">
             <button
@@ -485,6 +514,7 @@ export function Panels() {
   const showReading = useDeferredValue(reading)
   if (reading && !showReading) return null
   if (panel === "intro") return null
+  if (panel === "house" && g.cat && canExplore(g.cat)) return <House />
   if (panel === "floor" && g.cat?.floor) return <FloorCleanup />
   if (panel === "rest" && g.cat?.rest && canExplore(g.cat)) return <RestCorner />
   if (panel === "curtain" && g.cat?.room?.visit?.place === "window" && canExplore(g.cat))

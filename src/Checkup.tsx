@@ -85,6 +85,7 @@ export default function Checkup({ done, price }: { done: boolean; price: number 
         <div className="listen-pet">
           <CatImage
             coat={coatOf(c)}
+            accessory={c.house?.look}
             animated
             pose={sick ? "sick" : done || beats ? "content" : "normal"}
           />

@@ -46,6 +46,35 @@
   --face: #ffea99;
   gap: 0.36em;
 }
+.home-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+.home-row .thought {
+  min-width: 0;
+}
+.house-door.box {
+  pointer-events: auto;
+  flex: none;
+  align-self: flex-start;
+  margin: var(--gap) 0 0 auto;
+  background: var(--paper);
+  min-height: 40px;
+  padding: 4px 9px;
+  gap: 5px;
+}
+@media (max-width: 360px), (max-height: 510px) {
+  .house-door.box {
+    font-size: 16px;
+    min-height: 32px;
+    padding: 3px 6px;
+    gap: 3px;
+  }
+  .house-door svg {
+    width: 17px;
+  }
+}
 .letter svg {
   color: var(--accent);
 }
