@@ -1,4 +1,5 @@
 import type { RoomMemories } from "./room.ts"
+import type { Boat } from "./boatState.ts"
 import type { Lessons } from "./skills.ts"
 import type { Decor } from "./decor.ts"
 import type { Visit } from "./neighbors.ts"
@@ -65,6 +66,7 @@ export type Task = "food" | "water" | "litter" | "brush" | "play" | "health" | "
 export type Item = "pate" | "ball" | "wand" | "post"
 export type Trait = "close" | "playful" | "timid" | "foodie"
 export type Bedding = "blanket" | "pillow"
+export type Flavor = "tuna" | "chicken"
 type Entry = { day: number; text: string; dream?: true; path?: 0 | 1; rest?: Bedding }
 export type Cat = {
   name: string
@@ -75,7 +77,10 @@ export type Cat = {
   lastVisit: number
   tasks: Task[]
   // The first bowls belong to the care checklist. Later servings never undo it.
-  refill?: { round: 2 | 3; food: boolean; water: boolean }
+  refill?: { round: 2 | 3; food: boolean; water: boolean; flavor?: Flavor }
+  taste?: { first: Flavor; favorite: Flavor; found?: number }
+  lunch?: { flavor: Flavor; slide: number; day?: number }
+  boat?: Boat
   nextMealAt?: number
   bond: number
   stamps: number

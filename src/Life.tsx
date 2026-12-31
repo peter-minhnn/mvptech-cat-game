@@ -6,6 +6,9 @@ import { Explore, Friend, Photos } from "./RoomPanels"
 import { isPair, photos } from "./room"
 import { lazy, Suspense, useState, useTransition } from "react"
 import { Notes } from "./Notes"
+import { canInviteMuc, flavors } from "./flavor"
+import { LunchInvite } from "./LunchInvite"
+import { canSail, boatPage } from "./boatState"
 import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight, Fish } from "./icons"
 import { Sheet, useGame, Line, Actions, CatImage } from "./shared"
 import { openAlbum, weeksAway } from "./albumPage"
@@ -57,6 +60,7 @@ function Journal() {
   const { g, open } = game,
     c = g.cat!
   const news = g.album.find((m) => weeksAway(m, g.day) > 0)
+  const trip = canSail(g) && boatPage(c)
   const customers = c.regulars?.visits ?? []
   const unread = customers.filter((v) => !v.read).length
   const outings = customers.filter((v) => v.photo && !v.trip?.day).length
@@ -92,6 +96,85 @@ function Journal() {
         ))}
       </div>
       <small>Lỡ một ngày, dấu chân cũ vẫn ở đây. Hết 7 dấu, bé sẽ tặng bạn một món quà.</small>
+      {c.taste && (
+        <Line
+          title={
+            c.taste.found
+              ? "Món tủ của bé • " + flavors[c.taste.favorite]
+              : "Bé đã thử • " + flavors[c.taste.first]
+          }
+          note={
+            c.taste.found
+              ? "Từ ngày " + c.taste.found + ", bé cứ khều túi này mỗi khi đói."
+              : "Bữa phụ tới, thử thêm vị " +
+                flavors[c.taste.first === "tuna" ? "chicken" : "tuna"].toLowerCase() +
+                " nhé."
+          }
+        >
+          {c.refill && !c.refill.food && canExplore(c) && (
+            <button className="soft" onClick={() => open("food")}>
+              Bữa phụ
+            </button>
+          )}
+        </Line>
+      )}
+      {trip && (
+        <Line
+          title="Thuyền giấy của Mực"
+          note={
+            trip === "regatta"
+              ? "Mực đã gấp hai chiếc thuyền."
+              : c.boat?.photo
+                ? "Đã lưu ảnh đêm hoa đăng trong Album."
+                : c.boat?.best
+                  ? "Mực đang đợi bé thả đèn."
+                  : c.boat?.read
+                    ? "Vẽ một lá cờ gửi lại cho Mực."
+                    : "Có một mẩu thư trong lòng thuyền."
+          }
+        >
+          <div style={{ display: "grid", gap: 10, flexShrink: 0 }}>
+            <button className="gold" disabled={opening} onClick={() => startOpening(() => open(trip))}>
+              {trip === "regatta"
+                ? "Đua thuyền"
+                : c.boat?.photo
+                  ? "Xem ảnh"
+                  : c.boat?.best
+                    ? "Thả đèn"
+                    : c.boat
+                      ? "Tiếp tục"
+                      : "Thả thuyền"}
+            </button>
+            {c.boat?.reply && (
+              <button
+                className="soft"
+                disabled={opening}
+                onClick={() => startOpening(() => open("boat"))}
+              >
+                Đọc thư
+              </button>
+            )}
+          </div>
+        </Line>
+      )}
+      {(c.lunch || canInviteMuc(g)) && (
+        <Line
+          title="Bữa trưa bên cửa sổ"
+          note={
+            c.lunch?.day
+              ? "Ngày " +
+                c.lunch.day +
+                (c.lunch.flavor === c.taste?.favorite
+                  ? " • Hai chiếc trán chạm nhau."
+                  : " • Hai đứa đổi tô cho nhau.")
+              : c.lunch
+                ? "Mực vẫn chờ chiếc tô xanh."
+                : "Bé tha thêm một chiếc tô để mời Mực."
+          }
+        >
+          {canMeet(g) && <LunchInvite journal />}
+        </Line>
+      )}
       <Line
         title="Khách quen của bé"
         note={
@@ -897,8 +980,10 @@ export function LifePanels() {
         </p>
         <p>
           Ăn và cát tốn 30 xu mỗi ngày. Sau khi chơi bóng hoặc sau 3 giờ, bé có thể ăn uống thêm, tối đa
-          3 bữa. Chỉ bữa đầu tính vào dấu chân. Bạn được làm tối đa 3 ca. Đạt 5 điểm trong 30 giây là
-          nhận xu ngay. Phòng khám cho trả dần và chừa tiền ăn, cát hôm nay.
+          3 bữa. Chỉ bữa đầu tính vào dấu chân. Thử cá ngừ và thịt gà trong hai bữa phụ để biết món tủ
+          của bé. Từ ngày 7, khi đã biết món tủ, ăn xong bữa phụ có thể mời Mực. Bạn được làm tối đa 3
+          ca. Đạt 5 điểm trong 30 giây là nhận xu ngay. Phòng khám cho trả dần và chừa tiền ăn, cát hôm
+          nay.
         </p>
         <p>
           Vào Cửa hàng → Trang trí phòng để thử giỏ và thảm. Chạm vào tranh để chơi với bé. Mỗi mẫu chỉ

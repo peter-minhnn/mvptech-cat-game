@@ -38,6 +38,7 @@ import {
 } from "./game"
 
 const CareTools = lazy(() => import("./CareTools"))
+const Snack = lazy(() => import("./Snack"))
 
 const products = [
   ["pate", "Pate thưởng", 25],
@@ -300,7 +301,11 @@ export function CarePanels() {
               <Money amount={g.coins} />
             </div>
           )}
-          {(panel === "food" || panel === "clean" || panel === "brush") && <CareTools act={act} />}
+          {panel === "food" && c.refill && (!c.refill.food || c.refill.flavor) ? (
+            <Snack key={c.refill.round} act={act} />
+          ) : (
+            (panel === "food" || panel === "clean" || panel === "brush") && <CareTools act={act} />
+          )}
           {panel === "play" && <Petting act={act} />}
           {panel === "vet" && (
             <>

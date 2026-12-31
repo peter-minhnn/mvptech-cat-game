@@ -28,6 +28,7 @@ const FestivalPrint = lazy(() => import("./PorchArt"))
 const GardenPlant = lazy(() => import("./GardenPlant"))
 const GardenPhoto = lazy(() => import("./GardenPhoto"))
 const FriendAlbum = lazy(() => import("./FriendPhoto"))
+const BoatPhoto = lazy(() => import("./BoatPhoto"))
 const FairPhoto = lazy(() => import("./FairPhoto"))
 const GardenFriends = lazy(() => import("./GardenPhoto").then((m) => ({ default: m.GardenFriends })))
 const GiftMemory = lazy(() => import("./TrailGift").then((m) => ({ default: m.GiftMemory })))
@@ -216,6 +217,7 @@ function Archive({ memory }: { memory: Memory }) {
         </div>
       )}
       <Suspense fallback={<small>Đang lấy ảnh…</small>}>
+        {c.boat?.reply && <BoatPhoto cat={c} />}
         {!!c.regulars?.groups?.length && <FairPhoto cat={c} album />}
         {c.regulars?.visits.some((v) => v.photo) && <FriendAlbum cat={c} />}
         {festival(c) !== undefined && <Festival cat={c} day={day} />}
@@ -316,6 +318,7 @@ export default function Album() {
       {!m &&
         (current ? (
           <>
+            {g.cat!.boat?.reply && <BoatPhoto cat={g.cat!} />}
             {!!g.cat!.regulars?.groups?.length && <FairPhoto cat={g.cat!} album />}
             {g.cat!.regulars?.visits.some((v) => v.photo) && <FriendAlbum cat={g.cat!} />}
             {festival(g.cat!) !== undefined && <Festival cat={g.cat!} day={age(g)} />}

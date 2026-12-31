@@ -1,13 +1,13 @@
-import { useRef, useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { coatOf } from "./coats"
-import { catPose, serving, type Task } from "./game"
+import { catPose, serving, type Task, type Flavor } from "./game"
 import { canExplore, steps, visitRoom } from "./room"
 import { Brush, Droplets, Heart } from "./icons"
 import { Actions, CatImage, useGame } from "./shared"
 import "./care.css"
 
 type Tool = "food" | "water" | "brush" | "litter"
-type Act = (task: Task) => boolean
+export type Act = (task: Task) => boolean
 type Touch = PointerEvent<HTMLButtonElement>
 type Drag = {
   id: number
@@ -47,6 +47,7 @@ function useTool(type: Tool, apply: (index: number) => boolean) {
   function pickup(e: Touch) {
     const el = ref.current!
     if (!e.isPrimary || e.button !== 0 || el.disabled || hand.current) return
+    el.parentElement!.dataset.touched = ""
     e.currentTarget.setPointerCapture(e.pointerId)
     delete el.dataset.using
     const origin = el.getBoundingClientRect()
@@ -84,12 +85,24 @@ function useTool(type: Tool, apply: (index: number) => boolean) {
     }
     return over ?? (!d.fromCat && Math.hypot(x, y) < 10 ? d.targets[0] : undefined)
   }
-  function cancel(e: Touch) {
+  function reset() {
     const d = hand.current
-    if (!d || d.id !== e.pointerId) return
+    if (!d) return
     if (d.over) delete d.over.dataset.over
     delete ref.current!.dataset.grab
     hand.current = null
+  }
+  // Rotation invalidates both the origin and the drop targets cached at pickup.
+  useEffect(() => {
+    window.addEventListener("resize", reset)
+    window.addEventListener("blur", reset)
+    return () => {
+      window.removeEventListener("resize", reset)
+      window.removeEventListener("blur", reset)
+    }
+  }, [])
+  function cancel(e: Touch) {
+    if (hand.current?.id === e.pointerId) reset()
   }
   function release(e: Touch) {
     const d = hand.current
@@ -101,6 +114,7 @@ function useTool(type: Tool, apply: (index: number) => boolean) {
   function tap(target = targets()[0]) {
     const el = ref.current!
     if (el.disabled || !target || hand.current) return
+    el.parentElement!.dataset.touched = ""
     delete el.dataset.using
     el.style.setProperty("--hold-x", "0px")
     el.style.setProperty("--hold-y", "0px")
@@ -116,9 +130,9 @@ function useTool(type: Tool, apply: (index: number) => boolean) {
       if (e.detail === 0) tap()
     },
   }
-  const tool = (label: string, disabled: boolean) => (
+  const tool = (label: string, disabled: boolean, sprite?: ReactNode) => (
     <button ref={ref} aria-label={label} className={"care-tool " + type} disabled={disabled} {...drag}>
-      <Prop type={type} />
+      {sprite ?? <Prop type={type} />}
     </button>
   )
   return { tool, drag, tap }
@@ -175,12 +189,20 @@ function Prop({ type }: { type: Tool }) {
   )
 }
 
-function Bowl({ water = false, full }: { water?: boolean; full: boolean }) {
+export function Bowl({
+  water = false,
+  full,
+  blue = water,
+}: {
+  water?: boolean
+  full: boolean
+  blue?: boolean
+}) {
   return (
     <svg viewBox="0 0 32 20" shapeRendering="crispEdges" aria-hidden>
       <path fill="currentColor" d="M3 7h2V5h22v2h2v3h1v4h2v4H0v-4h2v-4h1z" />
-      <path fill={water ? "#5185c6" : "#d45f53"} d="M5 8h22v3h1v4h2v1H2v-1h2v-4h1z" />
-      <path fill={water ? "#87d2ef" : "#ff9680"} d="M5 11h16v4H4v-3h1z" />
+      <path fill={blue ? "#5185c6" : "#d45f53"} d="M5 8h22v3h1v4h2v1H2v-1h2v-4h1z" />
+      <path fill={blue ? "#87d2ef" : "#ff9680"} d="M5 11h16v4H4v-3h1z" />
       <path fill="#fff8da" d="M6 7h20v2H6zm8 6h1v-1h2v1h1v2h-4z" />
       {full &&
         (water ? (
@@ -188,14 +210,23 @@ function Bowl({ water = false, full }: { water?: boolean; full: boolean }) {
         ) : (
           <>
             <path fill="#804032" d="M7 6h2V4h3V3h2V1h4v2h3v1h3v3h1v2H7z" />
-            <path fill="#e0984e" d="M9 6h3v2H9zm6-3h2v2h-2zm1 4h3v2h-3zm4-2h2v2h-2z" />
+            <path fill="var(--crumb, #e0984e)" d="M9 6h3v2H9zm6-3h2v2h-2zm1 4h3v2h-3zm4-2h2v2h-2z" />
           </>
         ))}
     </svg>
   )
 }
 
-function Pantry({ act }: { act: Act }) {
+type Tasting = {
+  invite?: ReactNode
+  flavor: Flavor
+  hint?: string
+  cat: ReactNode
+  bags: ReactNode
+  spoon: ReactNode
+}
+
+export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
   const { g, open, update } = useGame(),
     c = g.cat!
   const { round, food: fed, water: fresh } = serving(c)
@@ -203,12 +234,12 @@ function Pantry({ act }: { act: Act }) {
   const [sniff, react] = useState<{ gesture: "sniff" }>()
   const food = useTool("food", () => {
     if (!act("food")) return false
-    react({ gesture: "sniff" })
+    if (!tasting) react({ gesture: "sniff" })
     return true
   })
   const water = useTool("water", () => {
     if (!act("water")) return false
-    react({ gesture: "sniff" })
+    if (!tasting) react({ gesture: "sniff" })
     return true
   })
   const full = fed && fresh
@@ -231,26 +262,30 @@ function Pantry({ act }: { act: Act }) {
             : "Đã có sẵn hạt"}
       </div>
       <p className="center meal-hint" role="status">
-        {full
-          ? round === 3
-            ? "Bé đã ăn uống đủ ba bữa hôm nay."
-            : "Bé no rồi! Có thể ăn thêm sau khi chơi bóng hoặc sau 3 giờ."
-          : fed
-            ? "Bé khát rồi. Rót nước vào tô xanh nhé!"
-            : fresh
-              ? "Bé còn đói. Đổ hạt vào tô đỏ nhé!"
-              : round === 1
-                ? "Kéo hạt và nước đến tô cùng màu, hoặc chạm từng món."
-                : "Bé đói và khát rồi. Thêm hạt và nước nhé!"}
+        {tasting?.hint ??
+          (full
+            ? round === 3
+              ? "Bé đã ăn uống đủ ba bữa hôm nay."
+              : "Bé no rồi! Có thể ăn thêm sau khi chơi bóng hoặc sau 3 giờ."
+            : fed
+              ? "Bé khát rồi. Rót nước vào tô xanh nhé!"
+              : fresh
+                ? "Bé còn đói. Đổ hạt vào tô đỏ nhé!"
+                : round === 1
+                  ? "Kéo hạt và nước đến tô cùng màu, hoặc chạm từng món."
+                  : "Bé đói và khát rồi. Thêm hạt và nước nhé!")}
       </p>
-      <div className="care-scene supper">
-        <CatImage
-          animated
-          reaction={sniff}
-          coat={coatOf(c)}
-          pose={fed && !fresh && canExplore(c) ? "thirsty" : catPose(g, full)}
-        />
-        {food.tool("Cho ăn", fed)}
+      <div className="care-scene supper" data-flavor={tasting?.flavor}>
+        {tasting?.bags}
+        {tasting?.cat ?? (
+          <CatImage
+            animated
+            reaction={sniff}
+            coat={coatOf(c)}
+            pose={fed && !fresh && canExplore(c) ? "thirsty" : catPose(g, full)}
+          />
+        )}
+        {food.tool(tasting ? "Muỗng hạt" : "Cho ăn", fed, tasting?.spoon)}
         <button data-drop="food" disabled={fed} onClick={(e) => food.tap(e.currentTarget)}>
           <span>
             {Array.from({ length: meal === 1 ? 2 : 1 }, (_, i) => (
@@ -268,13 +303,29 @@ function Pantry({ act }: { act: Act }) {
         {water.tool("Bình nước", fresh)}
       </div>
       <Actions>
-        <button className={canRoll ? "soft" : "gold"} disabled={fresh} onClick={() => water.tap()}>
-          <Droplets />
-          {fresh ? "Đã thay nước" : "Thay nước"}
-        </button>
+        {tasting && !fed && (
+          <button className="gold" onClick={() => food.tap()}>
+            Đổ hạt
+          </button>
+        )}
+        {tasting?.invite ??
+          (tasting && full ? (
+            <button className={canRoll ? "soft" : "gold"} onClick={() => open("book")}>
+              Xem Nhật ký
+            </button>
+          ) : (
+            <button
+              className={canRoll || (tasting && !fed) ? "soft" : "gold"}
+              disabled={fresh}
+              onClick={() => water.tap()}
+            >
+              <Droplets />
+              {fresh ? "Đã thay nước" : "Thay nước"}
+            </button>
+          ))}
         {canRoll && (
           <button
-            className="gold"
+            className={tasting?.invite ? "soft" : "gold"}
             onClick={() => {
               update((s) => visitRoom(s, "toy"))
               open("explore")

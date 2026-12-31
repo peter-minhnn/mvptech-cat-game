@@ -1,0 +1,268 @@
+.supper[data-flavor] {
+  --size: clamp(210px, 34dvh, 272px);
+  --crumb: #ffae74;
+  container-type: inline-size;
+  background:
+    linear-gradient(to top, #e6aa76 0 26%, #c47c50 26% 28%, #ffdea6 28% 31%, transparent 31%),
+    repeating-linear-gradient(90deg, #f6c3a5 0 19px, #ffd8b8 19px 38px);
+}
+.supper[data-flavor="chicken"] {
+  --crumb: #ffdb72;
+}
+.supper[data-flavor] .snack-cat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.snack-cat .cat-art {
+  width: min(46%, calc(var(--size) * 0.72));
+  transform-origin: 50% 96%;
+}
+.supper .kibble {
+  position: absolute;
+  grid-row: auto;
+  top: 5%;
+  width: 24%;
+  height: 47%;
+  gap: 6px;
+  justify-content: flex-end;
+  flex-direction: column;
+  font-size: clamp(16px, 5.5vw, 22px);
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px #ffe8cc;
+  touch-action: manipulation;
+}
+.kibble.tuna {
+  left: 2%;
+}
+.kibble.chicken {
+  right: 2%;
+}
+.kibble svg {
+  width: min(90%, calc(var(--size) * 0.262));
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.kibble::before {
+  content: "";
+  position: absolute;
+  bottom: calc(1em + 3px);
+  height: 4px;
+  width: min(100%, 96px);
+  background: #fff1bb;
+  box-shadow:
+    0 3px #985638,
+    inset 0 -1px #e09c54;
+}
+.kibble[aria-pressed="true"] {
+  color: #8d302c;
+}
+.kibble[aria-pressed="true"] svg {
+  color: var(--ink);
+}
+.kibble[aria-pressed="true"]::before {
+  background: #ffce45;
+  box-shadow: 0 3px #9e4d28;
+}
+.kibble[aria-pressed="true"]::after {
+  content: "";
+  background: var(--ink);
+  position: absolute;
+  width: 16px;
+  height: 10px;
+  bottom: calc(1em + 11px + min(25.44cqw, var(--size) * 0.277));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 33%,
+    80% 33%,
+    80% 66%,
+    62% 66%,
+    62% 100%,
+    38% 100%,
+    38% 66%,
+    20% 66%,
+    20% 33%,
+    0 33%
+  );
+}
+.kibble[data-favorite="true"]::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 14px;
+  top: auto;
+  bottom: calc(1em + 10px + min(25.44cqw, var(--size) * 0.277));
+  background: #bd3e39;
+  clip-path: polygon(
+    12% 0,
+    38% 0,
+    38% 14%,
+    62% 14%,
+    62% 0,
+    88% 0,
+    88% 14%,
+    100% 14%,
+    100% 57%,
+    86% 57%,
+    86% 71%,
+    72% 71%,
+    72% 85%,
+    58% 85%,
+    58% 100%,
+    42% 100%,
+    42% 85%,
+    28% 85%,
+    28% 71%,
+    14% 71%,
+    14% 57%,
+    0 57%,
+    0 14%,
+    12% 14%
+  );
+}
+.supper[data-flavor] .food {
+  --tilt: 54deg;
+  --grip: -9deg;
+  --lift-y: -44px;
+  z-index: 2;
+}
+.supper[data-flavor] .water[data-grab] {
+  z-index: 3;
+}
+.supper[data-flavor] .food[data-grab] svg {
+  transform: translate(var(--hold-x), calc(var(--hold-y) - 12px)) rotate(var(--grip)) scale(1.08);
+}
+.supper[data-flavor]:has([data-drop="food"][data-over]) .food[data-grab] svg {
+  transform: translate(var(--hold-x), calc(var(--hold-y) - 32px)) rotate(22deg);
+}
+.supper[data-flavor] .food[data-using] .scoop-grains {
+  opacity: 0;
+}
+.supper[data-flavor] .food[data-using] ~ [data-drop="food"] span::before {
+  background: var(--crumb);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .supper[data-flavor] .food[data-using] svg {
+    animation: spoon-tip 690ms ease-in-out;
+  }
+  .game:not(.still) .supper[data-flavor] .food[data-using] .scoop-grains {
+    animation: empty-spoon 690ms linear;
+  }
+  .game:not(.still) .supper[data-flavor] .food[data-using] ~ [data-drop="food"] span::before {
+    animation: meal-drop 220ms 210ms steps(7) 2;
+  }
+  .game:not(.still) .supper[data-flavor]:not([data-touched]) [data-drop="food"]:enabled span {
+    animation: bring-bowl 780ms ease-in-out;
+  }
+  .game:not(.still) .supper[data-flavor] .kibble[aria-pressed="true"]:enabled svg {
+    animation: bag-rustle 0.36s ease-in-out;
+  }
+  .game:not(.still) .snack-cat[data-reaction="love"] .cat-art {
+    animation: snack-tip-toes 430ms ease-in-out 2;
+  }
+  .game:not(.still) .snack-cat[data-reaction="eat"] .cat-art {
+    animation: snack-nibble 285ms 240ms ease-in-out 3;
+  }
+  .game:not(.still) .snack-cat[data-reaction="sniff"] .cat-art {
+    animation: snack-sniff 420ms ease-in-out 2;
+  }
+}
+@keyframes spoon-tip {
+  from {
+    transform: translate(var(--hold-x), calc(var(--hold-y) - 12px)) rotate(-9deg);
+  }
+  24% {
+    transform: translate(calc(var(--pour-x) - 12px), var(--pour-y)) translateY(-45px);
+  }
+  44%,
+  60% {
+    transform: translate(calc(var(--pour-x) - 12px), calc(var(--pour-y) + var(--lift-y)))
+      rotate(var(--tilt));
+  }
+  78% {
+    transform: translate(calc(var(--pour-x) - 20px), calc(var(--pour-y) - 34px)) rotate(-4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes empty-spoon {
+  0%,
+  32% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes bring-bowl {
+  0%,
+  22% {
+    transform: translate(15cqw, calc(var(--size) * -0.29)) scale(0.76) rotate(4deg);
+  }
+  44% {
+    transform: translate(12cqw, calc(var(--size) * -0.26)) scale(0.8) rotate(-6deg);
+  }
+  80% {
+    transform: translateY(1px) scale(1.03, 0.93);
+  }
+  94% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes bag-rustle {
+  25% {
+    transform: rotate(-6deg) scale(1.04, 0.94);
+  }
+  70% {
+    transform: rotate(5deg) scale(0.98, 1.05);
+  }
+}
+@keyframes snack-sniff {
+  50% {
+    transform: translate(-50%, 3%) rotate(3deg);
+  }
+}
+@keyframes snack-tip-toes {
+  45% {
+    transform: translate(-50%, -5%) scale(1.02, 1.04);
+  }
+}
+@keyframes snack-nibble {
+  60% {
+    transform: translate(-55%, 5%) rotate(-5deg);
+  }
+}
+@media (max-height: 610px) {
+  .paper:has(.supper[data-flavor]) {
+    gap: 9px;
+  }
+  .supper[data-flavor] {
+    --size: 194px;
+  }
+}
+@media (min-width: 540px) and (max-height: 510px) {
+  .sheet[open] .paper:has(.supper[data-flavor]) {
+    grid-template-rows: auto repeat(4, auto);
+    row-gap: 5px;
+  }
+  .supper[data-flavor] + .actions button {
+    font-size: 17px;
+  }
+  .supper[data-flavor] + .actions svg {
+    display: none;
+  }
+  .paper:has(.supper[data-flavor]) .meal-count {
+    gap: 8px;
+  }
+  .supper[data-flavor] {
+    grid-row: 2 / span 4;
+    --size: min(60dvh, 232px);
+  }
+  .supper .kibble {
+    font-size: 17px;
+  }
+}

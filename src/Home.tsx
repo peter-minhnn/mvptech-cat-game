@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { canSail } from "./boatState"
 import { lazy, Suspense, useEffect, useState, useTransition } from "react"
 import { dreamFor, dreamLabel } from "./dream"
 import { floorWarning, pendingFloor } from "./floor"
@@ -51,6 +52,8 @@ const GardenRoom = lazy(() => import("./GardenRoom"))
 const FloorCleanup = lazy(() => import("./FloorCleanup"))
 const RestCorner = lazy(() => import("./RestCorner"))
 const Curtain = lazy(() => import("./Curtain"))
+const Lunch = lazy(() => import("./Lunch"))
+const BoatStory = lazy(() => import("./BoatStory"))
 
 const stats = [
   ["Bụng", "food"],
@@ -484,6 +487,9 @@ export function Panels() {
     return <Curtain />
   if (panel === "work") return g.stall && g.cat && canExplore(g.cat) ? <NightStall /> : <Work />
   if (panel === "neighbors" && canMeet(g)) return <Neighbors />
+  if (panel === "lunch" && g.cat?.lunch && canMeet(g)) return <Lunch />
+  if ((panel === "boat" || panel === "regatta" || panel === "lantern") && canSail(g))
+    return <BoatStory key={panel} />
   if (panel === "postcard" && canMeet(g)) return <Postcard />
   if (panel === "garden" && canMeet(g)) return <GardenRoom />
   if (panel === "dream" && g.cat) {

@@ -45,7 +45,12 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
-| Bữa thứ hai | Cho bé uống trước, kéo hạt sang tô đỏ. Chọn **Lăn bóng**, chuyền đủ ba lần rồi mở **Bữa thứ 3**. |
+| Thuyền giấy của Mực | Kéo thuyền từ ghế xuống chậu. Vuốt sang phải, mở thư rồi gửi hình cá vàng hoặc ngôi sao. |
+| Đua thuyền cùng Mực | Canh phao vào vạch xanh và bấm **Chèo**. Thử đua lại để vượt kỷ lục hoặc đi thả đèn sau năm nhịp. |
+| Đêm hoa đăng | Chọn một điều ước, kéo đèn xuống nước và lưu ảnh hai bé. |
+| Bữa trưa bên cửa sổ | Cam thích cá ngừ. Chọn vị cho Mực, kéo tô xanh sang phải hoặc bấm **Đẩy tô**. Chọn **Kết quả → Đổi cảnh**, mở lại cảnh để thử vị kia. |
+| Món tủ của bé | Bé đã nếm cá ngừ. Chọn **Thịt gà**, kéo muỗng tới tô đỏ và thay nước. Chạm **Xem Nhật ký** để biết bé thích vị nào. |
+| Bữa thứ hai | Cho bé uống trước, chọn vị hạt rồi kéo muỗng sang tô đỏ. Chọn **Lăn bóng**, chuyền đủ ba lần rồi mở **Bữa thứ 3**. |
 | Vệt nắng trên thảm | Thử kéo tua rua qua lại lúc mưa. Mở hết rèm, chờ bé tha gối tới rồi chọn **Đón nắng**. |
 | Góc nghỉ · Giỏ ấm | Kéo khăn mềm vào giỏ cá voi. Thử kéo hụt, thả tay rồi kéo lại. Bé nhút nhát sẽ ngửi khăn và cuộn mình vào giỏ. |
 | Góc nghỉ · Gối mềm | Kéo gối sang thảm cúc. Bé quấn người sẽ dụi má rồi nằm xuống. Thử lại bằng nút **Đặt gối** khi xoay ngang. |
@@ -108,6 +113,43 @@ Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ v
 Sau mỗi bữa, chọn **Lăn bóng** rồi chuyền bóng ba lần để bé đói và khát trở lại. Nút này hiện khi bé có thể chơi và không có góc khác đang khám phá dở. Kết thúc một trò chơi có điểm, tập ở cây cào, chạy chơi với bạn hoặc quay lại sau 3 giờ cũng có thể mở bữa tiếp theo. Không cần chờ nếu bé vừa vận động. Mỗi ngày tối đa ba bữa.
 
 Khi bé muốn ăn thêm, nút **Cho ăn** có chấm đỏ và Bụng còn 60. Cho hạt hoặc nước trước đều được. Khi còn thiếu một tô, chỉ số lên 80. Đủ cả hai thì trở lại 100. Game lưu riêng từng tô ngay khi bạn đặt đúng. Chơi thêm lúc đang ăn dở không làm mất bữa. Sang ngày mới bắt đầu lại từ bữa đầu.
+
+### Món tủ của bé
+
+Ở bữa thứ hai hoặc thứ ba, chạm túi **Cá ngừ** hay **Thịt gà**. Nghe túi hạt sột soạt và nhìn xem bé có giơ chân khều túi không. Kéo muỗng đến tô đỏ để đổ hạt. Bạn cũng có thể chạm muỗng, tô đỏ hoặc nút **Đổ hạt**. Dùng bàn phím thì chọn bằng Tab và Enter.
+
+Bạn có thể đổi vị đến lúc đổ hạt. Thả hụt, xoay máy hay tải lại vẫn giữ vị vừa chọn. Lần đầu bé ăn hạt ở bữa phụ, game chọn ngẫu nhiên một vị yêu thích cho riêng bé. Bữa phụ sau sẽ gợi ý vị bé chưa nếm. Hai bữa có thể cách nhau nhiều ngày.
+
+Khi đã ăn cả hai vị, bé để lộ món tủ. Từ đó, túi bé thích có hình tim và được chọn sẵn ở mỗi bữa phụ. Bạn có thể mở **Nhật ký** để đọc lại kỷ niệm. Chi phí và số bữa trong ngày vẫn như cũ.
+
+[Xem hai vị hạt, phản ứng của bé và Nhật ký](artwork/flavors.png)
+
+### Bữa trưa bên cửa sổ
+
+Từ ngày thứ 7 ở nhà, khi bé đã có [món tủ](#món-tủ-của-bé), hãy cho bé cả hạt và nước ở bữa 2 hoặc 3. Chọn **Mời Mực** khi bé đang thức và khỏe. Bạn cũng có thể mở lời mời trong **Nhật ký**. Bữa trưa dùng phần hạt có sẵn. Mời bạn hoàn toàn tùy ý, không tốn thêm xu, dấu chân hay lượt chơi.
+
+- Tô đỏ đựng món bé thích. Chọn **Cá ngừ** hoặc **Thịt gà** cho tô xanh của Mực. Đổi ý lúc nào cũng được trước khi Mực nhận tô.
+- Kéo tô xanh dọc bệ cửa sổ sang phải. Mực sẽ nhích lại gần và chìa chân đỡ. Bạn có thể chạm vào chỗ đặt tô, bấm **Đẩy tô**, hoặc dùng phím mũi tên, Home và End.
+- Thả tay giữa đường để lưu vị trí. Nếu thả ra ngoài bệ, tô trở về chỗ đã lưu. Sau khi nghỉ hoặc sang ngày mới, mở **Nhật ký → Bữa trưa bên cửa sổ → Tiếp tục**.
+- Thử xem hai bé sẽ làm gì nếu cùng thích một vị hoặc muốn đổi tô. Mỗi bé có một kỷ niệm riêng. Chọn **Xem lại** trong Nhật ký để xem lại kết thúc đã lưu.
+
+[Xem lời mời, lúc Mực đón tô và hai kết thúc](artwork/window-lunch.png)
+
+### Chiếc thuyền giấy của Mực
+
+Từ hôm sau [bữa trưa](#bữa-trưa-bên-cửa-sổ), khi bé thức và khỏe, chọn **Cửa sổ → Thuyền giấy** hoặc mở **Nhật ký**. Mực để lại một phong thư trong chiếc thuyền trên ghế. Kéo thuyền xuống chậu, vuốt nước sang phải cho thuyền trôi đến chân bé. Bạn cũng có thể chạm thuyền, chạm mặt nước hoặc dùng Tab và Enter với các nút ở chân bảng.
+
+Thả hụt hoặc nhấn Escape khi đang kéo sẽ trả thuyền về chỗ cũ. Sau mỗi lần tạo sóng, game nhớ quãng đường thuyền đã đi. Khi bé đón được thuyền, bấm **Mở thư**. Mực còn nhớ lần hai bé cụng trán hoặc đổi tô. Gửi hình **Cá vàng** hoặc **Ngôi sao** để Mực làm cờ cho thuyền của bé.
+
+### Đua thuyền cùng Mực
+
+Canh phao trên thanh màu rồi bấm **Chèo**. Vạch xanh được 3 điểm, vàng được 2, cam được 1. Thuyền đỏ của Mực đi đều 2 điểm mỗi nhịp. Phao nhanh dần qua năm nhịp. Khi giảm chuyển động, phao đứng yên ở giữa. Bạn có thể nghỉ giữa chừng rồi trở lại từ Nhật ký. Chọn **Đua lại** để thử phá kỷ lục của bé.
+
+### Đêm hoa đăng
+
+Chỉ cần chèo đủ năm nhịp, dù về trước hay sau Mực. Chọn **Thả đèn**, ước một điều rồi kéo đèn hoa sen xuống nước hoặc bấm nút ở chân bảng. Điều ước sẽ đi cùng ảnh kỷ niệm đầu tiên của hai bé. Chọn **Lưu ảnh** để tải PNG 1536 × 1152. Trong **Album**, bạn có thể xem lại thư và ảnh theo từng bé, kể cả khi bé đã về nhà mới. Đua lại vẫn giữ ảnh cũ. Cả chuyến đi miễn phí và không tính vào nhiệm vụ chăm sóc.
+
+[Xem thuyền giấy, lá thư, cuộc đua và đêm hoa đăng](artwork/paper-boat.png)
 
 ### Vệt nắng trên thảm
 
@@ -496,6 +538,9 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 | `src/skills.ts`, `src/Training.tsx`, `src/TrickCat.tsx`, `src/trainingArt.ts`, `src/training.css` | Kỹ năng, cử chỉ, động tác của bé và kỷ niệm ngày mưa |
 | `src/furniture.ts`, `src/playLayout.ts`, `src/playArt.ts`, `src/Wand.tsx` | Vị trí đồ đạc, vùng chạm, tư thế của bé và đồ chơi trong phòng khách |
 | `src/Care.tsx`, `src/CareTools.tsx`, `src/care.css` | Ba bữa ăn, thao tác chăm sóc, dụng cụ và cửa hàng |
+| `src/flavor.ts`, `src/Snack.tsx`, `src/snack.css` | Sở thích của từng bé, túi hạt, muỗng và tiếng sột soạt ở bữa phụ |
+| `src/LunchInvite.tsx`, `src/Lunch.tsx`, `src/lunchGame.ts`, `src/lunchArt.ts`, `src/lunch.css` | Mời Mực, trượt tô trên bệ cửa sổ, đổi món và lưu kỷ niệm |
+| `src/boatState.ts`, `src/boatGame.ts`, `src/BoatStory.tsx`, `src/BoatPond.tsx`, `src/BoatRace.tsx`, `src/BoatPhoto.tsx`, `src/boatArt.ts`, `src/boat.css` | Thả thuyền, gửi hình cho Mực, chèo năm nhịp và lưu ảnh hoa đăng theo bé |
 | `src/Curtain.tsx`, `src/curtainArt.ts`, `src/curtain.css` | Kéo rèm, đón nắng và ngắm mưa cùng bé |
 | `src/Work.tsx`, `src/WorkScene.tsx`, `src/workArt.ts`, `src/shift.ts`, `src/work.css` | Sáu cảnh làm thêm, thao tác, chuỗi làm đúng, tạm nghỉ và nhận lương |
 | `src/stallState.ts`, `src/stall.ts`, `src/NightStall.tsx`, `src/stallArt.ts`, `src/stall.css` | Quầy bánh, đơn của khách dự hội, kéo rót, canh lửa, giao bánh và lưu ca |

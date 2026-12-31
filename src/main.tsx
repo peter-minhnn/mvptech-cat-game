@@ -63,7 +63,22 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   const open = (p: Panel) => {
     const show = () => setHistory((h) => (h.at(-1) === p ? h : [...h, p]))
     // Keep the existing scene until the lazy sprites are ready to paint.
-    if (["work", "food", "clean", "brush", "floor", "rest", "curtain"].includes(p)) prepare(show)
+    if (
+      [
+        "work",
+        "food",
+        "clean",
+        "brush",
+        "floor",
+        "rest",
+        "curtain",
+        "lunch",
+        "boat",
+        "regatta",
+        "lantern",
+      ].includes(p)
+    )
+      prepare(show)
     else show()
   }
   const close = () => setHistory([])
@@ -207,6 +222,10 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   const checkAction =
     (active === "explore" ||
       active === "food" ||
+      active === "lunch" ||
+      active === "boat" ||
+      active === "regatta" ||
+      active === "lantern" ||
       active === "curtain" ||
       active === "playdate" ||
       active === "outing" ||

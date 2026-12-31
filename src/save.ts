@@ -17,6 +17,7 @@ import { dreamFor } from "./dream.ts"
 import { seedsFor } from "./garden.ts"
 import { fairGuests, restoreBook } from "./guestBook.ts"
 import { validStall } from "./stallState.ts"
+import { canSail, restoreBoat } from "./boatState.ts"
 
 const general = ["settings", "work", "album", "help", "tomorrow"] as const
 const adoption = ["choose", "name", "sign"] as const
@@ -42,6 +43,10 @@ const home = [
   "interview",
   "shelter",
   "food",
+  "lunch",
+  "boat",
+  "regatta",
+  "lantern",
   "brush",
   "clean",
   "play",
@@ -87,10 +92,42 @@ export function restore(raw: string, now = today(), trial = false) {
     throw Error("Bản lưu không hợp lệ")
   // Older saves had a fast-forward flag but no separate copy. Their progress is the main game.
   g.quick = trial
+  for (const m of g.album) {
+    if (m?.cat?.boat !== undefined) restoreBoat(m.cat, m.left - m.cat.arrival + 1)
+  }
   const sameDay = trial || g.date >= now
   // Validate before sync can turn last night's choice into a journal entry.
   const c = g.cat
   if (c) {
+    const validFlavor = (v: unknown) => v === "tuna" || v === "chicken"
+    const taste = c.taste
+    if (
+      taste !== undefined &&
+      (!taste ||
+        !validFlavor(taste.first) ||
+        !validFlavor(taste.favorite) ||
+        (taste.found !== undefined &&
+          (!Number.isSafeInteger(taste.found) || taste.found < 1 || taste.found > age(g))))
+    )
+      delete c.taste
+    const lunch = c.lunch
+    if (
+      lunch !== undefined &&
+      (!lunch ||
+        !c.taste?.found ||
+        age(g) < 7 ||
+        !validFlavor(lunch.flavor) ||
+        !Number.isInteger(lunch.slide) ||
+        lunch.slide < 0 ||
+        lunch.slide > 100 ||
+        (lunch.slide === 100
+          ? !Number.isSafeInteger(lunch.day) ||
+            lunch.day! < Math.max(7, c.taste.found) ||
+            lunch.day! > age(g)
+          : lunch.day !== undefined))
+    )
+      delete c.lunch
+    restoreBoat(c, age(g))
     const extra = c.refill
     if (
       extra !== undefined &&
@@ -102,6 +139,7 @@ export function restore(raw: string, now = today(), trial = false) {
         typeof extra.water !== "boolean")
     )
       delete c.refill
+    if (c.refill && !validFlavor(c.refill.flavor)) delete c.refill.flavor
     const bowls = serving(c)
     if (!bowls.food || !bowls.water || bowls.round === 3) delete c.nextMealAt
     else if (!Number.isSafeInteger(c.nextMealAt) || c.nextMealAt! <= 0) {
@@ -172,6 +210,10 @@ export function restore(raw: string, now = today(), trial = false) {
   if (!trial) allowed.delete("tomorrow")
   if (sameDay && g.cat?.signed && !g.cat.deadline) home.forEach((p) => allowed.add(p))
   if (!g.cat?.floor || g.cat.asleep) allowed.delete("floor")
+  if (!g.cat?.lunch || !canMeet(g)) allowed.delete("lunch")
+  if (!canSail(g)) allowed.delete("boat")
+  if (!allowed.has("boat") || !g.cat?.boat?.reply) allowed.delete("regatta")
+  if (!allowed.has("regatta") || !g.cat?.boat?.best) allowed.delete("lantern")
   if (!g.cat?.rest || g.cat.asleep) allowed.delete("rest")
   if (!g.cat?.reports?.length) allowed.delete("report")
   if (allowed.has("dream") && !dreamFor(g.cat!, age(g))) allowed.delete("dream")

@@ -24,15 +24,42 @@ import { discover, packGift, visits } from "./visitGame"
 import { stringFlags, hangGift, takeGroupPhoto } from "./fairGame"
 import { collectStall, deliver, flip, golden, mould, openStall, order, pour } from "./stall"
 import { visitRoom } from "./room"
+import { feedSnack, inviteMuc } from "./flavor"
+import { launchBoat, wave, readBoat, sendDrawing, paddle } from "./boatGame"
 import { chooseShift } from "./shift"
 import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  boat: {
+    title: "Thuyền giấy của Mực",
+    icon: BookHeart,
+    hint: "Thả thuyền từ ghế gỗ xuống chậu, vuốt nước sang phải rồi mở thư và gửi hình cho Mực.",
+  },
+  regatta: {
+    title: "Đua thuyền cùng Mực",
+    icon: Timer,
+    hint: "Bấm Chèo khi phao chạm vạch xanh. Sau năm nhịp có thể đua lại hoặc đi thả đèn.",
+  },
+  lantern: {
+    title: "Đêm hoa đăng",
+    icon: Camera,
+    hint: "Chọn điều ước, kéo đèn xuống nước rồi lưu ảnh hai bé.",
+  },
+  windowLunch: {
+    title: "Bữa trưa bên cửa sổ",
+    icon: PawPrint,
+    hint: "Cam thích cá ngừ. Chọn một vị cho Mực rồi trượt tô xanh sang phải. Thử cả hai vị ở hai lượt.",
+  },
+  tasting: {
+    title: "Món tủ của bé",
+    icon: PawPrint,
+    hint: "Bé đã thử cá ngừ. Chọn thịt gà, kéo muỗng đến tô đỏ rồi thay nước. Mở Nhật ký xem bé thích vị nào.",
+  },
   lunch: {
     title: "Bữa thứ hai",
     icon: PawPrint,
-    hint: "Bé vừa chạy chơi về. Kéo nước và hạt tới từng tô rồi thử chơi bóng để mở bữa thứ ba.",
+    hint: "Bé vừa chạy chơi về. Kéo bình nước và muỗng hạt tới từng tô rồi chơi bóng để mở bữa thứ ba.",
   },
   curtain: {
     title: "Vệt nắng trên thảm",
@@ -233,6 +260,9 @@ function prepare(scene: Scene) {
     adopt(g, 0, "Cam")
     const c = g.cat!
     if (scene !== "album") g.day = 3
+    if (scene === "windowLunch") g.day = 10
+    const sailing = scene === "boat" || scene === "regatta" || scene === "lantern"
+    if (sailing) g.day = 10
     if (scene === "neighbors") {
       g.day = 10
       c.neighbors = [{ day: 7, answer: 1 }]
@@ -355,6 +385,36 @@ function prepare(scene: Scene) {
       panels.push("book", "regulars")
     }
     if (scene === "care") panels.push("food")
+    if (sailing) {
+      c.coat = scene === "regatta" ? "tuxedo" : "ginger"
+      c.taste = { first: "tuna", favorite: "tuna", found: 7 }
+      c.lunch = { flavor: "tuna", slide: 100, day: 9 }
+      if (scene !== "boat") {
+        launchBoat(g)
+        wave(g, 50)
+        wave(g, 50)
+        readBoat(g)
+        sendDrawing(g, "star")
+        if (scene === "lantern") for (let i = 0; i < 5; i++) paddle(g, i, 2)
+      }
+      panels.push(scene)
+    }
+    if (scene === "windowLunch") {
+      c.coat = "ginger"
+      c.taste = { first: "tuna", favorite: "tuna", found: 7 }
+      afterExercise(c)
+      feedSnack(g, 2)
+      care(g, "water")
+      inviteMuc(g)
+      panels.push("food", "lunch")
+    }
+    if (scene === "tasting") {
+      afterExercise(c)
+      feedSnack(g, 2)
+      care(g, "water")
+      afterExercise(c)
+      panels.push("food")
+    }
     if (scene === "lunch") {
       afterExercise(c)
       panels.push("food")

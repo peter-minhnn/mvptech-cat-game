@@ -179,7 +179,12 @@
     8px -14px #985035,
     12px -5px #eaad55;
   opacity: 0;
-  animation: meal-drop 230ms 155ms steps(6) 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .supper:has(.food[data-using]) [data-drop="food"] span::before,
+  .game:not(.still) .supper:has(.water[data-using]) [data-drop="water"] span::before {
+    animation: meal-drop 230ms 155ms steps(6) 2;
+  }
 }
 .supper:has(.water[data-using]) [data-drop="water"] span::before {
   background: #6ac8ea;

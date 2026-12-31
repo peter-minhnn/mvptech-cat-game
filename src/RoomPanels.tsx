@@ -1,6 +1,7 @@
 import { coatOf, type Coat } from "./coats"
 import { lazy, startTransition, useLayoutEffect, useRef, useState } from "react"
 import { canMeet, hungryAgain } from "./game"
+import { canSail, boatPage } from "./boatState"
 import { Camera, Check, PawPrint } from "./icons"
 import { Actions, Sheet, useGame } from "./shared"
 import { drawPicture, target } from "./picture"
@@ -113,6 +114,11 @@ export function Explore() {
       </div>
       {(done || place === "window") && (
         <Actions>
+          {place === "window" && canSail(g) && (
+            <button className="gold" onClick={() => startTransition(() => open(boatPage(c)))}>
+              Thuyền giấy
+            </button>
+          )}
           {place === "window" && (
             <button className="gold" onClick={() => open("curtain")}>
               Kéo rèm
