@@ -32,6 +32,28 @@ import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  cuddleTime: {
+    title: "Hai bé trú mưa",
+    icon: Heart,
+    hint: "Chuyền bóng, giận dỗi, làm hòa rồi ngủ chung gối.",
+  },
+  calmStorm: { title: "Tiếng sấm đầu mùa", icon: MoonStar, hint: "Dựng chỗ trú rồi ngồi bên bé." },
+  roomPlan: {
+    title: "Sắp xếp phòng khách",
+    icon: PawPrint,
+    hint: "Đổi giấy dán tường, kéo giỏ và lăn bóng trên sàn.",
+  },
+  giftStore: {
+    title: "Tiệm gói quà",
+    icon: BriefcaseBusiness,
+    hint: "Chọn ba món theo đơn của vị khách đặc biệt.",
+  },
+  littleKey: {
+    title: "Chiếc chìa khóa thứ ba",
+    icon: BookHeart,
+    hint: "Lần theo dấu vết từ rạp bóng của Mực.",
+  },
+  mealCompanion: { title: "Ăn ké một hạt", icon: Heart, hint: "Cho bé ăn rồi xem Nếp có tới không." },
   rollPaper: {
     title: "Cuộn giấy trốn chạy",
     icon: PawPrint,
@@ -485,6 +507,37 @@ function prepare(scene: Scene) {
       panels.push("house")
     }
     if (scene === "decor") panels.push("shop", "decor")
+    if (
+      scene === "cuddleTime" ||
+      scene === "calmStorm" ||
+      scene === "roomPlan" ||
+      scene === "giftStore" ||
+      scene === "littleKey" ||
+      scene === "mealCompanion"
+    ) {
+      g.day = c.greeted = c.eventDone = scene === "littleKey" ? 22 : scene === "calmStorm" ? 6 : 10
+      c.coat = "ginger"
+      c.house = { page: "pair", friends: [{ id: 0, needs: 0, days: 0 }] }
+      if (scene === "calmStorm") c.house.page = "daily"
+      if (scene === "roomPlan")
+        c.house = { page: "layout", furnishing: { wall: 1, pieces: { ball: [80, 76] } } }
+      if (scene === "giftStore") {
+        g.career = { shifts: 6, served: 2, opened: true }
+        c.house.page = "shop"
+        panels.push("work")
+      }
+      if (scene === "littleKey")
+        c.house = {
+          page: "key",
+          camp: { days: [1, 2, 3, 4, 5, 8, 14, 21], choices: [0, 0, 0, 0, 1, 1, 1, 1], step: 0 },
+        }
+      if (scene === "mealCompanion") {
+        c.house.temperament = ["clumsy"]
+        c.tasks = c.tasks.filter((t) => t !== "food" && t !== "water")
+        delete c.nextMealAt
+        panels.push("food")
+      } else panels.push("house")
+    }
     if (scene === "wand" || scene === "ball" || scene === "boxes" || scene === "fish") {
       c.match = newMatch(scene)
       panels.push("games")

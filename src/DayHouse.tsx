@@ -3,7 +3,7 @@ import { Actions, Sheet, useGame } from "./shared"
 import { ChevronLeft, ChevronRight, Check, Download, PawPrint } from "./icons"
 import { age, serving, type Game } from "./game"
 import { coatOf } from "./coats"
-import { rooms, looks, type Page, type House as State, type RoomId } from "./houseState"
+import { rooms, looks, pieces, type Page, type House as State, type RoomId } from "./houseState"
 import {
   activeFriend,
   adoptFriend,
@@ -20,6 +20,7 @@ import {
   needs,
   nextChapter,
   options,
+  keyChoices,
   pageOf,
   perform,
   pranks,
@@ -40,6 +41,9 @@ import HouseStage, { Sprite } from "./HouseStage"
 import { saveCamp, type View } from "./houseArt"
 import type { Pose } from "./pixels"
 import "./house.css"
+import { contactSound } from "./audio"
+import { lazy } from "react"
+const Everyday = lazy(() => import("./Everyday"))
 
 const smallJobs = [
   beat("Cho ăn", "Đưa tô hạt đến cho bé.", "bowl", "friend"),
@@ -51,6 +55,11 @@ const smallJobs = [
 const places = ["Bên suối", "Vườn bướm", "Đỉnh đồi"]
 const field: View[] = ["river", "meadow", "hill"]
 const tabTitles = {
+  daily: "Bé hôm nay",
+  pair: "Đôi bạn",
+  layout: "Sắp xếp",
+  key: "Chiếc chìa khóa thứ ba",
+  shop: "Tiệm nhỏ",
   rooms: "Nhà của bé",
   prank: "Bé bày trò",
   tent: "Căn cứ bí mật",
@@ -84,6 +93,7 @@ function viewOf(page: Page, h: State): View {
       return field[h.route ?? 0]
     case "party":
       return "party"
+
     case "tent":
       return "bed"
     case "clothes":
@@ -135,6 +145,16 @@ function Storybook({ g }: { g: Game }) {
           ))}
         </>
       )}
+      {!!h.key?.days.length && (
+        <>
+          <h3>Chiếc chìa khóa thứ ba</h3>
+          {h.key.days.map((day, i) => (
+            <p key={day}>
+              Ngày {day} • {keyChoices[i][h.key!.choices[i]]}
+            </p>
+          ))}
+        </>
+      )}
     </div>
   )
 }
@@ -157,6 +177,8 @@ export default function House() {
     update((game) => fn(getHouse(game.cat!)))
   }
   const go = (p: Page, r?: RoomId) => change((a) => enter(a, p, r))
+  if (page === "daily" || page === "pair" || page === "layout" || page === "key" || page === "shop")
+    return <Everyday key={page} page={page} title={tabTitles[page]} go={go} />
   const swipe = (by: number) => {
     slide(by)
     go("rooms", rooms[(rooms.indexOf(room) + by + rooms.length) % rooms.length])
@@ -182,7 +204,7 @@ export default function House() {
   const job = page === "family" && f && candidate === undefined ? smallJobs[index] : undefined
   const fullKitchen = inside && room === "kitchen" && serving(c).food
   const move = fullKitchen ? undefined : (job ?? current(g))
-  const view = viewOf(page, h)
+  const view = prank && prankId === 3 ? "bed" : viewOf(page, h)
   const intro = inside && room === "hall"
   const pair =
     page === "family" ||
@@ -214,7 +236,12 @@ export default function House() {
     })
     setTask(undefined)
     say(status === "ok" ? "" : status)
-    if (status === "ok") meow("happy")
+    if (status === "ok") {
+      meow("happy")
+      if (!g.mute && move.item === "dryer") void contactSound("shake")
+      if (!g.mute && move.item === "bowl") void contactSound("crunch")
+      if (!g.mute && move.item === "jug") void contactSound("lap")
+    }
   }
   const drop = () => trigger.current?.()
   const back = (
@@ -250,6 +277,7 @@ export default function House() {
           v.needs === 31,
         ),
       )}
+      {page === "family" && <button onClick={() => go("pair")}>Chơi đôi</button>}
     </div>
   ) : null
   if (intro) {
@@ -258,7 +286,19 @@ export default function House() {
     foreground = (
       <>
         {chapter >= 2 && <Sprite item="tent" extra="hall-tent" />}
-        {(h.memories?.ball ?? 0) >= 3 && <Sprite item="ball" extra="house-ball" />}
+        {pieces.map((p) => {
+          const xy = h.furnishing?.pieces[p]
+          return (
+            xy && (
+              <span key={p} className="placed-hall" style={{ left: xy[0] + "%", top: xy[1] + "%" }}>
+                <Sprite item={p} />
+              </span>
+            )
+          )
+        })}
+        {!h.furnishing?.pieces.ball && (h.memories?.ball ?? 0) >= 3 && (
+          <Sprite item="ball" extra="house-ball" />
+        )}
       </>
     )
     caption = memory(c)
@@ -269,6 +309,9 @@ export default function House() {
           {ending(h) ?? (chapter < 8 && nextChapter(h) <= day ? chapters[chapter] : "Căn cứ bí mật")}
         </button>
         <button onClick={() => go("album")}>Kỷ vật</button>
+        <button onClick={() => go("daily")}>Bé hôm nay</button>
+        <button onClick={() => go("layout")}>Sắp xếp</button>
+        {ending(h) && <button onClick={() => go("key")}>Chìa khóa thứ ba</button>}
       </div>
     )
     actions = (
@@ -354,6 +397,7 @@ export default function House() {
           fire
         )}
         {!ready && chapter >= 5 && photo}
+        {chapter === 8 && roomLink("key", "Chìa khóa thứ ba", true)}
       </>
     )
   } else if (page === "family") {
@@ -372,7 +416,6 @@ export default function House() {
     )
     sub = (
       <>
-        {" "}
         {who}
         {candidate !== undefined || !f ? (
           family.length < 2 ? (
@@ -626,7 +669,15 @@ export default function House() {
             <div className="panorama" key={view} data-dir={direction}>
               <HouseStage
                 key={sceneKey}
-                hero={{ coat: avatar, look: costume, pose }}
+                hero={{
+                  coat: avatar,
+                  look: costume,
+                  pose,
+                  reaction:
+                    room === "kitchen" && inside && step === 2 && fullKitchen
+                      ? { gesture: "eat" }
+                      : undefined,
+                }}
                 view={view}
                 move={move}
                 other={

@@ -8,6 +8,7 @@ import type { Trait } from "./game"
 import { furniture } from "./furniture"
 
 type Decoration = {
+  wall?: number
   lights?: 0 | 1
   customBasket?: boolean
   spilled?: boolean
@@ -48,6 +49,7 @@ export function drawRoom(
     keepsake,
     lights,
     customBasket,
+    wall = 0,
     weather = sky(1, 12),
   }: Decoration,
 ) {
@@ -55,9 +57,12 @@ export function drawRoom(
   const { win, shelf, drawer, basket, scale, windowY, frameX, frameY, compact } = furniture(w)
   const night = weather.light === "night",
     dusk = weather.light === "sunset"
-  r(night ? "#78759a" : dusk ? "#ef907b" : "#e7a69e", 0, 0, w, 180)
+  const tint = night
+    ? ["#78759a", "#477979", "#515484", "#997269"]
+    : ["#e7a69e", "#83bfae", "#a3b7dc", "#ebbf74"]
+  r(!wall && dusk && !night ? "#ef907b" : tint[wall], 0, 0, w, 180)
   for (let i = 0; i < w; i += 16) {
-    r(night ? "#6d678d" : dusk ? "#df806d" : "#e19c95", i, 0, 8, 180)
+    r(wall ? "#61436518" : night ? "#6d678d" : dusk ? "#df806d" : "#e19c95", i, 0, 8, 180)
     for (let j = i % 32 ? 0 : 9; j < 180; j += 18) r(night ? "#a699b2" : "#f8c5b5", i + 5, j, 2, 2)
   }
   floor(ctx, w, 173, night)

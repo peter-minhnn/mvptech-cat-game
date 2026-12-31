@@ -1,3 +1,47 @@
+.home-piece {
+  position: absolute;
+  width: min(15vw, 15dvh);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.home-piece canvas {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.house-friend.curl-up {
+  translate: -40% 0;
+}
+.house-friend.curl-up.buddy-1 {
+  translate: 40% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .house-friend.come-home {
+    animation: buddy-run 0.84s ease-out;
+  }
+  .game:not(.still) .house-friend.come-home.buddy-1 {
+    --walk-in: -68%;
+  }
+  .game:not(.still) .house-friend {
+    transition: translate 0.48s ease-in-out;
+  }
+}
+@keyframes buddy-run {
+  from {
+    translate: var(--walk-in, 68%) -50%;
+    scale: 0.64;
+  }
+  34% {
+    translate: 0 -2%;
+  }
+  55%,
+  85% {
+    translate: 0 -12%;
+  }
+  68%,
+  100% {
+    translate: 0 0;
+  }
+}
 .house-friend,
 .home-tent,
 .loose-thing {

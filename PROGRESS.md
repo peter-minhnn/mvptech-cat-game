@@ -1,10 +1,10 @@
 # Mèo Ơi! — Tiến trình phát triển
 
-**Cập nhật ngày 31/12/2026** · v1.29–v1.36 thêm [Nhà của bé](README.md#nhà-của-bé), bạn cùng nhà, dã ngoại, bốn mùa và [Căn cứ bí mật](README.md#căn-cứ-bí-mật) trong game chính. Có 49 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) tại `/?kiemtra=1` dùng bản lưu riêng. [Kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) chạy 119 tình huống trên mỗi trình duyệt Chromium và WebKit, giữ ảnh chụp cùng bản ghi khi lỗi trong `test-results/`.
+**Cập nhật ngày 31/12/2026** · v1.37–v1.44 thêm [Bé hôm nay](README.md#bé-hôm-nay), chơi đôi, sắp xếp phòng, [Tiệm nhỏ](README.md#tiệm-nhỏ) và [Chiếc chìa khóa thứ ba](README.md#chiếc-chìa-khóa-thứ-ba) trong game chính. Có 55 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) tại `/?kiemtra=1` dùng bản lưu riêng. [Kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) chạy 125 tình huống trên mỗi trình duyệt Chromium và WebKit, giữ ảnh chụp cùng bản ghi khi lỗi trong `test-results/`.
 
 ## Bắt đầu phiên tiếp theo
 
-**Việc tiếp theo** — Trên điện thoại thật, thử lăn giấy, đổi phòng, chăm hai bé cùng nhà và lưu ảnh lều. Khi phát hành, đối chiếu [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền với mốc đo cục bộ.
+**Việc tiếp theo** — Thử trên điện thoại thật khi bé đi ngửi đồ mới, ăn cùng bạn, trú mưa và gói quà. Khi phát hành, đối chiếu [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền với mốc đo cục bộ.
 
 1. Xem trạng thái Git để biết những thay đổi chưa commit. Đọc [README.md](README.md) nếu cần hướng dẫn cài đặt.
 2. Dùng Node.js 22.13 trở lên. Nếu chưa cài thư viện, chạy `npm ci`. Chạy `npm run dev` và mở địa chỉ Vite in ra.
@@ -26,6 +26,14 @@ Chạy `npm run check` để kiểm thử và build. Sau khi Playwright đóng m
 
 | Trạng thái | Tính năng | Tệp cần mở |
 | --- | --- | --- |
+| [x] | v1.37 · Bé ngáp, duỗi người, ngủ, liếm lông, uống nước, chạy tới cửa sổ và cùng bạn ra đón khi tan ca | [RoomStage.tsx](src/RoomStage.tsx), [pixels.ts](src/pixels.ts), [HouseGuests.tsx](src/HouseGuests.tsx) |
+| [x] | v1.38 · [Chơi đôi](artwork/living.png) cùng Mực hoặc bạn cùng nhà. Đuổi bắt, chuyền bóng, giận dỗi, làm hòa và ngủ chung | [Everyday.tsx](src/Everyday.tsx), [living.ts](src/living.ts) |
+| [x] | v1.39 · Tám trải nghiệm gần nhất ảnh hưởng đến năm nét tính nết. Các lựa chọn cũ và bốn nhánh kỷ niệm vẫn giữ nguyên | [room.ts](src/room.ts), [houseState.ts](src/houseState.ts) |
+| [x] | v1.40 · Ăn ké, vụn hạt, nhai, uống nước, ngửi món trước khi ăn, giũ lông và vuốt má | [CareTools.tsx](src/CareTools.tsx), [Snack.tsx](src/Snack.tsx), [Care.tsx](src/Care.tsx), [audio.ts](src/audio.ts) |
+| [x] | v1.41 · [Bé hôm nay](README.md#bé-hôm-nay) khi hắt hơi, mệt, căng thẳng, sợ sấm hoặc vừa về từ phòng khám. Quà dưới gối mỗi ba ngày | [Everyday.tsx](src/Everyday.tsx), [living.ts](src/living.ts) |
+| [x] | v1.42 · Sắp xếp năm món, bốn màu tường. Bóng lăn theo chiều kéo, bé ghé ngửi đồ mới | [ArrangeRoom.tsx](src/ArrangeRoom.tsx), [houseArt.ts](src/houseArt.ts), [everyday.css](src/everyday.css) |
+| [x] | v1.43 · [Tiệm nhỏ](README.md#tiệm-nhỏ), bốn bậc công việc, đơn gói quà và khách đặc biệt. Ca thường, quầy bánh và tiệm dùng chung sổ ca | [Work.tsx](src/Work.tsx), [game.ts](src/game.ts), [stall.ts](src/stall.ts), [save.ts](src/save.ts) |
+| [x] | v1.44 · [Chiếc chìa khóa thứ ba](README.md#chiếc-chìa-khóa-thứ-ba) nối ba kết thúc ở lều. Bốn chương, hai kết thúc, gặp lại Mây và lưu lựa chọn trong Kỷ vật | [living.ts](src/living.ts), [DayHouse.tsx](src/DayHouse.tsx), [Life.tsx](src/Life.tsx) |
 | [x] | v1.29 · [Bé bày trò](artwork/house.png), bảy trò trong phòng, cuộn giấy thu theo tay và bóng xoay theo quãng đường | [house.ts](src/house.ts), [HouseStage.tsx](src/HouseStage.tsx), [RoomStage.tsx](src/RoomStage.tsx) |
 | [x] | v1.30 · Ghi nhớ vuốt đầu, bóng len, pate, hồi phục và ngày xa nhà. Bé chủ động tìm đồ chơi hoặc đưa chân | [houseState.ts](src/houseState.ts), [room.ts](src/room.ts) |
 | [x] | v1.31 · [Nhà của bé](README.md#nhà-của-bé), sáu phòng vuốt qua lại, dùng chung giờ ăn và chải lông | [DayHouse.tsx](src/DayHouse.tsx), [houseArt.ts](src/houseArt.ts) |
@@ -117,9 +125,9 @@ Dùng [pixel.css](src/pixel.css) để chỉnh giao diện chung và [icons.tsx]
 
 ## Kế hoạch cho các bản tiếp theo
 
-Đã xong tám mốc v1.29–v1.36 trong game chính. Từ phòng khách, thử từng hoạt động với bản lưu cũ, sau đó dùng **Chơi thử nhiều ngày** để kiểm tra các chương mở muộn, sở thích của bé và lúc đổi mùa. Chăm bạn cùng nhà là tùy chọn. Tiến độ này đi cùng hồ sơ của bé đầu khi bé về nhà mới.
+Đã xong tám mốc v1.37–v1.44 trong game chính. Khi kiểm tra nâng cấp bản lưu, so sánh số ca với biên nhận còn trong Nhật ký. Chơi lại với Mực và hai bạn để xác nhận mỗi bạn chỉ tăng một điểm trong ngày. Dùng **Chơi thử nhiều ngày** cho các chương mở sau khi đã dựng lều. Không chuyển nhanh ngày trên bản chính.
 
-**Còn cần thử trên điện thoại thật.** Trên Safari và Chrome, bật loa, mưa và chuyển động. Kéo đúng, kéo hụt, nắm lại ngay, hủy, xoay, chuyển ứng dụng và tải lại giữa chừng. Kiểm tra P95, số khoảng trên 50 ms, thời gian mở Nhà lần đầu và khi đón đủ hai bạn. Thử lưu PNG, tắt loa và giảm chuyển động. Kiểm tra thời gian tải, SEO và Best Practices theo [bốn mục kiểm tra](#kiểm-tra-cho-mỗi-thay-đổi).
+**Còn cần thử trên điện thoại thật.** Trên Safari và Chrome, bật loa, mưa và chuyển động. Kéo đúng, kéo hụt, nắm lại ngay, hủy, xoay, chuyển ứng dụng và tải lại giữa chừng. Đo P95, số khoảng trên 50 ms và độ trễ mở Nhà. Thử âm thanh bữa ăn, tắt loa và giảm chuyển động. Đo lại hiệu năng, tốc độ tải, SEO và Best Practices theo [bốn mục kiểm tra](#kiểm-tra-cho-mỗi-thay-đổi).
 
 ## Khi có thiết bị và tên miền phát hành
 
@@ -127,6 +135,19 @@ Dùng [pixel.css](src/pixel.css) để chỉnh giao diện chung và [icons.tsx]
 - [ ] **Kiểm tra lại tên miền khi phát hành.** Đo đủ bốn mục ở trên, kiểm tra phản hồi `/robots.txt` và chính sách lập chỉ mục trên Vercel. Bản cục bộ đã có [robots.txt](public/robots.txt) dạng văn bản.
 
 ## Kiểm tra gần nhất · 31/12/2026
+
+| Kiểm tra | Kết quả v1.37–v1.44 so với v1.36 |
+| --- | --- |
+| Luật chơi và giao diện | Node.js 224 → 233/233. Playwright 238 → 250 lượt khác nhau trên Chromium và WebKit. Hai lần chạy trọn bộ 248 lượt đều đạt. Sau khi thêm bài kiểm tra ngửi đồ và ăn ké, chạy lại 34/34 lượt của Nhà, hàng xóm và sinh hoạt, gồm hai lượt mới. Sau khi chỉnh vị trí Mây, kiểm tra lại 12/12 lượt sinh hoạt. TypeScript, build, Prettier và `git diff --check` đều đạt. Kiểm tra ba lối vào truyện, mỗi lối 16 cách chọn. Thử tải lại khi đang gói quà, làm hòa và tra chìa. Kiểm tra nâng cấp sổ ca, chống nhận lương trùng và không cộng điểm lần hai khi chơi lại. |
+| Thao tác | 224/224 tổ hợp, 7 trạng thái × 16 kích thước × 2 trình duyệt. Không tràn ngang hoặc mất điểm chạm giữa nút. Bản trước đo 288 tổ hợp khác. Thử kéo đúng, hụt, hủy bằng Escape, điều chỉnh bằng phím mũi tên, xoay sang 568 × 320 rồi tải lại. Sửa nền vuông của đích thả chìa khóa, dáng gối chung và vị trí của Mây trên thảm. |
+| Tải khi chơi | JS gzip phòng chính 32,16 → 32,96 kB. DayHouse 4,74 → 5,32 kB, HouseStage 11,72 → 12,11 kB. Phần sinh hoạt mới tải khi cần, thêm 8,64 kB JS và 1,27 kB CSS gzip. Khi đã đặt đồ, phòng tải HouseGuests và HouseStage để vẽ chúng. |
+| Hiệu năng | Mèo tam thể ngày 10, 390 × 844, loa, chuyển động và 6 vệt mưa ở cửa sổ. Cảnh sau bảng tạm dừng như trước. Hai lượt mỗi trình duyệt. P95 cao nhất Chromium/WebKit khi lăn len trên sàn và thả hụt 17,5/18 ms, dỗ bé 17,4/18 ms, chơi đôi 17,6/18 ms. Có 0/1.927 khoảng trên 50 ms, lớn nhất 31,1 ms. Bản trước đo các thao tác khác, P95 tối đa 17,8/18 ms, 0/1.678 khoảng trên 50 ms. |
+| Mở Nhà | Trung vị ba lần từ lúc bấm tới khung có bảng Nhà, Chromium/WebKit. Cảnh cuộn giấy 30,1/30 → 31,6/28 ms, không tải Everyday. Sắp xếp với hai món đã đặt 28,2/44 ms, bản trước chưa có cảnh này. |
+| Tốc độ tải | JS gzip màn đầu 95,02 → 96,42 kB. Dung lượng tải đầu 131.069 → 132.481 byte (+1.412 byte, khoảng 1,08%). Trung vị FCP và LCP điện thoại mô phỏng 752,4 → 751,8 ms, máy tính 204,6 → 203,1 ms. Performance giữ 100, TBT 0 ms, CLS 0,001. |
+| SEO | Giữ 100. Trang chính có tiêu đề, mô tả, ngôn ngữ vi và cho phép lập chỉ mục. Trang thử noindex, 49 → 55 cảnh. Trên cả hai trình duyệt, /robots.txt trả 200, text/plain và không chặn đường dẫn. |
+| Best Practices | Giữ 100, sáu lượt Lighthouse không có cảnh báo. Mở 55/55 cảnh thử trên từng trình duyệt ở 360 × 640, bản lưu chính giữ nguyên. Thử sáu cảnh mới và bấm Kết quả bằng cảm ứng mô phỏng. Không thấy lỗi trang, console hay yêu cầu mạng thất bại trong bộ kiểm thử đạt. Khi tắt loa không tải MP3, tắt chuyển động trong game hoặc bật giảm chuyển động của hệ thống đều không có hoạt ảnh đang chạy khi thử Chơi đôi. |
+
+### Lần trước · Nhà của bé và Căn cứ bí mật
 
 | Kiểm tra | Kết quả v1.29–v1.36 so với v1.28 |
 | --- | --- |
@@ -547,18 +568,18 @@ Trước đây kịch bản đủ 5 điểm sau 1,17–1,20 giây nhưng phải 
 
 ### Mốc đo màn hình mở đầu
 
-Lighthouse 13.9.1 trên bản build cục bộ v1.36, chưa có bản lưu. Mỗi cột là trung vị của ba lượt cho từng cấu hình. Các điểm tính trên thang 100. So với v1.28, trung vị FCP và LCP điện thoại mô phỏng từ 753,4 xuống 752,4 ms, máy tính từ 201,6 lên 204,6 ms. Điểm các hạng mục giữ nguyên.
+Lighthouse 13.9.1 trên bản build cục bộ v1.44, chưa có bản lưu. Mỗi cột là trung vị của ba lượt cho từng cấu hình. Các điểm tính trên thang 100. So với v1.36, trung vị FCP và LCP điện thoại mô phỏng từ 752,4 xuống 751,8 ms, máy tính từ 204,6 xuống 203,1 ms. Chênh lệch nhỏ giữa các lượt đo. Điểm các hạng mục giữ nguyên.
 
 | Cấu hình | Performance | FCP | LCP | TBT | CLS | SEO | Best Practices |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Điện thoại mô phỏng | 100 | 752,4 ms | 752,4 ms | 0 ms | 0,001 | 100 | 100 |
-| Máy tính | 100 | 204,6 ms | 204,6 ms | 0 ms | 0,001 | 100 | 100 |
+| Điện thoại mô phỏng | 100 | 751,8 ms | 751,8 ms | 0 ms | 0,001 | 100 | 100 |
+| Máy tính | 100 | 203,1 ms | 203,1 ms | 0 ms | 0,001 | 100 | 100 |
 
-Dung lượng tải đầu trong Lighthouse tăng từ 129.877 lên 131.069 byte (1.192 byte, khoảng 0,92%). Phòng chính tăng 0,53 kB JS gzip. Sáu phòng và các hoạt động trong Nhà tải khi cần. Mở lại khi đã tắt loa không tải MP3. Cả sáu lượt Lighthouse đều đạt 100 cho Performance, Accessibility, SEO và Best Practices, không có cảnh báo.
+Dung lượng tải đầu trong Lighthouse tăng từ 131.069 lên 132.481 byte (1.412 byte, khoảng 1,08%). Phòng chính tăng 0,80 kB JS gzip. Các cảnh trong Nhà tải khi cần. Mở lại khi đã tắt loa không tải MP3. Cả sáu lượt Lighthouse đều đạt 100 cho Performance, Accessibility, SEO và Best Practices, không có cảnh báo.
 
 Trước khi tối ưu âm thanh, bản có năm cảnh gắn bó đạt 97 điểm Performance trên mobile với TBT 202,5 ms. Hai lượt mở Chromium mới mất 76 và 86 ms chỉ để tạo `AudioContext`, ngay cả khi trình duyệt chặn tự phát. Nay game thử phát tiếng chào với `preload="none"` và mở Web Audio khi phát được hoặc khi người chơi chạm. Ở v1.6, năm lượt Lighthouse có TBT 0 ms và một lượt mô phỏng điện thoại có TBT 5 ms. Chỉ số này đo lúc tải trang. Trong lần đo trước, một lần chạm đầu trên Chromium mất 87 ms để khởi tạo âm thanh, trên WebKit dưới 1 ms. Khi có thiết bị thật, đo lại từ lúc chạm đến khi nghe tiếng và nhìn thấy phản hồi.
 
-Tiêu đề, mô tả và ngôn ngữ `vi` có sẵn trong HTML. Trang game cho phép lập chỉ mục. Riêng trang đo `/?kiemtra=1` có thẻ `noindex` sau khi tải. Đường dẫn `/robots.txt` trả `text/plain` và không chặn đường dẫn nào. Người chơi đã xác nhận nghe được tiếng trên điện thoại ở bản trước. Phiên này chỉ đo bản preview cục bộ. Cần thử v1.36 trên máy thật và đo đủ bốn mục trên tên miền khi phát hành.
+Tiêu đề, mô tả và ngôn ngữ `vi` có sẵn trong HTML. Trang game cho phép lập chỉ mục. Riêng trang đo `/?kiemtra=1` có thẻ `noindex` sau khi tải. Đường dẫn `/robots.txt` trả `text/plain` và không chặn đường dẫn nào. Người chơi đã xác nhận nghe được tiếng trên điện thoại ở bản trước. Phiên này chỉ đo bản preview cục bộ. Cần thử v1.44 trên máy thật và đo đủ bốn mục trên tên miền khi phát hành.
 
 ## Ghi tiếp sau mỗi phiên
 
@@ -608,3 +629,4 @@ Sửa ngày cập nhật và việc nên làm trước ở đầu tệp. Đánh 
 | 31/12/2026 | v1.25–v1.27 · Chiếc thuyền giấy của Mực, đua thuyền và đêm hoa đăng | Node.js 204 → 209, Playwright 210 → 216, đều đạt. P95 tối đa 18 ms. Tải đầu tăng 442 byte, FCP/LCP điện thoại 0,75 s, máy tính 0,20 s. Lighthouse giữ 100 cho hiệu năng, khả năng tiếp cận, SEO và Best Practices | Thử cảm ứng và tiếng trên máy thật, đo lại bốn mục trên tên miền khi phát hành |
 | 31/12/2026 | v1.28 · Nghe tim, chăm sau khám, thư cá giấy và Vồ cá giấy | Node.js 209 → 215, Playwright 216 → 226, đều đạt. P95 nghe tim và bữa ăn 17,4/18 ms, vồ cá 20,2/18 ms trên Chromium/WebKit, 0/2.332 khoảng trên 50 ms. JS gzip phòng 41,75 → 31,63 kB, tải đầu +471 byte. Trung vị FCP và LCP điện thoại 753,3 → 753,4 ms, máy tính 202,6 → 201,6 ms. Performance, SEO, Best Practices và Accessibility giữ 100. Cần thử điện thoại thật và tên miền khi phát hành. |
 | 31/12/2026 | v1.29–v1.36 · Nhà, thói quen, trò nghịch, dã ngoại, tủ đồ, bạn cùng nhà, bốn mùa và Căn cứ bí mật | Node.js 215 → 224, Playwright 226 → 238, đều đạt. P95 khi lăn, vuốt, dựng lều tối đa 18 ms, 0/1.678 khoảng trên 50 ms. Tải đầu +1.192 byte. Trung vị FCP và LCP điện thoại 753,4 → 752,4 ms, máy tính 201,6 → 204,6 ms. Performance, SEO, Best Practices và Accessibility giữ 100. | Thử cảm ứng, âm thanh và lưu ảnh trên điện thoại thật. Đo lại bốn mục trên tên miền khi phát hành. |
+| 31/12/2026 | v1.37–v1.44 · Sinh hoạt, chơi đôi, tính nết, bữa ăn, an ủi, sắp xếp, Tiệm nhỏ và Chiếc chìa khóa thứ ba | Node.js 224 → 233, Playwright 238 → 250 lượt khác nhau, đều đạt. P95 cao nhất 17,6/18 ms, 0/1.927 khoảng trên 50 ms. Tải đầu +1.412 byte. FCP và LCP điện thoại 752,4 → 751,8 ms, máy tính 204,6 → 203,1 ms. Performance, SEO, Best Practices và Accessibility giữ 100. | Thử tiếng và cảm ứng trên máy thật, đo lại bốn mục trên tên miền khi phát hành. |

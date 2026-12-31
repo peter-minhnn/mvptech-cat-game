@@ -23,11 +23,53 @@ let nativeRain: HTMLAudioElement | undefined
 let nativeMeow: HTMLAudioElement | undefined
 let bell: GainNode | undefined
 let bellRequest = 0
+let rustling: AudioBufferSourceNode | undefined
+let touchRequest = 0
+
+// Short, non-tonal contact sounds. Use the existing context, mute and visibility lifecycle.
+export async function contactSound(kind: "crunch" | "lap" | "purr" | "shake") {
+  if (document.hidden) return
+  const request = ++touchRequest
+  const ctx = await resumeAudio()
+  if (!ctx || document.hidden || request !== touchRequest) return
+  rustling?.disconnect()
+  const [length, gap, gain, filter] = {
+    crunch: [0.44, 0.126, 0.068, 0.89],
+    lap: [0.46, 0.139, 0.046, 0.24],
+    purr: [0.78, 0.038, 0.065, 0.058],
+    shake: [0.31, 0.083, 0.035, 0.7],
+  }[kind]
+  const data = ctx.createBuffer(1, Math.round(ctx.sampleRate * length), ctx.sampleRate)
+  const samples = data.getChannelData(0)
+  let noise = 0
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / ctx.sampleRate
+    const u = (t % gap) / gap
+    noise += filter * (Math.random() * 2 - 1 - noise)
+    const envelope = Math.sin(u * Math.PI) * Math.exp(-(kind === "purr" ? 1.5 : 5) * u)
+    samples[i] =
+      gain *
+      envelope *
+      (noise + (kind === "purr" ? Math.sin(2 * Math.PI * 3 * u) : 0)) *
+      Math.min(1, (length - t) * 30)
+  }
+  const node = (rustling = ctx.createBufferSource())
+  node.buffer = data
+  node.connect(ctx.destination)
+  node.start()
+  node.onended = () => {
+    node.disconnect()
+    if (rustling === node) rustling = undefined
+  }
+}
 
 // Safari can route Web Audio as ambient sound even when the context is running.
 // Request media playback only while the game is audible, then release the session.
 export function playbackSession(on: boolean) {
   if (!on) {
+    touchRequest++
+    rustling?.disconnect()
+    rustling = undefined
     bellRequest++
     bell?.disconnect()
     bell = undefined

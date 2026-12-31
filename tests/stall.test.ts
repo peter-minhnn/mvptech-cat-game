@@ -123,6 +123,7 @@ test("Biên nhận v1.18 chỉ khôi phục cặp xác định được, giữ n
   const old = reload(g)
   assert.equal(old.coins, g.coins)
   assert.equal(old.shifts, g.shifts)
+  assert.deepEqual(old.career, { shifts: 1, served: 0 })
   assert.deepEqual(
     old.cat!.regulars!.visits.filter((v) => v.recipe).map((v) => v.job),
     [1, 3],
@@ -180,6 +181,7 @@ test("Ảnh hội cũ mở quầy, mỗi ca xen kẽ hai khách và đủ ba khu
     assert.ok(collectStall(g))
     assert.equal(collectStall(g), false)
     assert.equal(g.shifts, g.limit)
+    assert.deepEqual(g.career, { shifts: 1, served: 0 })
     assert.equal(g.coins, coins + 50)
     assert.equal(openStall(g), false)
   }

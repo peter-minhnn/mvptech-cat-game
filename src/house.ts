@@ -11,7 +11,7 @@ import {
 } from "./game.ts"
 import { chooseFlavor, feedSnack } from "./flavor.ts"
 import { fishName } from "./boatState.ts"
-import { type House, type Look, type RoomId, type Friend, type Page } from "./houseState.ts"
+import { imprint, type House, type Look, type RoomId, type Friend, type Page } from "./houseState.ts"
 
 export const titles = {
   hall: "Phòng khách",
@@ -103,6 +103,7 @@ export function memory(c: Cat) {
 }
 
 export type Item =
+  | "key"
   | "cup"
   | "shelf"
   | "bag"
@@ -173,7 +174,12 @@ export const pranks = [
   },
   {
     name: "Chiếc tất mất tích",
-    move: beat("Cất tất", "Dưới thảm lộ ra một góc tất. Kéo tất về giỏ.", "sock", "basket"),
+    move: beat(
+      "Cất tất",
+      "Bé tha tất giấu dưới gầm giường. Kéo chiếc tất ra bỏ vào giỏ.",
+      "sock",
+      "basket",
+    ),
     end: "Thêm một chiếc nữa thò ra dưới bụng bé!",
   },
   {
@@ -278,6 +284,12 @@ export function chapter(g: Game) {
       )
   }
 }
+export const keyChoices = [
+  ["Đi cùng Mực", "Để bé dẫn đường"],
+  ["Gõ cửa", "Đợi bên thềm"],
+  ["Tặng bóng", "Chia khăn"],
+  ["Mở cửa đón bạn", "Cất chìa bên cửa"],
+]
 export const options = [
   ["Mang khăn"],
   ["Dựng lều"],
@@ -430,6 +442,7 @@ export function perform(g: Game, expected: Beat, choice = 0) {
   if (h.page === "prank") {
     const i = trouble(g)
     h.antics = (h.antics ?? 0) | (1 << i)
+    imprint(c, i === 0 || i === 2 || i === 3 ? "clumsy" : i === 1 ? "picky" : "curious")
     remember(c, i === 1 ? "timid" : "playful")
     if (i === 6 || i === 5) afterExercise(c)
     if (h.antics === 1 << i) log(g, pranks[i].name + " • " + pranks[i].end)
@@ -450,6 +463,7 @@ export function perform(g: Game, expected: Beat, choice = 0) {
   progress[key] = n + 1
   if (progress[key] === sequence(g).length) {
     if (key === "walk") {
+      imprint(c, "curious")
       const i = h.route ?? 0
       if (!((h.marks ?? 0) & (1 << i)))
         log(g, trails[i] + " • " + c.name + " tha về " + souvenirs[i].toLowerCase() + ".")

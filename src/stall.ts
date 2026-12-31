@@ -1,4 +1,4 @@
-import { age, canExplore, log, type Game } from "./game.ts"
+import { age, canExplore, log, payShift, type Game } from "./game.ts"
 import { scorched, stallPay, stallReceipt, validStall, type Stall } from "./stallState.ts"
 import type { GuestBook, Pair } from "./guestBook.ts"
 
@@ -73,8 +73,7 @@ export function collectStall(g: Game) {
   }
   if (cards.length) book.recipePage = cards[0]
   delete g.stall
-  g.shifts++
-  g.coins += stallPay
+  payShift(g, stallPay)
   log(g, stallReceipt(g.cat.name) + (cards.length ? " Nhận " + cards.length + " thẻ cho Sổ bánh." : ""))
   return true
 }

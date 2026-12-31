@@ -99,20 +99,24 @@ function Journal() {
       <small>Lỡ một ngày, dấu chân cũ vẫn ở đây. Hết 7 dấu, bé sẽ tặng bạn một món quà.</small>
       {canExplore(c) && (
         <Line
-          title="Căn cứ bí mật"
-          note={"Cùng Mực • " + (c.house?.camp?.days.length ?? 0) + "/8 chương"}
+          title={c.house?.camp?.days.length === 8 ? "Chiếc chìa khóa thứ ba" : "Căn cứ bí mật"}
+          note={
+            c.house?.camp?.days.length === 8
+              ? "Cùng Mực • " + (c.house.key?.days.length ?? 0) + "/4 chương"
+              : "Cùng Mực • " + (c.house?.camp?.days.length ?? 0) + "/8 chương"
+          }
         >
           <button
             className="soft"
             onClick={() => {
               game.update((s) => {
                 const h = (s.cat!.house ??= {})
-                h.page = "tent"
+                h.page = h.camp?.days.length === 8 ? "key" : "tent"
               })
               open("house")
             }}
           >
-            Đến lều
+            {c.house?.camp?.days.length === 8 ? "Xem chìa khóa" : "Đến lều"}
           </button>
         </Line>
       )}

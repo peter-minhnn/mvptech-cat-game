@@ -318,6 +318,15 @@
   right: 17%;
   bottom: 48%;
 }
+.placed-hall {
+  width: 15%;
+  translate: -50% -50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.placed-hall canvas {
+  width: 100%;
+}
 .house-scene .paper-bag {
   bottom: 3%;
   left: 30%;

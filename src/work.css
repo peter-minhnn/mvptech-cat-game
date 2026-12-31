@@ -1,3 +1,8 @@
+.career-link {
+  align-self: center;
+  margin: 4px auto;
+  font-size: 1em;
+}
 .sheet:has(.job-pay, .shift-hud) {
   --pad: clamp(13px, 3.7vw, 20px);
   width: min(92vw, 540px);

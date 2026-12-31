@@ -1,0 +1,237 @@
+.house-scene .comfort-prop,
+.house-scene .pair-pillow {
+  left: 30%;
+  bottom: 4%;
+  width: 40%;
+  z-index: -1;
+}
+.house-scene .pair-pillow {
+  left: 22%;
+  width: 56%;
+  bottom: -26%;
+  scale: 1 0.43;
+}
+.house-scene.pals-2 .main-cat,
+.house-scene.pals-2 .side-cat {
+  scale: -1 1;
+}
+.house-scene.pals-4 .main-cat,
+.house-scene.pals-5 .main-cat {
+  left: 25%;
+}
+.house-scene.pals-4 .side-cat,
+.house-scene.pals-5 .side-cat {
+  left: 46%;
+}
+.house-scene .storm-drips {
+  left: 10%;
+  top: 14%;
+  width: 1%;
+  height: 8%;
+  background: #dbfcff;
+  box-shadow:
+    1.7em 0.9em #84dfff,
+    1em 1.6em #9ecbfe,
+    0.6em -0.3em #9ecbfe;
+}
+.key-story .may {
+  display: grid;
+  width: 22%;
+  bottom: 29%;
+  left: 39%;
+  z-index: -1;
+}
+.key-story:has(.may) .actor {
+  width: 26%;
+  left: 20%;
+}
+.key-story:has(.may) .side-cat {
+  left: 54%;
+}
+.may canvas {
+  width: 100%;
+}
+.house-scene .counter-top {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 24%;
+  background: #bc7046;
+  border-top: 5px solid #764037;
+  box-shadow:
+    inset 0 8px #ffda8d,
+    inset 0 -6px #914633;
+}
+.house-scene.counter .actor {
+  bottom: 21%;
+  z-index: -1;
+}
+.house-scene.counter .side-cat {
+  left: 55%;
+}
+.room-edit .panorama,
+.room-edit .room-frame {
+  overflow: visible;
+}
+.room-edit .room-frame {
+  touch-action: none;
+  user-select: none;
+}
+.floor-place {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+.furniture-tray {
+  display: flex;
+  justify-content: space-evenly;
+}
+.room-edit :is(.placed-piece, .loose-piece) {
+  touch-action: none;
+  aspect-ratio: 1;
+  cursor: grab;
+  width: 17%;
+  max-width: 76px;
+  min-width: 39px;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.room-edit .loose-piece {
+  position: relative;
+}
+.room-edit .placed-piece {
+  position: absolute;
+  translate: -50% -50%;
+  width: 15%;
+}
+.room-edit button[aria-pressed="true"]:is(.loose-piece, .placed-piece):not([data-grab])::after {
+  content: "";
+  position: absolute;
+  bottom: 1%;
+  width: 50%;
+  height: 3px;
+  background: var(--accent);
+  left: 25%;
+}
+.room-edit button[data-grab] {
+  z-index: 4;
+  cursor: grabbing;
+}
+.room-edit .room-frame[data-valid="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 2%;
+  left: 5%;
+  width: 90%;
+  border-bottom: 3px dashed #fff2cf;
+  pointer-events: none;
+}
+.room-edit:has([data-grab]) .room-frame {
+  isolation: auto;
+}
+.room-edit:has([data-grab]) .house-bg {
+  z-index: 0;
+}
+.room-edit .house-info p {
+  min-height: 2.3em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .pals-1 .main-cat {
+    animation: pals-chase 1.55s ease-in-out 0.15s 2;
+  }
+  .game:not(.still) .pals-1 .side-cat {
+    animation: pals-chase 1.55s ease-in-out 2 reverse;
+  }
+  .game:not(.still) .pals-4 .main-cat {
+    animation: pals-wash 0.8s ease-in-out 4;
+  }
+  .game:not(.still) .pals-3 .side-cat {
+    animation: pals-wash 0.55s ease-in-out 2 reverse;
+  }
+  .game:not(.still) .storm-drips {
+    animation: storm-slide 0.68s steps(7) infinite;
+  }
+  .game:not(.still) .relax-0.phase-0 .main-cat {
+    animation: little-sneeze 1s steps(9);
+  }
+  .game:not(.still) .relax-3.phase-0 .main-cat {
+    animation: little-shiver 0.35s steps(4) 4;
+  }
+  .game:not(.still) .counter .side-cat {
+    animation: customer-in 0.55s ease-out;
+  }
+  .game:not(.still) .room-edit .placed-piece:not([data-grab]) .house-object {
+    animation: set-piece 0.23s ease-out;
+  }
+}
+@keyframes pals-chase {
+  0%,
+  100% {
+    translate: 0;
+  }
+  23% {
+    translate: -44% -12%;
+  }
+  48% {
+    translate: 102% -4%;
+  }
+  76% {
+    translate: 40% -24%;
+  }
+}
+@keyframes pals-wash {
+  50% {
+    translate: 12% 7%;
+    rotate: 7deg;
+  }
+}
+@keyframes storm-slide {
+  from {
+    translate: 100% -90%;
+  }
+  to {
+    translate: -100% 65%;
+  }
+}
+@keyframes little-sneeze {
+  40% {
+    rotate: -6deg;
+    translate: 0 -10%;
+  }
+  65% {
+    rotate: 9deg;
+    translate: 0 7%;
+  }
+}
+@keyframes little-shiver {
+  25% {
+    translate: -2%;
+  }
+  70% {
+    translate: 2%;
+  }
+}
+@keyframes customer-in {
+  from {
+    translate: 160%;
+  }
+}
+@keyframes set-piece {
+  from {
+    scale: 1.16;
+  }
+  75% {
+    scale: 0.98;
+  }
+}
+@media (max-height: 440px) and (orientation: landscape) {
+  .room-edit .loose-piece {
+    max-width: 44px;
+  }
+  .room-edit .house-info p {
+    min-height: 0;
+  }
+}

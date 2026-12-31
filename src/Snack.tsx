@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { resumeAudio } from "./audio"
+import { imprint } from "./houseState"
 import { coatOf } from "./coats"
 import { canInviteMuc, chooseFlavor, feedSnack, flavorFor, flavors } from "./flavor"
 import { LunchInvite } from "./LunchInvite"
@@ -178,6 +179,7 @@ export default function Snack({ act }: { act: Act }) {
     update((s) => {
       ok = feedSnack(s, meal.round)
       favorite = s.cat!.taste?.favorite === flavor
+      if (ok) imprint(s.cat!, favorite ? "food" : "picky")
     })
     if (ok) {
       if (!scooped.current) void rustle()
@@ -226,7 +228,10 @@ export default function Snack({ act }: { act: Act }) {
         ? "Món tủ của bé là " + favorite + "! Thêm nước nhé."
         : "Bé ăn xong rồi. Rót thêm nước nhé!"
     if (reaction?.kind === "love") return "Bé nhón chân khều túi " + flavors[flavor].toLowerCase() + "!"
-    if (reaction?.kind === "sniff") return "Bé hít hà… Đưa muỗng đến tô đỏ nhé."
+    if (reaction?.kind === "sniff")
+      return favorite
+        ? "Bé hít hà rồi quay mặt đi. Thử " + favorite + " nhé?"
+        : "Bé hít hà… Đưa muỗng đến tô đỏ nhé."
     if (favorite) return "Bé thích " + favorite + ". Kéo muỗng tới tô đỏ nhé!"
     return "Chọn vị hạt, kéo muỗng đến tô đỏ hoặc chạm Đổ hạt."
   }
@@ -247,7 +252,15 @@ export default function Snack({ act }: { act: Act }) {
               pose={pose}
               follow={meal.food ? undefined : follow}
               accessory={c.house?.look}
-              reaction={reaction && reaction.kind !== "love" ? { gesture: reaction.kind } : undefined}
+              reaction={
+                reaction?.kind === "sniff" && favorite
+                  ? { gesture: "avoid" }
+                  : reaction?.kind === "love" && meal.food
+                    ? { gesture: "eat" }
+                    : reaction && reaction.kind !== "love"
+                      ? { gesture: reaction.kind }
+                      : undefined
+              }
             />
           </div>
         ),

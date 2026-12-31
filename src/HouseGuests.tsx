@@ -1,11 +1,12 @@
 import { age } from "./game"
 import { CatImage, useGame } from "./shared"
 import { pranks, residents } from "./house"
-import { prankIndex } from "./houseState"
+import { prankIndex, pieces } from "./houseState"
+import type { Trip } from "./room"
 import { Sprite } from "./HouseStage"
 import "./guestsAtHome.css"
 
-export default function HouseGuests({ trick, roaming }: { trick: boolean; roaming: boolean }) {
+export default function HouseGuests({ trick, trip }: { trick: boolean; trip?: Trip }) {
   const { g, panel, open, update } = useGame()
   const c = g.cat!,
     h = c.house,
@@ -25,9 +26,22 @@ export default function HouseGuests({ trick, roaming }: { trick: boolean; roamin
         <Sprite item={pranks[idx].move.item} />
       </button>
     )
-  if (roaming) return null
   return (
     <>
+      {pieces.map((p) => {
+        const pos = h?.furnishing?.pieces[p]
+        return (
+          pos && (
+            <span
+              key={p}
+              className={"home-piece item-" + p}
+              style={{ left: pos[0] + "%", top: 60 + (pos[1] - 64) * 0.84 + "%" }}
+            >
+              <Sprite item={p} />
+            </span>
+          )
+        )
+      })}
       {h?.camp?.days[1] && (
         <button className="home-tent" aria-label="Lều của hai đứa" onClick={() => visit("tent")}>
           <Sprite item="tent" />
@@ -37,14 +51,28 @@ export default function HouseGuests({ trick, roaming }: { trick: boolean; roamin
         const v = residents[f.id]
         return (
           <button
-            className={"house-friend buddy-" + i}
+            className={
+              "house-friend buddy-" +
+              i +
+              (trip === "welcome" ? " come-home" : trip === "huddle" ? " curl-up" : "")
+            }
             key={f.id}
             aria-label={"Chăm " + v.name}
             onClick={() => visit("family", i + 1)}
           >
             <CatImage
               animated={panel === "intro"}
-              pose={f.needs === 31 ? "lying" : f.needs & 1 ? "happy" : "normal"}
+              pose={
+                trip === "huddle"
+                  ? "sleeping"
+                  : trip === "welcome"
+                    ? "happy"
+                    : f.needs === 31
+                      ? "lying"
+                      : f.needs & 1
+                        ? "happy"
+                        : "normal"
+              }
               coat={v.coat}
               accessory={f.look}
             />

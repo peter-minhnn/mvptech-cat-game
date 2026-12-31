@@ -242,6 +242,19 @@ export function Home() {
     open("explore")
   }
   const invite = (trip: Trip) => {
+    if (
+      trip === "sneeze" ||
+      trip === "yawn" ||
+      trip === "huddle" ||
+      trip === "sniff" ||
+      (trip === "hide" && weather.storm)
+    ) {
+      update((s) => {
+        ;(s.cat!.house ??= {}).page = trip === "huddle" ? "pair" : trip === "sniff" ? "layout" : "daily"
+      })
+      open("house")
+      return
+    }
     if (trip === "knock" && c && prankIndex(c, age(g)) !== -1) {
       update((s) => {
         const h = (s.cat!.house ??= {})

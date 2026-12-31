@@ -133,6 +133,87 @@
   bottom: 26%;
   transform: translateX(-50%);
 }
+.supper .sneak-bite {
+  position: absolute;
+  bottom: 31%;
+  left: 16%;
+  width: min(23%, calc(var(--size) * 0.36));
+  pointer-events: none;
+}
+.supper .sneak-bite .cat-art {
+  position: static;
+  width: 100%;
+  transform: none;
+}
+.kibble-bounce {
+  position: absolute;
+  left: 24%;
+  bottom: 62%;
+  width: 5px;
+  height: 5px;
+  background: #98512f;
+  box-shadow:
+    7px 4px #be7232,
+    -4px 3px #743d32;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .sneak-bite {
+    animation: sneaky-bite 1.35s ease-in-out both;
+  }
+  .game:not(.still) .kibble-bounce {
+    animation: one-crumb 0.73s ease-out both;
+  }
+  .game:not(.still) .kibble-bounce.scattered {
+    --throw: -52px;
+  }
+
+  .game:not(.still) .supper[data-meal="sip"] [data-drop="water"] svg {
+    animation: lap-wave 0.27s ease-in-out 4;
+  }
+  .game:not(.still) .snack-cat[data-reaction="sniff"] {
+    animation: sniff-away 0.95s ease-in-out;
+  }
+}
+@keyframes sniff-away {
+  35% {
+    rotate: 5deg;
+  }
+  70% {
+    rotate: -7deg;
+  }
+}
+@keyframes lap-wave {
+  50% {
+    rotate: -4deg;
+    translate: 0 2px;
+  }
+}
+@keyframes sneaky-bite {
+  from,
+  to {
+    translate: -130% 26%;
+  }
+  36%,
+  72% {
+    translate: 0;
+  }
+}
+@keyframes one-crumb {
+  40% {
+    translate: -12px -18px;
+  }
+  75% {
+    translate: var(--throw, -26px) 23px;
+  }
+  90% {
+    translate: var(--throw, -26px) 16px;
+  }
+  to {
+    translate: var(--throw, -26px) 23px;
+  }
+}
+
 .supper button {
   grid-row: 2;
 }

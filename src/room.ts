@@ -9,7 +9,17 @@ import {
   type Trait,
 } from "./game.ts"
 export { canExplore }
-import { learn } from "./houseState.ts"
+import { learn, type Nature } from "./houseState.ts"
+export function nature(c: Cat): Nature {
+  const base = { close: "cuddle", timid: "picky", playful: "curious", foodie: "food" } as const
+  let n: Nature = base[personality(c)]
+  const scores: Partial<Record<Nature, number>> = {}
+  for (const t of c.house?.temperament ?? []) {
+    scores[t] = (scores[t] ?? 0) + 1
+    if (scores[t]! >= (scores[n] ?? 0)) n = t
+  }
+  return n
+}
 
 export const personalities = {
   close: ["Quấn người", "Bé thích được chải lông rồi cuộn tròn bên bạn."],
@@ -239,6 +249,14 @@ export type Trip =
   | "knock"
   | "show"
   | "rug"
+  | "wash"
+  | "yawn"
+  | "stretch"
+  | "doze"
+  | "drink"
+  | "sniff"
+  | "huddle"
+  | "sneeze"
 const requests = {
   close: ["paw", "wand", "knock"],
   playful: ["wand", "knock", "paw"],

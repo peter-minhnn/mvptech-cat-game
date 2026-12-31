@@ -2,13 +2,35 @@ import type { Cat } from "./game.ts"
 
 export const rooms = ["hall", "kitchen", "bed", "bath", "balcony", "garden"] as const
 export type RoomId = (typeof rooms)[number]
-export const pages = ["rooms", "prank", "tent", "family", "clothes", "walk", "party", "album"] as const
+export const pages = [
+  "rooms",
+  "prank",
+  "tent",
+  "family",
+  "clothes",
+  "walk",
+  "party",
+  "album",
+  "daily",
+  "pair",
+  "layout",
+  "key",
+  "shop",
+] as const
 export type Page = (typeof pages)[number]
 export const looks = ["bow", "flower", "leaf", "star"] as const
 export type Look = (typeof looks)[number]
 export type Habit = "stroke" | "ball" | "treat" | "clinic"
 export type Friend = { id: number; needs: number; days: number; look?: Look }
 export type House = {
+  // Each room item uses the same percentage coordinates in the editor and living room.
+  furnishing?: { wall: number; pieces: Partial<Record<Piece, Point>>; sniff?: Piece }
+  temperament?: Nature[]
+  morning?: boolean
+  comfort?: { kind: number; step: number }
+  pair?: { partner: number; step: number; played: number }
+  closeness?: number[]
+  key?: { days: number[]; choices: number[]; found?: boolean }
   room?: RoomId
   page?: Page
   look?: Look
@@ -26,6 +48,25 @@ export type House = {
   antics?: number
   recipe?: number
 }
+export const pieces = ["basket", "plant", "ball", "pillow", "rope"] as const
+export type Piece = (typeof pieces)[number]
+export type Point = [number, number]
+export const natures = ["cuddle", "food", "clumsy", "curious", "picky"] as const
+export type Nature = (typeof natures)[number]
+
+export function imprint(c: Cat, n: Nature) {
+  const h = (c.house ??= {})
+  h.temperament = [...(h.temperament ?? []).slice(-7), n]
+}
+export const fits = (x: number, y: number) => x >= 10 && x <= 90 && y >= 64 && y <= 87
+export function freeSpot(pieces: Partial<Record<Piece, Point>>, item: Piece, x: number, y: number) {
+  return (
+    fits(x, y) &&
+    Object.entries(pieces).every(
+      ([name, [u, v]]) => name === item || Math.hypot(x - u, (y - v) * 0.6) >= 14,
+    )
+  )
+}
 
 export function changeDay(c: Cat, away: number) {
   if (away > 1 && c.signed) c.house ??= {}
@@ -36,6 +77,9 @@ export function changeDay(c: Cat, away: number) {
   delete h.antics
   delete h.prank
   delete h.recipe
+  delete h.comfort
+  delete h.morning
+  delete h.pair
   if (away > 1) h.away = away
   else delete h.away
   h.friends?.forEach((f) => {
@@ -50,6 +94,8 @@ export function prankIndex(c: Cat, day: number) {
   return -1
 }
 export function learn(c: Cat, action: Habit) {
+  if (action !== "clinic")
+    imprint(c, action === "treat" ? "food" : action === "stroke" ? "cuddle" : "curious")
   const h = (c.house ??= {})
   const m = (h.memories ??= {})
   m[action] = Math.min(99, (m[action] ?? 0) + 1)
@@ -103,8 +149,54 @@ export function restoreHouse(c: Cat, day: number) {
       })
       .slice(0, 2)
   if ((h.focus ?? 0) > (h.friends?.length ?? 0)) delete h.focus
+  if (Array.isArray(h.temperament))
+    h.temperament = h.temperament.filter((n) => natures.includes(n)).slice(-8)
+  else delete h.temperament
+  if (h.morning !== true) delete h.morning
+  const f = h.furnishing
+  if (f && record(f) && record(f.pieces)) {
+    const clean: Partial<Record<Piece, Point>> = {}
+    for (const name of pieces) {
+      const p = f.pieces[name]
+      if (Array.isArray(p) && index(p[0], 100) && index(p[1], 100) && freeSpot(clean, name, p[0], p[1]))
+        clean[name] = [p[0], p[1]]
+    }
+    f.pieces = clean
+    if (!index(f.wall, 3)) f.wall = 0
+    if (!pieces.includes(f.sniff!) || !clean[f.sniff!]) delete f.sniff
+  } else delete h.furnishing
+  if (!index(h.comfort?.kind, 4) || !index(h.comfort?.step, 2)) delete h.comfort
+  const pair = h.pair
+  if (
+    !pair ||
+    !index(pair.partner, h.friends?.length ?? 0) ||
+    !index(pair.step, 5) ||
+    !index(pair.played, 7)
+  )
+    delete h.pair
+  if (
+    !Array.isArray(h.closeness) ||
+    h.closeness.length !== 4 ||
+    !h.closeness.every((n) => index(n, 999))
+  )
+    delete h.closeness
   const t = h.camp
-  if (!t) return
+  const k = h.key
+  if (
+    !k ||
+    !Array.isArray(k.days) ||
+    !Array.isArray(k.choices) ||
+    k.days.length !== k.choices.length ||
+    k.days.length > 4 ||
+    !k.choices.every((n) => index(n, 1)) ||
+    k.days.some((d, i) => !index(d, day) || d < 1 || d <= (k.days[i - 1] ?? 0))
+  )
+    delete h.key
+  else if (k.found !== true || k.days.length === 4) delete k.found
+  if (!t) {
+    delete h.key
+    return
+  }
   if (
     !record(t) ||
     !Array.isArray(t.days) ||
@@ -116,4 +208,5 @@ export function restoreHouse(c: Cat, day: number) {
   )
     delete h.camp
   else if (!index(t.step, t.days.length === 1 ? 1 : 0)) t.step = 0
+  if (h.camp?.days.length !== 8 || (h.key?.days[0] ?? day) < h.camp.days[7]) delete h.key
 }

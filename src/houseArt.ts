@@ -29,6 +29,21 @@ export function prop(ctx: Ctx, id: Item, x = 0, y = 0, scale = 1) {
     r(c, a, b, w, h)
   }
   switch (id) {
+    case "key":
+      ctx.save()
+      ctx.translate(19, 17)
+      ctx.rotate(Math.PI / 4)
+      bar(-2, 0, 5, 17, yellow)
+      bar(1, 10, 6, 3, yellow)
+      bar(1, 15, 5, 3, yellow)
+      e(ink, 0, -7, 10, 10)
+      e(yellow, 0, -7, 9, 9)
+      e(ink, 0, -7, 5, 5)
+      e(red, 0, -7, 4, 4)
+      r(paper, -5, -14, 5, 2)
+      r(paper, -1, 4, 1, 9)
+      ctx.restore()
+      break
     case "cup":
       bar(22, 12, 10, 9, red)
       r(paper, 24, 14, 6, 5)
@@ -186,17 +201,29 @@ export function prop(ctx: Ctx, id: Item, x = 0, y = 0, scale = 1) {
       r(paper, 7, 21, 6, 7)
       r(yellow, 16, 12, 10, 3)
       break
-    case "cushion":
     case "pillow":
-    case "towel":
-      bar(3, 9, 30, 20, id === "pillow" ? sky : "#dc7060")
-      r(id === "pillow" ? paper : sun, 4, 10, 28, 14)
-      r(id === "pillow" ? sky : pink, 9, 10, 3, 14)
-      r(id === "pillow" ? sky : pink, 24, 10, 3, 14)
-      if (id === "towel") {
-        bar(6, 6, 25, 7, pink)
-        r(paper, 10, 7, 3, 5)
+    case "cushion": {
+      const trim = id === "pillow" ? sky : pink
+      e(ink, 18, 20, 17, 10)
+      e(id === "pillow" ? blue : red, 18, 20, 16, 9)
+      e(trim, 18, 18, 16, 8)
+      e(id === "pillow" ? paper : sun, 18, 17, 14, 7)
+      for (const x of [8, 26]) {
+        r(trim, x, 12, 2, 10)
+        r(trim, x === 8 ? 10 : 25, 11, 1, 3)
+        r(trim, x === 8 ? 10 : 25, 20, 1, 3)
       }
+      e(trim, 18, 18, 3, 2)
+      for (let j = 0; j < 3; j++) r(trim, 14 + j * 3, 14 + (j === 1 ? -1 : 0), 2, 2)
+      break
+    }
+    case "towel":
+      bar(3, 9, 30, 20, "#dc7060")
+      r(sun, 4, 10, 28, 14)
+      r(pink, 9, 10, 3, 14)
+      r(pink, 24, 10, 3, 14)
+      bar(6, 6, 25, 7, pink)
+      r(paper, 10, 7, 3, 5)
       break
     case "butterfly":
     case "ribbon":
@@ -426,7 +453,14 @@ export function tent(ctx: Ctx, x: number, y: number, ribbon: boolean) {
   ctx.restore()
 }
 
-export function backdrop(ctx: Ctx, view: View, season: number, night = false) {
+export function backdrop(
+  ctx: Ctx,
+  view: View,
+  season: number,
+  night = false,
+  wall = 0,
+  customPost = false,
+) {
   const { rect: r, ellipse: e, poly: p } = pixels(ctx)
   const garden = ["garden", "balcony", "river", "meadow", "hill", "party"].includes(view)
   const leaves = ["#faa7a6", "#84bd66", "#e88340", "#c4e4e7"][season]
@@ -508,7 +542,12 @@ export function backdrop(ctx: Ctx, view: View, season: number, night = false) {
     outdoor()
     if (view !== "balcony") return
   } else {
-    const walls = { hall: "#e6a196", bed: "#8983af", kitchen: "#a5d2b1", bath: "#a3d6e0" }
+    const walls = {
+      hall: ["#e6a196", "#83bfae", "#a3b7dc", "#ebbf74"][wall],
+      bed: "#8983af",
+      kitchen: "#a5d2b1",
+      bath: "#a3d6e0",
+    }
     r(walls[view as keyof typeof walls], 0, 0, 240, 102)
     if (view === "bath" || view === "kitchen") {
       for (let x = 0; x < 240; x += 18) r(paper, x, 0, 1, 100)
@@ -563,7 +602,7 @@ export function backdrop(ctx: Ctx, view: View, season: number, night = false) {
       r(red, x, 86, 9, 14)
     }
     prop(ctx, "pillow", 18, 70, 0.8)
-    prop(ctx, "rope", 175, 54, 1.5)
+    if (!customPost) prop(ctx, "rope", 175, 54, 1.5)
   } else if (view === "bed") {
     r(wood, 7, 74, 100, 34)
     r(sun, 11, 76, 96, 21)

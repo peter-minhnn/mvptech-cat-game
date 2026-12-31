@@ -143,6 +143,7 @@ export type Shift = {
   started: boolean
 }
 export type Game = {
+  career?: { shifts: number; served: number; opened?: boolean; order?: { day: number; step: number } }
   day: number
   date: number
   coins: number
@@ -294,6 +295,7 @@ export function advance(g: Game, days: number) {
   delete g.albumPage
   delete g.shift
   delete g.stall
+  if (g.career) delete g.career.order
   const target = g.day + days
   while (g.day < target) {
     const c = g.cat
@@ -585,11 +587,17 @@ export const jobs = [
 export function payEntry(id: number) {
   return jobs[id][0] + " • +" + jobs[id][1] + " xu" + (id === 5 ? " và một quả bóng len của trạm." : ".")
 }
+// Regular jobs, the night stall and the gift shop share a daily limit and career.
+export function payShift(g: Game, amount: number) {
+  g.shifts++
+  const career = (g.career ??= { shifts: 0, served: 0 })
+  career.shifts++
+  g.coins += amount
+}
 export function finishShift(g: Game, id: number) {
   if (g.stall || g.shifts >= g.limit || g.cat?.asleep || !Number.isInteger(id) || !jobs[id]) return
   delete g.shift
-  g.shifts++
-  g.coins += jobs[id][1]
+  payShift(g, jobs[id][1])
   if (id === 5 && g.cat) g.cat.items.ball++
   log(g, payEntry(id))
 }

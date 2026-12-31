@@ -45,6 +45,12 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
+| Hai bé trú mưa | Chuyền bóng, làm hòa rồi mang gối đến cho hai bé. |
+| Tiếng sấm đầu mùa | Dựng lều, kéo đệm tới gần và ngồi cạnh bé. |
+| Sắp xếp phòng khách | Đổi màu tường, kéo len về phía thảm, thử thả lên tường rồi nắm lại. |
+| Tiệm gói quà | Thử chọn sai một món rồi sửa để hoàn thành đơn của khách đặc biệt. |
+| Chiếc chìa khóa thứ ba | Tra chìa vào hộp, chọn ai dẫn đường và xem lại lựa chọn trong Kỷ vật. |
+| Ăn ké một hạt | Cho bé ăn, chờ Nếp chạy đến rồi thêm nước. |
 | Cuộn giấy trốn chạy | Kéo cuộn giấy qua giỏ rồi kéo ngược lại. Thử buông hụt và nắm lại ngay. |
 | Căn cứ bí mật | Kéo khăn lên thùng rồi đặt gối. Thử đóng bảng sau bước đầu và mở lại. |
 | Bạn cùng nhà | Chăm Nếp, đón thêm một bạn rồi thử đeo nơ riêng cho từng bé. |
@@ -113,6 +119,26 @@ Trang đo khoảng cách giữa các khung hình khi game hiển thị, số kho
 ## Chăm bé bằng tay
 
 Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ và bình nước tới tô xanh. Thả nhầm thì kéo lại, xu vẫn còn nguyên. Khi **Dọn cát**, cầm xẻng đưa tới từng cục cát. Trong **Chải lông**, kéo lược dọc lưng bé hoặc vuốt trực tiếp lên bé. Bạn cũng có thể chạm vào dụng cụ hay dùng Tab và Enter.
+
+### Bé hôm nay
+
+Mở **Nhà → Phòng khách → Bé hôm nay**. Có hôm bé hắt hơi vì bụi bông, có hôm lại tìm chỗ nấp khi nghe sấm. Mang món đồ bé cần đến gần rồi ngồi bên bé. Nếu vừa từ phòng khám về, bé cần một chiếc khăn ấm. Phần này không thay đổi lịch khám và không trừ điểm khi bạn bỏ qua. Cứ ba ngày, thử chạm **Có gì dưới gối?** để nhận một món quà nhỏ trong Nhật ký.
+
+![Sắp xếp phòng khách, Bắp và Mơ ngủ chung, tiệm gói quà và chiếc chìa khóa](artwork/living.png)
+
+- **Chơi đôi** nằm trong **Bé hôm nay** và **Bạn cùng nhà**. Mực có thể tới chơi ngay cả khi bé ở một mình. Chọn bạn, đuổi theo chiếc tất, chuyền bóng, chia đồ chơi, làm hòa rồi mang gối đến. Mỗi bạn thêm một điểm thân thiết mỗi ngày. Sau ba ngày chơi cùng nhau, hai bé thành bạn thân. Chơi lại trong ngày vẫn giữ điểm. Chỉ lượt đầu có thể làm bé đói và khát sớm hơn.
+- **Tính nết** thay đổi theo tám trải nghiệm gần nhất. Bé có thể nhõng nhẽo, ham ăn, hậu đậu, tò mò hoặc khó tính. Thử vuốt hai bên má, đổi vị hạt và quan sát lúc bé đánh rơi vụn thức ăn. Bạn cùng nhà đôi khi cũng đến ăn ké. Các lựa chọn và kỷ niệm của những câu chuyện cũ vẫn được giữ lại.
+- **Sắp xếp** cho phép đổi bốn màu tường và đặt năm món lên sàn. Kéo bằng tay hoặc chuột, chọn món rồi chạm sàn, hoặc dùng nút đặt ở chân bảng. Chọn món đã đặt rồi dùng các phím mũi tên để chỉnh vị trí. Thả hụt hoặc nhấn Escape giữa lúc kéo để trả món về chỗ cũ. **Cất món** đưa đồ về khay. Khi bật chuyển động, trở về phòng chính để xem bé đi ngửi món vừa dời.
+
+### Tiệm nhỏ
+
+Mở **Đi làm thêm → Tiệm nhỏ**. Sau ca đầu tiên bạn thành thợ quen. Hoàn thành ba ca để mở tiệm, kể cả ca ở quầy bánh chợ đêm. Với bản lưu cũ, game tính những biên nhận còn trong nhật ký của bé đang nuôi.
+
+Mỗi ngày có một đơn gồm ba món. Đọc lời khách, chọn từng món rồi kéo tới túi hoặc chạm nút gói. Chọn nhầm có thể sửa ngay. Lượt và tiền chỉ thay đổi khi gói đủ ba món. Mỗi đơn dùng một ca và trả 45 xu. Cứ ba đơn, Mây ghé thăm và tặng thêm 15 xu. Từ sau ca thứ mười, nghệ nhân nhận thêm 10 xu mỗi đơn. Nếu rời giữa chừng, quay lại trong ngày để gói tiếp.
+
+### Chiếc chìa khóa thứ ba
+
+Khi kết thúc tám chương **Căn cứ bí mật**, mở **Nhật ký → Xem chìa khóa** hoặc **Nhà → Phòng khách → Chìa khóa thứ ba**. Chiếc chìa có thể xuất hiện trong túi thư, trong ống chiếu hoặc dưới ô cửa sáng đèn. Cùng Mực tìm chủ nhân của chiếc gối rách qua bốn chương, mỗi ngày một chương. Xem lại lựa chọn của mình trong **Kỷ vật**.
 
 ### Nhà của bé
 

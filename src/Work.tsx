@@ -243,7 +243,7 @@ function Shift() {
 }
 
 export default function Work() {
-  const { g, update } = useGame()
+  const { g, update, open } = useGame()
   const [preparing, prepare] = useTransition()
   const book = g.cat?.regulars
   const groups = book?.groups ?? []
@@ -281,6 +281,24 @@ export default function Work() {
               : patrons[guest].name + " đang đợi ở quán cà phê!"}
           </span>
         </div>
+      )}
+      {g.cat && canExplore(g.cat) && (
+        <button
+          className="link career-link"
+          onClick={() => {
+            update((s) => {
+              ;(s.cat!.house ??= {}).page = "shop"
+            })
+            open("house")
+          }}
+        >
+          Tiệm nhỏ ·{" "}
+          {g.career?.opened
+            ? "Xem đơn"
+            : (g.career?.shifts ?? 0) >= 3
+              ? "Mở tiệm"
+              : (g.career?.shifts ?? 0) + "/3 ca"}
+        </button>
       )}
       {maxed ? (
         <small className="center">

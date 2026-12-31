@@ -3,6 +3,7 @@ import {
   age,
   canMeet,
   jobs,
+  payEntry,
   mealDue,
   newGame,
   origins,
@@ -16,7 +17,7 @@ import { postcardFor } from "./postcard.ts"
 import { dreamFor } from "./dream.ts"
 import { seedsFor } from "./garden.ts"
 import { fairGuests, restoreBook } from "./guestBook.ts"
-import { validStall } from "./stallState.ts"
+import { validStall, stallReceipt } from "./stallState.ts"
 import { canSail, restoreBoat } from "./boatState.ts"
 import { restoreHouse } from "./houseState.ts"
 
@@ -94,6 +95,28 @@ export function restore(raw: string, now = today(), trial = false) {
     throw Error("Bản lưu không hợp lệ")
   // Older saves had a fast-forward flag but no separate copy. Their progress is the main game.
   g.quick = trial
+  if (!g.career && g.cat?.signed) {
+    // Before the counter existed we only retained receipts in the current diary.
+    const paid = new Set(jobs.map((_, i) => payEntry(i)))
+    const receipt = stallReceipt(g.cat.name)
+    const shifts = g.cat.log.filter(
+      (entry) =>
+        paid.has(entry?.text) || (typeof entry?.text === "string" && entry.text.startsWith(receipt)),
+    ).length
+    if (shifts) g.career = { shifts, served: 0 }
+  }
+  const job = g.career
+  if (
+    !job ||
+    ![job.shifts, job.served].every((v) => Number.isSafeInteger(v) && v >= 0) ||
+    job.served > g.day ||
+    job.served > job.shifts
+  )
+    delete g.career
+  else {
+    if (job.shifts < 3 || job.opened !== true) delete job.opened
+    if (!job.opened || job.order?.day !== g.day || ![1, 2, 3].includes(job.order.step)) delete job.order
+  }
   for (const m of g.album) {
     if (m?.cat?.boat !== undefined) restoreBoat(m.cat, m.left - m.cat.arrival + 1)
   }

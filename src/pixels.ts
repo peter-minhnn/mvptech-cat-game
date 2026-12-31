@@ -70,7 +70,21 @@ export const palettes: Record<Coat, [string, string, string, string, string, str
   persian: ["#f4c6a1", "#fff0d4", "#de967a", "#d78365", "#e98984", "#5ac9b1"],
 }
 
-export type Gesture = "bell" | "stroke" | "left" | "right" | "sniff" | "tray" | "sip" | "eat"
+export type Gesture =
+  | "bell"
+  | "stroke"
+  | "left"
+  | "right"
+  | "sniff"
+  | "tray"
+  | "sip"
+  | "eat"
+  | "wash"
+  | "yawn"
+  | "sneeze"
+  | "startle"
+  | "stretch"
+  | "avoid"
 
 // Independent rhythms, sampled at ten frames per second on the pixel grid.
 export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
@@ -87,36 +101,65 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
   const meal = gesture === "sip" || gesture === "eat"
   const tasting = meal && tick >= 3 && tick < 13
   const bite = tasting && (tick - 3) % 3 < 2
-  const stroking = gesture && !meal && !tray && gesture !== "bell" && !sniff && tick < 10
+  const stroking = (gesture === "stroke" || gesture === "left" || gesture === "right") && tick < 10
+  const washing = gesture === "wash" && tick < 30
+  const yawn = gesture === "yawn" ? ([0, 1, 2, 4, 6, 8, 9, 9, 9, 8, 7, 5, 4, 2, 1][tick] ?? 0) : 0
+  const sneeze = gesture === "sneeze" && tick >= 4 && tick <= 7
+  const startled = gesture === "startle" && tick < 15
+  const stretch =
+    gesture === "stretch" && tick < 21 ? Math.round(Math.sin((tick * Math.PI) / 21) * 10) : 0
   const lean = gesture === "left" ? -1 : gesture === "right" ? 1 : 0
   const look = listening ? 2 : glance(16) - glance(68)
   return {
+    washing: washing ? 1 + (tick % 5) : 0,
+    stretch,
+    sneeze,
+    sip: bite && gesture === "sip",
     breath: sniff ? breath + [0, 1, 3, 1, 0, 1, 3, 1, 0, 0][tick] : breath,
     approach: tray && tick < (pose === "sick" ? 18 : 12),
     stride: tray ? Math.floor(tick / 2) % 6 : pose === "walking" ? tick % 6 : 0,
-    look: tray
-      ? -3
-      : nap || pose === "sick"
-        ? 0
-        : pose === "hungry"
-          ? -2 + glance(16)
-          : pose === "thirsty"
-            ? 2 - glance(16)
-            : look,
+    look:
+      gesture === "avoid" && tick > 3 && tick < 14
+        ? -3
+        : tray
+          ? -3
+          : nap || pose === "sick"
+            ? 0
+            : pose === "hungry"
+              ? -2 + glance(16)
+              : pose === "thirsty"
+                ? 2 - glance(16)
+                : look,
     lookY: listening ? -2 : sniff || tasting ? 2 : 0,
-    lean: tasting
-      ? (gesture === "sip" ? 1 : -1) * (bite ? 9 : 5)
-      : stroking && lean
-        ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick]
-        : 0,
+    lean: washing
+      ? -(tick % 5)
+      : sneeze
+        ? 5
+        : gesture === "avoid" && tick < 14
+          ? Math.min(tick * 2, 9)
+          : tasting
+            ? (gesture === "sip" ? 1 : -1) * (bite ? 9 : 5)
+            : stroking && lean
+              ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick]
+              : 0,
     ear: listening ? [2, 5, 6, 4, 5, 6, 5, 4, 3, 1][tick] : Math.floor(tick / 49) % 2 ? -flick : flick,
     blink:
+      sneeze ||
+      yawn > 1 ||
+      washing ||
+      stretch > 4 ||
       (stroking && tick < 6) ||
       [32, 33, 58, 60, 97, 98].includes(tick % 119) ||
       (pose === "content" && tick % 65 >= 60),
     tail: Math.round((quiet ? 3 : 5) * Math.sin((ms * 2 * Math.PI) / (quiet ? 3400 : 2200))),
     wave: pose === "happy" ? ([1, 3, 5, 3, 1, 3, 5, 3, 1][(tick % 40) - 4] ?? 0) : 0,
-    shiver: pose === "wet" || pose === "shy" ? ([1, -1, 1, -1][(tick % 57) - 6] ?? 0) : 0,
+    shiver: startled
+      ? tick % 2
+        ? 1
+        : -1
+      : pose === "wet" || pose === "shy"
+        ? ([1, -1, 1, -1][(tick % 57) - 6] ?? 0)
+        : 0,
     reach:
       tray && pose === "sulking"
         ? ([2, 6, 9, 6, 2, 6, 9, 6, 2, 6, 9, 6, 2][tick - 14] ?? 0)
@@ -131,17 +174,20 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture) {
         : pose === "shy"
           ? ([2, 5, 8, 9, 9, 8, 6, 4, 3, 2, 1][(tick % 73) - 36] ?? 0)
           : 0,
-    mouth: tasting
-      ? bite
-        ? gesture === "sip"
-          ? 5
-          : 3
-        : 0
-      : nap || meow < 0.1 || meow >= 1.2
-        ? 0
-        : meow < 0.45 || meow > 0.95
-          ? 5
-          : 3,
+    mouth:
+      yawn ||
+      (sneeze ? 6 : washing && tick % 5 < 3 ? 4 : 0) ||
+      (tasting
+        ? bite
+          ? gesture === "sip"
+            ? 5
+            : 3
+          : 0
+        : nap || meow < 0.1 || meow >= 1.2
+          ? 0
+          : meow < 0.45 || meow > 0.95
+            ? 5
+            : 3),
   }
 }
 
@@ -390,7 +436,7 @@ export function drawCat(
     }
     ctx.translate(
       look + shiver + frame.lean,
-      sulking ? 9 : hungry ? 4 : Math.round(Math.abs(frame.lean) / 2),
+      sulking ? 9 : hungry ? 4 : frame.stretch + Math.round(Math.abs(frame.lean) / 2),
     )
   }
   // Pointy ears, cheeks and muzzle share a one-pixel silhouette.
@@ -668,6 +714,22 @@ export function drawCat(
     r(ink, -3, 52, 7, 3)
     r("#fd8790", -2, 52, 5, 3)
   }
+  if (frame.sip) {
+    e("#ef8c91", 0, 56, 2, 4)
+    r("#73b3de", 2, 60, 2, 3)
+  }
+  if (frame.sneeze) {
+    r("#b5deec", 8, 56, 3, 2)
+    r("#b5deec", 12, 61, 2, 3)
+  }
+  if (frame.washing) {
+    const x = -9 + frame.washing,
+      y = 58 + frame.washing
+    e(ink, x - 6, y + 9, 8, 13)
+    e(fur, x - 6, y + 9, 7, 12)
+    paw(x, y)
+    if (frame.washing < 4) r("#f38885", -3, 54, 4, 4)
+  }
   if (pose === "wet") {
     for (const [x, y] of [
       [-26, 30],
@@ -754,8 +816,12 @@ export function drawCat(
   }
   ctx.restore()
   if (lying) {
-    paw(-22, 101)
-    paw(3, 101)
+    paw(-22 - frame.stretch, 101)
+    paw(3 + frame.stretch, 101)
+  }
+  if (pose === "nibble") {
+    paw(-13, 61)
+    paw(13, 61)
   }
   if (shy) {
     drawBox(brush)

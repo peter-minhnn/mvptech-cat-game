@@ -39,7 +39,7 @@ import {
   type Trip,
   type Sky,
 } from "./room"
-import type { Pose } from "./pixels"
+import type { Pose, Gesture } from "./pixels"
 import "./room.css"
 
 const PlayRoom = lazy(() => import("./PlayRoom"))
@@ -56,6 +56,14 @@ const Accent = lazy(() => import("./DecorArt").then((m) => ({ default: m.Accent 
 type Phase = "out" | "stay" | "back"
 type Roam = { trip: Trip; phase: Phase; trick?: Trick }
 const invitations: Record<Trip, string> = {
+  wash: "Bé đang liếm chân, rửa mặt.",
+  yawn: "Ngáp một cái dài ơi là dài…",
+  stretch: "Duỗi chân ra một chút nào!",
+  doze: "Bé ngủ gật trên thảm rồi.",
+  drink: "Bé ghé tô uống một ngụm nước.",
+  sniff: "Đồ mới! Để bé ngửi thử…",
+  huddle: "Hai bé rúc vào nhau nghe mưa.",
+  sneeze: "Hắt xì! Ngồi bên bé nhé?",
   basket: "Mơ thấy gì trong giỏ nhỉ?",
   rug: "Bé rủ bạn chơi trên thảm!",
   window: "Có gì ngoài cửa sổ kìa!",
@@ -127,6 +135,13 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
   const { light, storm, rain } = weather
   const trait = cat && personality(cat)
   const post = cat?.items.post
+  const layout = cat?.house?.furnishing
+  const sniff = layout?.sniff
+  const placement = sniff ? sniff + ":" + layout.pieces[sniff] : ""
+  const inspected = useRef(placement)
+  const friends = cat?.house?.friends?.length
+  const cared = cat?.house?.comfort?.step
+  const watered = cat && serving(cat).water
   const runsToYou = !!cat && level(cat) >= 3
   useEffect(() => {
     turn.current = 0
@@ -138,25 +153,53 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
     let placed: Trip | undefined =
       basket !== previous.current.basket ? "basket" : rug !== previous.current.rug ? "rug" : undefined
     previous.current = { basket, rug }
-    if (!cat || !enabled || (!ready && !placed)) {
+    if (!placement) inspected.current = ""
+    let inspect = placement !== inspected.current
+    if (!cat || !enabled || (!ready && !placed && !inspect)) {
       move(null)
       return
     }
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+
+    function activity(): Trip {
+      const i = turn.current
+      if (inspect) {
+        inspect = false
+        inspected.current = placement
+        return "sniff"
+      }
+      if (!i && storm && cared !== 2) return "hide"
+      if (!i && rain && friends) return "huddle"
+      if (!i && age(g) % 4 === 2 && !cared) return "sneeze"
+      if (i % 5 === 1 && prankIndex(cat!, age(g)) !== -1) return "knock"
+      if (i % 2 === 0) {
+        const cycle: Trip[] = [
+          "wash",
+          "stretch",
+          "yawn",
+          "doze",
+          watered ? "drink" : "bowl",
+          "window",
+          "dash",
+        ]
+        return cycle[(i / 2 + age(g) - 1) % cycle.length]
+      }
+      return nextTrip(cat!, { light, storm, rain }, Math.floor(i / 2))
+    }
     let id: number
     function start() {
       const trick = !placed && !welcome.current && !storm ? showOff(cat!, turn.current) : undefined
       const trip: Trip =
         placed ??
-        (welcome.current
-          ? "welcome"
-          : trick
-            ? "show"
-            : rug !== "blue" && fed && !storm && turn.current % 8 === 3
-              ? "rug"
-              : turn.current % 5 === 1 && prankIndex(cat!, age(g)) !== -1
-                ? "knock"
-                : nextTrip(cat!, { light, storm, rain }, turn.current))
+        (inspect && !returning.current
+          ? activity()
+          : welcome.current
+            ? "welcome"
+            : trick
+              ? "show"
+              : rug !== "blue" && fed && !storm && turn.current % 8 === 3
+                ? "rug"
+                : activity())
       if (!placed && !welcome.current) turn.current++
       placed = undefined
       welcome.current = false
@@ -168,7 +211,12 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
         if (ready)
           id = window.setTimeout(start, trip === "welcome" ? 5900 : 10500 + Math.random() * 5500)
       }
-      if (trip === "show" || trip === "rug" || (trip === "welcome" && !run)) {
+      if (
+        trip === "show" ||
+        trip === "rug" ||
+        ["wash", "yawn", "stretch", "doze", "huddle", "sneeze"].includes(trip) ||
+        (trip === "welcome" && !run)
+      ) {
         move({ trip, phase: "stay", trick })
         id = window.setTimeout(rest, trip === "welcome" ? 1700 : 3400)
         return
@@ -193,8 +241,8 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
       clearTimeout(id)
       move(null)
       if (document.hidden) welcome.current = returning.current = true
-      if (!reduced.matches && !document.hidden && (ready || placed))
-        id = window.setTimeout(start, placed || welcome.current ? 120 : 8500)
+      if (!reduced.matches && !document.hidden && (ready || placed || inspect))
+        id = window.setTimeout(start, placed || welcome.current ? 120 : inspect ? 450 : 8500)
     }
     reset()
     document.addEventListener("visibilitychange", reset)
@@ -219,6 +267,10 @@ export function useRoaming(cat: Cat | null, weather: Sky) {
     g.shifts,
     runsToYou,
     known,
+    friends,
+    placement,
+    watered,
+    cared,
   ])
   return enabled ? roam : null
 }
@@ -237,6 +289,19 @@ function destination(w: number, trip: Trip): [number, number, number, Pose] {
   const { win, basket, drawer, scale, windowY, compact } = furniture(w)
   switch (trip) {
     case "welcome":
+    case "wash":
+    case "yawn":
+    case "sneeze":
+      return [w / 2, 200, 1, "normal"]
+    case "doze":
+    case "huddle":
+      return [w / 2, 200, 1, "sleeping"]
+    case "stretch":
+      return [w / 2, 200, 1, "lying"]
+    case "drink":
+      return [w / 2 - Math.min(48, w * 0.22), 210, 0.62, "normal"]
+    case "sniff":
+      return [w / 2, 200, 0.55, "normal"]
     case "show":
     case "rug":
     case "paw":
@@ -401,6 +466,7 @@ export function Room({
   const garden = plots.length > 0
   const { basket: bed, rug } = furnishings(g)
   const customBasket = !!cat && bed !== "wicker"
+  const wall = cat?.house?.furnishing?.wall
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, width: number) => {
       resize(width)
@@ -418,6 +484,7 @@ export function Room({
         keepsake,
         lights: lights ?? undefined,
         customBasket,
+        wall,
       })
     },
     [
@@ -436,6 +503,7 @@ export function Room({
       keepsake,
       lights,
       customBasket,
+      wall,
     ],
   )
   if (!cat) return <Scene draw={draw} />
@@ -482,13 +550,27 @@ export function Room({
       />
     )
   }
-  const [x, y, k, rest] = destination(w, roam?.trip ?? "window")
+  const layout = cat.house?.furnishing
+  const found = roam?.trip === "sniff" && layout?.sniff && layout.pieces[layout.sniff]
+  const [x, y, k, rest] = found
+    ? [(w * found[0]) / 100, 164 + (found[1] - 64) * 1.3, 0.5, "normal" as const]
+    : destination(w, roam?.trip ?? "window")
   const left = x < w / 2
   const staying = roam?.phase === "stay"
   const item = staying && roam.trip === "basket" ? bed : staying && roam.trip === "rug" ? rug : undefined
   const design = item && designs[item]
   const bedStyle = area(w, [basket, 167 - 4 * scale, 56 * scale, 36 * scale])
   const hello = staying && roam.trip === "welcome" ? greeting(cat) : undefined
+  const response: Partial<Record<Trip, Gesture>> = {
+    wash: "wash",
+    drink: "sip",
+    yawn: "yawn",
+    stretch: "stretch",
+    sniff: "sniff",
+    sneeze: "sneeze",
+    hide: "startle",
+  }
+  const action = staying ? response[roam.trip] : undefined
   const walking = !!roam && !staying
   const direction = roam?.phase === "back" ? !left : left
   const size = Math.min(k, (Math.min(x, w - x) * 2) / Math.min(w * 0.75, 119))
@@ -598,9 +680,12 @@ export function Room({
         !tracking &&
         !warning &&
         !dirty &&
-        (!!cat.house?.friends?.length || roam?.trip === "knock" || !!cat.house?.camp?.days[1]) && (
+        (!!layout ||
+          !!cat.house?.friends?.length ||
+          roam?.trip === "knock" ||
+          !!cat.house?.camp?.days[1]) && (
           <Suspense fallback={null}>
-            <HouseGuests trick={roam?.trip === "knock" && roam.phase === "stay"} roaming={!!roam} />
+            <HouseGuests trick={roam?.trip === "knock" && roam.phase === "stay"} trip={roam?.trip} />
           </Suspense>
         )}
       {roam?.trip === "knock" && roam.phase !== "out" && prankIndex(cat, age(g)) === -1 && (
@@ -666,7 +751,13 @@ export function Room({
             accessory={cat.house?.look}
             stage={round || tracking ? stage : undefined}
             follow={!roam ? chase.follow : undefined}
-            reaction={warning && panel === "intro" ? tray : (design?.reaction ?? hello)}
+            reaction={
+              warning && panel === "intro"
+                ? tray
+                : action
+                  ? { gesture: action }
+                  : (design?.reaction ?? hello)
+            }
             pose={
               round
                 ? "normal"

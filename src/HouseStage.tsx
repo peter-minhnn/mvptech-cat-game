@@ -11,7 +11,7 @@ import {
 import { CatImage, useGame } from "./shared"
 import type { Coat } from "./coats"
 import type { Look } from "./houseState"
-import type { Pose } from "./pixels"
+import type { Pose, Gesture } from "./pixels"
 import { prop, backdrop, type View } from "./houseArt"
 import { season, type Beat, type Item } from "./house"
 
@@ -24,7 +24,7 @@ export function Sprite({ item, extra = "" }: { item: Item; extra?: string }) {
   }, [item])
   return <canvas width={36} height={36} ref={ref} className={"house-object " + extra} aria-hidden />
 }
-type Actor = { coat: Coat; look?: Look | "muc"; pose: Pose }
+export type Actor = { coat: Coat; look?: Look | "muc"; pose: Pose; reaction?: { gesture: Gesture } }
 type Touch = PointerEvent<HTMLElement>
 type Grip = {
   id: number
@@ -76,9 +76,11 @@ export default function HouseStage({
   const [miss, setMiss] = useState(false)
   const flight = useRef<Animation | null>(null)
   const quiet = () => !g.motion || matchMedia("(prefers-reduced-motion: reduce)").matches
+  const wall = g.cat?.house?.furnishing?.wall
+  const customPost = !!g.cat?.house?.furnishing?.pieces.rope
   useLayoutEffect(
-    () => backdrop(bg.current!.getContext("2d")!, view, s, dark || view === "bed"),
-    [view, s, dark],
+    () => backdrop(bg.current!.getContext("2d")!, view, s, dark || view === "bed", wall, customPost),
+    [view, s, dark, wall, customPost],
   )
   function transform(d: Grip, x: number, y: number, held: boolean) {
     const angle = move?.roll ? (x * 360) / (Math.PI * d.size) : held ? -10 : 0
@@ -268,6 +270,7 @@ export default function HouseStage({
           className="actor main-cat"
           animated
           pose={hero.pose}
+          reaction={hero.reaction}
           coat={hero.coat}
           accessory={hero.look}
         />
@@ -276,6 +279,7 @@ export default function HouseStage({
             className="actor side-cat"
             animated
             pose={other.pose}
+            reaction={other.reaction}
             coat={other.coat}
             accessory={other.look}
           />
@@ -284,7 +288,7 @@ export default function HouseStage({
           <>
             <button
               ref={dest}
-              className={"place-here " + move.target}
+              className={"place-here " + (move.target === "box" ? "toy-box" : move.target)}
               aria-label={"Đích • " + move.label}
               onClick={tap}
             >
@@ -292,7 +296,7 @@ export default function HouseStage({
             </button>
             <button
               ref={tool}
-              className={"hold-this " + move.item}
+              className={"hold-this " + (move.item === "box" ? "toy-box" : move.item)}
               aria-label={"Kéo • " + move.label}
               onClick={(e) => {
                 if (!e.detail) tap()

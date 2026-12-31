@@ -1,6 +1,7 @@
 import { coatOf } from "./coats"
 import { dreamFor, dreamLabel } from "./dream"
-import { ringBell } from "./audio"
+import { ringBell, contactSound } from "./audio"
+import { nature } from "./room"
 import { learn } from "./houseState"
 import type { Gesture } from "./pixels"
 import { lazy, useEffect, useRef, useState, useTransition } from "react"
@@ -49,8 +50,16 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
   const familiar = level(c) >= 2
   const stroke = (left = false) => {
     if (!canExplore(c)) return
+    const favorite = left === (nature(c) === "cuddle" || nature(c) === "picky")
+    if (favorite && !g.mute) void contactSound("purr")
     setReaction({ gesture: familiar ? (left ? "left" : "right") : "stroke" })
-    setMood(familiar ? "Bé dụi má vào tay bạn." : "Bé chớp mắt chào bạn.")
+    setMood(
+      favorite && familiar
+        ? "Rừ rừ… Đúng bên má bé thích rồi!"
+        : familiar
+          ? "Bé dụi má vào tay bạn."
+          : "Bé chớp mắt chào bạn.",
+    )
   }
   useEffect(() => () => clearTimeout(timer.current), [])
   const game = favouriteGame(c)

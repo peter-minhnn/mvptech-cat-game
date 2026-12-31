@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { coatOf } from "./coats"
 import { catPose, serving, type Task, type Flavor } from "./game"
-import { canExplore, steps, visitRoom } from "./room"
+import { canExplore, steps, visitRoom, nature } from "./room"
+import { contactSound } from "./audio"
 import { Brush, Droplets, Heart } from "./icons"
 import { Actions, CatImage, useGame } from "./shared"
 import "./care.css"
@@ -242,6 +243,8 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
     c = g.cat!
   const { round, food: fed, water: fresh } = serving(c)
   const meal = c.choices?.[8]
+  const sneaky = c.house?.friends?.[0]
+  const scatter = nature(c) === "clumsy"
   const [reaction, react] = useState<{ gesture: "sip" | "eat" }>()
   useEffect(() => {
     if (!reaction) return
@@ -250,12 +253,14 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
   }, [reaction])
   const food = useTool("food", () => {
     if (!act("food")) return false
-    if (!tasting) react({ gesture: "eat" })
+    react({ gesture: "eat" })
+    if (!g.mute) void contactSound("crunch")
     return true
   })
   const water = useTool("water", () => {
     if (!act("water")) return false
-    if (!tasting) react({ gesture: "sip" })
+    react({ gesture: "sip" })
+    if (!g.mute) void contactSound("lap")
     return true
   })
   const full = fed && fresh
@@ -308,7 +313,18 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
                     ? "Kéo hạt và nước đến tô cùng màu, hoặc chạm từng món."
                     : "Bé đói và khát rồi. Thêm hạt và nước nhé!")}
       </p>
-      <div className="care-scene supper" data-flavor={tasting?.flavor}>
+      <div className="care-scene supper" data-flavor={tasting?.flavor} data-meal={reaction?.gesture}>
+        {reaction?.gesture === "eat" && sneaky && (
+          <span aria-hidden className="sneak-bite">
+            <CatImage
+              coat={(["white", "tuxedo", "siamese"] as const)[sneaky.id]}
+              animated
+              pose="normal"
+              reaction={{ gesture: "eat" }}
+              accessory={sneaky.look}
+            />
+          </span>
+        )}
         {tasting?.bags}
         {tasting?.cat ?? (
           <CatImage
@@ -325,6 +341,9 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
             {Array.from({ length: meal === 1 ? 2 : 1 }, (_, i) => (
               <Bowl key={i} full={fed} />
             ))}
+            {reaction?.gesture === "eat" && (
+              <i aria-hidden className={"kibble-bounce" + (scatter ? " scattered" : "")} />
+            )}
           </span>
           {fed ? "Đã ăn no" : meal === 0 ? "Khay tìm hạt" : meal === 1 ? "Hai đĩa" : "Tô trống"}
         </button>
