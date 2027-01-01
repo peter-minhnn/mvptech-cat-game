@@ -1,7 +1,8 @@
 import { coatOf } from "./coats"
 import { prankIndex, growth, keeps } from "./houseState"
 import MatToy from "./MatToy"
-import { floorWarning, pendingFloor } from "./floor"
+import { clumps, dirtyCoat, floorWarning, needsTray, pendingFloor } from "./careFace"
+import { RoomTray } from "./LitterTray"
 import {
   lazy,
   startTransition,
@@ -53,6 +54,7 @@ const HouseGuests = lazy(() => import("./HouseGuests"))
 const FloorSpot = lazy(() => import("./FloorSpot"))
 const tray = { gesture: "tray" } as const
 const ask = { gesture: "ask" } as const
+const point = { gesture: "point" } as const
 const push = { gesture: "push" } as const
 const TrailRoom = lazy(() => import("./TrailRoom"))
 const SleepToy = lazy(() => import("./TrailGift"))
@@ -81,7 +83,7 @@ function travelTime(trip: Trip, day: number) {
   if (trip === "welcome") return 900
   if (trip === "paw") return 380
   const slow = growth(day) === 2
-  if (trip === "bowl") return slow ? 1200 : 900
+  if (trip === "bowl" || trip === "tray") return slow ? 1200 : 900
   if (trip === "nudge") return slow ? 900 : 600
   return slow ? 1750 : trip === "dash" ? 600 : 1400
 }
@@ -107,6 +109,7 @@ const invitations: Record<Trip, string> = {
   toy: "Lăn bóng với bé nhé?",
   hide: "Tìm thấy bé rồi!",
   bowl: "Meo… Có gì ăn không?",
+  tray: "Bé khều khay cát. Dọn giúp bé nhé!",
   nudge: "Đến lượt bạn đẩy lại nè!",
   stroll: "Bé đi ngó nghiêng một chút…",
   nest: "Cho bé nằm một chút nhé?",
@@ -194,6 +197,7 @@ export function useRoaming(
   const friends = cat?.house?.friends?.length
   const cared = cat?.house?.comfort?.step
   const watered = meal?.water
+  const waitingForSand = !!(cat && meal?.food && needsTray(cat, clumps(cat), meal.water))
   const wander = useRef(0)
   const runsToYou = !!cat && level(cat) >= 3
   useEffect(() => {
@@ -283,6 +287,8 @@ export function useRoaming(
       else if (trick) trip = "show"
       else if (rug !== "blue" && fed && !storm && turn.current % 8 === 3) trip = "rug"
       else trip = activity()
+      // The tray occupies the bowl's spot until cleaning or the next meal.
+      if (waitingForSand && (trip === "drink" || trip === "bowl")) trip = "wash"
       // Alternate with ordinary walks. Keep a single destination for the
       // whole trip, even after contact sends the yarn somewhere else.
       const hunt =
@@ -390,6 +396,7 @@ export function useRoaming(
     friends,
     placement,
     watered,
+    waitingForSand,
     cared,
   ])
   return enabled ? roam : null
@@ -455,6 +462,8 @@ function destination(w: number, trip: Trip): [number, number, number, Pose] {
       return [w / 2 + Math.min(59, w * 0.29), 206, 0.68, "happy"]
     case "bowl":
       return [w / 2, 200, 0.83, "hungry"]
+    case "tray":
+      return [w / 2, 200, 0.83, "normal"]
     case "nudge":
       return [w / 2, 200, 0.92, "bat"]
     case "scratch":
@@ -590,12 +599,17 @@ export function Room({
   const round = playing && !!cat.match
   const tracking = panel === "trail" && mail && mail.reply
   const atBowl = roam?.trip === "bowl"
+  const byDish = atBowl || roam?.trip === "tray"
   const nudging = roam?.trip === "nudge"
   const favorite = cat.house?.toys?.length ? keeps(cat.house) : toy
   const meal = serving(cat)
   const thirsty = meal.food && !meal.water
+  const leftInTray = clumps(cat)
+  const showTray =
+    reach && !round && !tracking && meal.food && needsTray(cat, leftInTray, meal.water)
+  const care = careSigns(g)
   const signs =
-    (!roam || atBowl || nudging) && !round && !tracking && !catchPose ? careSigns(g) : undefined
+    (!roam || byDish || nudging) && !round && !tracking && !catchPose ? care : undefined
   const plot = currentPlot(cat, plots)
   const sill = sillFor(cat, plots)
   const display = cat.regulars?.display
@@ -639,7 +653,7 @@ export function Room({
   const [x, y, k, rest] = found
     ? [(w * found[0]) / 100, 164 + (found[1] - 64) * 1.3, 0.5, "normal" as const]
     : destination(w, roam?.trip ?? "window")
-  const left = roam?.trip === "stroll" ? (roam.wander ?? 1) < 0 : atBowl || x < w / 2
+  const left = roam?.trip === "stroll" ? (roam.wander ?? 1) < 0 : byDish || x < w / 2
   const staying = roam?.phase === "stay"
   const nest = staying && roam.trip === "nest"
   const item =
@@ -662,7 +676,7 @@ export function Room({
   }
   const action = peek ? "peek" : staying ? response[roam.trip] : undefined
   const bowlPose = thirsty ? "thirsty" : meal.food ? "normal" : "hungry"
-  const gesture = atBowl ? ask : nudging ? push : undefined
+  const gesture = atBowl ? ask : byDish ? point : nudging ? push : undefined
   const waitingPose = nest
     ? roam.curled
       ? "sleeping"
@@ -693,7 +707,7 @@ export function Room({
             ? roam.hunt + "vw"
             : roam.trip === "stroll"
               ? `calc(${roam.wander ?? 1} * min(23vw, 38dvh, 50vw - var(--size) * 0.45))`
-              : atBowl
+              : byDish
                 ? "calc(-0.225 * var(--size))"
                 : nudging
                   ? "calc(0.15 * var(--size))"
@@ -703,7 +717,7 @@ export function Room({
             ? "0px"
             : roam.trip === "stroll"
               ? "-7dvh"
-              : atBowl || nudging
+              : byDish || nudging
                 ? "0px"
                 : "calc(var(--ground) - " + ((270 - y) / 270) * 100 + "dvh)",
         "--scale": roam.hunt !== undefined ? 0.88 : size,
@@ -728,6 +742,7 @@ export function Room({
             post,
             weakness: convalescence(cat),
             hasDish:
+              !showTray &&
               !round &&
               !tracking &&
               !warning &&
@@ -740,7 +755,7 @@ export function Room({
             motion: g.motion,
             weather,
             tired: !!signs?.tired,
-            dusty: !!signs?.dusty,
+            dusty: dirtyCoat(cat, leftInTray),
             concern: signs?.concern,
             full: !!signs?.full,
             water: thirsty,
@@ -920,6 +935,16 @@ export function Room({
         <Suspense fallback={null}>
           <NightLight fish={!!cat.house.theatre.lamp} star={cat.house.theatre.star} />
         </Suspense>
+      ) : showTray ? (
+        <button
+          className="tray-hit"
+          aria-label="Khay cát của bé"
+          aria-description={"Còn " + leftInTray + " cục cát"}
+          disabled={panel !== "intro"}
+          onClick={() => open("clean")}
+        >
+          <RoomTray count={leftInTray} />
+        </button>
       ) : reach && !tracking && !round ? (
         <button
           className="dish-hit"
@@ -989,7 +1014,7 @@ export function Room({
         ref={petButton}
         data-hunt={roam?.hunt !== undefined ? "" : undefined}
         data-wake={cat.asleep && !sleepGift ? "" : undefined}
-        aria-description={signs?.description || undefined}
+        aria-description={care?.description || undefined}
         tabIndex={round || tracking ? -1 : 0}
         aria-hidden={!!(round || tracking)}
         aria-label={

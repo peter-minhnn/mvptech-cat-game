@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test"
-import { advance } from "../../src/game"
+import { advance, care } from "../../src/game"
 import { button, expect, family, saved, test } from "./game"
 
 function home(day = 3) {
@@ -23,6 +23,41 @@ async function drag(page: Page, action: "cancel" | "miss" | "drop") {
   if (action === "cancel") await tool.dispatchEvent("pointercancel", { pointerId: 1, isPrimary: true })
   await page.mouse.up()
 }
+
+test("Bé khỏe chờ một phút trong phòng, chạm Sạch để lau, tải lại rồi dọn tiếp", async ({ page, start }) => {
+  const g = family()
+  g.day = g.cat!.greeted = g.cat!.eventDone = 2
+  care(g, "food")
+  care(g, "water")
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.clock.install()
+  await start(g)
+  const meter = page.locator(".stat").nth(1)
+  const alert = meter.locator(".tray-alert")
+  await expect(alert).toHaveText("Gấp!")
+  await page.clock.fastForward(31000)
+  await meter.press("Enter")
+  await expect(button(page, "Xúc cát 1")).toBeVisible()
+  await page.clock.fastForward(90000)
+  await button(page, "Đóng").tap()
+  await page.clock.fastForward(24000)
+  await expect(alert).toHaveText("Gấp!")
+  await page.clock.fastForward(6000)
+  await expect(alert).toHaveText("Lau!")
+  await expect(meter).toHaveAccessibleDescription(/Vũng tè cạnh thảm/)
+  await meter.tap()
+  await button(page, "Thấm bằng khăn").tap()
+  await page.reload()
+  await button(page, "Lau khô").tap()
+  await button(page, "Về phòng").tap()
+  await expect(alert).toHaveText("Đầy!")
+  await meter.tap()
+  await button(page, "Xúc cát 1").tap()
+  await button(page, "Đóng").tap()
+  await expect(alert).toHaveCount(0)
+  await page.clock.fastForward(65000)
+  expect((await saved(page))?.cat?.floor?.step).toBe("done")
+})
 
 test("Khay cát chỉ đếm khi ở phòng. Khám sớm ngăn sự cố khi hết xu", async ({ page, start }) => {
   await page.clock.install()

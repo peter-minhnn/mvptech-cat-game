@@ -3,8 +3,10 @@ import type { Art } from "./art"
 import { dish, yarn, plant } from "./room"
 import { scratchPost } from "./interior"
 import { extra } from "./extras"
+import { sandTray } from "./sandTray"
 
 export function prop(a: Art, parent: Object3D, name: string) {
+  if (name.startsWith("sand-")) return sandTray(a, parent, Number(name.slice(5)))
   if (name === "bowl") name = "bowl-red-full"
   if (name === "fish") name = "fishstripered"
   if (name.startsWith("bowl")) {

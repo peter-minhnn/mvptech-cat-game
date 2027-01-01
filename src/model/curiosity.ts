@@ -1,6 +1,7 @@
 import type { Trip } from "../room"
 import type { Object3D } from "three"
 import { kickYarn } from "./roll.ts"
+import { trayLook, trayPaw } from "../careFace.ts"
 
 // Keep the route in viewport units like other walks. Stop short of the ball
 // so a forepaw, not the middle of the torso, arrives at the target.
@@ -61,6 +62,13 @@ export class Curiosity {
       // Sink into the rug, twitch twice, then release into the first step.
       low = 0.78 * ease(t / 0.32) * (1 - ease((t - 0.52) / 0.38))
       tail = low * Math.sin(t * 18) * 0.48
+    } else if (subject === "tray" && dt > 0) {
+      const look = trayLook(t)
+      this.paw = 0.86 * trayPaw(t)
+      this.gaze = -0.92 * look
+      this.down = 1.2 * look - 0.2
+      low = 0.18 * look
+      tail = -this.paw * 0.32
     } else if (subject === "window") {
       // Follow a drop down the pane, or watch something cross the skyline.
       this.gaze = Math.sin(t * 2.6) * (rain ? 0.38 : 0.94)

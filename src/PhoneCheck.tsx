@@ -55,7 +55,7 @@ const scenes = {
   trayFull: {
     title: "Bé tìm khay cát",
     icon: PawPrint,
-    hint: "Nhìn giọt mồ hôi trên má bé. Xúc một cục, đóng bảng rồi dọn nốt hai cục còn lại.",
+    hint: "Chạm Sạch để xúc một cục, hoặc chờ một phút trong phòng rồi giúp bé dọn sàn.",
   },
   trayUrgent: {
     title: "Bé cần đi gấp",

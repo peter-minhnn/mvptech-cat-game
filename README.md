@@ -127,7 +127,7 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 | Bé dẫn đường | Đợi bé đặt chân bên tô đỏ, chạm tô và cho ăn. Đóng bảng khi chưa thay nước để xem bé tìm tô xanh. |
 | Bé chuyền bóng | Chờ bé đẩy bóng, bắt giữa đường rồi hất lại. Thử chạm, phím mũi tên và hủy kéo. |
 | Nhìn bé, đoán ý | Nhìn chân, tai và mắt bé. Dọn cát, cho hạt, thay nước rồi chăm sức khỏe. |
-| Bé tìm khay cát | Sau bữa ăn, nhìn giọt mồ hôi và đôi mắt đảo tìm chỗ. Xúc một cục, đóng bảng rồi xem lại mặt bé và nút **Dọn cát**. |
+| Bé tìm khay cát | Chạm **Sạch** để xúc một cục, hoặc chờ một phút trong phòng rồi giúp bé hốt, bỏ túi và lau sàn. |
 | Bé cần đi gấp | Bé đang dỗi, nhăn mặt và cào cạnh khay. Dọn ngay hoặc chờ 15 giây trong phòng để thử lau sàn. |
 | Trước bữa thứ hai | Chờ khoảng 30 giây để bé gọi ăn. Thử cho uống trước rồi cho ăn. |
 | Bưu thiếp sau buổi diễn | Chọn cảnh cùng Vá hoặc một trong ba con rối, lưu vào Album và tải PNG. |
@@ -236,7 +236,7 @@ Mực **Bụng** theo thời gian chờ bữa tới. Sau khi được chăm, **S
 | Cúi mặt, nhìn xuống sàn | Nếu [bé lỡ đi ngoài khay](#khi-bé-đi-ngoài-khay), chạm vết bẩn để dọn. |
 | Cụp tai, lim dim và ngáp | Xem **Khỏe**. Nếu bé vừa khỏi ốm hoặc hết dỗi, ghé **Góc nghỉ** chọn khăn hay gối. |
 
-Ở cả bản pixel và 3D, bé có thể đổi nét mặt trong chốc lát khi nhiều việc cần làm cùng lúc. Khi giảm chuyển động, bé giữ nét mặt chính. Nút **Dọn cát** và hình bé trong bảng vẫn cập nhật khi xúc. Bé khỏe xin đi tè sau bữa ăn chỉ để nhắc dọn khay. Lời nhắc này không tính giờ và không phát sinh chi phí mới.
+Ở cả bản pixel và 3D, bé có thể đổi nét mặt trong chốc lát khi nhiều việc cần làm cùng lúc. Khi giảm chuyển động, bé giữ nét mặt chính. Bụi vẫn bám trên lông khi bé đi quanh phòng, quay lại, nằm nghỉ hoặc được vuốt ve. Chải lông hoặc dọn sạch khay sẽ làm sạch bụi. Chải lông vẫn để nguyên số cục trong khay.
 
 ![Bé đói, khát, mệt và được chăm đủ](artwork/nhin-be-doan-y.png)
 
@@ -244,9 +244,13 @@ Mực **Bụng** theo thời gian chờ bữa tới. Sau khi được chăm, **S
 
 Khi bé đói, đợi một chút trong phòng. Bé bước tới tô đỏ, kê chân lên mép tô rồi ngẩng mặt nhìn bạn. Nếu còn thiếu nước, tô chuyển sang màu xanh và bé nghĩ đến giọt nước. Chạm **tô** hoặc **bé đang đợi bên tô** để mở Giờ ăn. Bé còn nấp trong thùng vẫn có thể được cho ăn ngay từ tô.
 
-Khi đã ăn uống đủ và còn muốn chơi, bé có thể đẩy món đồ mình thích về phía bạn. Thử **chạm để chuyền lại**, nắm ngay lúc bóng đang lăn hoặc dùng phím ← và →. Nếu bạn đang bận, đồ chơi tự về chỗ cũ. Chỉ khi bạn chơi cùng, bé mới ghi nhớ lượt trên thảm. Trò đùa này không tiêu xu hay thay đổi nhiệm vụ **Chơi** trong ngày.
+Khi bé ăn uống xong mà khay còn bẩn, **khay cát** tạm hiện ở chỗ đặt tô. Bé khỏe sẽ ghé khay, khều chân hai lần rồi ngước nhìn bạn. Chạm vào bé lúc bé đang đợi hoặc chạm khay để dọn. Số cục cát còn lại vẫn được giữ khi đóng bảng hoặc tải lại. Tô sẽ hiện lại khi khay sạch hoặc đến bữa tiếp theo. Bạn luôn có thể mở **Cho ăn** ở chân màn hình.
 
-Khi tắt chuyển động, bạn vẫn chạm được tô và chơi với đồ trên thảm. Dùng Tab và Enter để chọn bằng bàn phím.
+Tiếng gọi dọn khay nhẹ hơn tiếng xin ăn. Để ý thanh **Sạch**. Khi hiện **Đầy!**, khay còn cả ba cục. Khi hiện **Gấp!**, chạm vào thanh để [giúp bé kịp lúc](#khi-bé-đi-ngoài-khay).
+
+Khi đã ăn uống đủ, có khay sạch và còn muốn chơi, bé có thể đẩy món đồ mình thích về phía bạn. Thử **chạm để chuyền lại**, nắm ngay lúc bóng đang lăn hoặc dùng phím ← và →. Nếu bạn đang bận, đồ chơi tự về chỗ cũ. Chỉ khi bạn chơi cùng, bé mới ghi nhớ lượt trên thảm. Trò đùa này không tiêu xu hay thay đổi nhiệm vụ **Chơi** trong ngày.
+
+Khi tắt chuyển động, bạn vẫn chạm được khay, tô và chơi với đồ trên thảm. Dùng Tab và Enter để chọn bằng bàn phím.
 
 ![Bắp chờ bên tô đỏ, đòi nước ở tô xanh rồi chuyền bóng trên thảm](artwork/be-dan-duong.png)
 
@@ -425,9 +429,11 @@ Bé sẽ tha khăn hoặc gối từng chọn ở Góc nghỉ đến bên cửa 
 
 ### Khi bé đi ngoài khay
 
+Sau khi ăn và uống, nếu khay vẫn đầy cả ba cục, bé khỏe chờ **một phút** trong phòng trước khi lỡ tè hoặc đi ngoài. Chỉ cần xúc một cục là bé có chỗ. Mở bảng khác hoặc ẩn trang sẽ tạm dừng thời gian chờ. Quay lại thì tính tiếp, tải lại trang thì bắt đầu đợi từ đầu.
+
 Trong game chính, thỉnh thoảng bé đang dỗi sẽ cào cạnh khay bẩn, còn bé ốm sẽ đi chậm và nhìn về khay. Chạm khay hoặc lời nhắc để **Dọn cát** khi bé dỗi hoặc **Khám bệnh** khi bé ốm. Bạn cũng có thể dỗ bé đang dỗi bằng pate. Làm kịp thì tránh được sự cố. Bạn có 15 giây trong phòng. Khi mở bảng khác hoặc ẩn trang, thời gian chờ sẽ bắt đầu lại từ lúc bạn quay về.
 
-Nếu bé lỡ đi ngoài khay, chạm [vết trên sàn](artwork/floor.png) hoặc lời nhắc trên đầu bé. Với vũng tè, kéo khăn để thấm rồi lau khô. Với phân, dùng xẻng hốt, đưa vào túi rồi lau lại. Có thể chạm vào dụng cụ, chạm đích hoặc dùng Tab và Enter ở các nút cuối bảng. Kéo hụt hay hủy kéo vẫn giữ nguyên bước.
+Nếu bé lỡ đi ngoài khay, chạm thanh **Sạch**, [vết trên sàn](artwork/floor.png) hoặc lời nhắc trên đầu bé. Với vũng tè, kéo khăn để thấm rồi lau khô. Với phân, dùng xẻng hốt, đưa vào túi rồi lau lại. Có thể chạm vào dụng cụ, chạm đích hoặc dùng Tab và Enter ở các nút cuối bảng. Kéo hụt hay hủy kéo vẫn giữ nguyên bước. Dù đã thay cát, chỉ số Sạch vẫn thấp cho đến khi lau xong sàn.
 
 Dọn sàn miễn phí, không tính là thay cát hay khám bệnh. Bạn có thể khám trước khi dọn, kể cả lúc hết xu. Viện phí được ghi lại để trả dần. Nếu bé dỗi, kiểm tra khay, dỗ bé rồi để bé nghỉ. Lần đầu dọn xong có một dòng trong Nhật ký.
 

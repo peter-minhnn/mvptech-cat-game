@@ -1,5 +1,5 @@
 import type { Coat } from "./coats"
-import { faceAt, type FaceSigns } from "./careFace.ts"
+import { faceAt, trayLook, trayPaw, type FaceSigns } from "./careFace.ts"
 import type { Look } from "./houseState"
 
 // All drawing is done on a low-resolution integer grid, then scaled by the browser.
@@ -83,6 +83,7 @@ export type Gesture =
   | "right"
   | "sniff"
   | "ask"
+  | "point"
   | "push"
   | "tray"
   | "sip"
@@ -117,25 +118,28 @@ function glance(tick: number) {
 }
 
 // Independent rhythms, sampled at ten frames per second on the pixel grid.
-export function catFrame(
-  pose: Pose,
-  ms: number,
-  meow = -1,
-  gesture?: Gesture,
-  signs?: FaceSigns,
-) {
+export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture, signs?: FaceSigns) {
   const dusty = !!signs?.dusty
   const tired = !!signs?.tired
   const nap = pose === "sleeping"
   const quiet = pose === "sad" || pose === "wet" || pose === "shy" || pose === "sick"
   const tick = Math.floor(ms / 100)
+  const pointing = gesture === "point"
   const face =
-    signs && !nap && pose !== "walking" && (!gesture || gesture === "tray" || gesture === "ask")
+    signs &&
+    !nap &&
+    pose !== "walking" &&
+    (!gesture || gesture === "tray" || gesture === "ask" || pointing)
       ? faceAt(signs.concern, !!signs.full, ms / 1000, dusty)
       : undefined
   const urgent = face === "urge" || face === "blocked"
   const idle =
-    !gesture && !nap && pose !== "walking" && pose !== "sick" && pose !== "sulking" && pose !== "shy"
+    !gesture &&
+    !nap &&
+    pose !== "walking" &&
+    pose !== "sick" &&
+    pose !== "sulking" &&
+    pose !== "shy"
   const droop = idle && tired
   const cycle = tick % 87
   const yawning = droop && !urgent && cycle >= 10 && cycle < 25
@@ -155,18 +159,19 @@ export function catFrame(
     (gesture === "stroke" || gesture === "left" || gesture === "right" || !!scratch || chin) &&
     tick < 10
   const washing = (gesture === "wash" && tick < 30) || groom
-  const yawn =
-    gesture === "yawn" || yawning
-      ? (yawnHeight[yawning ? cycle - 10 : tick] ?? 0)
-      : 0
+  const yawn = gesture === "yawn" || yawning ? (yawnHeight[yawning ? cycle - 10 : tick] ?? 0) : 0
   const sneeze = gesture === "sneeze" && tick >= 4 && tick <= 7
   const startled = gesture === "startle" && tick < 15
   const stretch =
     gesture === "stretch" && tick < 21 ? Math.round(Math.sin((tick * Math.PI) / 21) * 10) : 0
   const lean = gesture === "left" ? -1 : gesture === "right" ? 1 : scratch
   // Glance down at the dish, then lift the chin towards the player.
-  const asking = gesture === "ask"
-  const down = asking ? Math.max(0, Math.min(4, 10 - (tick % 24), (tick % 24) + 1)) : 0
+  const asking = gesture === "ask" || pointing
+  const down = pointing
+    ? Math.round(4 * trayLook(ms / 1000))
+    : asking
+      ? Math.max(0, Math.min(4, 10 - (tick % 24), (tick % 24) + 1))
+      : 0
   const pushing = gesture === "push"
   let look = listening ? 2 : glance(gaze - 16) - glance(gaze - 68)
   if (asking) look = 1 - down
@@ -182,7 +187,7 @@ export function catFrame(
     asking,
     face,
     askFromBox: !!signs && pose === "shy" && (!face || face === "hungry"),
-    dusty: dusty && !nap && pose !== "walking",
+    dusty,
     droop,
     peek: gesture === "peek" && tick < 9,
     enough: gesture === "enough" && tick < 12,
@@ -237,8 +242,9 @@ export function catFrame(
       : pose === "wet" || pose === "shy"
         ? (shiverSteps[(tick % 57) - 6] ?? 0)
         : 0,
-    reach:
-      pose === "knead"
+    reach: pointing
+      ? Math.round(9 * trayPaw(ms / 1000))
+      : pose === "knead"
         ? Math.round(5 * Math.sin(ms / 105))
         : pushing
           ? (pushReach[tick] ?? 0)
@@ -448,6 +454,7 @@ export function drawCat(
     r("#537bc4", -18, 73 - bob, 33, 7)
     r(ink, 3, 77 - bob, 9, 8)
     r("#ffda64", 4, 78 - bob, 7, 6)
+    if (frame.dusty) dirt(brush, -32, 81 - bob)
     ctx.translate(0, 15 - bob)
   } else if (shy) {
     r(ink, -42, 54, 85, 23)
@@ -470,6 +477,7 @@ export function drawCat(
       }
     }
     r(light, -1, 87, 3, 2)
+    if (frame.dusty) dirt(brush, 3, 81)
     ctx.translate(look, -breath)
   } else if (nap || sick || lying) {
     e(ink, 7, 88 - breath, 44, 19 + breath)
@@ -481,6 +489,7 @@ export function drawCat(
       r(stripe, 28, 87, 3, 16)
       r(stripe, 36, 88, 3, 14)
     } else if (calico || points) e(stripe, 32, 96, 13, 8)
+    if (frame.dusty) dirt(brush, 33, 83 - breath)
     ctx.translate(-6 + (sick ? look : 0), (sick || lying ? 34 : 42) - breath)
   } else if (pose !== "portrait") {
     // Body, chest and tabby marks.
@@ -819,7 +828,7 @@ export function drawCat(
         r(rim, 17, 41, 4, 2)
       } else {
         const x = 15 + side * look
-        const down = face === "accident" ? 3 : 0
+        const down = face === "accident" ? 3 : frame.lookY
         const ry = face === "accident" || face === "dust" ? 4 : tense ? 6 : 7
         e(iris, x, 37 + down, 7, ry + 1)
         e(ink, x, 37 + down, 6, ry)
@@ -1112,7 +1121,7 @@ export function drawCat(
 }
 
 type Brush = ReturnType<typeof pixels>
-function dirt({ rect: r }: Brush, x: number, y: number) {
+export function dirt({ rect: r }: Brush, x: number, y: number) {
   r("#966342", x - 6, y, 9, 3)
   r("#b6774e", x - 4, y - 2, 6, 4)
   r("#986443", x + 1, y - 3, 4, 3)

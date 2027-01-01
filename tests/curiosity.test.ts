@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { Group, Mesh, MeshLambertMaterial, type BufferGeometry, type Object3D } from "three"
+import { Box3, Group, Mesh, MeshLambertMaterial, type BufferGeometry, type Object3D } from "three"
+import { sandTray } from "../src/model/sandTray.ts"
 import { Art } from "../src/model/art.ts"
 import { approach, Curiosity, touchesYarn } from "../src/model/curiosity.ts"
 import { kitten } from "../src/model/kitten.ts"
@@ -41,6 +42,50 @@ test("Ở cửa sổ bé giơ chân, nhìn theo mưa rồi hạ chân", () => {
   assert.ok(pose.paw === 0 && pose.down < 0)
 })
 
+test("Bé khều khay đúng hai lần rồi ngoái nhìn ở 30, 60 và 120 Hz", () => {
+  for (const hz of [30, 60, 120]) {
+    const pose = new Curiosity()
+    let taps = 0
+    let pixelTaps = 0
+    let raised = false
+    let lifted = false
+    for (let i = 1; i <= 4 * hz; i++) {
+      pose.sample("tray", 1 / hz, false)
+      const frame = catFrame("normal", (i * 1000) / hz, -1, "point", {
+        concern: "urge",
+        dusty: true,
+        tired: false,
+        full: true,
+      })
+      assert.equal(frame.face, "urge")
+      if (!raised && pose.paw > 0.5) taps++
+      if (!lifted && frame.reach > 5) pixelTaps++
+      raised = pose.paw > 0.5
+      lifted = frame.reach > 5
+      if (i === hz) assert.ok(pose.gaze < 0 && pose.down > 0 && frame.look < 0)
+      if (i === 3 * hz) assert.ok(pose.gaze === 0 && pose.down < 0 && frame.look > 0)
+    }
+    assert.deepEqual([taps, pixelTaps], [2, 2])
+    pose.sample(undefined, 0, false)
+    assert.equal(pose.paw + pose.crouch + pose.flick, 0)
+  }
+})
+
+test("Ba mức cát 3D đều nằm trong khung hình và chỉ đổi số cục cát", () => {
+  const art = new Art()
+  for (const count of [1, 2, 3]) {
+    const root = new Group()
+    sandTray(art, root, count)
+    const bounds = new Box3().setFromObject(root, true)
+    assert.ok(bounds.min.x >= 0 && bounds.min.y >= 0 && bounds.max.x <= 112 && bounds.max.y <= 112)
+    const clumps = root
+      .getObjectsByProperty("isMesh", true)
+      .filter((m) => m instanceof Mesh && m.material.color.getHex() === 0x995434)
+    assert.equal(clumps.length, count)
+  }
+  art.dispose()
+})
+
 // Use the real skeleton and world transforms without a canvas or GPU.
 class Unpainted extends Art {
   painted(parent: Object3D, geometry: BufferGeometry) {
@@ -52,6 +97,35 @@ class Unpainted extends Art {
     return this.oval(parent, "#000", 0, 0, 0, 1, 1, 1)
   }
 }
+
+test("Bụi 3D trên cả hai má và ngực theo bé đi hai chiều, nằm xuống rồi sạch khi chải", () => {
+  const art = new Unpainted()
+  const root = new Group()
+  const animate = kitten(art, root, "ginger")
+  const stride = new Stride()
+  const visibleDust = () => {
+    let marks = 0
+    root.traverseVisible((m) => {
+      if (m instanceof Mesh && m.material instanceof MeshLambertMaterial) {
+        const color = m.material.color.getHex()
+        if (color === 0x915333 || color === 0xa87755) marks++
+      }
+    })
+    return marks
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 60; i++) {
+      stride.follow(200 + side * i, 0, 180, 1 / 60, true, side)
+      animate("walking", i / 60, 1 / 60, side, 0, false, true, stride)
+      assert.equal(visibleDust(), 4)
+    }
+  }
+  animate("sleeping", 2, 1 / 60, 0, 0, false, true, stride)
+  assert.equal(visibleDust(), 4)
+  animate("normal", 3, 1 / 60, 0, 0, false, false, stride)
+  assert.equal(visibleDust(), 0)
+  art.dispose()
+})
 
 test("Mắt 3D dịu dần sau khi dọn khay, giọt mồ hôi ẩn đi và bộ phận được dùng lại", () => {
   const art = new Unpainted()

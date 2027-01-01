@@ -8,6 +8,9 @@
   bottom: calc(var(--ground) + 5px);
   z-index: 2;
 }
+.floor-spot:is([data-place="tray"], [data-place="idle"]) {
+  height: max(44px, var(--width) * 0.8);
+}
 .floor-spot[data-place="drawer"] {
   bottom: max(calc(var(--ground) + 6px), 27dvh - var(--width) * 0.3);
 }
@@ -46,14 +49,19 @@
     transform: translateY(-5px);
   }
 }
-.floor-spot[data-place="tray"] ~ .pet:has(.sick) {
-  animation: check-tray 1.8s steps(16) forwards;
-}
-.floor-spot[data-place="tray"] ~ .pet:has(.sulking) {
-  animation: avoid-tray 4s steps(12) forwards;
-}
-.preview-room .floor-spot[data-place="tray"] ~ .pet:is(:has(.sick), :has(.sulking)) {
-  animation-timing-function: ease-in-out;
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .floor-spot[data-place="tray"] ~ .pet:has(.sick) {
+    animation: check-tray 1.8s steps(16) forwards;
+  }
+  .game:not(.still) .floor-spot[data-place="tray"] ~ .pet:has(.sulking) {
+    animation: avoid-tray 4s steps(12) forwards;
+  }
+  .preview-room
+    .game:not(.still)
+    .floor-spot[data-place="tray"]
+    ~ .pet:is(:has(.sick), :has(.sulking)) {
+    animation-timing-function: ease-in-out;
+  }
 }
 @keyframes check-tray {
   to {

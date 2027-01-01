@@ -159,7 +159,11 @@ test("Cảnh chăm bé và bưu thiếp trên điện thoại giữ bản lưu c
         /Đang mệt.*Đói.*Khát.*Lông dính bụi/,
       )
     else if (name === "Bé tìm khay cát" || name === "Bé cần đi gấp") {
-      await expect(page.locator(".pet")).toHaveAccessibleDescription(/Mắc tè.*Chưa có chỗ sạch/)
+      await expect(page.locator(".pet")).toHaveAccessibleDescription(
+        name === "Bé tìm khay cát"
+          ? /Mắc đi ngoài.*Chưa có chỗ sạch/
+          : /Mắc tè.*Chưa có chỗ sạch/,
+      )
       await expect(page.locator(".floor-spot")).toHaveCount(name === "Bé cần đi gấp" ? 1 : 0)
     } else if (name === "Trước bữa thứ hai") {
       await expect(button(page, "Bụng 61")).toBeVisible()

@@ -48,7 +48,9 @@ export default function FloorCleanup() {
       ? c.tasks.includes("litter")
         ? "Khay sạch rồi. Dỗ bé bằng pate rồi cho bé chút yên tĩnh."
         : "Kiểm tra khay, dỗ bé rồi để bé nghỉ một lát."
-      : "Bé rúc vào thảm, khẽ chớp mắt với bạn."
+      : !c.tasks.includes("litter")
+        ? "Giờ mình dọn khay để lần sau bé có chỗ sạch nhé!"
+        : "Bé rúc vào thảm, khẽ chớp mắt với bạn."
   const hint = bag
     ? "Kéo xẻng tới miệng túi xanh."
     : fresh
@@ -98,6 +100,7 @@ export default function FloorCleanup() {
           <canvas className="floor-bg" ref={canvas} width={160} height={96} aria-hidden />
           <CatImage
             coat={coatOf(c)}
+            own
             animated={panel === "floor"}
             pose={sick ? "sick" : sulking ? "sulking" : dry ? "happy" : "lying"}
           />
@@ -159,7 +162,7 @@ export default function FloorCleanup() {
             Khám bệnh
           </button>
         )}
-        {dry && sulking && !c.tasks.includes("litter") && (
+        {dry && !sick && !c.tasks.includes("litter") && (
           <button className="soft" onClick={() => open("clean")}>
             Dọn cát
           </button>

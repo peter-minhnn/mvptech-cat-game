@@ -387,6 +387,7 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
         {tasting?.bags}
         {tasting?.cat ?? (
           <CatImage
+            own
             animated
             reaction={reaction}
             coat={coatOf(c)}

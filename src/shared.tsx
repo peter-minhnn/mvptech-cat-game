@@ -1,6 +1,7 @@
 import type { Coat } from "./coats"
 import type { Look } from "./houseState"
 import { catFrame, drawCat, paintModel, sameFrame, type Gesture, type Pose } from "./pixels"
+import { dirtyCoat } from "./careFace"
 import { meowTime, type Voice } from "./audio"
 import { createContext, useContext, useRef, useEffect, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, X, PawPrint, Coins } from "./icons"
@@ -84,6 +85,7 @@ export function CatImage({
   const canvas = useRef<HTMLCanvasElement>(null)
   const { g } = useGame()
   const years = maturity ?? (own ? growth(age(g)) : 1)
+  const dusty = !!(own && g.cat && dirtyCoat(g.cat))
   const state = sleep ? "sleeping" : (pose ?? "normal")
   useEffect(() => {
     // While playing, the round clock drives this very same canvas.
@@ -101,6 +103,7 @@ export function CatImage({
       const tracking = follow?.current
       const pose = tracking && tracking.walkingUntil > performance.now() ? "walking" : state
       const frame = catFrame(pose, ms, meow, reaction?.gesture, signs)
+      frame.dusty ||= dusty
       if (tracking?.look && pose !== "walking") frame.look = tracking.look
       if (gaze) {
         frame.look = gaze.x
@@ -157,6 +160,7 @@ export function CatImage({
     reaction,
     accessory,
     years,
+    dusty,
     signs?.dusty,
     signs?.tired,
     signs?.concern,

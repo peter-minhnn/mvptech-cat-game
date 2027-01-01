@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from "react"
-import { ink, paper, pixels } from "./pixels"
+import { paper, pixels } from "./pixels"
 import "./floorSpot.css"
 
-type Mark = "tray" | "pee" | "poop" | "damp" | "shine"
+type Mark = "pee" | "poop" | "damp" | "shine"
 export function FloorMark({ mark }: { mark: Mark }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useLayoutEffect(() => {
@@ -20,18 +20,6 @@ export function FloorMark({ mark }: { mark: Mark }) {
         r("#fffbea", x - 1, y - 1, 3, 3)
         r("#ffdf65", x, y)
       }
-      return
-    }
-    if (mark === "tray") {
-      r(ink, 4, 3, 32, 19)
-      r(ink, 1, 7, 38, 8)
-      r("#42688c", 5, 5, 30, 15)
-      r("#f7d6a5", 5, 9, 30, 5)
-      for (const x of [7, 11, 18, 24, 28, 31]) r("#c38058", x, 9 + (x % 3), 2, 1)
-      r("#91e1d2", 3, 12, 34, 2)
-      r("#549d9a", 5, 14, 30, 6)
-      r("#376485", 5, 18, 30, 2)
-      r(paper, 17, 14, 6, 2)
       return
     }
     if (mark === "poop") {

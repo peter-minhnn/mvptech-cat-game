@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from "react"
 import { appetiteStep, canExplore, careReserves, needs, serving } from "./game"
 import { useGame } from "./shared"
+import { hygieneAlert } from "./careFace"
 
 const meters = [
   ["Bụng", "food", "M1 7H3V5H6V4H10V5H12V7H13V6H14V5H16V13H14V12H13V11H12V13H9V14H6V13H3V11H1Z"],
@@ -57,35 +58,57 @@ export function CareMeters() {
     }
   }, [until, times?.play, times?.litter, times?.health])
   const bars = needs(g)
+  const alert = hygieneAlert(g)
   const { food, water } = meal
   const hints = [
-    food && water ? "Bé đã ăn uống" : food ? "Bé đang khát" : water ? "Bé đang đói" : "Bé đói và khát",
-    "Dọn cát",
+    food && water
+      ? "Bé đã ăn uống"
+      : food
+        ? "Bé đang khát"
+        : water
+          ? "Bé đang đói"
+          : "Bé đói và khát",
+    alert?.hint ?? "Dọn cát",
     "Kiểm tra sức khỏe",
     "Chơi cùng bé",
   ]
   return (
     <div className="stats" data-pause={panel !== "intro" || c.asleep || undefined}>
       {meters.map(([label, route, path], i) => (
-        <button className="stat" key={label} onClick={() => open(route)} aria-description={hints[i]}>
+        <button
+          className="stat"
+          key={label}
+          onClick={() => open(route === "clean" && alert ? alert.route : route)}
+          aria-description={hints[i]}
+        >
           <span>{label}</span>
           <span>{bars[i]}</span>
           <i className="gauge" aria-hidden>
-            <i className="meter-fill" style={{ transform: "translateY(" + (100 - bars[i]) + "%)" }} />
-            <svg viewBox="0 0 17 17" shapeRendering="crispEdges">
-              <path
-                d={path}
-                stroke="var(--ink)"
-                strokeWidth="2"
-                fill="var(--paper)"
-                paintOrder="stroke fill"
-              />
-              {i === 0 && <path d="M4 7h2v2H4zM9 6h1v5H9z" fill="var(--ink)" />}
-              {i === 1 && <path d="M5 8h2v3H5zM6 11h2v1H6z" fill="var(--blue)" />}
-            </svg>
+            <i
+              className="meter-fill"
+              style={{ transform: "translateY(" + (100 - bars[i]) + "%)" }}
+            />
+            {route === "clean" && alert ? (
+              <b className="tray-alert">{alert.label}</b>
+            ) : (
+              <svg viewBox="0 0 17 17" shapeRendering="crispEdges">
+                <path
+                  d={path}
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                  fill="var(--paper)"
+                  paintOrder="stroke fill"
+                />
+                {i === 0 && <path d="M4 7h2v2H4zM9 6h1v5H9z" fill="var(--ink)" />}
+                {i === 1 && <path d="M5 8h2v3H5zM6 11h2v1H6z" fill="var(--blue)" />}
+              </svg>
+            )}
           </i>
         </button>
       ))}
+      <span className="hygiene-notice" aria-live="polite" aria-atomic="true">
+        {panel === "intro" && alert?.hint}
+      </span>
     </div>
   )
 }

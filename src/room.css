@@ -439,6 +439,36 @@
     padding-block: 7px 12px;
   }
 }
+.tray-hit {
+  --width: clamp(48px, var(--size) * 0.29, 118px);
+  position: absolute;
+  width: var(--width);
+  height: max(44px, var(--width) * 0.72);
+  bottom: var(--ground);
+  left: max(calc(var(--width) / 2 + 4px), 50% - var(--size) * 0.48);
+  translate: -50% 0;
+  z-index: 3;
+  touch-action: manipulation;
+}
+.sand-art {
+  image-rendering: auto;
+}
+.sand-art:not([hidden]) + svg {
+  display: none;
+}
+:is(.tray-hit, .floor-spot) > :is(.sand-art, svg) {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  left: 0;
+  bottom: -9%;
+  pointer-events: none;
+}
+.tray-hit:disabled,
+.dish-hit:disabled {
+  pointer-events: none;
+  opacity: 1;
+}
 .dish-hit {
   position: absolute;
   bottom: var(--ground);
@@ -447,10 +477,6 @@
   width: max(44px, calc(0.23 * var(--size)));
   height: max(44px, calc(0.115 * var(--size)));
   z-index: 3;
-}
-.dish-hit:disabled {
-  pointer-events: none;
-  opacity: 1;
 }
 .dish-hit .dish {
   bottom: 0;
@@ -495,7 +521,7 @@
 .pet.roam.back {
   animation-direction: reverse;
 }
-.pet.roam:is(.to-bowl, .to-nudge) {
+.pet.roam:is(.to-bowl, .to-tray, .to-nudge) {
   animation-timing-function: ease-in-out;
 }
 .jump-seat,

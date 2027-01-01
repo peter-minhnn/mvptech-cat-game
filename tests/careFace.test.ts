@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { adopt, afterExercise, care, careSigns, catPose, isTired, newGame } from "../src/game.ts"
-import { clumps, faceAt, floorWarning, traySigns } from "../src/careFace.ts"
+import { clumps, dirtyCoat, faceAt, floorWarning, traySigns } from "../src/careFace.ts"
 import { cleanFloor, spill } from "../src/floor.ts"
 import { catFrame, sameFrame } from "../src/pixels.ts"
 import { restore } from "../src/save.ts"
@@ -12,6 +12,24 @@ function home(day = 2) {
   g.day = g.cat!.greeted = g.cat!.eventDone = day
   return g
 }
+
+test("Bụi bám trên lông cả khi đi, nằm, ngủ và được vuốt", () => {
+  const g = home()
+  const c = g.cat!
+  const signs = careSigns(g)
+  assert.ok(dirtyCoat(c))
+  for (const pose of ["walking", "lying", "belly", "sleeping", "happy"] as const) {
+    for (let ms = 0; ms < 1800; ms += 90) {
+      const frame = catFrame(pose, ms, -1, pose === "happy" ? "stroke" : undefined, signs)
+      assert.ok(frame.dusty)
+    }
+  }
+  c.scooped = [2]
+  assert.ok(dirtyCoat(c))
+  care(g, "brush")
+  assert.equal(dirtyCoat(c), false)
+  assert.equal(catFrame("walking", 0, -1, undefined, careSigns(g)).dusty, false)
+})
 
 test("Xin ăn, khát rồi tìm khay. Giảm chuyển động giữ nét mặt chính, vuốt và ngủ có dáng riêng", () => {
   const g = home()

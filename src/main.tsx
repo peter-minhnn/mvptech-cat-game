@@ -25,7 +25,7 @@ import {
   silenceMeow,
   setRain,
   startHomeMeows,
-  voiceFor,
+  roomVoice,
 } from "./audio"
 import "./style.css"
 import "./home.css"
@@ -103,13 +103,13 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
   const back = () => setHistory(history.slice(0, -1))
   const panel = history.at(-1) ?? "intro"
   const opening = !g.cat && g.next <= g.day
-  const homeVoice = g.cat?.signed ? voiceFor(g.cat) : null
+  const homeVoice = g.cat?.signed ? roomVoice(g) : null
   const needsAudio = opening || !!homeVoice
   const speaker = useRef<HTMLButtonElement>(null)
   const ready = useSyncExternalStore(onAudioChange, audioRunning)
   const soundOn = !g.mute && ready
   const waiting = !g.mute && !ready
-  const meow = (voice = voiceFor(current.current.cat)) => {
+  const meow = (voice = roomVoice(current.current)) => {
     if (!voice || current.current.mute || document.hidden) return
     const pitch = voicePitch(current.current)
     if (g.cat?.asleep && !current.current.cat?.asleep && greetOnTap(voice, pitch)) return
@@ -158,7 +158,7 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
       if (away || document.hidden || current.current.mute) return
       // The speaker handles its own click, including the very first tap.
       if (event?.target instanceof Node && speaker.current?.contains(event.target)) return
-      // Wake has its own trusted click. Until then voiceFor returns null and
+      // Wake has its own trusted click. Until then roomVoice returns null and
       // opening a cold output device inside pointerup blocks the first pose.
       if (
         current.current.cat?.asleep &&
@@ -167,13 +167,13 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
       )
         return
       if (!event && !audioRunning()) {
-        const voice = voiceFor(current.current.cat)
+        const voice = roomVoice(current.current)
         if (voice) void autoGreet(voice, false, voicePitch(current.current))
         return
       }
       if (!audioRunning() || firstTouch) {
         if (event || audioRunning()) playbackSession(true)
-        if (event && greetOnTap(voiceFor(current.current.cat), voicePitch(current.current))) {
+        if (event && greetOnTap(roomVoice(current.current), voicePitch(current.current))) {
           firstTouch = false
           return
         }

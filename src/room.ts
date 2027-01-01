@@ -11,6 +11,7 @@ import {
   type Game,
   type Trait,
 } from "./game.ts"
+import { clumps, needsTray } from "./careFace.ts"
 export { canExplore }
 import { learn, type Nature } from "./houseState.ts"
 export function nature(c: Cat): Nature {
@@ -245,6 +246,7 @@ export type Trip =
   | Place
   | "hide"
   | "bowl"
+  | "tray"
   | "nudge"
   | "nest"
   | "stroll"
@@ -275,8 +277,9 @@ export function leadTo(g: Game, storm: boolean) {
   if (!c || !canExplore(c) || c.rest === "ready" || catPose(g) === "shy") return
   const { food, water } = serving(c)
   if (!food || !water) return "bowl"
-  if (!storm && !isTired(g) && !c.tasks.includes("play") && c.house?.playedOn !== age(g))
-    return "nudge"
+  if (isTired(g)) return
+  if (needsTray(c, clumps(c), water)) return "tray"
+  if (!storm && !c.tasks.includes("play") && c.house?.playedOn !== age(g)) return "nudge"
 }
 
 const requests = {

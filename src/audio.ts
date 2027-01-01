@@ -1,4 +1,5 @@
-import { hungryAgain, type Cat } from "./game.ts"
+import { hungryAgain, serving, type Cat, type Game } from "./game.ts"
+import { clumps, floorWarning, needsTray, pendingFloor } from "./careFace.ts"
 
 // Overlap the ends of the uncorrelated rain recording with an equal-power blend.
 // The sample following the last mixed sample is the first sample of this loop.
@@ -218,6 +219,7 @@ export const voices = {
   wet: { volume: 0.5, rate: 0.95 },
   normal: { volume: 0.62, rate: 1 },
   hungry: { volume: 1, rate: 1.07 },
+  tray: { volume: 0.74, rate: 1.14 },
   happy: { volume: 0.55, rate: 1.18 },
   sick: { volume: 0.4, rate: 0.85 },
 } as const
@@ -231,6 +233,17 @@ export function voiceFor(cat: Cat | null): Voice | null {
   if (!cat.tasks.includes("food") || hungryAgain(cat)) return "hungry"
   if (cat.tasks.includes("play") || cat.tasks.includes("treat")) return "happy"
   return "normal"
+}
+
+// Contextual calls share the room scheduler. Explicit play and care sounds still win.
+export function roomVoice(g: Game): Voice | null {
+  const c = g.cat
+  const voice = voiceFor(c)
+  if (!c?.signed || !voice || voice === "sick") return voice
+  if (pendingFloor(c)) return "sick"
+  if (floorWarning(g)) return "tray"
+  if (c.missed < 2 && voice !== "hungry" && needsTray(c, clumps(c), serving(c).water)) return "tray"
+  return voice
 }
 
 type Call = {
@@ -247,6 +260,7 @@ let sample: Promise<AudioBuffer> | undefined
 // Seconds between calls in the living room. Leave room for the player's actions.
 const intervals = {
   hungry: [7, 12],
+  tray: [10, 15],
   sick: [14, 22],
   normal: [18, 30],
   happy: [25, 40],

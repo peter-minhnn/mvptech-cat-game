@@ -3,6 +3,7 @@ import type { Coat } from "./coats"
 import type { Look } from "./houseState"
 import {
   catFrame,
+  dirt,
   drawCat,
   drawHeart,
   ink,
@@ -15,10 +16,11 @@ import {
 } from "./pixels"
 import { meowTime } from "./audio"
 import { useGame } from "./shared"
+import { dirtyCoat } from "./careFace"
 import type { Trick } from "./skills"
 
 // A rear view between the two walking profiles keeps the paws on the rug during a turn.
-function backView(ctx: CanvasRenderingContext2D, coat: Coat, n: number) {
+function backView(ctx: CanvasRenderingContext2D, coat: Coat, n: number, dusty: boolean) {
   const { ellipse: e, poly: p, rect: r } = pixels(ctx)
   const [fur, light, shade, stripe] = palettes[coat]
   const x = 55 + (n - 7) * 3
@@ -45,6 +47,7 @@ function backView(ctx: CanvasRenderingContext2D, coat: Coat, n: number) {
   e(ink, x, 82, 28, 19)
   e(fur, x, 82, 27, 18)
   for (const dx of [-10, 0, 10]) r(shade, x + dx - 2, 65, 5, 12)
+  if (dusty) dirt(pixels(ctx), x - 14, 82)
   const sway = (7 - n) * 9
   for (const radius of [8, 7]) {
     for (let i = 0; i < 21; i++)
@@ -65,6 +68,7 @@ function perform(
   rank: number,
   tick: number,
   still: boolean,
+  dusty: boolean,
   look?: Look,
   now?: number,
 ) {
@@ -80,7 +84,7 @@ function perform(
   } else if (trick === "turn") {
     if (n >= 5 && (n <= 9 || rank === 2)) {
       ctx.clearRect(0, 0, 112, 112)
-      backView(ctx, coat, Math.min(9, n))
+      backView(ctx, coat, Math.min(9, n), dusty)
       return
     }
     mirror = n < 5
@@ -92,6 +96,7 @@ function perform(
     pose = trick === "pretend" && n >= 5 && !(rank === 2 && n >= 10) ? "sleeping" : "lying"
   }
   const frame = catFrame(pose, n * 100, meowTime(), rank === 1 && trick === "five" ? "sniff" : undefined)
+  frame.dusty = dusty
   if (pose === "pounce") {
     frame.reach = Math.min(rank === 3 ? 39 : 14, (n - 1) * 8)
     frame.look = 2
@@ -141,6 +146,7 @@ export function TrickCat({
   const ref = useRef<HTMLCanvasElement>(null)
   const { g } = useGame()
   const look = g.cat?.house?.look
+  const dusty = !!g.cat && dirtyCoat(g.cat)
   const size = paintModel ? 224 : 112
   useLayoutEffect(() => {
     // The room already drives the same cue on its own live rig.
@@ -150,6 +156,7 @@ export function TrickCat({
     const live = !!paintModel && !ctx.canvas.closest(".pet")
     const cue: Frame | undefined = live ? catFrame("normal", 0) : undefined
     if (cue) {
+      cue.dusty = dusty
       if (trick === "turn") cue.spin = { rank, ms: 0, direction }
       else cue.lesson = { trick, rank, ms: 0 }
     }
@@ -168,7 +175,7 @@ export function TrickCat({
       if (cue?.lesson) cue.lesson.ms = elapsed
       const painted = cue && paintModel?.(ctx, coat, "normal", cue, look, 1, now)
       if (!painted && (live || tick !== previous || still))
-        perform(ctx, coat, trick, rank, tick, still, look, live ? now : undefined)
+        perform(ctx, coat, trick, rank, tick, still, dusty, look, live ? now : undefined)
       previous = tick
       if (elapsed < duration) id = requestAnimationFrame(frame)
     }
@@ -186,6 +193,6 @@ export function TrickCat({
       document.removeEventListener("visibilitychange", sync)
       media.removeEventListener("change", sync)
     }
-  }, [coat, trick, rank, direction, g.motion, look, size])
+  }, [coat, trick, rank, direction, g.motion, look, size, dusty])
   return <canvas aria-hidden className="cat-art trick-cat" ref={ref} width={size} height={size} />
 }

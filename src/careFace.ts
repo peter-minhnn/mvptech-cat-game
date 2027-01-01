@@ -4,25 +4,79 @@ export function pendingFloor(c: Cat) {
   return c.floor && c.floor.step !== "done" ? c.floor : undefined
 }
 
-// Derive the warning from the game day. Reloading can't roll another outcome.
-// No clock in the save: absence and advancing the calendar never create a mess.
-export function floorWarning(g: Game) {
+export function serving(c: Cat) {
+  return c.refill ?? { round: 1, food: c.tasks.includes("food"), water: c.tasks.includes("water") }
+}
+
+export const urgentWait = 15_000
+export const fullTrayWait = 60_000
+
+// Zero means no risk. No clock in the save, so time away cannot create a mess.
+export function spillDelay(g: Game): number {
   const c = g.cat
-  return !!(
-    c?.signed &&
-    !c.asleep &&
-    !c.deadline &&
-    c.missed >= 2 &&
-    c.greeted === g.day &&
-    !c.tasks.includes("litter") &&
-    !(c.sitterFrom <= g.day && g.day <= c.sitterUntil) &&
-    !c.floor &&
-    (g.day + c.arrival + c.origin) % 3 === 1
+  if (
+    !c?.signed ||
+    c.asleep ||
+    c.deadline ||
+    c.floor ||
+    c.greeted !== g.day ||
+    (c.sitterFrom <= g.day && g.day <= c.sitterUntil) ||
+    c.tasks.includes("litter")
   )
+    return 0
+  if (c.missed >= 2) return (g.day + c.arrival + c.origin) % 3 === 1 ? urgentWait : 0
+  const { food, water } = serving(c)
+  return food && water && clumps(c) === 3 ? fullTrayWait : 0
+}
+
+// Only the urgent case interrupts roaming. A healthy cat still leads us to the tray.
+export function floorWarning(g: Game) {
+  return spillDelay(g) === urgentWait
 }
 
 export function clumps(c: Cat) {
   return c.tasks.includes("litter") ? 0 : Math.max(0, 3 - (c.scooped?.length ?? 0))
+}
+
+// Dust belongs to the coat, even when a gesture replaces the facial expression.
+export function dirtyCoat(c: Cat, left = clumps(c)) {
+  return c.signed && !c.deadline && left > 0 && !c.tasks.includes("brush")
+}
+
+export function hygieneAlert(g: Game) {
+  const c = g.cat
+  if (!c?.signed || c.deadline || c.asleep) return
+  const floor = pendingFloor(c)
+  if (floor) {
+    const label =
+      floor.step === "bag"
+        ? "Bỏ túi"
+        : floor.step === "fresh" && floor.kind === "poop"
+          ? "Hốt!"
+          : "Lau!"
+    const mess = floor.kind === "pee" ? "Vũng tè" : "Phân"
+    const place = floor.spot === "drawer" ? "cạnh chân tủ" : "cạnh thảm"
+    return { label, hint: mess + " " + place + ". Dọn sàn", route: "floor" } as const
+  }
+  const delay = spillDelay(g)
+  if (delay === urgentWait && c.missed >= 3)
+    return { label: "Gấp!", hint: "Bé ốm, cần đi vệ sinh. Đi khám ngay", route: "vet" } as const
+  if (delay)
+    return { label: "Gấp!", hint: "Bé sắp đi ngoài khay. Dọn cát ngay", route: "clean" } as const
+  if (clumps(c) === 3)
+    return { label: "Đầy!", hint: "Khay cát đầy. Dọn cát", route: "clean" } as const
+}
+
+// Two gentle taps, then look back. Both renderers sample time since arrival.
+export function trayPaw(seconds: number) {
+  const t = seconds - 0.25
+  if (t <= 0 || t >= 1.5) return 0
+  const lift = Math.sin((t * Math.PI) / 0.75)
+  return lift * lift
+}
+
+export function trayLook(seconds: number) {
+  return Math.max(0, Math.min(1, (2.25 - seconds) * 2))
 }
 
 export type Concern = "hungry" | "thirsty" | "urge" | "blocked" | "accident" | "dust"
@@ -41,7 +95,7 @@ export function needsTray(c: Cat, left: number, water: boolean) {
   return left > 0 && water && !c.floor
 }
 
-// Only the existing floor warning starts a countdown. Normal requests are just cues.
+// Facial cues can appear before the tray is full enough for an accident.
 export function concernFor(
   g: Game,
   food: boolean,

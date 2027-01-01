@@ -174,20 +174,31 @@ export function mountRoom(
     cat.position.set(x, -stride.y, 0)
     cat.scale.setScalar(stride.size / 100)
     if (!toy.isConnected) toy = home.querySelector<HTMLButtonElement>(".yarn")!
-    const ballBox = toy.getBoundingClientRect()
-    const bx = ballBox.left + ballBox.width / 2
-    const radius = ballBox.width * 0.41
-    const by = ballBox.bottom - radius
-    const moving = toy.hasAttribute("data-air") || toy.hasAttribute("data-nudge")
+    const air = toy.getAttribute("data-air")
+    const moving = air !== null || toy.hasAttribute("data-nudge")
+    const kick = kickYarn.get(toy)
     ball.visible = ballShadow.visible =
-      !!toy.firstElementChild?.matches("span") &&
-      (kickYarn.has(toy) || !pet.matches(".to-toy.back"))
-    ball.position.set(bx, -by, 300)
-    ball.scale.setScalar(radius * (toy.dataset.air === "held" ? 1.12 : 1))
-    ball.rotation.z = (width * 0.5 + size * 0.45 - bx) / Math.max(radius, 1)
-    ballShadow.position.set(bx, -ground + 2, 180)
-    ballShadow.scale.set(radius * 3, radius * 0.55, 1)
-    const waiting = pet.matches(".to-bowl.stay")
+      toy.firstElementChild?.localName === "span" && (!!kick || !pet.matches(".to-toy.back"))
+    // A stationary non-yarn toy is drawn by the DOM. Only sample its position
+    // while the cat is tracking it, and avoid updating hidden meshes.
+    let bx = 0,
+      by = 0,
+      radius = 0
+    if (moving || ball.visible) {
+      const ballBox = toy.getBoundingClientRect()
+      bx = ballBox.left + ballBox.width / 2
+      radius = ballBox.width * 0.41
+      by = ballBox.bottom - radius
+      if (ball.visible) {
+        ball.position.set(bx, -by, 300)
+        ball.scale.setScalar(radius * (air === "held" ? 1.12 : 1))
+        const angle = (width * 0.5 + size * 0.45 - bx) / Math.max(radius, 1)
+        if (ball.rotation.z !== angle) ball.rotation.z = angle
+        ballShadow.position.set(bx, -ground + 2, 180)
+        ballShadow.scale.set(radius * 3, radius * 0.55, 1)
+      }
+    }
+    const waiting = state.activity === "bowl"
     const touch = pet.dataset.caress
     const rub = pet.dataset.rub
     const free =
@@ -197,7 +208,7 @@ export function mountRoom(
       touch === undefined &&
       !pet.hasAttribute("data-returning") &&
       !pet.hasAttribute("data-called")
-    const hunting = free && state.hunting && ball.visible && kickYarn.has(toy)
+    const hunting = free && state.hunting && ball.visible && !!kick
     // Keep the same clock through impact and landing, so a settling ball
     // doesn't trigger another crouch during the same visit.
     const subject = hunting ? "yarn" : free && !moving ? state.activity : undefined
@@ -243,8 +254,9 @@ export function mountRoom(
       !moving &&
       stride.weight > 0.2 &&
       ball.visible &&
+      !!kick &&
       touchesYarn(feet, stride.size, bx, by, radius)
-    if (contact && !touching) kickYarn.get(toy)?.(facing, (stride.x - previousX) / step)
+    if (contact && !touching) kick(facing, (stride.x - previousX) / step)
     touching = contact || (touching && moving)
     if (!quiet && state.active) frame = requestAnimationFrame(paint)
   }

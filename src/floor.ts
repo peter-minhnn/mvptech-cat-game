@@ -1,5 +1,5 @@
 import { log, type Game } from "./game.ts"
-import { floorWarning } from "./careFace.ts"
+import { spillDelay, urgentWait } from "./careFace.ts"
 export { floorWarning, pendingFloor } from "./careFace.ts"
 
 export type Floor = {
@@ -9,8 +9,9 @@ export type Floor = {
   step: "fresh" | "bag" | "wipe" | "done"
 }
 
-export function spill(g: Game, day: number) {
-  if (g.day !== day || !floorWarning(g)) return
+export function spill(g: Game, day: number, waited = urgentWait) {
+  const delay = spillDelay(g)
+  if (g.day !== day || !delay || waited < delay) return
   const c = g.cat!
   c.floor = {
     day,

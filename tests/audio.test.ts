@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert"
 import { test } from "node:test"
-import { rainLoop, voiceFor, voices } from "../src/audio.ts"
+import { rainLoop, roomVoice, voiceFor, voices } from "../src/audio.ts"
 import { adopt, advance, care, newGame } from "../src/game.ts"
 
 test("Bé kêu to hơn khi đói, nhẹ và chậm hơn khi ốm", () => {
@@ -42,6 +42,29 @@ test("Giọng yếu khi ốm, im lặng khi ngủ hoặc nằm viện", () => {
   advance(g, 7)
   assert.ok(cat.deadline)
   assert.equal(voiceFor(cat), null)
+})
+
+test("Giọng gọi dọn khay dừng khi sạch, nhường lúc đói, ốm hoặc ngủ", () => {
+  const g = newGame()
+  adopt(g, 0, "Mít")
+  const c = g.cat!
+  care(g, "water")
+  assert.equal(roomVoice(g), "hungry")
+  care(g, "food")
+  assert.equal(roomVoice(g), "tray")
+  assert.ok(voices.tray.volume < voices.hungry.volume && voices.tray.rate > voices.normal.rate)
+  c.scooped = [1, 2]
+  assert.equal(roomVoice(g), "tray")
+  care(g, "litter")
+  assert.equal(roomVoice(g), "normal")
+  g.day = c.greeted = 6
+  c.tasks = []
+  c.missed = 2
+  assert.equal(roomVoice(g), "tray")
+  c.missed = 3
+  assert.equal(roomVoice(g), "sick")
+  c.asleep = true
+  assert.equal(roomVoice(g), null)
 })
 
 for (const rate of [44100, 48000]) {

@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { adopt, advance, care, leave, newGame, revive, type Game } from "../src/game.ts"
+import { adopt, advance, care, leave, needs, newGame, revive, type Game } from "../src/game.ts"
+import { hygieneAlert, spillDelay } from "../src/careFace.ts"
 import { cleanFloor, floorWarning, pendingFloor, spill } from "../src/floor.ts"
 import { restore, saveGame, switchTrial } from "../src/save.ts"
 
@@ -14,6 +15,70 @@ function home(day = 3) {
 function next(g: Game) {
   cleanFloor(g, { ...g.cat!.floor! })
 }
+
+test("Bé khỏe chờ khay sau bữa ăn, hai kiểu sự cố đều phải dọn riêng, kể cả qua tải lại", () => {
+  for (const day of [1, 2]) {
+    const g = home(1)
+    const c = g.cat!
+    g.day = c.greeted = day
+    assert.equal(hygieneAlert(g)?.label, "Đầy!")
+    care(g, "water")
+    assert.equal(spillDelay(g), 0)
+    care(g, "food")
+    assert.equal(spillDelay(g), 60000)
+    assert.equal(hygieneAlert(g)?.label, "Gấp!")
+    spill(g, day, 59999)
+    assert.equal(pendingFloor(c), undefined)
+    spill(g, day, 60000)
+    assert.equal(pendingFloor(c)?.kind, day === 1 ? "poop" : "pee")
+    assert.equal(hygieneAlert(g)?.route, "floor")
+    assert.equal(needs(g)[1], 15)
+    care(g, "litter")
+    assert.equal(needs(g)[1], 15)
+    const coins = g.coins
+    next(g)
+    const h = restore(JSON.stringify(g), g.date).g
+    assert.equal(hygieneAlert(h)?.label, day === 1 ? "Bỏ túi" : "Lau!")
+    if (day === 1) next(h)
+    assert.equal(h.cat!.floor?.step, "wipe")
+    assert.equal(needs(h)[1], 45)
+    next(h)
+    assert.equal(needs(h)[1], 100)
+    assert.equal(hygieneAlert(h), undefined)
+    assert.equal(h.coins, coins)
+    assert.equal(spillDelay(h), 0)
+  }
+})
+
+test("Xúc một cục là có chỗ. Không đi ngoài khay khi ngủ, vắng, có người trông hay đổi ngày", () => {
+  const g = home(1)
+  care(g, "food")
+  care(g, "water")
+  for (const patch of [
+    { scooped: [1] },
+    { asleep: true },
+    { greeted: 0 },
+    { sitterFrom: 1, sitterUntil: 1 },
+    { deadline: 2 },
+    { signed: false },
+    { refill: { round: 2, food: false, water: false } },
+  ]) {
+    const h = structuredClone(g)
+    Object.assign(h.cat!, patch)
+    assert.equal(spillDelay(h), 0)
+    spill(h, 1, 60000)
+    assert.equal(h.cat!.floor, undefined)
+  }
+  spill(g, 2, 60000)
+  assert.equal(pendingFloor(g.cat!), undefined)
+  spill(g, 1, 60000)
+  next(g)
+  next(g)
+  next(g)
+  spill(g, 1, 60000)
+  assert.equal(g.cat!.floor?.step, "done")
+  assert.equal(hygieneAlert(g)?.label, "Đầy!")
+})
 
 test("Chỉ cảnh báo thỉnh thoảng, ngăn được bằng dọn khay, dỗ hoặc khám", () => {
   for (const [day, task] of [

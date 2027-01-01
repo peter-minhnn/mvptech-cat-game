@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { LitterTray } from "./LitterTray"
 import { reactions, type ContactKind } from "./cuddles"
 import { canSail } from "./boatState"
 import { prankIndex, isPorch, isEveryday, type Page } from "./houseState"
@@ -25,6 +26,7 @@ import { offerGame } from "./match"
 import { storyFor } from "./events"
 import { Actions, CatImage, Money, RoomPainter, useGame, type Panel } from "./shared"
 import { CareMeters } from "./CareMeters"
+import { useSpillTimer } from "./useSpillTimer"
 import {
   age,
   canMeet,
@@ -82,26 +84,6 @@ const actions = [
   ["Chải lông", Brush, "brush"],
   ["Chơi", Wand, "play"],
 ] as const
-function LitterTray({ count }: { count: number }) {
-  return (
-    <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden>
-      <path fill="currentColor" d="M3 9h18v3h2v5h-2v5H3v-5H1v-5h2z" />
-      <path fill="#ffdb9c" d="M5 11h14v5H5z" />
-      {[5, 15, 10].slice(0, count).map((x, i) => (
-        <g key={x} transform={`translate(${x - 1} ${i === 2 ? 6 : 9})`}>
-          <path fill="#793f35" d="M0 2h2V0h3v2h2v5H0z" />
-          <path fill="#ce8052" d="M1 3h2V1h2v2h1v2H1z" />
-        </g>
-      ))}
-      <path fill="#437893" d="M5 15h14v5H5z" />
-      <path fill="#8cdece" d="M3 14h18v2H3z" />
-      <path fill="#fff4cf" d="M10 17h4v1h-4z" />
-      {count === 3 && (
-        <path className="tray-scent" fill="#946242" d="M6 7H4V4h2V1h2v4H6zm12 0h-2V4h2V1h2v4h-2z" />
-      )}
-    </svg>
-  )
-}
 
 function Waiting() {
   const { g, open, update, meow, step } = useGame(),
@@ -224,7 +206,7 @@ function thought(
   const meal = serving(c)
   if (meal.food && needsTray(c, left, meal.water))
     return [
-      left === 3 ? "Bé mắc tè, khay đầy rồi! ›" : "Bé mắc tè, dọn nốt khay nhé! ›",
+      left === 3 ? "Bé cần đi, dọn khay ngay nhé! ›" : "Bé mắc tè, dọn nốt khay nhé! ›",
       "clean",
     ]
   if (c.refill && hungryAgain(c))
@@ -255,6 +237,7 @@ function thought(
 
 export function Home() {
   const wake = useWakeCat()
+  useSpillTimer()
   const { g, open, meow, step, panel, update } = useGame(),
     c = g.cat
   const active = c?.signed && !c.deadline
@@ -324,6 +307,7 @@ export function Home() {
       open("house")
       return
     }
+    if (trip === "tray") return open("clean")
     if (trip === "bowl" && c) return open(serving(c).food && serving(c).water ? "play" : "food")
     if (trip === "show" && roam?.trick) {
       const trick = roam.trick

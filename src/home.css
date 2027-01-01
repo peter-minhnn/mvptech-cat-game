@@ -180,6 +180,27 @@
   height: min(83%, 26px);
   width: 30px;
 }
+.tray-alert {
+  position: relative;
+  font-size: clamp(15px, 0.9em, 21px);
+  line-height: 1;
+  font-weight: normal;
+  font-style: normal;
+  color: #902e26;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--paper);
+}
+.stat:has(.tray-alert) {
+  color: #902e26;
+  --bar: #f5aa42;
+}
+.hygiene-notice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .gauge::after {
   content: "";
   position: absolute;

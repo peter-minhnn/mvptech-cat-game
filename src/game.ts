@@ -10,7 +10,7 @@ import type { Garden } from "./garden.ts"
 import type { GuestBook } from "./guestBook.ts"
 import type { Stall } from "./stallState.ts"
 import type { Floor } from "./floor.ts"
-import { clumps, concernFor } from "./careFace.ts"
+import { clumps, concernFor, dirtyCoat, pendingFloor, serving } from "./careFace.ts"
 import type { Encounter, Milestone } from "./trust.ts"
 import type { Activity, Match } from "./play.ts"
 import { coatOf, defaultCoat, type Coat } from "./coats.ts"
@@ -436,9 +436,7 @@ export function wakeCat(g: Game) {
   return true
 }
 
-export function serving(c: Cat) {
-  return c.refill ?? { round: 1, food: c.tasks.includes("food"), water: c.tasks.includes("water") }
-}
+export { serving }
 
 export function hungryAgain(c: Cat) {
   return !!c.refill && (!c.refill.food || !c.refill.water)
@@ -495,7 +493,7 @@ export function careSigns(g: Game) {
   const { food, water } = serving(c)
   const left = clumps(c)
   const full = left === 3
-  const dusty = !!left && !c.tasks.includes("brush")
+  const dusty = dirtyCoat(c, left)
   const concern = concernFor(g, food, water, left)
   const tired = isTired(g)
   const description = [
@@ -504,7 +502,7 @@ export function careSigns(g: Game) {
     !water && "Khát",
     dusty && "Lông dính bụi",
     full ? "Khay cát đầy" : left ? "Khay còn " + left + " cục cát" : "",
-    concern === "urge" && "Mắc tè",
+    concern === "urge" && (full && g.day % 2 ? "Mắc đi ngoài" : "Mắc tè"),
     concern === "blocked" && (g.day % 2 ? "Mắc đi ngoài" : "Mắc tè"),
     ((concern === "urge" && full) || concern === "blocked") && "Chưa có chỗ sạch",
     concern === "accident" && "Bé lỡ đi ngoài khay",
@@ -643,6 +641,8 @@ export function needs(g: Game, now = Date.now()) {
   // A completed day's care stays credited. Only the visible reserves taper
   // between sessions, and a full third meal ends the day's countdown.
   const settled = c.refill?.round === 3 && !hungryAgain(c)
+  const floor = pendingFloor(c)
+  const cleanliness = c.missed || floor?.step === "fresh" ? 15 : 45
   function reserve(task: keyof typeof careReserves) {
     const { interval, limit } = careReserves[task]
     const at = c.caredAt?.[task]
@@ -665,7 +665,7 @@ export function needs(g: Game, now = Date.now()) {
           : c.missed
             ? 10
             : 35,
-    has("litter") ? reserve("litter") : c.missed ? 15 : 45,
+    has("litter") && !floor ? reserve("litter") : cleanliness,
     has("health")
       ? reserve("health")
       : c.missed >= 3

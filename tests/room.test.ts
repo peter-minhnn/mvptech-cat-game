@@ -38,6 +38,10 @@ test("Bé ưu tiên bữa ăn, chỉ rủ chơi khi khỏe và còn muốn chơi
   c.tasks.push("water")
   assert.equal(leadTo(g, false), undefined) // check-up due
   c.tasks.push("health")
+  assert.equal(leadTo(g, false), "tray")
+  c.scooped = [0, 2]
+  assert.equal(leadTo(g, true), "tray")
+  care(g, "litter")
   assert.equal(leadTo(g, true), undefined)
   assert.equal(leadTo(g, false), "nudge")
   c.house = { playedOn: 10 }

@@ -262,10 +262,10 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
   const mud = dark || points || calico ? "#bf8955" : "#915333"
   a.oval(smudge, mud, 0, 0, 0, 4.5, 2.25, 0.86, 12)
   a.oval(smudge, mud, 4.8, 2, -0.4, 1.5, 1.3, 0.7, 12)
-  const dirt = [
-    a.oval(chest, "#a87755", 5, 19, 20, 3, 2, 0.8),
-    smudge,
-  ]
+  // A smaller mark on the opposite cheek stays in view on the return walk.
+  const fleck = a.oval(head, mud, 26, -9, skin(26, 9) + 0.35, 2.8, 1.65, 0.8, 12)
+  fleck.rotation.set(0.35, 0.66, 0.25, "YXZ")
+  const stain = a.oval(chest, "#a87755", 5, 19, 20, 3, 2, 0.8)
   const lifts = [0, 0]
   const settling = new DampedMotion()
   let bite = 0,
@@ -328,7 +328,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     squeeze += (Number(pinch) - squeeze) * alpha
     worry += (Number(tense || face === "accident") - worry) * alpha
     begging += (Number(hungry) - begging) * alpha
-    if (tense) gaze += 0.46 * Math.sin(time * 3.6)
+    if (tense && activity !== "tray") gaze += 0.46 * Math.sin(time * 3.6)
     if (face === "accident") down = 1
     rub += (caress - rub) * alpha
     cheek += (touchX * caress - cheek) * alpha
@@ -483,9 +483,9 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     const liftAlpha = dt ? 1 - Math.exp(-dt * 19) : 1
     const shut = Math.max(sleepy, yawn, rub * 0.96)
     const openEye = 1 - droop * 0.48 * (1 - begging) + begging * 0.1
+    smudge.visible = fleck.visible = stain.visible = dusty
     for (let i = 0; i < 2; i++) {
       const side = i * 2 - 1
-      dirt[i].visible = dusty
       ears[i].rotation.z =
         -side *
         (0.34 +
