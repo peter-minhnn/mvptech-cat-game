@@ -12,6 +12,8 @@ import {
   type Pose,
 } from "./pixels"
 import { meowTime } from "./audio"
+import { bubbleCount, bubbleLayout, connected, type Trace } from "./bubbles"
+import { bubbleIcon, bubblePainter } from "./bubbleArt"
 import {
   boxes,
   duration,
@@ -202,7 +204,8 @@ function fishSheet() {
 export function icon(ctx: Surface, mode: Activity, coat: Coat) {
   const { rect: r, ellipse: e } = pixels(ctx)
   ctx.clearRect(0, 0, 56, 44)
-  if (mode === "fish") paperFish(ctx, 29, 22, true, 0)
+  if (mode === "bubbles") bubbleIcon(ctx)
+  else if (mode === "fish") paperFish(ctx, 29, 22, true, 0)
   else if (mode === "wand") {
     strand(ctx, (t) => [21 + 28 * t, 9 - 6 * t], ink, 5)
     strand(ctx, (t) => [21 + 28 * t, 9 - 6 * t], "#eead51", 3)
@@ -233,7 +236,14 @@ export function icon(ctx: Surface, mode: Activity, coat: Coat) {
   }
 }
 
-type Controls = { grip?: Grip; held?: boolean; cursor?: Point; idleTime?: number; nextWand?: Point }
+type Controls = {
+  grip?: Grip
+  held?: boolean
+  cursor?: Point
+  idleTime?: number
+  nextWand?: Point
+  trace?: Trace
+}
 const dvh = (value: number) => (value * 100) / roomHeight + "dvh"
 
 // Only toys paint onto the transparent foreground. The original room and
@@ -260,6 +270,11 @@ export function makeBoard(
   let previous: ReturnType<typeof catFrame> | undefined
   let previousPose: Pose | undefined
   let concealed = false
+  let lastTop = NaN,
+    lastLeft = NaN,
+    lastScale = 0,
+    lastClip = -1,
+    lastGround = -1
   let lastX = 0,
     lastTime = -1
   let featherX = 0,
@@ -268,11 +283,13 @@ export function makeBoard(
   const { w, xAt, catX, toyY, centre } = l
   let fins: HTMLCanvasElement | undefined
   const swing = featherSpring()
+  const bubbles = bubbleLayout(l)
+  let pearls: ReturnType<typeof bubblePainter> | undefined
   const { rect: r, ellipse: e } = pixels(ctx)
   return (
     m: Match,
     still: boolean,
-    { grip, held = false, cursor, idleTime = 0, nextWand }: Controls = {},
+    { grip, held = false, cursor, idleTime = 0, nextWand, trace }: Controls = {},
   ) => {
     ctx.clearRect(0, 0, w, roomHeight)
     const size = m.mode === "fish" ? Math.min(83, l.size) : l.size
@@ -314,7 +331,7 @@ export function makeBoard(
       const live = !!modelSprite && !still
       if (modelSprite) {
         chase.speed = lastTime >= 0 && delta > 0 ? (Math.abs(x - lastX) * 112000) / (k * delta) : 0
-        if (!show || m.mode === "ball") chase.direction = dir
+        if (!show || m.mode === "ball" || m.mode === "bubbles") chase.direction = dir
         chase.air = air
         chase.crouch = crouch
         frame.play = chase
@@ -328,10 +345,32 @@ export function makeBoard(
       }
       const offset = pose === "walking" && !live ? 60 : 49
       const left = x - ((offset * k) / 112) * flip
-      pet.style.transform =
-        "translate(" + dvh(left) + "," + dvh(y - k) + ") scale(" + (flip * k) / 112 + "," + k / 112 + ")"
-      pet.style.clipPath = clip ? "inset(0 0 " + clip + "% 0)" : ""
       const ground = m.mode === "ball" && m.elapsed < duration ? catchY + 7 : pawsY
+      // Blinking, looking and breathing only change the sprite, not its DOM placement.
+      if (
+        lastLeft === left &&
+        lastTop === y - k &&
+        lastScale === flip * k &&
+        lastGround === ground &&
+        lastClip === clip
+      )
+        return
+      lastLeft = left
+      lastTop = y - k
+      lastScale = flip * k
+      lastGround = ground
+      lastClip = clip
+      pet.style.transform =
+        "translate(" +
+        dvh(left) +
+        "," +
+        dvh(y - k) +
+        ") scale(" +
+        (flip * k) / 112 +
+        "," +
+        k / 112 +
+        ")"
+      pet.style.clipPath = clip ? "inset(0 0 " + clip + "% 0)" : ""
       const shadowSize = (k / 112) * (1 - Math.max(0, ground - y) / 150)
       pet.parentElement?.style.setProperty(
         "--shadow",
@@ -351,7 +390,32 @@ export function makeBoard(
       if (m.score) cheer(centre, pawsY - size - 4)
       return
     }
-    if (m.mode === "hide") {
+    if (m.mode === "bubbles") {
+      pearls ??= bubblePainter(ctx, bubbles, density, !!modelSprite)
+      const n = bubbleCount(m)
+      const next = show ? n - 1 : Math.min(n - 1, trace?.count ?? connected(m))
+      const [tx, ty] = bubbles.at(m, next)
+      const dir = tx < centre ? -1 : 1
+      const k = Math.min(78, size, w * 0.47)
+      const reach = tx - dir * k * 0.34
+      const leap = show && !still ? pounce(age / 520, centre, reach, centre) : undefined
+      const air = leap?.air ?? 0
+      const height = Math.min(pawsY - k - 54, pawsY - ty - k * 0.38)
+      cat(
+        air > 0.12 ? "pounce" : show ? "happy" : "normal",
+        leap?.x ?? centre,
+        pawsY - height * air,
+        k,
+        dir,
+        dir * 2,
+        air > 0.12 ? Math.round(air * 22) : ty < 120 ? -2 : 1,
+        0,
+        air,
+        leap?.crouch,
+      )
+      pearls(m, t, still, trace)
+      if (show && (still || age >= 300)) cheer(tx, ty)
+    } else if (m.mode === "hide") {
       const id = hiding.indexOf(hideAt(m))
       const [x, y] = l.rims[id]
       const k = Math.min(65, w * 0.38, Math.min(w - x, x) * 3)
@@ -393,6 +457,7 @@ export function makeBoard(
           100 - 66 * peek,
         )
       else if (!concealed) {
+        lastClip = 100
         pet.style.clipPath = "inset(0 0 100% 0)"
         pet.parentElement?.style.setProperty("--shadow", "scale(0)")
       }

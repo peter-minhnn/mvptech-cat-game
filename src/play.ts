@@ -1,12 +1,14 @@
-import { afterExercise, age, care, complete, remember, type Cat, type Game } from "./game.ts"
+import { afterExercise, age, care, complete, log, remember, type Cat, type Game } from "./game.ts"
 import { canExplore, sky } from "./room.ts"
 import type { Point } from "./pixels.ts"
 import { learn } from "./houseState.ts"
+import { bubbleCount, connected } from "./bubbles.ts"
 
 export const activities = {
   wand: ["Cần câu mèo", "Kéo lông vũ qua lại cho bé vồ."],
   hide: ["Trốn tìm", "Chạm vào đôi tai đang ló ra."],
   ball: ["Chuyền bóng", "Kéo thả bóng hoặc chạm bé."],
+  bubbles: ["Nối bong bóng", "Vuốt từ số 1 theo thứ tự hoặc chạm từng số."],
   boxes: ["Đoán chiếc hộp", "Dõi theo hộp có bé. Chờ trộn xong rồi chọn."],
   fish: ["Vồ cá giấy", "Chạm cá có sọc để bé vồ. Cẩn thận cá chấm bi!"],
   lights: ["Bắt đom đóm", "Chạm đom đóm cho bé nhảy bắt."],
@@ -53,6 +55,7 @@ export type Match = ReturnType<typeof newMatch> & {
   streak?: number
   bestStreak?: number
   leapMs?: number
+  connected?: number
 }
 export function inProgress(c: Cat) {
   return !!(c.match && c.match.elapsed > 0 && c.match.elapsed < duration)
@@ -103,15 +106,20 @@ const lanes = [
   [1, 2],
   [0, 2],
 ]
-export function boxes(m: Match, still: boolean) {
-  const initial = pick(m, 3)
-  const order = [0, 1, 2]
+export function boxTiming(m: Match, still: boolean) {
   // The point is already credited when we reveal the answer.
   const score = m.score - Number(m.hit)
   const swaps = still ? 0 : score < 2 ? 3 : score < 4 ? 4 : 5
   const interval = swaps === 3 ? 500 : swaps === 4 ? 380 : 310
   const t = phaseTime(m)
   const ready = m.phase === "reveal" || t >= (still ? 1500 : 920 + swaps * interval)
+  return { swaps, interval, ready, peek: m.phase === "reveal" || t < 780 }
+}
+export function boxes(m: Match, still: boolean) {
+  const initial = pick(m, 3)
+  const order = [0, 1, 2]
+  const { swaps, interval, ready, peek } = boxTiming(m, still)
+  const t = phaseTime(m)
   const positions = order.map(boxX)
   const lift = [0, 0, 0]
   let pair = pick(m, 3, 1)
@@ -134,7 +142,7 @@ export function boxes(m: Match, still: boolean) {
     order[a] = order[b]
     order[b] = temp
   }
-  return { initial, positions, lift, swaps, ready, peek: m.phase === "reveal" || t < 780 }
+  return { initial, positions, lift, swaps, ready, peek }
 }
 export function launchX(from: Point, to: Point) {
   const dy = from[1] - to[1]
@@ -151,6 +159,23 @@ function reveal(m: Match, hit: boolean) {
   if (hit) m.score++
   transition(m, "reveal")
 }
+export function connectBubbles(m: Match, count: number) {
+  if (
+    m.mode !== "bubbles" ||
+    m.phase !== "ready" ||
+    m.elapsed >= duration ||
+    !Number.isInteger(count) ||
+    count <= connected(m) ||
+    count > bubbleCount(m)
+  )
+    return false
+  if (count === bubbleCount(m)) {
+    delete m.connected
+    reveal(m, true)
+  } else m.connected = count
+  return true
+}
+
 export function wandTarget([x, y]: Point): Point {
   return [clamp(x, 26, 214), clamp(y, 32, 82)]
 }
@@ -251,7 +276,10 @@ export function checkpoint(g: Game, m: Match) {
   const saved = (c.match = { ...m })
   if (saved.elapsed < duration || !saved.score) return
   const records = (c.records ??= {})
-  saved.record = saved.score > (records[m.mode] ?? 0)
+  const best = records[m.mode] ?? 0
+  saved.record = saved.score > best
+  if (m.mode === "bubbles" && best < 5 && saved.score >= 5)
+    log(g, "Quả bong bóng thứ tư vỡ trên chóp mũi " + c.name + ". Bé ngồi chờ một lúc rồi hắt xì!")
   if (saved.record) records[m.mode] = saved.score
   const wasDone = complete(c)
   if (m.mode === "ball") learn(c, "ball")

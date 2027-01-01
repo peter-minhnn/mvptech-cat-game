@@ -54,6 +54,16 @@
   }
   .game-shelf {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 0;
+  }
+  .game-shelf button:last-child {
+    grid-column: 1/-1;
+    justify-content: center;
+    grid-template-columns: auto auto;
+  }
+  .game-shelf button:last-child small {
+    display: inline;
+    margin-inline-start: 0.6em;
   }
   .game-shelf button {
     grid-column: span 2;

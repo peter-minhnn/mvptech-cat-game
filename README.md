@@ -625,6 +625,7 @@ Thử [vồ lông vũ ở hai phía](artwork/can-cau-v172.mp4). Từ hai lần t
 | Cần câu mèo | Kéo chùm lông qua lại trên thảm hoặc chạm sang phía đối diện. Đổi hướng để thấy dây căng và lông vũ đung đưa khi bé vồ. |
 | Trốn tìm | Chạm vào đôi tai ló lên ở cửa sổ, kệ sách, tủ, giỏ ngủ hoặc hộp trên thảm. |
 | Chuyền bóng | Nắm cuộn len, vuốt về phía bé rồi thả. Vuốt nhanh để bóng lăn nhanh lúc đầu. Bé đập chân lên cuộn len và đẩy lại. Cũng có thể chạm bé để chuyền. |
+| Nối bong bóng | Vuốt một nét từ số 1 đến số cuối rồi nhấc tay để bé vồ. Có thể chạm từng số, kéo tiếp từ hạt vàng cuối cùng hoặc dùng phím số 1–4. |
 | Đoán chiếc hộp | Ba hộp giống hệt nhau. Nhớ hộp bé chui vào rồi dõi theo 3 lần đổi chỗ. Từ 2 điểm, hộp đổi 4 lần. Từ 4 điểm, hộp đổi 5 lần và nhanh hơn. Chờ hộp dừng rồi chọn một lần. Khi giảm chuyển động, hộp đứng yên để bạn nhớ vị trí. |
 | Vồ cá giấy | Chạm cá có **hai sọc trắng** giữa hai chú cá chấm bi. Cá đổi chỗ sau mỗi cú vồ và bơi nhanh dần khi bé ghi điểm. Dùng ← hoặc → rồi Enter nếu chơi bằng bàn phím. Khi giảm chuyển động, cá đứng yên. Có thể chơi ngay từ ngày đầu, kể cả trước khi nhận thư. |
 | Bắt đom đóm | Chạm đom đóm bay trong phòng để bé nhảy bắt. Trò này mở từ 19 giờ đến trước 6 giờ theo giờ thiết bị. |
@@ -632,6 +633,12 @@ Thử [vồ lông vũ ở hai phía](artwork/can-cau-v172.mp4). Từ hai lần t
 Trên máy tính, sau khi bấm **Bắt đầu**, dùng các phím mũi tên để nhắm và Enter hoặc phím cách để chọn. Chơi miễn phí, không cần mua đồ. Đạt ít nhất 1 điểm khi hết giờ sẽ tính cho mục Vui nếu hôm đó chưa chơi. Kỷ lục lưu riêng theo từng trò và từng bé. Chơi lại không nhận thêm dấu chân hay quà chăm đủ.
 
 Chạm **Tạm dừng** ở cuối màn hình để nghỉ. Khi ẩn trang, trò chơi cũng tự tạm dừng. Mở lại trong ngày rồi bấm **Tiếp tục**. Nếu đã bấm **×** để về phòng, vào **Chơi → Tiếp tục chơi**. **Bỏ lượt** xóa lượt dở. Sang ngày mới, bé giữ kỷ lục và bắt đầu lượt mới.
+
+### Nối bong bóng
+
+Mở **Chơi → Trò chơi → Nối bong bóng** ở bản pixel hoặc phòng 3D. Nếu đang chơi dở trò khác, hãy hoàn tất lượt đó trước. Trong 20 giây, mỗi chuỗi đúng được một điểm. Hai chuỗi đầu có hai bóng, hai chuỗi tiếp có ba, rồi mỗi chuỗi có bốn bóng. Lần đầu kết thúc ván với ít nhất 5 điểm, mở **Nhật ký** để đọc chuyện quả bóng vỡ trên mũi bé.
+
+Chạm từng số để giữ từng bước hoặc vuốt qua nhiều số rồi thả trên bóng vừa nối. Nếu thả hụt, hủy hoặc xoay máy, bé vẫn nhớ các số đã xác nhận trước khi bắt đầu đường vuốt đó. Để thử lưu giữa chừng, chạm số 1, tạm dừng, tải lại rồi chọn **Tiếp tục**. Khi tắt chuyển động, các bóng đứng yên và bé phản hồi ngay khi nối xong.
 
 ## Dạy bé
 
@@ -813,7 +820,7 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 | `src/gardenVisit.ts`, `src/GardenGuest.tsx`, `src/guestArt.ts`, `src/guest.css`, `src/GardenPhoto.tsx`, `src/gardenPhoto.css` | Khách theo loài hoa, chọn chỗ đậu, ảnh trong Album và bản PNG |
 | `src/RoomPanels.tsx`, `src/YarnRoll.tsx`, `src/picture.ts`, `src/roomArt.ts` | Trò tìm dấu vết, lăn bóng trên thảm, bộ ảnh và tranh phòng khách |
 | `src/gardenMail.ts`, `src/GardenLetter.tsx`, `src/SillCharm.tsx` | Thư của Mực, gợi ý vị khách tiếp theo và quà treo cửa |
-| `src/play.ts`, `src/PlayRoom.tsx`, `src/toyMotion.ts`, `src/play.css` | Luật sáu trò, lưu lượt và kỷ lục, chuyển động đồ chơi, điều khiển cảm ứng và bàn phím |
+| `src/play.ts`, `src/PlayRoom.tsx`, `src/toyMotion.ts`, `src/play.css`, `src/bubbles.ts`, `src/bubbleArt.ts` | Luật bảy trò, lưu lượt và kỷ lục, chuyển động đồ chơi, điều khiển cảm ứng và bàn phím |
 | `src/skills.ts`, `src/Training.tsx`, `src/TrickCat.tsx`, `src/trainingArt.ts`, `src/training.css` | Kỹ năng, cử chỉ, động tác của bé và kỷ niệm ngày mưa |
 | `src/furniture.ts`, `src/playLayout.ts`, `src/playArt.ts`, `src/Wand.tsx` | Vị trí đồ đạc, vùng chạm, tư thế của bé và đồ chơi trong phòng khách |
 | `src/Care.tsx`, `src/CareTools.tsx`, `src/care.css` | Ba bữa ăn, thao tác chăm sóc, dụng cụ và cửa hàng |

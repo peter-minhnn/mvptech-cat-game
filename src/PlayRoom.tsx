@@ -1,14 +1,44 @@
 import { coatOf } from "./coats"
 import { paintModel } from "./pixels"
 import { fishName } from "./boatState"
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react"
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+  type RefObject,
+} from "react"
+import {
+  bubbleLayout,
+  bubbleCount,
+  connected,
+  startTrace,
+  extendTrace,
+  endTrace,
+  type Trace,
+} from "./bubbles"
 import { Actions, Sheet, useGame } from "./shared"
-import { Check, Dices, MoonStar, PawPrint, Timer, Trophy, Start, Pause, X, ChevronRight } from "./icons"
+import {
+  Check,
+  Dices,
+  MoonStar,
+  PawPrint,
+  Timer,
+  Trophy,
+  Start,
+  Pause,
+  X,
+  ChevronRight,
+} from "./icons"
 import {
   activities,
   aim,
   available,
-  boxes,
+  boxTiming,
+  connectBubbles,
   boxX,
   fishY,
   checkpoint,
@@ -58,6 +88,13 @@ function prompt(m: Match, still: boolean) {
   const streak = m.streak ?? 0
   if (m.phase === "reveal" && m.hit && streak >= 2)
     return streak + " lần liên tiếp! " + (streak >= 4 ? "Bé nhanh như chớp!" : "Thêm lần nữa nhé!")
+  if (m.mode === "bubbles") {
+    if (m.phase === "reveal") return "Bốp! Bé vồ được quả cuối rồi!"
+    const next = connected(m) + 1
+    return next === bubbleCount(m)
+      ? "Chạm số " + next + " để bé vồ!"
+      : "Nối từ số " + next + " đến " + bubbleCount(m) + "."
+  }
   if (m.mode === "fish" && m.phase === "reveal")
     return m.hit ? "Bắt được cá sọc rồi!" : "Cá chấm bi đấy! Tìm hai vạch trắng nhé."
   if (m.phase === "reveal") {
@@ -68,12 +105,14 @@ function prompt(m: Match, still: boolean) {
     return m.mode === "wand" ? "Tóm được lông vũ rồi!" : "Đúng hộp rồi!"
   }
   if (m.mode === "boxes") {
-    const row = boxes(m, still)
+    const row = boxTiming(m, still)
     return row.ready
       ? "Bé ở hộp nào?"
-      : row.peek || still
+      : row.peek
         ? "Nhớ hộp bé chui vào nhé."
-        : "Đang trộn · " + row.swaps + " lần"
+        : still
+          ? "Đợi bé nấp nhé…"
+          : "Đang trộn · " + row.swaps + " lần"
   }
   if (m.mode === "wand") return m.cat < 120 ? "Đưa lông vũ sang phải." : "Đưa lông vũ sang trái."
   return activities[m.mode][1]
@@ -91,7 +130,11 @@ function Round({
   const still = useStill()
   const coat = coatOf(c)
   const grown = c.stamps >= 14
-  const layout = playLayout(roomWidth, grown, !!paintModel)
+  const modeled = !!paintModel
+  const layout = useMemo(() => playLayout(roomWidth, grown, modeled), [roomWidth, grown, modeled])
+  const bubbles = useMemo(() => bubbleLayout(layout), [layout])
+  const trace = useRef<Trace>(undefined)
+  const dirty = useRef(true)
   const live = useRef({ ...saved })
   const field = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -107,36 +150,46 @@ function Round({
   const ended = elapsed >= duration
   const best = c.records?.[mode] ?? 0
   const cue = useRef(meow)
+  const dropTrace = useCallback(() => {
+    if (trace.current && !still) trace.current.cancelled = live.current.elapsed
+    else trace.current = undefined
+  }, [still])
   useEffect(() => {
+    const abort = () => {
+      if (drag.current === undefined) return
+      drag.current = grip.current = nextWand.current = undefined
+      dropTrace()
+      dirty.current = true
+    }
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault()
-        if (!e.repeat) back()
+        if (drag.current !== undefined) abort()
+        else if (!e.repeat) back()
       }
     }
     window.addEventListener("keydown", escape)
-    return () => window.removeEventListener("keydown", escape)
-  }, [back])
+    window.addEventListener("resize", abort)
+    return () => {
+      window.removeEventListener("keydown", escape)
+      window.removeEventListener("resize", abort)
+    }
+  }, [back, dropTrace])
   useLayoutEffect(() => {
     cue.current = meow
   }, [meow])
   useLayoutEffect(() => {
     const pet = stage.current!
-    draw.current = makeBoard(
-      canvas.current!.getContext("2d")!,
-      pet,
-      coat,
-      playLayout(roomWidth, grown, !!paintModel),
-      c.house?.look,
-    )
+    draw.current = makeBoard(canvas.current!.getContext("2d")!, pet, coat, layout, c.house?.look)
     draw.current(live.current, still)
-    cursor.current = grip.current = drag.current = nextWand.current = undefined
+    cursor.current = grip.current = drag.current = nextWand.current = trace.current = undefined
+    dirty.current = true
     return () => {
       pet.style.removeProperty("transform")
       pet.style.removeProperty("clip-path")
       pet.parentElement?.style.removeProperty("--shadow")
     }
-  }, [stage, roomWidth, grown, coat, still, c.house?.look])
+  }, [stage, layout, coat, still, c.house?.look])
   useEffect(() => {
     if (playing || elapsed || still) return
     const start = performance.now()
@@ -165,6 +218,8 @@ function Round({
     let lastScore = m.score,
       lastText = "",
       lastSecond = Math.floor(m.elapsed / 1000)
+    let lastPhase: Match["phase"] | undefined
+    let lastConnected = m.connected
     const save = () => update((s) => checkpoint(s, m))
     let stopped = false
     function frame(now = performance.now()) {
@@ -180,13 +235,31 @@ function Round({
         aim(m, nextWand.current, still)
         nextWand.current = undefined
       }
-      draw.current!(m, still, {
-        grip: grip.current,
-        held: drag.current !== undefined,
-        cursor: cursor.current,
-        nextWand: nextWand.current,
-      })
-      const text = prompt(m, still)
+      if (trace.current?.cancelled !== undefined && m.elapsed - trace.current.cancelled >= 180)
+        trace.current = undefined
+      const text =
+        lastPhase !== m.phase || lastConnected !== m.connected || m.mode === "boxes"
+          ? prompt(m, still)
+          : lastText
+      lastConnected = m.connected
+      // A still board only changes on input, a phase/cue transition or the end buzzer.
+      if (
+        !still ||
+        dirty.current ||
+        lastPhase !== m.phase ||
+        text !== lastText ||
+        m.elapsed >= duration
+      ) {
+        draw.current!(m, still, {
+          grip: grip.current,
+          held: drag.current !== undefined,
+          cursor: cursor.current,
+          nextWand: nextWand.current,
+          trace: trace.current,
+        })
+        dirty.current = false
+        lastPhase = m.phase
+      }
       if (text !== lastText) {
         say(text)
         lastText = text
@@ -205,7 +278,7 @@ function Round({
     }
     const pause = () => {
       if (stopped) return
-      grip.current = drag.current = undefined
+      grip.current = drag.current = trace.current = nextWand.current = undefined
       frame()
       if (!stopped) save()
       stopped = true
@@ -223,7 +296,7 @@ function Round({
       // Keep 90 Hz displays at native cadence (11.1 ms). Skip duplicate
       // half-frames at 120 Hz, leaving simulation time independent of refresh.
       if (now - last >= 9.5) frame(now)
-      id = requestAnimationFrame(animate)
+      if (!stopped) id = requestAnimationFrame(animate)
     }
     id = smooth ? requestAnimationFrame(animate) : window.setInterval(frame, 40)
     document.addEventListener("visibilitychange", hidden)
@@ -235,12 +308,24 @@ function Round({
       document.removeEventListener("visibilitychange", hidden)
       window.removeEventListener("pagehide", pause)
       if (!stopped) save()
-      drag.current = grip.current = cursor.current = nextWand.current = undefined
+      drag.current = grip.current = cursor.current = nextWand.current = trace.current = undefined
     }
   }, [playing, still, update])
 
-  const attempt = (p: Point) => {
+  const commit = (count: number) => {
     const m = live.current
+    if (!connectBubbles(m, count)) return
+    // The normal score checkpoint handles a finished chain.
+    if (m.connected) update((s) => checkpoint(s, m))
+  }
+  const attempt = (p: Point) => {
+    dirty.current = true
+    const m = live.current
+    if (mode === "bubbles") {
+      const step = startTrace(m, bubbles, p)
+      if (step) commit(step.count)
+      return
+    }
     if (mode === "ball") return rollBall(m, layout, p, still)
     const target = layout.input(mode, p)
     const ready = m.phase === "ready"
@@ -253,11 +338,13 @@ function Round({
     }
   }
   const release = (e: PointerEvent<HTMLButtonElement>) => {
+    dirty.current = true
     if (drag.current === e.pointerId) area.current = drag.current = grip.current = undefined
   }
   const cancel = (e: PointerEvent<HTMLButtonElement>) => {
     if (drag.current !== e.pointerId) return
     nextWand.current = undefined
+    dropTrace()
     const ball = grip.current
     release(e)
     if (ball && !still) {
@@ -315,7 +402,12 @@ function Round({
         className="play-board"
         ref={field}
         disabled={!playing}
-        aria-label={activities[mode][0] + ". Dùng phím mũi tên để nhắm, nhấn Enter để chơi."}
+        aria-label={
+          activities[mode][0] +
+          (mode === "bubbles"
+            ? ". Nhấn lần lượt các phím số từ 1 hoặc dùng mũi tên và Enter."
+            : ". Dùng phím mũi tên để nhắm, nhấn Enter để chơi.")
+        }
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           if (!playing || !e.isPrimary || e.button !== 0 || drag.current !== undefined) return
@@ -325,17 +417,31 @@ function Round({
           drag.current = e.pointerId
           area.current = e.currentTarget.getBoundingClientRect()
           const p = point(e, roomWidth, area.current)
-          if (mode === "ball") grip.current = grabBall(layout, p, e.timeStamp)
+          dirty.current = true
+          if (mode === "bubbles") trace.current = startTrace(live.current, bubbles, p)
+          else if (mode === "ball") grip.current = grabBall(layout, p, e.timeStamp)
           else attempt(p)
         }}
         onPointerMove={(e) => {
-          if (drag.current !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+          if (drag.current !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId))
+            return
           const p = point(e, roomWidth, area.current!)
+          dirty.current = true
+          if (trace.current) extendTrace(live.current, bubbles, trace.current, p)
           if (grip.current) pullBall(layout, grip.current, p, e.timeStamp)
           if (mode === "wand" || mode === "lights") attempt(p)
         }}
         onPointerUp={(e) => {
           if (drag.current !== e.pointerId) return
+          if (trace.current) {
+            const p = point(e, roomWidth, area.current!)
+            const count = endTrace(live.current, bubbles, trace.current, p)
+            if (count === undefined) dropTrace()
+            else {
+              trace.current = undefined
+              commit(count)
+            }
+          }
           if (grip.current) {
             const p = point(e, roomWidth, area.current!)
             pullBall(layout, grip.current, p, e.timeStamp)
@@ -347,10 +453,33 @@ function Round({
         onLostPointerCapture={cancel}
         onKeyDown={(e) => {
           const [x, y] = cursor.current ?? [layout.centre, mode === "ball" ? serveY : 143]
+          if (drag.current !== undefined) return
+          if (
+            mode === "bubbles" &&
+            /^[1-4]$/.test(e.key) &&
+            !e.metaKey &&
+            !e.ctrlKey &&
+            !e.altKey
+          ) {
+            e.preventDefault()
+            if (!e.repeat) {
+              cursor.current = undefined
+              attempt(bubbles.at(live.current, Number(e.key) - 1))
+            }
+            return
+          }
           if (e.key.startsWith("Arrow")) {
+            dirty.current = true
             e.preventDefault()
             const dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft")
             const dy = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp")
+            if (mode === "bubbles") {
+              const slot = cursor.current ? bubbles.slot(x, y) : 0
+              const col = dx ? Number(dx > 0) : slot % 2
+              const row = dy ? Number(dy > 0) : Math.floor(slot / 2)
+              cursor.current = bubbles.corners[row * 2 + col]
+              return
+            }
             if (mode === "boxes" || mode === "fish") {
               const slot = Math.round((layout.fieldX(x) - 44) / 76)
               cursor.current = [
@@ -367,7 +496,12 @@ function Round({
         }}
         onClick={(e) => {
           if (e.detail === 0 && drag.current === undefined)
-            attempt(cursor.current ?? [layout.centre, mode === "fish" ? layout.toyY(fishY) : 145])
+            attempt(
+              cursor.current ??
+                (mode === "bubbles"
+                  ? bubbles.corners[0]
+                  : [layout.centre, mode === "fish" ? layout.toyY(fishY) : 145]),
+            )
         }}
       >
         <canvas ref={canvas} width={roomWidth} height={roomHeight} aria-hidden />
@@ -438,6 +572,7 @@ const hints: Record<Activity, string> = {
   boxes: "Nhớ vị trí",
   fish: "Tìm hai sọc trắng",
   lights: "Đuổi đốm sáng",
+  bubbles: "Vuốt theo thứ tự",
 }
 
 export default function PlayRoom(stage: Stage) {
