@@ -1,6 +1,6 @@
 import type { Object3D } from "three"
 import type { Art } from "./art"
-import { plant, yarn } from "./room"
+import { dresser, plant, yarn } from "./room"
 import type { View } from "../houseArt"
 
 const cream = "#fff1cf",
@@ -14,7 +14,7 @@ const foliage = ["#fa9a9c", "#8cbe56", "#ec9042", "#d6e5ed"]
 export function interior(
   a: Art,
   set: Object3D,
-  view: View | "practice" | "pawprint",
+  view: View | "practice" | "pawprint" | "byDrawer" | "byRug",
   season: number,
   night: boolean,
   wall: number,
@@ -24,6 +24,7 @@ export function interior(
   const leaves = foliage[season]
   const balcony = view === "balcony"
   const training = view === "practice" || view === "pawprint"
+  const cleanup = view === "byDrawer" || view === "byRug"
   const lavender = view === "bed" || (training && night)
   const yard =
     balcony ||
@@ -108,6 +109,31 @@ export function interior(
       )
     }
     if (tiles) for (let y = 48; y < 150; y += 16) a.box(set, cream, 120, y, -87, 244, 0.6, 1)
+    if (cleanup) {
+      // The cat sits on the back edge. Keep the front half clear for the tools.
+      a.box(set, cream, 120, 82, -78, 242, 6, 6)
+      a.box(set, "#ffbf85", 120, 39, -79, 242, 80, 2)
+      for (let i = 1; i < 5; i++)
+        a.box(set, "#e49963", 120, i * 16, -76, 241, 0.6, 1)
+      for (let i = 0; i < 5; i++)
+        for (let x = 18 + (i % 2) * 40; x < 240; x += 80)
+          a.box(set, "#e49963", x, 8 + i * 16, -76, 0.5, 16, 1)
+      if (view === "byDrawer") {
+        const chest = a.group(set, 35, 68, 0)
+        chest.scale.setScalar(1.23)
+        dresser(a, chest)
+      } else {
+        const pot = a.group(set, 22, 72, 0)
+        pot.scale.setScalar(2)
+        a.shadow(set, 22, 72, -22, 44, 7)
+        plant(a, pot, 0, 0, 0)
+      }
+      a.shadow(set, 178, 63, -36, 136, 34)
+      a.oval(set, "#475991", 178, 66, -30, 59, 15, 2, 48)
+      a.oval(set, cream, 178, 68, -25, 55, 13, 2, 48)
+      a.oval(set, "#769ed5", 178, 68, -20, 52, 11, 2, 48)
+      return
+    }
     const glass = a.group(set, 43, 104, -58)
     a.box(glass, sky, 0, 0, 0, 56, 52, 1)
     a.oval(glass, cream, 12, 10, 2, 8, 8, 1)

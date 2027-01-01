@@ -521,6 +521,17 @@
 .pet.roam.back {
   animation-direction: reverse;
 }
+.pet.roam.out[data-approach] {
+  animation-name: approach-tray;
+}
+@keyframes approach-tray {
+  from {
+    transform: var(--from);
+  }
+  to {
+    transform: var(--rest);
+  }
+}
 .pet.roam:is(.to-bowl, .to-tray, .to-nudge) {
   animation-timing-function: ease-in-out;
 }

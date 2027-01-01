@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useContext, useLayoutEffect, useRef, useState } from "react"
 import { coatOf } from "./coats"
 import { cleanFloor } from "./floor"
 import { corner, drawTool, type Tool } from "./floorArt"
 import { FloorMark } from "./FloorMark"
 import { PawPrint } from "./icons"
-import { Actions, CatImage, Sheet, useGame } from "./shared"
+import { Actions, CatImage, RoomPainter, Sheet, useGame } from "./shared"
 import { useCarry } from "./useCarry"
 import { drawProp, modelSprite } from "./pixels"
 import "./floorCleanup.css"
@@ -15,7 +15,7 @@ function Sprite({ tool }: { tool: Tool }) {
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
     ctx.setTransform(k, 0, 0, k, 0, 0)
-    const id = tool === "bag" ? "bin" : tool === "scoop" ? "litter" : tool
+    const id = { bag: "bin", scoop: "litter", loaded: "litter-full", towel: "towel" }[tool]
     if (!drawProp(ctx, id, 40, 32, 0.88)) drawTool(ctx, tool)
   }, [tool, k])
   return <canvas className="cleanup-tool" ref={ref} width={40 * k} height={32 * k} aria-hidden />
@@ -63,7 +63,14 @@ export default function FloorCleanup() {
   const target = useRef<HTMLButtonElement>(null)
   const [miss, setMiss] = useState(false)
   const [used, setUsed] = useState<Tool>()
-  useLayoutEffect(() => corner(canvas.current!.getContext("2d")!, drawer), [drawer])
+  const painter = useContext(RoomPainter)
+  useLayoutEffect(() => {
+    const ctx = canvas.current!.getContext("2d")!
+    if (painter?.paintRoom(ctx, drawer ? "byDrawer" : "byRug", 0, false, 0, false)) return
+    const scale = ctx.canvas.width / 160
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    corner(ctx, drawer)
+  }, [drawer, painter])
   function finishStep() {
     setMiss(false)
     setUsed(tool)
@@ -97,7 +104,13 @@ export default function FloorCleanup() {
           </span>
         </div>
         <div className="floor-stage" ref={stage}>
-          <canvas className="floor-bg" ref={canvas} width={160} height={96} aria-hidden />
+          <canvas
+            className="floor-bg"
+            ref={canvas}
+            width={painter ? 720 : 160}
+            height={painter ? 432 : 96}
+            aria-hidden
+          />
           <CatImage
             coat={coatOf(c)}
             own

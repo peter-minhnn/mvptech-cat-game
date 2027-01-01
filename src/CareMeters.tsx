@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from "react"
+import { useEffect, useLayoutEffect, useReducer, useRef } from "react"
 import { appetiteStep, canExplore, careReserves, needs, serving } from "./game"
 import { useGame } from "./shared"
 import { hygieneAlert } from "./careFace"
@@ -14,7 +14,30 @@ const meters = [
   ],
 ] as const
 
-export function CareMeters() {
+// The room only changes pose once. Keep the last few seconds local to this label.
+function LastSeconds({ deadline }: { deadline: number }) {
+  const label = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    let timer: number | undefined
+    function tick() {
+      clearTimeout(timer)
+      const left = deadline - performance.now()
+      if (document.hidden || left <= 0) return
+      const seconds = Math.ceil(left / 1000)
+      label.current!.textContent = seconds + "s"
+      if (seconds > 1) timer = window.setTimeout(tick, Math.ceil(left - (seconds - 1) * 1000))
+    }
+    tick()
+    document.addEventListener("visibilitychange", tick)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", tick)
+    }
+  }, [deadline])
+  return <span ref={label} />
+}
+
+export function CareMeters({ deadline }: { deadline: number }) {
   const { g, open, panel } = useGame()
   const c = g.cat!
   const live = canExplore(c)
@@ -89,7 +112,9 @@ export function CareMeters() {
               style={{ transform: "translateY(" + (100 - bars[i]) + "%)" }}
             />
             {route === "clean" && alert ? (
-              <b className="tray-alert">{alert.label}</b>
+              <b className="tray-alert" data-urgent={!!deadline || undefined}>
+                {deadline ? <LastSeconds deadline={deadline} /> : alert.label}
+              </b>
             ) : (
               <svg viewBox="0 0 17 17" shapeRendering="crispEdges">
                 <path
@@ -107,7 +132,7 @@ export function CareMeters() {
         </button>
       ))}
       <span className="hygiene-notice" aria-live="polite" aria-atomic="true">
-        {panel === "intro" && alert?.hint}
+        {panel === "intro" && alert && (deadline ? "Còn ít giây. " : "") + alert.hint}
       </span>
     </div>
   )

@@ -66,6 +66,7 @@ const Piece = lazy(() => import("./DecorArt").then((m) => ({ default: m.Piece })
 const Accent = lazy(() => import("./DecorArt").then((m) => ({ default: m.Accent })))
 type Phase = "out" | "stay" | "back"
 type Roam = {
+  approach?: { from: string; west: boolean; duration: number }
   wander?: number
   hunt?: number
   trip: Trip
@@ -165,6 +166,7 @@ export function useRoaming(
   weather: Sky,
   engaged: boolean,
   pet: React.RefObject<HTMLButtonElement | null>,
+  lastCall: boolean,
 ) {
   const { g, panel } = useGame()
   const painter = useContext(RoomPainter)
@@ -351,6 +353,21 @@ export function useRoaming(
     }
     const reset = () => {
       clearTimeout(id)
+      if (lastCall && !reduced.matches && !document.hidden && pet.current) {
+        // Interrupt a walk where the paws actually are. Both renderers follow
+        // this same element from its current transform to the tray.
+        const from = getComputedStyle(pet.current).transform
+        const matrix = new DOMMatrixReadOnly(from === "none" ? undefined : from)
+        const width = Math.max(1, pet.current.offsetWidth)
+        const dx = matrix.m41 / width + 0.225
+        const distance = Math.hypot(dx, matrix.m42 / width)
+        const arrive = () => move({ trip: "tray", phase: "stay" })
+        if (distance < 0.04) return arrive()
+        const duration = Math.round(Math.min(1800, 600 + distance * 950))
+        move({ trip: "tray", phase: "out", approach: { from, west: dx > 0, duration } })
+        id = window.setTimeout(arrive, duration)
+        return
+      }
       move(null)
       if (document.hidden) welcome.current = returning.current = true
       if (!reduced.matches && !document.hidden && (ready || placed || inspect))
@@ -377,6 +394,7 @@ export function useRoaming(
     }
   }, [
     enabled,
+    lastCall,
     painter,
     pet,
     signal,
@@ -479,6 +497,7 @@ export function Room({
   sleepGift,
   weather,
   roam,
+  lastCall,
   pose,
   gift,
   suggest,
@@ -492,6 +511,7 @@ export function Room({
   sleepGift?: PawInk
   weather: Sky
   roam: Roam | null
+  lastCall: boolean
   pose: Pose
   gift?: string
   suggest?: Place
@@ -609,7 +629,11 @@ export function Room({
     reach && !round && !tracking && meal.food && needsTray(cat, leftInTray, meal.water)
   const care = careSigns(g)
   const signs =
-    (!roam || byDish || nudging) && !round && !tracking && !catchPose ? care : undefined
+    lastCall && care
+      ? { ...care, concern: "blocked" as const }
+      : (!roam || byDish || nudging) && !round && !tracking && !catchPose
+        ? care
+        : undefined
   const plot = currentPlot(cat, plots)
   const sill = sillFor(cat, plots)
   const display = cat.regulars?.display
@@ -687,7 +711,7 @@ export function Room({
   const walking = !!roam && !staying
   // A visit to the basket opens its own activity. Only interrupt idle naps.
   const napping = staying && (roam.trip === "doze" || roam.trip === "huddle") && !peek
-  const direction = roam?.phase === "back" ? !left : left
+  const direction = roam?.approach?.west ?? (roam?.phase === "back" ? !left : left)
   const shownPose =
     (peek && staying ? "happy" : catchPose) ??
     (round
@@ -721,7 +745,8 @@ export function Room({
                 ? "0px"
                 : "calc(var(--ground) - " + ((270 - y) / 270) * 100 + "dvh)",
         "--scale": roam.hunt !== undefined ? 0.88 : size,
-        "--duration": travelTime(roam.trip, day!) + "ms",
+        "--from": roam.approach?.from,
+        "--duration": (roam.approach?.duration ?? travelTime(roam.trip, day!)) + "ms",
       } as CSSProperties)
     : undefined
   return (
@@ -1013,18 +1038,21 @@ export function Room({
       <button
         ref={petButton}
         data-hunt={roam?.hunt !== undefined ? "" : undefined}
+        data-approach={roam?.approach ? "" : undefined}
         data-wake={cat.asleep && !sleepGift ? "" : undefined}
         aria-description={care?.description || undefined}
         tabIndex={round || tracking ? -1 : 0}
         aria-hidden={!!(round || tracking)}
         aria-label={
-          sleepGift
-            ? "Vào giấc mơ của " + cat.name
-            : cat.asleep || napping
-              ? "Gọi " + cat.name + " dậy"
-              : staying
-                ? invitationText(invitationTrip(roam), weather, cat, roam.trick)
-                : "Vuốt ve " + cat.name
+          lastCall
+            ? "Bé cần đi gấp. Mở khay cát"
+            : sleepGift
+              ? "Vào giấc mơ của " + cat.name
+              : cat.asleep || napping
+                ? "Gọi " + cat.name + " dậy"
+                : staying
+                  ? invitationText(invitationTrip(roam), weather, cat, roam.trick)
+                  : "Vuốt ve " + cat.name
         }
         className={
           "pet" +
@@ -1035,6 +1063,7 @@ export function Room({
         style={style}
         onClick={(e) => {
           if (e.detail && e.currentTarget.dataset.stroked) return
+          if (lastCall) return open("clean")
           if (napping) {
             wakeNap(roam)
             meow("happy")

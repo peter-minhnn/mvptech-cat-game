@@ -237,7 +237,7 @@ function thought(
 
 export function Home() {
   const wake = useWakeCat()
-  useSpillTimer()
+  const deadline = useSpillTimer()
   const { g, open, meow, step, panel, update } = useGame(),
     c = g.cat
   const active = c?.signed && !c.deadline
@@ -247,7 +247,8 @@ export function Home() {
   const done = active && complete(c)
   const warning = floorWarning(g)
   const left = active ? clumps(c) : 0
-  const cleaning = warning || (active && !c.asleep && pendingFloor(c))
+  const lastCall = !!deadline && !warning
+  const cleaning = warning || lastCall || (active && !c.asleep && pendingFloor(c))
   const story = !cleaning && c?.eventDone !== g.day ? storyFor(g)?.title : undefined
   const unlocked = c && invitationToBond(c)
   const hungry = active && !c.asleep && hungryAgain(c)
@@ -260,7 +261,13 @@ export function Home() {
   const [onMat, setMat] = useState(false)
   const petButton = useRef<HTMLButtonElement>(null)
   const [engaged, engage] = useState<ContactKind>()
-  const roam = useRoaming(cleaning || onMat ? null : c, weather, !!engaged, petButton)
+  const roam = useRoaming(
+    (cleaning && !lastCall) || onMat ? null : c,
+    weather,
+    !!engaged,
+    petButton,
+    lastCall,
+  )
   const Contact = useContext(RoomPainter)?.Contact
   const canContact = !!Contact && active && canExplore(c) && !cleaning
   const visiting = roam?.phase === "stay" ? invitationTrip(roam) : undefined
@@ -338,7 +345,7 @@ export function Home() {
     c.house?.chime?.choices.length === 5 &&
     c.house.playedOn === age(g) &&
     c.house.toys?.at(-1) === 0
-  const request = !hungry && !story && !moment && !surprise && visiting
+  const request = !cleaning && !hungry && !story && !moment && !surprise && visiting
   const [message, target] = active
     ? thought(c, pose, warning, left, story, gift)
     : (["", "heart"] as const)
@@ -380,6 +387,7 @@ export function Home() {
         cat={active ? c : null}
         weather={weather}
         roam={roam}
+        lastCall={lastCall}
         petButton={petButton}
         setMat={setMat}
         pose={pose}
@@ -441,7 +449,7 @@ export function Home() {
                 </button>
                 {coins}
               </div>
-              <CareMeters />
+              <CareMeters deadline={deadline} />
             </div>
             <div className="home-row">
               <button
@@ -453,6 +461,7 @@ export function Home() {
                 }
                 onClick={() => {
                   if (dream) return enterDream()
+                  if (lastCall) return open("clean")
                   if (clue) {
                     update((s) => {
                       s.cat!.house!.page = "va"
@@ -470,7 +479,13 @@ export function Home() {
                   else open(target)
                 }}
               >
-                {engaged ? (
+                {lastCall ? (
+                  g.day % 2 ? (
+                    "Bé sắp đi ngoài! Xúc cát nhé ›"
+                  ) : (
+                    "Bé sắp tè! Xúc cát nhé ›"
+                  )
+                ) : engaged ? (
                   <span role="status">
                     {engaged === "call" ? c.name + " ơi!" : reactions[engaged]}
                   </span>

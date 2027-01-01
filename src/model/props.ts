@@ -5,6 +5,13 @@ import { scratchPost } from "./interior"
 import { extra } from "./extras"
 import { sandTray } from "./sandTray"
 
+function clump(a: Art, parent: Object3D) {
+  a.oval(parent, "#945038", 0, -11, 0, 32, 14, 17)
+  a.oval(parent, "#b76943", 2, 2, 4, 24, 13, 15)
+  a.oval(parent, "#c67b4b", -2, 15, 3, 14, 10, 11).rotation.z = -0.32
+  a.oval(parent, "#f6c18a", -8, 18, 12, 3.5, 1.5, 1)
+}
+
 export function prop(a: Art, parent: Object3D, name: string) {
   if (name.startsWith("sand-")) return sandTray(a, parent, Number(name.slice(5)))
   if (name === "bowl") name = "bowl-red-full"
@@ -30,6 +37,20 @@ export function prop(a: Art, parent: Object3D, name: string) {
     return
   }
   const tool = a.group(parent, 56, 56, 0)
+  if (name === "floor-poop") {
+    a.shadow(tool, 0, -22, -20, 78, 14)
+    return clump(a, tool)
+  }
+  if (name === "floor-pee" || name === "floor-damp") {
+    const wet = name === "floor-pee"
+    for (const [x, y, w, h] of [[-11, -4, 35, 17], [19, 4, 25, 14], [37, -18, 6, 3], [-35, 18, 5, 3]]) {
+      a.oval(tool, wet ? "#c77b2b" : "#a76948", x, y - 1, 0, w, h, 1, 24)
+      a.oval(tool, wet ? "#f5ca5d" : "#efac74", x, y, 2, w - 1, h - 1, 1, 24)
+    }
+    a.oval(tool, "#fff7d5", -20, 4, 4, 10, 1.6, 1)
+    a.oval(tool, "#fff7d5", 17, 11, 4, 6, 1.2, 1)
+    return
+  }
   if (extra(a, tool, name)) return
   if (name === "pot") {
     tool.rotation.x = 0.35
@@ -270,13 +291,19 @@ export function prop(a: Art, parent: Object3D, name: string) {
     for (const i of [-1, 0, 1]) a.oval(tool, red, i * 9, 9 - i * i * 3, 20, 3.8, 4, 2)
     return
   }
-  tool.rotation.z = name === "litter" ? -0.55 : 0.55
   const brush = name === "brush"
-  const scoop = name === "litter"
+  const scoop = name === "litter" || name === "litter-full"
+  tool.rotation.z = scoop ? -0.55 : 0.55
   const metal = scoop ? "#3db5a0" : brush ? "#ed6658" : "#91b6d3"
   a.oval(tool, brush ? gold : red, -21, 0, 0, 31, 8, 7)
   a.oval(tool, ivory, -40, 1, 6, 3, 3, 1)
   a.oval(tool, metal, 19, 0, 0, 28, brush ? 22 : 19, 9)
+  if (name === "litter-full") {
+    const load = a.group(tool, 19, 0, 16)
+    load.rotation.z = 0.55
+    load.scale.setScalar(0.53)
+    clump(a, load)
+  }
   if (brush || scoop) {
     for (let i = -2; i <= 2; i++) {
       if (scoop) a.oval(tool, "#196859", 20 + i * 8, 0, 8, 2.25, 11 - i * i, 1.35)

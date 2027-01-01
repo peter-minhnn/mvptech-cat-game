@@ -26,6 +26,21 @@ export function plant(a: Art, parent: Object3D, x: number, y: number, z: number)
   }
 }
 
+export function dresser(a: Art, chest: Object3D, compact = false) {
+  chest.rotation.set(0.095, 0.2, 0)
+  a.shadow(chest, 0, 0, -22, 72, 12)
+  for (const x of [-20, 20]) a.pot(chest, wood, x, 0, -4, 2.6, 2, 7)
+  a.box(chest, edge, 0, 17, -13, 50, 32, 16)
+  for (const y of [9, 23]) {
+    a.box(chest, "#d58952", 0, y, -4, 47, 13, 5)
+    a.box(chest, "#ffbd77", 0, y + 5.9, -1, 46, 0.85, 1)
+    a.oval(chest, edge, 0, y - 0.6, -1, 2.8, 2.6, 1)
+    a.oval(chest, "#ffb667", 0, y, 0, 2.6, 2.4, 2.7)
+  }
+  a.box(chest, "#ffba70", 0, 33, -4, 54, 4, 8)
+  if (!compact) plant(a, chest, -12, 35, 1)
+}
+
 export function room(a: Art, parent: Object3D, w: number, weather: Sky, bell?: string) {
   const { win, windowY, drawer, scale, basket, shelf, frameX, frameY, compact } = furniture(w)
   const night = weather.light === "night"
@@ -68,18 +83,7 @@ export function room(a: Art, parent: Object3D, w: number, weather: Sky, bell?: s
   }
   const chest = a.group(parent, drawer + 25 * scale, -173, 0)
   chest.scale.setScalar(scale * 1.08)
-  chest.rotation.set(0.095, 0.2, 0)
-  a.shadow(chest, 0, 0, -22, 72, 12)
-  for (const x of [-20, 20]) a.pot(chest, wood, x, 0, -4, 2.6, 2, 7)
-  a.box(chest, edge, 0, 17, -13, 50, 32, 16)
-  for (const y of [9, 23]) {
-    a.box(chest, "#d58952", 0, y, -4, 47, 13, 5)
-    a.box(chest, "#ffbd77", 0, y + 5.9, -1, 46, 0.85, 1)
-    a.oval(chest, edge, 0, y - 0.6, -1, 2.8, 2.6, 1)
-    a.oval(chest, "#ffb667", 0, y, 0, 2.6, 2.4, 2.7)
-  }
-  a.box(chest, "#ffba70", 0, 33, -4, 54, 4, 8)
-  if (!compact) plant(a, chest, -12, 35, 1)
+  dresser(a, chest, compact)
   const shelfTop = 120
   a.box(parent, wood, shelf + 19, -shelfTop, -21, 46, 4, 6)
   a.box(parent, "#f6ac68", shelf + 19, -shelfTop + 1, -18, 46, 1.8, 4)

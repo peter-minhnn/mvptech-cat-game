@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from "react"
-import { fullTrayWait, spillDelay } from "./careFace"
+import { useLayoutEffect, useRef, useState } from "react"
+import { fullTrayWait, spillDelay, urgentWait } from "./careFace"
 import { spill } from "./floor"
 import { useGame } from "./shared"
 
@@ -11,10 +11,12 @@ export function useSpillTimer() {
   const delay = spillDelay(g)
   const watching = panel === "intro" && !preparing
   const clock = useRef({ day, quick, delay, remaining: delay })
+  const [deadline, setDeadline] = useState(0)
 
   useLayoutEffect(() => {
     if (clock.current.day !== day || clock.current.delay !== delay || clock.current.quick !== quick)
       clock.current = { day, quick, delay, remaining: delay }
+    setDeadline(0)
     if (!watching || !delay) return
 
     const wait = clock.current
@@ -31,9 +33,20 @@ export function useSpillTimer() {
       pause()
       if (document.hidden) return
       started = performance.now()
-      id = window.setTimeout(() => {
+      const end = started + wait.remaining
+      function warn() {
+        if (document.hidden) return
+        const remaining = end - performance.now()
+        if (remaining > 0) {
+          setDeadline(end)
+          id = window.setTimeout(finish, remaining)
+        } else finish()
+      }
+      function finish() {
         if (!document.hidden) update((s) => spill(s, day, delay))
-      }, wait.remaining)
+      }
+      if (wait.remaining <= urgentWait) warn()
+      else id = window.setTimeout(warn, wait.remaining - urgentWait)
     }
     resume()
     document.addEventListener("visibilitychange", resume)
@@ -46,4 +59,5 @@ export function useSpillTimer() {
       window.removeEventListener("pageshow", resume)
     }
   }, [day, quick, delay, watching, update])
+  return watching && delay ? deadline : 0
 }

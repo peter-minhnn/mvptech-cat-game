@@ -1,12 +1,12 @@
 # Mèo Ơi! — Tiến trình phát triển
 
-**Cập nhật ngày 01/01/2027** · [Bụi trên lông và khay đầy](#bụi-trên-lông-và-khay-đầy), [Bé dẫn tới khay](#bé-dẫn-tới-khay), [Nét mặt khi cần chăm](#nét-mặt-khi-cần-chăm), [Nhảy đệm](README.md#nhảy-đệm), [Tập thử và Hội chân mèo](README.md#tập-thử-và-hội-chân-mèo), [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ), [Bé đạp sữa](#bé-đạp-sữa) và [Nối bong bóng](README.md#nối-bong-bóng) đã có trong game chính. Trong [Phòng 3D](README.md#phòng-3d), bé đã có thể cùng bạn ghé [sáu phòng](artwork/nha-v169.mp4), [xoay theo tay](artwork/xoay-v170.mp4) và [khám phá mười cảnh](#mười-cảnh-khám-phá--v171). Có 76 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 202 tình huống trên mỗi trình duyệt Chromium và WebKit.
+**Cập nhật ngày 01/01/2027** · [Mười lăm giây cuối](#mười-lăm-giây-cuối), [Bụi trên lông và khay đầy](#bụi-trên-lông-và-khay-đầy), [Bé dẫn tới khay](#bé-dẫn-tới-khay), [Nét mặt khi cần chăm](#nét-mặt-khi-cần-chăm), [Nhảy đệm](README.md#nhảy-đệm), [Tập thử và Hội chân mèo](README.md#tập-thử-và-hội-chân-mèo), [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ), [Bé đạp sữa](#bé-đạp-sữa) và [Nối bong bóng](README.md#nối-bong-bóng) đã có trong game chính. Trong [Phòng 3D](README.md#phòng-3d), bé đã có thể cùng bạn ghé [sáu phòng](artwork/nha-v169.mp4), [xoay theo tay](artwork/xoay-v170.mp4) và [khám phá mười cảnh](#mười-cảnh-khám-phá--v171). Có 76 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 202 tình huống trên mỗi trình duyệt Chromium và WebKit.
 
 ## Bắt đầu phiên tiếp theo
 
 **Việc tiếp theo** — Thử phòng 3D và Bé tìm chỗ nghỉ trên Safari iOS và Chrome Android thật. Xem thời gian vào phòng, nhiệt máy khi chơi lâu, xoay ngang, vuốt khi bé đang đi, vỗ tay, kéo bóng lúc có mưa, chuyển ứng dụng rồi trở lại. Kiểm tra lại [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền khi phát hành.
 
-**Tiếp theo sau v2.09** — [Thử một lượt](README.md#phòng-3d) trên Safari iOS và Chrome Android thật. Quan sát hai má khi bé đổi hướng. Chờ khay đầy một phút và thử lau sàn từ thanh Sạch. Thử chạm bé lúc khều khay, xúc một phần rồi tải lại, kiểm tra giọng gọi và vị trí khay sau khi xoay. So nét mặt ở hai cảnh **Bé tìm khay cát** và **Bé cần đi gấp** với bản chơi thật, cả khi giảm chuyển động. Thử Nhảy đệm, xem lại giữa chuỗi, kéo ra ngoài và xoay máy. Thử tập, tạm dừng, tải lại, thi cả hai trò Hội và vuốt ba lá cờ. So nhịp khung hình từng trò ở Cài đặt. Kiểm tra bước chuyển từ ngủ sang thức, vuốt ba chỗ, đạp sữa, nối bóng khi xoay máy, bữa ăn, hồi phục, ca làm, tải lại giữa truyện Sỏi và gõ mật hiệu, đổi hướng lúc kéo và vuốt bộ ảnh Sỏi. Lặp lại [hai lượt mở Nhà và Album](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính). Đo P95, số khoảng trên 50 ms, nhiệt máy, bộ nhớ GPU, thời gian mở lại Album. Trước khi bật mặc định, so tốc độ tải đầu và tải 3D, FCP, LCP, TBT, CLS, SEO và Best Practices trên tên miền phát hành.
+**Tiếp theo sau v2.10** — [Thử một lượt](README.md#phòng-3d) trên Safari iOS và Chrome Android thật. Quan sát hai má khi bé đổi hướng. Thử chạm bé khi thanh Sạch đếm ngược. Kiểm tra đường đi từ hai phía và khi đang chơi. Chờ hết giờ rồi kiểm tra vết ướt, xẻng và góc dọn sàn 3D. Thử chạm bé lúc khều khay, xúc một phần rồi tải lại, kiểm tra giọng gọi và vị trí khay sau khi xoay. So nét mặt ở hai cảnh **Bé tìm khay cát** và **Bé cần đi gấp** với bản chơi thật, cả khi giảm chuyển động. Thử Nhảy đệm, xem lại giữa chuỗi, kéo ra ngoài và xoay máy. Thử tập, tạm dừng, tải lại, thi cả hai trò Hội và vuốt ba lá cờ. So nhịp khung hình từng trò ở Cài đặt. Kiểm tra bước chuyển từ ngủ sang thức, vuốt ba chỗ, đạp sữa, nối bóng khi xoay máy, bữa ăn, hồi phục, ca làm, tải lại giữa truyện Sỏi và gõ mật hiệu, đổi hướng lúc kéo và vuốt bộ ảnh Sỏi. Lặp lại [hai lượt mở Nhà và Album](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính). Đo P95, số khoảng trên 50 ms, nhiệt máy, bộ nhớ GPU, thời gian mở lại Album. Trước khi bật mặc định, so tốc độ tải đầu và tải 3D, FCP, LCP, TBT, CLS, SEO và Best Practices trên tên miền phát hành.
 
 1. Xem trạng thái Git để biết những thay đổi chưa commit. Đọc [README.md](README.md) nếu cần hướng dẫn cài đặt.
 2. Dùng Node.js 22.13 trở lên. Nếu chưa cài thư viện, chạy `npm ci`. Chạy `npm run dev` và mở địa chỉ Vite in ra.
@@ -28,6 +28,7 @@ Chạy `npm run check` để kiểm thử và build. Sau khi Playwright đóng m
 
 | Trạng thái | Tính năng | Tệp cần mở |
 | --- | --- | --- |
+| [x] | v2.10 · [Mười lăm giây cuối](#mười-lăm-giây-cuối) | [Thời gian chờ](src/useSpillTimer.ts), [đường tới khay](src/RoomStage.tsx), [dọn sàn 3D](src/FloorCleanup.tsx), [kiểm thử](tests/e2e/floor.spec.ts) |
 | [x] | v2.09 · [Bụi trên lông và khay đầy](#bụi-trên-lông-và-khay-đầy) | [Dấu hiệu](src/careFace.ts), [thanh Sạch](src/CareMeters.tsx), [thời gian chờ](src/useSpillTimer.ts), [lau sàn](tests/e2e/floor.spec.ts) |
 | [x] | v2.08 · [Bé dẫn tới khay](#bé-dẫn-tới-khay) | [Chọn hoạt động](src/room.ts), [cử chỉ](src/careFace.ts), [khay 3D](src/model/sandTray.ts), [giọng gọi](src/audio.ts), [kiểm thử](tests/e2e/guide.spec.ts) |
 | [x] | v2.07 · [Nét mặt khi cần chăm](#nét-mặt-khi-cần-chăm) | [Nhu cầu](src/careFace.ts), [pixel](src/pixels.ts), [3D](src/model/kitten.ts), [khay cát](src/CareTools.tsx), [kiểm thử](tests/careFace.test.ts) |
@@ -306,6 +307,23 @@ Chưa đo trên điện thoại thật hay tên miền phát hành vì đợt n�
 - [ ] **Kiểm tra lại tên miền khi phát hành.** Đo đủ bốn mục ở trên, kiểm tra phản hồi `/robots.txt` và chính sách lập chỉ mục trên Vercel. Bản cục bộ đã có [robots.txt](public/robots.txt) dạng văn bản.
 
 ## Kiểm tra gần nhất · 01/01/2027
+
+### Mười lăm giây cuối
+
+- **v2.10** · Trong [15 giây cuối](README.md#khi-bé-đi-ngoài-khay), thanh **Sạch** chuyển đỏ và hiện số giây còn lại. Đồng hồ chỉ đổi chữ tại chỗ, thông báo cho trình đọc màn hình khi bắt đầu giai đoạn gấp. Không ghi từng giây vào bản lưu.
+- Bé khỏe quay về khay từ vị trí đang đứng và đợi người chơi. Chạm bé, lời nhắc hoặc thanh Sạch để mở khay. Khi giảm chuyển động vẫn có nét mặt và thao tác chạm. Giữ nguyên thời hạn 60 giây, quy tắc riêng cho bé ốm hoặc dỗi và cách tạm dừng.
+- Trong phòng 3D, dùng lại tủ và bộ nhớ đệm cảnh cho hai góc dọn sàn. Vẽ vết tè, phân và vệt còn ẩm trên nền trong suốt. Xẻng hốt giữ nguyên dáng và màu khi mang sang túi. Tách hình này khỏi thìa thức ăn.
+
+| Kiểm tra | So với v2.09 |
+| --- | --- |
+| Hiệu năng | Bản build ngoại tuyến, 320 × 568, ngày 3, bật tiếng, mưa và chuyển động. Đo nhịp requestAnimationFrame 6,5 giây mỗi lượt. Pixel Chromium/WebKit P95 16,8/18 ms, số khoảng trên 50 ms là 0/391 và 1/395. Mốc cũ 16,7/18 ms ở ngày 10. WebKit 3D P95 18 → 18 ms, lượt này 0/396 trên 50 ms. Xem so sánh Chromium 3D bên dưới. |
+| Tốc độ tải | JS gzip tải đầu 103,96 → 103,96 kB. Home + match 44,13 → 44,81 kB. Preview 36,23 → 36,72 kB. CSS Preview 4,86 → 4,88 kB. Three.js 123,23 kB giữ nguyên. |
+| SEO | Tĩnh đạt như trước, trang chính có ngôn ngữ vi, tiêu đề, mô tả, cho lập chỉ mục và robots.txt. Hai trang thử có noindex. HTML không tải trước 3D hay PlayRoom. |
+| Best Practices | Node 331/331 như trước, TypeScript, build và git diff --check đạt. Playwright liệt kê 203 → 205 ca mỗi trình duyệt. Chạy ngoại tuyến 38/38 ca của floor, expressions và guide trên Chromium/WebKit. Không ghi nhận lỗi console trong các ca này. Đã thử kéo trúng, hụt, hủy, xoay, tải lại giữa các bước, tắt tiếng và giảm chuyển động. |
+
+**Chromium 3D.** Dựng lại mã v2.09 từ Git trong bộ nhớ để so với v2.10. WebGL qua Metal trên Apple M4 cho P95 16,7 → 16,7 ms, mỗi lượt 0/391 khoảng trên 50 ms. Chromium headless dùng SwiftShader rất chậm ở cả hai bản. P95 383,3 → 750 ms với 28/73 và 24/25 khoảng trên 50 ms. Một lượt khác của v2.10 là 483,4 ms với 43/44 khoảng trên 50 ms. Mẫu phần mềm ít khung, lượt 750 ms còn đi qua lúc phát sinh sự cố nên chưa thể quy chênh lệch cho mã mới.
+
+Chưa chạy trọn bộ E2E hoặc Lighthouse. Tệp được trả thẳng từ bản build, không mở localhost. Đo lại mạng, FCP, LCP, TBT, CLS, thời gian hiện canvas 3D (mốc 48/60 ms) và Lighthouse trên tên miền phát hành, mốc Performance, SEO và Best Practices đều 100. Trên Safari iOS và Chrome Android thật, kiểm tra lại độ mượt khi đang đi dạo mà phải quay về khay. Giữ 3D tùy chọn.
 
 ### Bụi trên lông và khay đầy
 
@@ -1283,3 +1301,4 @@ Sửa ngày cập nhật và việc nên làm trước ở đầu tệp. Đánh 
 | 01/01/2027 | v2.07 · [Nét mặt khi cần chăm](#nét-mặt-khi-cần-chăm) | 324/324 kiểm thử Node, build và SEO tĩnh đạt. JS tải đầu thêm 1,13 kB gzip. Chưa đo trên trình duyệt và điện thoại thật. |
 | 01/01/2027 | v2.08 · [Bé dẫn tới khay](#bé-dẫn-tới-khay) | 327/327 kiểm thử Node, build và SEO tĩnh đạt. JS tải đầu thêm 0,18 kB gzip. Chưa chạy E2E và đo trên thiết bị thật. |
 | 01/01/2027 | v2.09 · [Bụi trên lông và khay đầy](#bụi-trên-lông-và-khay-đầy) | Node 331/331, build và SEO tĩnh đạt. JS tải đầu +0,53 kB gzip. P95 ngoại tuyến 16,7–18 ms, không có khoảng trên 50 ms. Cần đo Lighthouse và kiểm tra điện thoại thật. |
+| 01/01/2027 | v2.10 · [Mười lăm giây cuối](#mười-lăm-giây-cuối) | 331/331 Node, 38/38 E2E chọn lọc, build và SEO tĩnh đạt. JS đầu giữ nguyên. P95 3D qua Metal 16,7 ms, WebKit 18 ms. SwiftShader chậm, cần thử thêm trên điện thoại thật. |

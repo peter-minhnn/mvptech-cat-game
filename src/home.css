@@ -194,6 +194,9 @@
   color: #902e26;
   --bar: #f5aa42;
 }
+.stat:has(.tray-alert[data-urgent]) {
+  --bar: var(--coral);
+}
 .hygiene-notice {
   position: absolute;
   width: 1px;

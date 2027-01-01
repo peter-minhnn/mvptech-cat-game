@@ -41,7 +41,9 @@ test("Bé khỏe chờ một phút trong phòng, chạm Sạch để lau, tải 
   await page.clock.fastForward(90000)
   await button(page, "Đóng").tap()
   await page.clock.fastForward(24000)
-  await expect(alert).toHaveText("Gấp!")
+  await expect(alert).toHaveText(/^[1-6]s$/)
+  await expect(page.locator(".pet.roam")).toHaveCount(0)
+  await expect(page.locator(".thought")).toContainText("Bé sắp tè")
   await page.clock.fastForward(6000)
   await expect(alert).toHaveText("Lau!")
   await expect(meter).toHaveAccessibleDescription(/Vũng tè cạnh thảm/)
@@ -57,6 +59,79 @@ test("Bé khỏe chờ một phút trong phòng, chạm Sạch để lau, tải 
   await expect(alert).toHaveCount(0)
   await page.clock.fastForward(65000)
   expect((await saved(page))?.cat?.floor?.step).toBe("done")
+})
+
+test("Bé quay về khay khi sắp hết giờ, mở khay từ bé và xúc một cục là hết gấp", async ({
+  page,
+  start,
+}) => {
+  const g = family()
+  g.motion = true
+  g.day = g.cat!.greeted = g.cat!.eventDone = 3
+  for (const task of ["food", "water", "health"] as const) care(g, task)
+  await page.clock.install()
+  await start(g)
+  const alert = page.locator(".tray-alert")
+  await expect(alert).toHaveText("Gấp!")
+  await page.clock.fastForward(45500)
+  await expect(alert).toHaveText(/1[3-5]s/)
+  await page.setViewportSize({ width: 568, height: 320 })
+  await page.clock.runFor(2100)
+  const cat = page.locator(".pet.to-tray.stay")
+  await expect(cat).toHaveAccessibleName(/Bé cần đi gấp/)
+  await expect(page.locator(".thought")).toContainText("Bé sắp đi ngoài")
+  await cat.press("Enter")
+  await expect(button(page, "Xúc cát 1")).toBeVisible()
+  await page.clock.fastForward(30000)
+  await button(page, "Đóng").tap()
+  await expect(alert).toHaveText(/^(?:[89]|1[0-3])s$/)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(page.locator(".pet.roam")).toHaveCount(0)
+  await page.locator(".thought").tap()
+  await button(page, "Xúc cát 1").tap()
+  await button(page, "Đóng").tap()
+  await expect(alert).toHaveCount(0)
+  await page.clock.fastForward(65000)
+  expect((await saved(page))?.cat?.floor).toBeUndefined()
+})
+
+test("3D dọn sàn dùng xẻng riêng, lưu bước bỏ túi và giữ nguyên bản pixel", async ({
+  page,
+  start,
+}) => {
+  const g = family()
+  g.cat!.floor = { day: g.day, spot: "drawer", kind: "poop", step: "fresh" }
+  await start(g)
+  const before = await saved(page)
+  await page.goto("/?3d=1")
+  await expect(page.locator(".floor-spot .floor-mark[width='120']")).toBeVisible()
+  await page.locator(".floor-spot").tap()
+  await expect(page.locator(".floor-bg[width='720']")).toBeVisible()
+  const head = () =>
+    page.locator(".floor-tool canvas").evaluate((c) => {
+      const ctx = (c as HTMLCanvasElement).getContext("2d")!
+      const data = ctx.getImageData(0, 0, 120, 96).data
+      let green = 0,
+        brown = 0
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 240) continue
+        if (data[i + 1] > data[i] * 1.4) green++
+        if (data[i] > data[i + 1] * 1.3 && data[i + 1] > data[i + 2] * 1.3) brown++
+      }
+      return { green, brown }
+    })
+  const empty = await head()
+  expect(empty.green).toBeGreaterThan(100)
+  await button(page, "Hốt phân").tap()
+  await page.reload()
+  await expect(button(page, "Cho vào túi")).toBeVisible()
+  const loaded = await head()
+  expect(loaded.green).toBeGreaterThan(100)
+  expect(loaded.brown).toBeGreaterThan(empty.brown)
+  await button(page, "Cho vào túi").tap()
+  await button(page, "Lau sàn").tap()
+  await expect(page.locator(".floor-hint")).toContainText("Sàn sạch rồi!")
+  expect(await saved(page)).toEqual(before)
 })
 
 test("Khay cát chỉ đếm khi ở phòng. Khám sớm ngăn sự cố khi hết xu", async ({ page, start }) => {

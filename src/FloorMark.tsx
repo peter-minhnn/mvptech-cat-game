@@ -1,12 +1,19 @@
 import { useLayoutEffect, useRef } from "react"
-import { paper, pixels } from "./pixels"
+import { drawProp, modelSprite, paper, pixels } from "./pixels"
 import "./floorSpot.css"
 
 type Mark = "pee" | "poop" | "damp" | "shine"
 export function FloorMark({ mark }: { mark: Mark }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const k = modelSprite && mark !== "shine" ? 3 : 1
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(k, 0, 0, k, 0, 0)
+    if (k > 1) {
+      ctx.globalAlpha = mark === "damp" ? 0.62 : 1
+      if (drawProp(ctx, "floor-" + mark, 40, 24)) return
+      ctx.globalAlpha = 1
+    }
     const { ellipse: e, rect: r } = pixels(ctx)
     ctx.clearRect(0, 0, 40, 24)
     if (mark === "shine") {
@@ -48,6 +55,6 @@ export function FloorMark({ mark }: { mark: Mark }) {
     r(paper, 8, 12, 5, 1)
     r(paper, 14, 11, 2)
     r(paper, 26, 9, 4)
-  }, [mark])
-  return <canvas ref={ref} aria-hidden width={40} height={24} />
+  }, [mark, k])
+  return <canvas className="floor-mark" ref={ref} aria-hidden width={40 * k} height={24 * k} />
 }

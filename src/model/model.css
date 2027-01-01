@@ -7,6 +7,8 @@
 .preview-room .game:not(.still) .sheet .supper:has([data-using]) [data-drop] span::before {
   animation-timing-function: ease-in-out;
 }
+.preview-room .floor-bg,
+.preview-room .floor-mark[width="120"],
 .preview-room .house-object[width="112"],
 .preview-room .night-light,
 .preview-room .porch-view,

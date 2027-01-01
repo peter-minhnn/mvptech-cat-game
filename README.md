@@ -127,7 +127,7 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 | Bé dẫn đường | Đợi bé đặt chân bên tô đỏ, chạm tô và cho ăn. Đóng bảng khi chưa thay nước để xem bé tìm tô xanh. |
 | Bé chuyền bóng | Chờ bé đẩy bóng, bắt giữa đường rồi hất lại. Thử chạm, phím mũi tên và hủy kéo. |
 | Nhìn bé, đoán ý | Nhìn chân, tai và mắt bé. Dọn cát, cho hạt, thay nước rồi chăm sức khỏe. |
-| Bé tìm khay cát | Chạm **Sạch** để xúc một cục, hoặc chờ một phút trong phòng rồi giúp bé hốt, bỏ túi và lau sàn. |
+| Bé tìm khay cát | Chờ 45 giây. Khi **Sạch** đếm ngược, chạm bé và xúc một cục. Để thử dọn sàn, chờ hết giờ rồi chạm vết bẩn. |
 | Bé cần đi gấp | Bé đang dỗi, nhăn mặt và cào cạnh khay. Dọn ngay hoặc chờ 15 giây trong phòng để thử lau sàn. |
 | Trước bữa thứ hai | Chờ khoảng 30 giây để bé gọi ăn. Thử cho uống trước rồi cho ăn. |
 | Bưu thiếp sau buổi diễn | Chọn cảnh cùng Vá hoặc một trong ba con rối, lưu vào Album và tải PNG. |
@@ -430,6 +430,8 @@ Bé sẽ tha khăn hoặc gối từng chọn ở Góc nghỉ đến bên cửa 
 ### Khi bé đi ngoài khay
 
 Sau khi ăn và uống, nếu khay vẫn đầy cả ba cục, bé khỏe chờ **một phút** trong phòng trước khi lỡ tè hoặc đi ngoài. Chỉ cần xúc một cục là bé có chỗ. Mở bảng khác hoặc ẩn trang sẽ tạm dừng thời gian chờ. Quay lại thì tính tiếp, tải lại trang thì bắt đầu đợi từ đầu.
+
+Trong **15 giây cuối**, thanh **Sạch** chuyển sang màu đỏ và hiện số giây còn lại. Bé quay về khay, khều chân rồi đợi bạn. Chạm bé, lời nhắc hoặc thanh **Sạch** để mở khay ngay. Khi bật giảm chuyển động, bé vẫn nhăn mặt và bạn vẫn có thể chạm bé để dọn.
 
 Trong game chính, thỉnh thoảng bé đang dỗi sẽ cào cạnh khay bẩn, còn bé ốm sẽ đi chậm và nhìn về khay. Chạm khay hoặc lời nhắc để **Dọn cát** khi bé dỗi hoặc **Khám bệnh** khi bé ốm. Bạn cũng có thể dỗ bé đang dỗi bằng pate. Làm kịp thì tránh được sự cố. Bạn có 15 giây trong phòng. Khi mở bảng khác hoặc ẩn trang, thời gian chờ sẽ bắt đầu lại từ lúc bạn quay về.
 
