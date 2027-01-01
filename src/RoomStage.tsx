@@ -18,7 +18,7 @@ import { festival, invitation } from "./neighbors"
 import { mailFor, type PawInk } from "./postcard"
 import { currentPlot, plotsFor, sillFor } from "./gardenGame"
 import { Bell, PawPrint } from "./icons"
-import { age, canRest, careSigns, convalescence, level, serving, type Cat } from "./game"
+import { age, canRest, careSigns, convalescence, isTired, level, serving, type Cat } from "./game"
 import { greeting } from "./trust"
 import { learned, names, showOff, type Trick } from "./skills"
 import { TrickCat } from "./TrickCat"
@@ -273,7 +273,7 @@ export function useRoaming(
       else if (
         preview &&
         !storm &&
-        !careSigns(g)?.tired &&
+        !isTired(g) &&
         turn.current % 3 === 0 &&
         turn.current % 12 !== 3 &&
         (turn.current > 0 ||
@@ -627,7 +627,7 @@ export function Room({
         onClick={() =>
           place === "frame"
             ? open("photos")
-            : key === "basket" && canRest(g) && (cat.rest === "ready" || careSigns(g)?.tired)
+            : key === "basket" && canRest(g) && (cat.rest === "ready" || isTired(g))
               ? open("rest")
               : explore(place)
         }
@@ -741,6 +741,8 @@ export function Room({
             weather,
             tired: !!signs?.tired,
             dusty: !!signs?.dusty,
+            concern: signs?.concern,
+            full: !!signs?.full,
             water: thirsty,
             fed: meal.food,
           }}

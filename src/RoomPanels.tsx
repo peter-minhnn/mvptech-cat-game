@@ -6,7 +6,7 @@ import { Camera, Check, PawPrint } from "./icons"
 import { Actions, Sheet, useGame, useMomentStage } from "./shared"
 import { drawPicture, target } from "./picture"
 import { YarnRoll } from "./YarnRoll"
-import { inProgress, offerGame } from "./play"
+import { inProgress, offerGame } from "./match"
 import {
   followClue,
   hangPhoto,

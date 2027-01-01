@@ -1,3 +1,5 @@
+import { watchRounds } from "./roundProbe.ts"
+
 // Record only active frames. Sorting and report formatting happen after the game stops.
 export function frameStats() {
   let previous: number | undefined
@@ -39,6 +41,33 @@ export function median(values: number[]) {
   return (sorted[middle] + sorted[sorted.length - middle - 1]) / 2
 }
 
+export function roundStats() {
+  const games = new Map<string, ReturnType<typeof frameStats>>()
+  let current: ReturnType<typeof frameStats> | undefined
+  const pause = () => {
+    current?.pause()
+    current = undefined
+  }
+  return {
+    pause,
+    sample(label: string, now?: number) {
+      if (now === undefined) return pause()
+      let stats = games.get(label)
+      if (!stats) {
+        stats = frameStats()
+        games.set(label, stats)
+      }
+      if (current !== stats) pause()
+      current = stats
+      stats.frame(now)
+    },
+    result: () =>
+      Array.from(games, ([label, stats]) => ({ label, ...stats.result() })).filter(
+        (r): r is typeof r & { p95: number } => r.p95 !== null,
+      ),
+  }
+}
+
 export function measurePhone(mode: "check" | "3d" = "check") {
   const frames = frameStats()
   const touches: number[] = []
@@ -53,6 +82,13 @@ export function measurePhone(mode: "check" | "3d" = "check") {
   let album: number | null = null
   let returns = 0
   let paused = document.hidden
+  const rounds = roundStats()
+  const detach =
+    mode === "3d"
+      ? watchRounds((label, now) => {
+          if (!paused) rounds.sample(label, now)
+        })
+      : undefined
   let raf = 0
   let pending:
     | {
@@ -187,6 +223,7 @@ export function measurePhone(mode: "check" | "3d" = "check") {
     paused = true
     pending = undefined
     frames.pause()
+    rounds.pause()
     cancelAnimationFrame(raf)
   }
   function resume() {
@@ -209,12 +246,14 @@ export function measurePhone(mode: "check" | "3d" = "check") {
   if (!paused) raf = requestAnimationFrame(tick)
   return {
     dispose() {
+      detach?.()
       events.abort()
       pause()
     },
     result() {
       return {
         ...frames.result(),
+        rounds: rounds.result(),
         elapsed: frames.elapsed(),
         roomSwitch: median(switches),
         photos: median(albums),

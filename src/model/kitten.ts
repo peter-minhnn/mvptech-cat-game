@@ -10,6 +10,7 @@ import type { Curiosity } from "./curiosity"
 import type { Coat } from "../coats"
 import type { Look } from "../houseState"
 import type { Frame } from "../pixels"
+import type { Face } from "../careFace"
 import { palettes, type Pose } from "../pixels.ts"
 import type { Art } from "./art"
 
@@ -198,7 +199,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
         ],
         0.35,
       )
-    a.tube(
+    const smile = a.tube(
       head,
       coffee,
       [
@@ -218,9 +219,13 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
       }),
       0.94,
     )
-    return { eye, lid }
+    const brow = a.group(head, x, 13, skin(x, 13) + 0.6)
+    brow.rotation.set(-0.5, s * 0.35, 0, "YXZ")
+    const color = dark || points || (calico && s < 0) ? milk : coffee
+    a.oval(brow, color, 0, 0, 0, 5.2, 0.93, 0.78, 12)
+    return { eye, lid, smile, brow }
   })
-  a.oval(head, pink, 0, -7.5, 27.6, 3.2, 1.9, 1.7)
+  const nose = a.oval(head, pink, 0, -7.5, 27.6, 3.2, 1.9, 1.7)
   a.tube(
     head,
     coffee,
@@ -231,10 +236,35 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     0.6,
   )
   const tongue = a.oval(head, "#f06a7d", 0, -12, 26, 2, 2.8, 1.1)
+  const pout = a.tube(
+    head,
+    coffee,
+    [
+      [-5, -12.4, 25.8],
+      [-2.6, -10.4, 26.8],
+      [0, -10.9, 27],
+      [2.6, -10.4, 26.8],
+      [5, -12.4, 25.8],
+    ],
+    0.74,
+  )
+  const open = a.oval(head, coffee, 0, -11.6, 26.6, 3.4, 2.8, 1.1)
+  const bead = a.group(head)
+  bead.rotation.z = 0.18
+  a.oval(bead, "#69c6ec", 0, 0, 0, 2.3, 3.55, 1.7, 12)
+  a.oval(bead, "#ecfcff", -0.65, 1, 1.52, 0.7, 1, 0.32, 12)
+  let squeeze = 0,
+    worry = 0,
+    begging = 0
   if (look) accessory(a, head, look)
+  const smudge = a.group(head, -23, -12, skin(23, 12) + 0.45)
+  smudge.rotation.set(0.44, -0.58, -0.32, "YXZ")
+  const mud = dark || points || calico ? "#bf8955" : "#915333"
+  a.oval(smudge, mud, 0, 0, 0, 4.5, 2.25, 0.86, 12)
+  a.oval(smudge, mud, 4.8, 2, -0.4, 1.5, 1.3, 0.7, 12)
   const dirt = [
     a.oval(chest, "#a87755", 5, 19, 20, 3, 2, 0.8),
-    a.oval(head, "#ae7346", -23, -13, 19, 2.6, 1.7, 1),
+    smudge,
   ]
   const lifts = [0, 0]
   const settling = new DampedMotion()
@@ -272,6 +302,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     lesson?: Lesson,
     curiosity?: Curiosity,
     touchZone?: string,
+    face: Face | undefined = expression?.face,
   ) => {
     const snooze = pose === "sleeping"
     const { phase, weight } = spin ?? stride
@@ -291,6 +322,14 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     const stand = weight
     const bounce = weight * (1 - Math.cos(2 * phase)) * (1 - weakness * 0.65)
     const alpha = dt === 0 ? 1 : 1 - Math.exp(-dt * 10)
+    const tense = face === "urge" || face === "blocked"
+    const pinch = face === "blocked" || face === "full" || face === "dust"
+    const hungry = face === "hungry"
+    squeeze += (Number(pinch) - squeeze) * alpha
+    worry += (Number(tense || face === "accident") - worry) * alpha
+    begging += (Number(hungry) - begging) * alpha
+    if (tense) gaze += 0.46 * Math.sin(time * 3.6)
+    if (face === "accident") down = 1
     rub += (caress - rub) * alpha
     cheek += (touchX * caress - cheek) * alpha
     ear += ((touchZone === "ear" ? (touchX < 0 ? -1 : 1) : 0) - ear) * alpha
@@ -418,10 +457,20 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
       sway + (curiosity?.flick ?? 0),
       "YXZ",
     )
+    nose.position.y = -7.5 + squeeze * 0.85
+    const unhappy = tense || pinch || face === "accident"
+    pout.visible = unhappy
+    open.visible = hungry
+    if (hungry) open.scale.y = 2.8 + 0.75 * idle
+    bead.visible = tense
+    if (tense) {
+      const y = 8 + 3.3 * Math.cos(time * 3)
+      bead.position.set(26, y, skin(26, y) + 1.4)
+    }
     tongue.visible =
       lips > 0.05 ||
-      pose === "thirsty" ||
-      pose === "happy" ||
+      face === "thirsty" ||
+      (!face && (pose === "thirsty" || pose === "happy")) ||
       lap > 0.15 ||
       yawn > 0.08 ||
       !!expression?.mouth
@@ -431,24 +480,33 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     tongue.position.y += lips * 2.3
     tongue.rotation.z = lips * 0.92
     const blink = Math.max(0.055, Math.min(1, Math.abs((time % 4.6) - 3.6) * (8 - 5 * weakness)))
+    const liftAlpha = dt ? 1 - Math.exp(-dt * 19) : 1
+    const shut = Math.max(sleepy, yawn, rub * 0.96)
+    const openEye = 1 - droop * 0.48 * (1 - begging) + begging * 0.1
     for (let i = 0; i < 2; i++) {
       const side = i * 2 - 1
       dirt[i].visible = dusty
       ears[i].rotation.z =
         -side *
         (0.34 +
-          droop * 0.47 +
+          Math.max(droop * 0.47, worry * 0.42, squeeze * 0.37, begging * 0.21) +
           Math.max(0, side * ear) * (0.28 + 0.11 * Math.sin(time * 13)) +
           earFlick(time + i * 0.19) * (0.36 - 0.17 * tuck) +
           0.14 * tuck +
           0.17 * Math.max(0, Math.sin(time * 3 + i) - 0.83) * 5 * quiet)
-      const shut = Math.max(sleepy, yawn, rub * 0.96)
-      const { eye, lid } = eyes[i]
+      const { eye, lid, smile, brow } = eyes[i]
+      smile.visible = !unhappy && !hungry
+      brow.visible = !!face && !snooze
+      const arch = side * (0.59 * squeeze - 0.27)
+      if (brow.visible && brow.rotation.z !== arch) brow.rotation.z = arch
       lid.scale.y = sleepy > 0.65 ? -1 : 1
       lid.position.y = sleepy > 0.65 ? 5 : 0
       lid.visible = rub > 0.8 || !!expression?.blink || sleepy > 0.65
       eye.visible = !lid.visible
-      eye.scale.y = 0.08 * shut + (1 - shut) * blink * (1 - droop * 0.48)
+      const squint = face === "dust" && side > 0 ? 0.4 : 0.78
+      eye.scale.y = 0.08 * shut + (1 - shut) * blink * openEye * (1 - squint * squeeze)
+      const slant = side * (0.26 * squeeze - 0.13 * worry)
+      if (eye.rotation.z !== slant) eye.rotation.z = slant
       const action = lesson
         ? i
           ? lesson.paw
@@ -474,12 +532,12 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
                     ? 0.55
                     : 0
       const liftTarget = i ? action : Math.max(action, curiosity?.paw ?? 0)
-      lifts[i] += (liftTarget - lifts[i]) * (dt ? 1 - Math.exp(-dt * 19) : 1)
+      lifts[i] += (liftTarget - lifts[i]) * liftAlpha
       const lift = lifts[i]
       paws[i](phase, stand, bob - 13 * curl - 4 * crouch, lift, stretch, spin?.pivot, tuck, stride.span)
       hips[i](phase, stand, bob - 6 * curl - 3 * crouch, 0, air * 0.7, spin?.pivot, tuck, stride.span)
       eye.position.x = yaw * 1.35
-      eye.position.y = -tilt * 3
+      eye.position.y = -tilt * 3 - worry * 1.5 + begging * idle * 0.75
     }
   }
 }

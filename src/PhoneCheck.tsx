@@ -18,7 +18,7 @@ import { measurePhone, type Reading } from "./phoneMeter"
 import { plantSeed, water } from "./gardenGame"
 import { greetGuest, takePhoto } from "./gardenVisit"
 import { catFrame, drawCat } from "./pixels"
-import { newMatch } from "./play"
+import { newMatch } from "./match"
 import { readLetter, stampJob } from "./regulars"
 import { finishPlaydate, invite, preferences } from "./playdateGame"
 import { discover, packGift, visits } from "./visitGame"
@@ -51,6 +51,16 @@ const scenes = {
     title: "Nhìn bé, đoán ý",
     icon: PawPrint,
     hint: "Xem bé rũ tai, ngáp và giơ chân xin ăn. Chạm Sạch, Bụng rồi Khỏe để chăm bé.",
+  },
+  trayFull: {
+    title: "Bé tìm khay cát",
+    icon: PawPrint,
+    hint: "Nhìn giọt mồ hôi trên má bé. Xúc một cục, đóng bảng rồi dọn nốt hai cục còn lại.",
+  },
+  trayUrgent: {
+    title: "Bé cần đi gấp",
+    icon: PawPrint,
+    hint: "Bé nhăn mặt, cào cạnh khay. Dọn ngay hoặc chờ 15 giây trong phòng rồi giúp bé lau sàn.",
   },
   appetite: {
     title: "Trước bữa thứ hai",
@@ -278,6 +288,11 @@ const scenes = {
     icon: BriefcaseBusiness,
     hint: "Kéo món lên đĩa, chà bọt hoặc lái xe giao pate. Thử tạm nghỉ rồi tiếp tục.",
   },
+  steps: {
+    title: "Nhảy đệm",
+    icon: PawPrint,
+    hint: "Nhớ thứ tự bé nhảy. Chạm đệm đầu, xem lại, xoay máy rồi chạm tiếp.",
+  },
   ball: {
     title: "Chuyền bóng",
     icon: PawPrint,
@@ -441,6 +456,7 @@ function prepare(scene: Scene) {
         panels.push("book", "journey")
       } else panels.push(scene)
     }
+    if (scene === "trayUrgent") g.day = 6
     c.arrival = 1
     const atFair = scene === "fair" || scene === "stall" || scene === "recipes"
     c.coat = atFair ? "ginger" : scene === "theatre" ? "tuxedo" : "calico"
@@ -456,6 +472,10 @@ function prepare(scene: Scene) {
       g.decor = { basket: "whale", rug: "daisy", owned: ["whale", "daisy"] }
       care(g, shy ? "health" : "treat")
       panels.push("rest")
+    } else if (scene === "trayFull") {
+      for (const task of ["food", "water", "health"] as const) care(g, task)
+    } else if (scene === "trayUrgent") {
+      c.missed = 2
     } else if (scene === "wetFloor" || scene === "dirtyFloor") {
       const sick = scene === "wetFloor"
       c.missed = sick ? 3 : 2
@@ -700,7 +720,14 @@ function prepare(scene: Scene) {
       if (withVa) panels.push("theatre")
       if (scene === "print") panels.push("theatrePrint")
     }
-    if (scene === "wand" || scene === "ball" || scene === "boxes" || scene === "fish") {
+    if (
+      scene === "wand" ||
+      scene === "ball" ||
+      scene === "boxes" ||
+      scene === "fish" ||
+      scene === "steps"
+    ) {
+      if (scene === "steps") g.day = c.greeted = c.eventDone = 2
       c.match = newMatch(scene)
       panels.push("games")
     }

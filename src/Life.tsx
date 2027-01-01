@@ -10,7 +10,7 @@ import { canInviteMuc, flavors } from "./flavor"
 import { favoriteCheek, keeps, toys } from "./houseState"
 import { LunchInvite } from "./LunchInvite"
 import { canSail, boatPage } from "./boatState"
-import { inProgress, offerGame } from "./play"
+import { inProgress, offerGame } from "./match"
 import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight, Fish } from "./icons"
 import { Sheet, useGame, Line, Actions, CatImage } from "./shared"
 import { albumSelection, openAlbum, weeksAway } from "./albumPage"
@@ -51,6 +51,7 @@ function prepareAlbum(g: Game) {
   const cat = memory ? (total ? undefined : memory.cat) : g.cat
   void Promise.allSettled([
     loadAlbum(),
+    cat?.house?.rally?.flags.length && import("./RallyAlbum"),
     cat?.house?.knocks?.photos.length && import("./SoiPhotos"),
     cat?.house?.theatre?.cards?.length && import("./TheatrePrint"),
     cat?.regulars?.visits.some((v) => v.photo) && import("./FriendPhoto"),
@@ -167,6 +168,11 @@ function Journal() {
                 ? "Xem chìa khóa"
                 : "Đến lều"}
           </button>
+        </Line>
+      )}
+      {!!c.house?.rally?.flags.length && (
+        <Line title="Hội chân mèo" note={c.house.rally.days + " ngày thắng · " + c.house.rally.flags.length + "/3 lá cờ"}>
+          <button className="soft" data-open-album onClick={() => openAlbum(game)}>Xem cờ</button>
         </Line>
       )}
       {canExplore(c) && c.house?.theatre && (

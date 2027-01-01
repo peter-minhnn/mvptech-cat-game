@@ -39,6 +39,12 @@ function result(r: Reading, label: string) {
       · P95 {ms(r.p95)}
       <br />
       {r.slow}/{r.total} khoảng trên 50 ms.
+      {r.rounds.map((game) => (
+        <span key={game.label}>
+          <br />
+          {game.label} · P95 {ms(game.p95)} · {game.slow}/{game.total} khoảng trên 50 ms
+        </span>
+      ))}
       {timings.length > 0 && (
         <>
           <br />

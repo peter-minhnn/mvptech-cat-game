@@ -1,5 +1,12 @@
 import { coatOf } from "./coats"
+import { rallyToday } from "./rally"
+import { flagDays } from "./houseState"
+import { age } from "./game"
+import { openAlbum } from "./albumPage"
+import { flagNames, Pennant } from "./Pennant"
 import { paintModel } from "./pixels"
+import { roundProbe } from "./roundProbe"
+import { landing, padIndex, padX, padY, showing, stepHint } from "./stepGame"
 import { fishName } from "./boatState"
 import {
   useCallback,
@@ -42,7 +49,10 @@ import {
   boxX,
   fishY,
   checkpoint,
+  saveStep,
+  replaySteps,
   duration,
+  endedMatch,
   games,
   newMatch,
   tick,
@@ -84,7 +94,11 @@ function point(e: PointerEvent<HTMLButtonElement>, roomWidth: number, rect: DOMR
   ]
 }
 
-function prompt(m: Match, still: boolean) {
+function prompt(m: Match, still: boolean, target?: number) {
+  if (m.phase === "reveal" && m.hit && m.score === target) {
+    return m.practice ? "Đủ điểm tập rồi! Thử thi nhé?" : "Đạt mốc rồi! Thử phá kỷ lục nhé!"
+  }
+  if (m.mode === "steps") return stepHint(m)
   const streak = m.streak ?? 0
   if (m.phase === "reveal" && m.hit && streak >= 2)
     return streak + " lần liên tiếp! " + (streak >= 4 ? "Bé nhanh như chớp!" : "Thêm lần nữa nhé!")
@@ -123,10 +137,10 @@ function Round({
   choose,
   stage,
   roomWidth,
-}: Stage & { saved: Match; choose: (mode?: Activity) => void }) {
+}: Stage & { saved: Match; choose: (mode?: Activity, practice?: boolean) => void }) {
   const { g, update, meow, open, close, back } = useGame()
   const c = g.cat!
-  const { mode, elapsed, score } = saved
+  const { mode, elapsed, score, practice } = saved
   const still = useStill()
   const coat = coatOf(c)
   const grown = c.stamps >= 14
@@ -145,9 +159,17 @@ function Round({
   const grip = useRef<Grip>(undefined)
   const cursor = useRef<Point>(undefined)
   const nextWand = useRef<Point>(undefined)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(!!practice && !elapsed)
   const [message, say] = useState("")
-  const ended = elapsed >= duration
+  const [canReplay, setCanReplay] = useState(false)
+  const pressedPad = useRef(-1)
+  const ended = endedMatch(saved)
+  const events = rallyToday(g)
+  const event = events.find((e) => e.mode === mode)
+  const target = event?.done ? undefined : event?.target
+  const next = ended && event?.done && !saved.report && events.find((e) => !e.done)
+  const flags = c.house?.rally?.flags
+  const won = flags?.at(-1)?.day === age(g) ? flagNames[flags.length - 1] : undefined
   const best = c.records?.[mode] ?? 0
   const cue = useRef(meow)
   const dropTrace = useCallback(() => {
@@ -202,7 +224,8 @@ function Round({
       return () => cancelAnimationFrame(animation)
     }
     const id = window.setInterval(() => {
-      if (!document.hidden) draw.current!(live.current, false, { idleTime: performance.now() - start })
+      if (!document.hidden)
+        draw.current!(live.current, false, { idleTime: performance.now() - start })
     }, 100)
     return () => window.clearInterval(id)
   }, [playing, elapsed, still])
@@ -213,21 +236,24 @@ function Round({
       return
     }
     const m = live.current
+    const label = activities[m.mode][0] + (m.practice ? " · Tập" : " · Thi")
     field.current?.focus({ preventScroll: true })
     let last = performance.now()
     let lastScore = m.score,
       lastText = "",
-      lastSecond = Math.floor(m.elapsed / 1000)
+      lastStep = saveStep(m)
     let lastPhase: Match["phase"] | undefined
     let lastConnected = m.connected
+    let lastCue: number | undefined
     const save = () => update((s) => checkpoint(s, m))
     let stopped = false
-    function frame(now = performance.now()) {
+    function frame(now = performance.now(), pausing = false) {
       if (stopped) return
       now = Math.max(now, last)
       tick(m, now - last)
       last = now
-      if (grip.current?.cancel && m.elapsed - grip.current.cancel.time >= 225) grip.current = undefined
+      if (grip.current?.cancel && m.elapsed - grip.current.cancel.time >= 225)
+        grip.current = undefined
       if (!still && timeBar.current)
         timeBar.current.style.transform = "scaleX(" + (1 - m.elapsed / duration) + ")"
       // Finish the current leap, then chase the latest drag without losing it.
@@ -237,22 +263,24 @@ function Round({
       }
       if (trace.current?.cancelled !== undefined && m.elapsed - trace.current.cancelled >= 180)
         trace.current = undefined
+      // Refresh the caption on landings, not on every frame of a jump.
+      const cueIndex =
+        m.mode === "steps" ? (showing(m) ? landing(m) : 10 + (m.steps ?? 0)) : undefined
       const text =
-        lastPhase !== m.phase || lastConnected !== m.connected || m.mode === "boxes"
-          ? prompt(m, still)
+        lastPhase !== m.phase ||
+        lastConnected !== m.connected ||
+        m.mode === "boxes" ||
+        cueIndex !== lastCue
+          ? prompt(m, still, target)
           : lastText
       lastConnected = m.connected
+      lastCue = cueIndex
       // A still board only changes on input, a phase/cue transition or the end buzzer.
-      if (
-        !still ||
-        dirty.current ||
-        lastPhase !== m.phase ||
-        text !== lastText ||
-        m.elapsed >= duration
-      ) {
+      if (!still || dirty.current || lastPhase !== m.phase || text !== lastText || endedMatch(m)) {
         draw.current!(m, still, {
           grip: grip.current,
           held: drag.current !== undefined,
+          pad: pressedPad.current,
           cursor: cursor.current,
           nextWand: nextWand.current,
           trace: trace.current,
@@ -262,16 +290,17 @@ function Round({
       }
       if (text !== lastText) {
         say(text)
+        if (m.mode === "steps") setCanReplay(m.phase === "ready" && !showing(m))
         lastText = text
       }
-      const second = Math.floor(m.elapsed / 1000)
-      if (lastScore !== m.score || second !== lastSecond || m.elapsed >= duration) {
+      const step = saveStep(m)
+      if (lastScore !== m.score || step !== lastStep || endedMatch(m) || pausing) {
         if (lastScore !== m.score) cue.current("happy")
         lastScore = m.score
-        lastSecond = second
+        lastStep = step
         save()
       }
-      if (m.elapsed >= duration) {
+      if (endedMatch(m)) {
         stopped = true
         setPlaying(false)
       }
@@ -279,8 +308,7 @@ function Round({
     const pause = () => {
       if (stopped) return
       grip.current = drag.current = trace.current = nextWand.current = undefined
-      frame()
-      if (!stopped) save()
+      frame(performance.now(), true)
       stopped = true
       setPlaying(false)
     }
@@ -295,7 +323,10 @@ function Round({
       if (stopped) return
       // Keep 90 Hz displays at native cadence (11.1 ms). Skip duplicate
       // half-frames at 120 Hz, leaving simulation time independent of refresh.
-      if (now - last >= 9.5) frame(now)
+      if (now - last >= 9.5) {
+        frame(now)
+        roundProbe?.(label, now)
+      }
       if (!stopped) id = requestAnimationFrame(animate)
     }
     id = smooth ? requestAnimationFrame(animate) : window.setInterval(frame, 40)
@@ -303,20 +334,26 @@ function Round({
     window.addEventListener("pagehide", pause)
     frame()
     return () => {
-      if (smooth) cancelAnimationFrame(id)
-      else window.clearInterval(id)
+      if (smooth) {
+        cancelAnimationFrame(id)
+        roundProbe?.(label)
+      } else window.clearInterval(id)
       document.removeEventListener("visibilitychange", hidden)
       window.removeEventListener("pagehide", pause)
       if (!stopped) save()
       drag.current = grip.current = cursor.current = nextWand.current = trace.current = undefined
     }
-  }, [playing, still, update])
+  }, [playing, still, update, target])
 
   const commit = (count: number) => {
     const m = live.current
     if (!connectBubbles(m, count)) return
     // The normal score checkpoint handles a finished chain.
     if (m.connected) update((s) => checkpoint(s, m))
+  }
+  const padUnder = (p: Point) => {
+    const [x, y] = layout.input("steps", p)!
+    return padIndex(x, y)
   }
   const attempt = (p: Point) => {
     dirty.current = true
@@ -329,7 +366,10 @@ function Round({
     if (mode === "ball") return rollBall(m, layout, p, still)
     const target = layout.input(mode, p)
     const ready = m.phase === "ready"
+    const previousSteps = m.steps
     aim(m, target, still)
+    if (mode === "steps" && m.phase === "ready" && m.steps !== previousSteps)
+      update((s) => checkpoint(s, m))
     if (mode === "wand" && target) {
       const [x, y] = wandTarget(target)
       nextWand.current = x === m.x && y === m.y ? undefined : [x, y]
@@ -354,14 +394,20 @@ function Round({
     }
   }
   const named = mode === "fish" ? fishName(c) : undefined
-  const locked = mode === "lights" && !elapsed && !available(mode, new Date().getHours())
-  const paused = !playing && !ended && elapsed > 0
+  const locked =
+    mode === "lights" && !practice && !elapsed && !available(mode, new Date().getHours())
+  const paused = !playing && !ended && (!!practice || elapsed > 0)
   const caption = ended
-    ? (saved.record ? "Kỷ lục mới!" : score ? "Giỏi lắm!" : "Thử lại nhé!") + " · " + score + " điểm"
+    ? (saved.record ? "Kỷ lục mới!" : score ? "Giỏi lắm!" : "Thử lại nhé!") +
+      " · " +
+      score +
+      " điểm"
     : locked
       ? "Đom đóm xuất hiện từ 19 giờ đến trước 6 giờ."
       : paused
-        ? "Đã tạm dừng · Còn " + Math.ceil((duration - elapsed) / 1000) + " giây"
+        ? practice
+          ? "Đang tập · Không tính kỷ lục"
+          : "Đã tạm dừng · Còn " + Math.ceil((duration - elapsed) / 1000) + " giây"
         : playing
           ? message
           : mode === "boxes" && still
@@ -381,22 +427,30 @@ function Round({
           {activities[mode][0]}
         </h2>
         <div className="game-numbers">
-          <span className={duration - elapsed <= 5000 ? "accent" : ""}>
-            <Timer size={21} /> {Math.ceil((duration - elapsed) / 1000)}s
-          </span>
+          {practice ? (
+            <span className="accent">Tập thử</span>
+          ) : (
+            <span className={duration - elapsed <= 5000 ? "accent" : ""}>
+              <Timer size={21} /> {Math.ceil((duration - elapsed) / 1000)}s
+            </span>
+          )}
           <span className="points" key={score} data-hit={score || undefined}>
             <PawPrint size={21} />
             {score} điểm
           </span>
-          <span title={"Kỷ lục " + best}>
-            <Trophy size={22} fill="#ffcf48" />
-            <span className="record-label">Kỷ lục </span>
-            {best}
-          </span>
+          {!practice && (
+            <span title={"Kỷ lục " + best}>
+              <Trophy size={22} fill="#ffcf48" />
+              <span className="record-label">Kỷ lục </span>
+              {best}
+            </span>
+          )}
         </div>
-        <i aria-hidden>
-          <i ref={timeBar} style={{ transform: "scaleX(" + (1 - elapsed / duration) + ")" }} />
-        </i>
+        {!practice && (
+          <i aria-hidden>
+            <i ref={timeBar} style={{ transform: "scaleX(" + (1 - elapsed / duration) + ")" }} />
+          </i>
+        )}
       </div>
       <button
         className="play-board"
@@ -406,7 +460,9 @@ function Round({
           activities[mode][0] +
           (mode === "bubbles"
             ? ". Nhấn lần lượt các phím số từ 1 hoặc dùng mũi tên và Enter."
-            : ". Dùng phím mũi tên để nhắm, nhấn Enter để chơi.")
+            : mode === "steps"
+              ? ". Nhấn 1, 2, 3 để chọn đệm hoặc dùng mũi tên và Enter."
+              : ". Dùng phím mũi tên để nhắm, nhấn Enter để chơi.")
         }
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
@@ -420,6 +476,7 @@ function Round({
           dirty.current = true
           if (mode === "bubbles") trace.current = startTrace(live.current, bubbles, p)
           else if (mode === "ball") grip.current = grabBall(layout, p, e.timeStamp)
+          else if (mode === "steps") pressedPad.current = canReplay ? padUnder(p) : -1
           else attempt(p)
         }}
         onPointerMove={(e) => {
@@ -427,12 +484,17 @@ function Round({
             return
           const p = point(e, roomWidth, area.current!)
           dirty.current = true
+          if (mode === "steps" && pressedPad.current !== padUnder(p)) pressedPad.current = -1
           if (trace.current) extendTrace(live.current, bubbles, trace.current, p)
           if (grip.current) pullBall(layout, grip.current, p, e.timeStamp)
           if (mode === "wand" || mode === "lights") attempt(p)
         }}
         onPointerUp={(e) => {
           if (drag.current !== e.pointerId) return
+          if (mode === "steps" && pressedPad.current >= 0) {
+            const p = point(e, roomWidth, area.current!)
+            if (pressedPad.current === padUnder(p)) attempt(p)
+          }
           if (trace.current) {
             const p = point(e, roomWidth, area.current!)
             const count = endTrace(live.current, bubbles, trace.current, p)
@@ -455,8 +517,8 @@ function Round({
           const [x, y] = cursor.current ?? [layout.centre, mode === "ball" ? serveY : 143]
           if (drag.current !== undefined) return
           if (
-            mode === "bubbles" &&
-            /^[1-4]$/.test(e.key) &&
+            (mode === "bubbles" || mode === "steps") &&
+            (mode === "steps" ? /^[1-3]$/ : /^[1-4]$/).test(e.key) &&
             !e.metaKey &&
             !e.ctrlKey &&
             !e.altKey
@@ -464,7 +526,12 @@ function Round({
             e.preventDefault()
             if (!e.repeat) {
               cursor.current = undefined
-              attempt(bubbles.at(live.current, Number(e.key) - 1))
+              const i = Number(e.key) - 1
+              attempt(
+                mode === "steps"
+                  ? [layout.xAt(padX(i)), layout.toyY(padY)]
+                  : bubbles.at(live.current, i),
+              )
             }
             return
           }
@@ -480,11 +547,15 @@ function Round({
               cursor.current = bubbles.corners[row * 2 + col]
               return
             }
-            if (mode === "boxes" || mode === "fish") {
+            if (mode === "boxes" || mode === "fish" || mode === "steps") {
               const slot = Math.round((layout.fieldX(x) - 44) / 76)
               cursor.current = [
                 layout.xAt(boxX(Math.max(0, Math.min(2, slot + dx)))),
-                mode === "fish" ? layout.toyY(fishY) : pawsY - 16 * layout.boxScale,
+                mode === "steps"
+                  ? layout.toyY(padY)
+                  : mode === "fish"
+                    ? layout.toyY(fishY)
+                    : pawsY - 16 * layout.boxScale,
               ]
               return
             }
@@ -500,7 +571,14 @@ function Round({
               cursor.current ??
                 (mode === "bubbles"
                   ? bubbles.corners[0]
-                  : [layout.centre, mode === "fish" ? layout.toyY(fishY) : 145]),
+                  : [
+                      layout.centre,
+                      mode === "steps"
+                        ? layout.toyY(padY)
+                        : mode === "fish"
+                          ? layout.toyY(fishY)
+                          : 145,
+                    ]),
             )
         }}
       >
@@ -513,6 +591,17 @@ function Round({
             {named && !playing && !paused && !ended
               ? "Tìm " + named + " có hai sọc trắng nhé!"
               : caption}
+            {!playing && !practice && !locked && event && (
+              <small className="accent">
+                {!event.done
+                  ? "Hội chân mèo · Cần " + event.target + " điểm"
+                  : next
+                    ? "Tiếp theo · " + activities[next.mode][0]
+                    : won
+                      ? "Cờ " + won + " đã vào Album"
+                      : "Đã đạt mốc trò này"}
+              </small>
+            )}
             {ended && (saved.bestStreak ?? 0) >= 2 && (
               <small>Chuỗi dài nhất · {saved.bestStreak} lần</small>
             )}
@@ -521,16 +610,56 @@ function Round({
         </div>
         <Actions>
           {playing ? (
-            <button className="soft" onClick={() => setPlaying(false)}>
-              <Pause size={18} />
-              Tạm dừng
-            </button>
+            <>
+              {mode === "steps" && (
+                <button
+                  className="soft"
+                  disabled={!canReplay}
+                  onClick={() => {
+                    const m = live.current
+                    if (!replaySteps(m)) return
+                    cursor.current = undefined
+                    update((s) => checkpoint(s, m))
+                    field.current?.focus({ preventScroll: true })
+                  }}
+                >
+                  Xem lại
+                </button>
+              )}
+              <button className="soft" onClick={() => setPlaying(false)}>
+                <Pause size={18} />
+                Tạm dừng
+              </button>
+            </>
           ) : (
             <>
               <button className="soft" onClick={() => choose()}>
                 <Dices size={21} />
-                {paused ? "Bỏ lượt" : "Đổi trò"}
+                {practice ? "Dừng tập" : paused ? "Bỏ lượt" : "Đổi trò"}
               </button>
+              {!paused && !ended && !locked && (
+                <button
+                  className="soft"
+                  aria-description="Tập không giới hạn giờ, không tính kỷ lục hay phần thưởng"
+                  onClick={() => choose(mode, true)}
+                >
+                  Tập thử
+                </button>
+              )}
+              {practice && available(mode, new Date().getHours()) && (
+                <button className="soft" onClick={() => choose(mode)}>
+                  Thi 20s
+                </button>
+              )}
+              {next && (
+                <button
+                  className="soft"
+                  aria-description={activities[next.mode][0]}
+                  onClick={() => choose(next.mode)}
+                >
+                  Trò tiếp
+                </button>
+              )}
               {saved.report && (
                 <button className="soft" onClick={() => open("report")}>
                   Báo cáo
@@ -550,11 +679,12 @@ function Round({
                   className="gold"
                   disabled={locked}
                   onClick={() => {
-                    if (elapsed || available(mode, new Date().getHours())) setPlaying(true)
+                    if (practice || elapsed || available(mode, new Date().getHours()))
+                      setPlaying(true)
                   }}
                 >
                   <Start size={19} />
-                  {elapsed ? "Tiếp tục" : "Bắt đầu"}
+                  {paused ? "Tiếp tục" : "Bắt đầu"}
                 </button>
               )}
             </>
@@ -573,10 +703,12 @@ const hints: Record<Activity, string> = {
   fish: "Tìm hai sọc trắng",
   lights: "Đuổi đốm sáng",
   bubbles: "Vuốt theo thứ tự",
+  steps: "Nhớ bước nhảy",
 }
 
 export default function PlayRoom(stage: Stage) {
-  const { g, update, back, open } = useGame()
+  const game = useGame()
+  const { g, update, back, open } = game
   const c = g.cat!
   const [hour, setHour] = useState(() => new Date().getHours())
   useEffect(() => {
@@ -588,34 +720,65 @@ export default function PlayRoom(stage: Stage) {
       document.removeEventListener("visibilitychange", check)
     }
   }, [])
-  const choose = (mode?: Activity) => {
+  const choose = (mode?: Activity, practice = false) => {
     if (mode && !available(mode, new Date().getHours())) return
     update((s) => {
-      if (mode) s.cat!.match = newMatch(mode)
-      else delete s.cat!.match
+      if (!mode) delete s.cat!.match
+      else {
+        const m: Match = newMatch(mode)
+        if (practice) m.practice = true
+        s.cat!.match = m
+      }
     })
   }
-  if (c.match) return <Round key={c.match.seed} saved={c.match} choose={choose} {...stage} />
+  if (c.match)
+    return (
+      <Round
+        key={c.match.mode + c.match.seed + !!c.match.practice}
+        saved={c.match}
+        choose={choose}
+        {...stage}
+      />
+    )
+  const events = rallyToday(g)
+  const complete = events.filter((e) => e.done).length
+  const days = c.house?.rally?.days ?? 0
+  const flags = c.house?.rally?.flags.length ?? 0
   return (
     <Sheet title="Trò chơi cùng bé">
-      <p className="center">
-        {c.tasks.includes("play") ? (
-          <>
-            <Check size={18} /> Bé đã chơi. Phá kỷ lục nhé!
-          </>
+      <div className="rally-heading">
+        <div>
+          <b>Hội chân mèo · {complete}/2</b>
+          <small>
+            {complete === 2 ? c.name + " đã thắng cả hai trò!" : "Đạt mốc ở hai trò có cờ."}
+          </small>
+        </div>
+        {flags ? (
+          <button aria-label="Xem cờ trong Album" onClick={() => openAlbum(game)}>
+            {flagNames.slice(0, flags).map((name, i) => (
+              <Pennant key={name} index={i} />
+            ))}
+            <ChevronRight size={17} />
+          </button>
         ) : (
-          "20 giây · Đạt 1 điểm để bé vui"
+          <Pennant index={0} />
         )}
-      </p>
+      </div>
       <div className="game-shelf">
         {games.map((mode) => {
           const locked = !available(mode, hour)
+          const event = events.find((e) => e.mode === mode)
+          const goal = event && (event.done ? "Đã đạt" : event.target + " điểm")
           return (
             <button
               key={mode}
               disabled={locked}
               aria-label={activities[mode][0]}
-              aria-description={locked ? "Mở từ 19 giờ đến trước 6 giờ" : activities[mode][1]}
+              aria-description={
+                locked
+                  ? "Mở từ 19 giờ đến trước 6 giờ"
+                  : activities[mode][1] + (goal ? " Hội chân mèo · " + goal : "")
+              }
               onClick={() => choose(mode)}
             >
               <Preview mode={mode} />
@@ -635,11 +798,29 @@ export default function PlayRoom(stage: Stage) {
                   )}
                 </small>
               </span>
-              {!locked && <ChevronRight size={20} />}
+              {event ? (
+                <span className="rally-goal">
+                  {event.done ? (
+                    <Check size={18} />
+                  ) : (
+                    <Pennant index={Math.min(flags, flagDays.length - 1)} />
+                  )}
+                  {goal}
+                </span>
+              ) : (
+                !locked && <ChevronRight size={20} />
+              )}
             </button>
           )
         })}
       </div>
+      <small className="center">
+        {flags < flagDays.length
+          ? "Cờ " + flagNames[flags] + " · " + days + "/" + flagDays[flags] + " ngày thắng"
+          : days + " ngày thắng"}
+        {" · "}
+        {c.tasks.includes("play") ? "Bé đã chơi" : "1 điểm để bé vui"}
+      </small>
       <Actions>
         <button className="soft" onClick={back}>
           Quay lại

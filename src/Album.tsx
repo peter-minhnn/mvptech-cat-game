@@ -26,6 +26,7 @@ import { Friend, Picture } from "./RoomPanels"
 import { Actions, CatImage, Sheet, useGame } from "./shared"
 import "./album.css"
 const SoiPhotos = lazy(() => import("./SoiPhotos"))
+const RallyAlbum = lazy(() => import("./RallyAlbum"))
 const FestivalPrint = lazy(() => import("./PorchArt"))
 const GardenPlant = lazy(() => import("./GardenPlant"))
 const GardenPhoto = lazy(() => import("./GardenPhoto"))
@@ -249,6 +250,7 @@ function Archive({ memory }: { memory: Memory }) {
         </div>
       )}
       <Suspense fallback={<small>Đang lấy ảnh…</small>}>
+        {!!c.house?.rally?.flags.length && <RallyAlbum key={"flags-" + memory.left} cat={c} />}
         {!!c.house?.knocks?.photos.length && <SoiPhotos key={"soi-" + memory.left} cat={c} />}
         {!!c.house?.theatre?.cards?.length && <StagePictures key={memory.left} cat={c} />}
         {c.house?.va?.photo && <RugPicture cat={c} />}
@@ -354,6 +356,7 @@ export default function Album() {
       {!m &&
         (current ? (
           <>
+            {!!g.cat!.house?.rally?.flags.length && <RallyAlbum cat={g.cat!} />}
             {!!g.cat!.house?.knocks?.photos.length && <SoiPhotos cat={g.cat!} />}
             {!!g.cat!.house?.theatre?.cards?.length && <StagePictures cat={g.cat!} />}
             {g.cat!.house?.va?.photo && <RugPicture cat={g.cat!} />}

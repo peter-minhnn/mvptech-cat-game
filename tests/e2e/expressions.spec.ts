@@ -1,4 +1,38 @@
+import { care } from "../../src/game"
 import { button, expect, expectPng, family, saved, test } from "./game"
+
+test("Biểu cảm và nút Dọn cát cập nhật sau từng lần xúc, cả sau khi tải lại", async ({
+  page,
+  start,
+}) => {
+  const g = family()
+  g.day = g.cat!.greeted = g.cat!.eventDone = 10
+  care(g, "food")
+  care(g, "water")
+  await page.setViewportSize({ width: 320, height: 568 })
+  await start(g)
+  const cat = page.locator(".pet")
+  const tray = button(page, "Dọn cát")
+  const d = page.getByRole("dialog")
+  await expect(cat).toHaveAccessibleDescription(/Khay cát đầy.*Mắc tè.*Chưa có chỗ sạch/)
+  await expect(tray).toHaveAccessibleDescription("Khay cát đầy")
+  await tray.tap()
+  await button(d, "Xúc cát 1").tap()
+  await expect(d.locator(".tray-report")).toContainText("Còn 2 cục cát")
+  await button(d, "Đóng").tap()
+  await page.reload()
+  await expect(cat).toHaveAccessibleDescription(/Khay còn 2 cục cát.*Mắc tè/)
+  await expect(tray).toHaveAccessibleDescription("Còn 2 cục cát")
+  await tray.press("Enter")
+  await button(d, "Xúc cát 2").press("Enter")
+  await expect(d.locator(".tray-report")).toContainText("Còn 1 cục cát")
+  await page.setViewportSize({ width: 568, height: 320 })
+  await button(d, "Xúc cát 3").tap()
+  await expect(d.locator(".tray-report .happy")).toBeVisible()
+  await button(d, "Đóng").tap()
+  await expect(cat).not.toHaveAccessibleDescription(/Khay|Mắc tè|bụi/)
+  expect((await saved(page))?.coins).toBe(g.coins - 10)
+})
 
 test("Chạm và dùng phím trên thước nước, lau bụi rồi thay nước cho bé", async ({ page, start }) => {
   const g = family()
@@ -67,7 +101,10 @@ test("Mặt nước dừng khi giảm chuyển động, thời gian vẫn trôi 
   await expect(page.getByRole("dialog")).toBeVisible()
   expect((await saved(page))!.cat?.stamps).toBe(1)
 })
-test("Chọn bưu thiếp sau buổi diễn, mở Album và tải lại ảnh không có Vá", async ({ page, start }) => {
+test("Chọn bưu thiếp sau buổi diễn, mở Album và tải lại ảnh không có Vá", async ({
+  page,
+  start,
+}) => {
   const g = family(1)
   g.cat!.house = { look: "flower", theatre: { cue: 6, lamp: 1 } }
   const chunks: string[] = []
@@ -104,18 +141,27 @@ test("Chọn bưu thiếp sau buổi diễn, mở Album và tải lại ảnh kh
   })
 })
 
-test("Ba cảnh chăm bé và bưu thiếp trên điện thoại giữ bản lưu chính", async ({ page, start }) => {
+test("Cảnh chăm bé và bưu thiếp trên điện thoại giữ bản lưu chính", async ({ page, start }) => {
   await start(family(1))
   const before = await saved(page)
   await page.setViewportSize({ width: 320, height: 568 })
-  for (const name of ["Nhìn bé, đoán ý", "Trước bữa thứ hai", "Bưu thiếp sau buổi diễn"]) {
+  for (const name of [
+    "Nhìn bé, đoán ý",
+    "Bé tìm khay cát",
+    "Bé cần đi gấp",
+    "Trước bữa thứ hai",
+    "Bưu thiếp sau buổi diễn",
+  ]) {
     await page.goto("/?kiemtra=1")
     await button(page, new RegExp("^" + name)).tap()
     if (name === "Nhìn bé, đoán ý")
       await expect(page.locator(".pet")).toHaveAccessibleDescription(
         /Đang mệt.*Đói.*Khát.*Lông dính bụi/,
       )
-    else if (name === "Trước bữa thứ hai") {
+    else if (name === "Bé tìm khay cát" || name === "Bé cần đi gấp") {
+      await expect(page.locator(".pet")).toHaveAccessibleDescription(/Mắc tè.*Chưa có chỗ sạch/)
+      await expect(page.locator(".floor-spot")).toHaveCount(name === "Bé cần đi gấp" ? 1 : 0)
+    } else if (name === "Trước bữa thứ hai") {
       await expect(button(page, "Bụng 61")).toBeVisible()
       await page.evaluate(() => {
         const now = Date.now

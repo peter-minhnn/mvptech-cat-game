@@ -1,4 +1,5 @@
 import type { Coat } from "./coats"
+import { faceAt, type FaceSigns } from "./careFace.ts"
 import type { Look } from "./houseState"
 
 // All drawing is done on a low-resolution integer grid, then scaled by the browser.
@@ -95,28 +96,53 @@ export type Gesture =
   | "peek"
   | "enough"
 
+// Reuse the same tracks across the room and animated portraits.
+const earFlick = [2, 4, 2, 1]
+const yawnHeight = [0, 1, 2, 4, 6, 8, 9, 9, 9, 8, 7, 5, 4, 2, 1]
+const sniffLift = [0, 1, 3, 1, 0, 1, 3, 1, 0, 0]
+const petLean = [1, 3, 5, 6, 6, 6, 5, 4, 2, 1]
+const earScratch = [1, 4, 6, 4, 2, 4, 6, 3, 1, 0]
+const earListen = [2, 5, 6, 4, 5, 6, 5, 4, 3, 1]
+const blinkFrames = [32, 33, 58, 60, 97, 98]
+const waveHeight = [1, 3, 5, 3, 1, 3, 5, 3, 1]
+const shiverSteps = [1, -1, 1, -1]
+const pushReach = [0, 3, 7, 10, 12, 9, 4, 1]
+const trayReach = [2, 6, 9, 6, 2, 6, 9, 6, 2, 6, 9, 6, 2]
+const batReach = [2, 5, 9, 10, 9, 5, 2]
+const askReach = [1, 3, 5, 5, 3, 1]
+const duckDepth = [2, 5, 8, 9, 9, 8, 6, 4, 3, 2, 1]
+
+function glance(tick: number) {
+  return Math.max(0, Math.min(2, tick, 14 - tick))
+}
+
 // Independent rhythms, sampled at ten frames per second on the pixel grid.
 export function catFrame(
   pose: Pose,
   ms: number,
   meow = -1,
   gesture?: Gesture,
-  signs?: { dusty: boolean; tired: boolean },
+  signs?: FaceSigns,
 ) {
-  const { dusty = false, tired = false } = signs ?? {}
+  const dusty = !!signs?.dusty
+  const tired = !!signs?.tired
   const nap = pose === "sleeping"
   const quiet = pose === "sad" || pose === "wet" || pose === "shy" || pose === "sick"
   const tick = Math.floor(ms / 100)
+  const face =
+    signs && !nap && pose !== "walking" && (!gesture || gesture === "tray" || gesture === "ask")
+      ? faceAt(signs.concern, !!signs.full, ms / 1000, dusty)
+      : undefined
+  const urgent = face === "urge" || face === "blocked"
   const idle =
     !gesture && !nap && pose !== "walking" && pose !== "sick" && pose !== "sulking" && pose !== "shy"
   const droop = idle && tired
   const cycle = tick % 87
-  const yawning = droop && cycle >= 10 && cycle < 25
-  const groom = idle && dusty && cycle >= 48 && cycle < 63
+  const yawning = droop && !urgent && cycle >= 10 && cycle < 25
+  const groom = idle && dusty && !urgent && cycle >= 48 && cycle < 63
   const gaze = tick % 113
-  const glance = (start: number) => Math.max(0, Math.min(2, gaze - start, start + 14 - gaze))
   const breath = Math.round(1 - Math.cos((ms * 2 * Math.PI) / (nap ? 3900 : 2600)))
-  const flick = [2, 4, 2, 1][(tick % 49) - 12] ?? 0
+  const flick = earFlick[(tick % 49) - 12] ?? 0
   const listening = gesture === "bell" && tick < 10
   const sniff = gesture === "sniff" && tick < 10
   const tray = gesture === "tray"
@@ -131,7 +157,7 @@ export function catFrame(
   const washing = (gesture === "wash" && tick < 30) || groom
   const yawn =
     gesture === "yawn" || yawning
-      ? ([0, 1, 2, 4, 6, 8, 9, 9, 9, 8, 7, 5, 4, 2, 1][yawning ? cycle - 10 : tick] ?? 0)
+      ? (yawnHeight[yawning ? cycle - 10 : tick] ?? 0)
       : 0
   const sneeze = gesture === "sneeze" && tick >= 4 && tick <= 7
   const startled = gesture === "startle" && tick < 15
@@ -142,17 +168,20 @@ export function catFrame(
   const asking = gesture === "ask"
   const down = asking ? Math.max(0, Math.min(4, 10 - (tick % 24), (tick % 24) + 1)) : 0
   const pushing = gesture === "push"
-  let look = listening ? 2 : glance(16) - glance(68)
+  let look = listening ? 2 : glance(gaze - 16) - glance(gaze - 68)
   if (asking) look = 1 - down
   else if (pushing) look = Math.min(3, Math.max(-3, 7 - tick, tick - 35))
   else if (tray || (gesture === "avoid" && tick > 3 && tick < 14)) look = -3
+  else if (urgent) look = tick % 27 < 10 ? -2 : tick % 27 < 19 ? 2 : 0
+  else if (face === "accident") look = -2
   else if (nap || pose === "sick") look = 0
-  else if (pose === "hungry") look = -2 + glance(16)
-  else if (pose === "thirsty") look = 2 - glance(16)
+  else if (pose === "hungry") look = -2 + glance(gaze - 16)
+  else if (pose === "thirsty") look = 2 - glance(gaze - 16)
   return {
     gesture: tasting || stroking || listening || gesture === "knead" ? gesture : undefined,
     asking,
-    askFromBox: !!signs && pose === "shy",
+    face,
+    askFromBox: !!signs && pose === "shy" && (!face || face === "hungry"),
     dusty: dusty && !nap && pose !== "walking",
     droop,
     peek: gesture === "peek" && tick < 9,
@@ -162,7 +191,7 @@ export function catFrame(
     sneeze,
     sip: bite && gesture === "sip",
     lickLips: meal && ms >= 1060 && ms < 1320 ? Math.sin(((ms - 1060) / 260) * Math.PI) : 0,
-    breath: sniff ? breath + [0, 1, 3, 1, 0, 1, 3, 1, 0, 0][tick] : breath,
+    breath: sniff ? breath + sniffLift[tick] : breath,
     approach: tray && tick < (pose === "sick" ? 18 : 12),
     stride: tray ? Math.floor(tick / 2) % 6 : pose === "walking" ? tick % 6 : 0,
     look,
@@ -178,13 +207,13 @@ export function catFrame(
             : tasting
               ? (gesture === "sip" ? 1 : -1) * (bite ? 9 : 5)
               : stroking && lean
-                ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick]
+                ? lean * petLean[tick]
                 : 0,
     ear:
       scratch && stroking
-        ? scratch * [1, 4, 6, 4, 2, 4, 6, 3, 1, 0][tick]
+        ? scratch * earScratch[tick]
         : listening
-          ? [2, 5, 6, 4, 5, 6, 5, 4, 3, 1][tick]
+          ? earListen[tick]
           : Math.floor(tick / 49) % 2
             ? -flick
             : flick,
@@ -195,36 +224,36 @@ export function catFrame(
       stretch > 4 ||
       (stroking && tick < 6) ||
       gesture === "knead" ||
-      [32, 33, 58, 60, 97, 98].includes(tick % 119) ||
+      blinkFrames.includes(tick % 119) ||
       (pose === "content" && tick % 65 >= 60),
     tail: Math.round(
       (droop ? 2 : quiet ? 3 : 5) * Math.sin((ms * 2 * Math.PI) / (quiet || droop ? 3400 : 2200)),
     ),
-    wave: pose === "happy" ? ([1, 3, 5, 3, 1, 3, 5, 3, 1][(tick % 40) - 4] ?? 0) : 0,
+    wave: pose === "happy" && !face ? (waveHeight[(tick % 40) - 4] ?? 0) : 0,
     shiver: startled
       ? tick % 2
         ? 1
         : -1
       : pose === "wet" || pose === "shy"
-        ? ([1, -1, 1, -1][(tick % 57) - 6] ?? 0)
+        ? (shiverSteps[(tick % 57) - 6] ?? 0)
         : 0,
     reach:
       pose === "knead"
         ? Math.round(5 * Math.sin(ms / 105))
         : pushing
-          ? ([0, 3, 7, 10, 12, 9, 4, 1][tick] ?? 0)
+          ? (pushReach[tick] ?? 0)
           : tray && pose === "sulking"
-            ? ([2, 6, 9, 6, 2, 6, 9, 6, 2, 6, 9, 6, 2][tick - 14] ?? 0)
+            ? (trayReach[tick - 14] ?? 0)
             : gesture && (pose === "bat" || pose === "pounce")
-              ? ([2, 5, 9, 10, 9, 5, 2][tick % 18] ?? 0)
+              ? (batReach[tick % 18] ?? 0)
               : pose === "hungry"
-                ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0)
+                ? (askReach[(tick % 34) - 7] ?? 0)
                 : 0,
     duck:
       pose === "peeking"
         ? Math.round(6 + 6 * Math.sin(ms / 420))
         : pose === "shy"
-          ? ([2, 5, 8, 9, 9, 8, 6, 4, 3, 2, 1][(tick % 73) - 36] ?? 0)
+          ? (duckDepth[(tick % 73) - 36] ?? 0)
           : 0,
     mouth:
       yawn ||
@@ -311,7 +340,10 @@ export function drawCat(
   const calico = coat === "calico"
   const round = coat === "blue"
   const tailFur = points || calico ? stripe : fur
-  const { blink, tail, breath, look, wave, shiver, mouth } = frame
+  const { blink, tail, breath, look, wave, shiver, mouth, face } = frame
+  const tense = face === "urge" || face === "blocked"
+  const grimace = face === "full" || face === "dust" || face === "blocked"
+  const pleading = face === "hungry" || face === "accident"
   const shy = pose === "shy" || pose === "peeking",
     walking = pose === "walking" || frame.approach,
     sick = pose === "sick",
@@ -321,7 +353,7 @@ export function drawCat(
     lying = pose === "lying",
     sad = pose === "sad" || pose === "wet" || pose === "shy" || sick,
     belly = pose === "belly",
-    happy = (pose === "happy" && !frame.droop) || belly
+    happy = (pose === "happy" && !frame.droop && !face) || belly
   const cream = coat === "white" ? "#fffdf0" : "#fff4da"
   ctx.clearRect(0, 0, 112, 112)
   ctx.save()
@@ -554,7 +586,7 @@ export function drawCat(
     // Stay on whole pixels. A kitten's pupils and cheeks are drawn a little larger below.
   }
   // Pointy ears, cheeks and muzzle share a one-pixel silhouette.
-  const folded = sulking || sick || frame.droop
+  const folded = sulking || sick || frame.droop || tense || grimace || face === "accident"
   const tip = (folded ? 6 : sad ? 8 : maturity === 0 ? 5 : 3) + (round ? 6 : fluffy ? 3 : 0)
   const earShape = (flick: number): Point[] => [
     [13, 20],
@@ -772,6 +804,32 @@ export function drawCat(
       r(lid, 10, y, 9, 2)
       r(lid, 9, y + (nap || sad ? -2 : 2), 2, 2)
       r(lid, 18, y + (nap || sad ? -2 : 2), 2, 2)
+    } else if (grimace || tense || pleading) {
+      const rim = dark || points || (calico && side < 0) ? cream : ink
+      // Inner brows lift when pleading, then pinch together at a full tray.
+      const y = face === "accident" ? 30 : 26
+      r(rim, 9, y, 4, 2)
+      r(rim, 13, y + (face === "full" ? -1 : 1), 4, 2)
+      r(rim, 17, y + (face === "full" ? -2 : 2), 4, 2)
+      if (grimace && (face !== "dust" || side < 0)) {
+        r(rim, 9, 37, 5, 2)
+        r(rim, 13, 36, 5, 2)
+        r(rim, 17, 34, 5, 2)
+        r(rim, 13, 39, 5, 2)
+        r(rim, 17, 41, 4, 2)
+      } else {
+        const x = 15 + side * look
+        const down = face === "accident" ? 3 : 0
+        const ry = face === "accident" || face === "dust" ? 4 : tense ? 6 : 7
+        e(iris, x, 37 + down, 7, ry + 1)
+        e(ink, x, 37 + down, 6, ry)
+        r(white, x - 4, 33 + down, 4, 4)
+        r(white, x + 2, 37 + down, 2, 2)
+        if (pleading) {
+          r("#9ddafa", x - 3, 42, 7, 2)
+          r(white, x - 2, 42, 3)
+        }
+      }
     } else if (frame.droop) {
       const lid = dark || points ? cream : ink
       e(ink, 15, 39, 5, 4)
@@ -835,6 +893,17 @@ export function drawCat(
     r(cream, 29, 50, 5)
     ctx.restore()
   }
+  if (tense) {
+    const y = 30 + breath * 2
+    p("#4b92bf", [
+      [26, y - 6],
+      [22, y + 1],
+      [30, y + 1],
+    ])
+    e("#4b92bf", 26, y + 1, 4, 4)
+    e("#94e6ff", 26, y + 1, 3, 3)
+    r(white, 24, y, 2, 2)
+  }
   r("#e26b67", -3, 45, 7, 2)
   r("#cc565a", -1, 47, 3)
   r(ink, 0, 48, 1, 3)
@@ -844,7 +913,16 @@ export function drawCat(
     r("#bc8055", 22, 22, 4, 3)
     r("#906143", 27, 20, 2, 2)
   }
-  if (pose === "shy" || sick || sulking || hungry || frame.droop) {
+  if (tense || grimace) {
+    r(ink, -6, 52, 3, 2)
+    r(ink, -4, 50, 3, 2)
+    r(ink, -1, 52, 3, 2)
+    r(ink, 2, 50, 3, 2)
+    r(ink, 5, 52, 2, 2)
+  } else if (face === "hungry" && !mouth) {
+    e(ink, 0, 53, 4, 3 + Number(breath === 2))
+    r("#ff908f", -2, 54, 5, 2)
+  } else if (pose === "shy" || sick || sulking || hungry || frame.droop || face === "accident") {
     r(ink, -3, 51, 7)
     r(ink, -5, 52, 2, 2)
     r(ink, 4, 52, 2, 2)
@@ -866,7 +944,7 @@ export function drawCat(
   } else if (mouth) {
     e(ink, 0, 51 + Math.floor(mouth / 2), 4, Math.ceil(mouth / 2) + 1)
     r("#fd8790", -2, 50 + mouth, 5, 2)
-  } else if (pose === "thirsty") {
+  } else if (face === "thirsty" || (!face && pose === "thirsty")) {
     e("#df6570", 2, 53, 3, 3 + breath)
     r("#ffaca2", 1, 52, 3, 2)
   } else if (happy) {
@@ -976,8 +1054,10 @@ export function drawCat(
     r("#9dd6f5", -10, 11, 2, 6)
     r("#9dd6f5", 9, 11, 2, 6)
     r("#fff", -6, 12, 13, 2)
-    r("#96dbff", 25, 29, 3, 6)
-    r("#edfbff", 25, 32, 1, 2)
+    if (!tense) {
+      r("#96dbff", 25, 29, 3, 6)
+      r("#edfbff", 25, 32, 1, 2)
+    }
   }
   ctx.restore()
   if (lying) {
@@ -993,7 +1073,8 @@ export function drawCat(
     paw(-17, 65)
     paw(17, 65)
   }
-  if (hungry || pose === "thirsty") drawBowlThought(brush, 17 - breath, pose === "thirsty")
+  if ((hungry || pose === "thirsty") && !tense && !grimace && face !== "accident")
+    drawBowlThought(brush, 17 - breath, pose === "thirsty")
   if (frame.askFromBox) {
     ctx.save()
     ctx.translate(-7, 0)

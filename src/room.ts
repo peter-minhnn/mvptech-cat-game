@@ -2,7 +2,7 @@ import {
   afterExercise,
   age,
   canExplore,
-  careSigns,
+  isTired,
   catPose,
   log,
   remember,
@@ -275,7 +275,7 @@ export function leadTo(g: Game, storm: boolean) {
   if (!c || !canExplore(c) || c.rest === "ready" || catPose(g) === "shy") return
   const { food, water } = serving(c)
   if (!food || !water) return "bowl"
-  if (!storm && !careSigns(g)?.tired && !c.tasks.includes("play") && c.house?.playedOn !== age(g))
+  if (!storm && !isTired(g) && !c.tasks.includes("play") && c.house?.playedOn !== age(g))
     return "nudge"
 }
 

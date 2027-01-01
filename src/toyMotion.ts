@@ -1,5 +1,6 @@
 import type { Point } from "./pixels.ts"
-import { aim, duration, flightTime, launchX, phaseTime, type Match } from "./play.ts"
+import { beat, jump, lead, padAt, showing, stepCount } from "./stepGame.ts"
+import { aim, endedMatch, flightTime, launchX, phaseTime, type Match } from "./play.ts"
 import { catchY, serveY, type Layout } from "./playLayout.ts"
 
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(x, max))
@@ -40,10 +41,15 @@ export function pullBall(l: Layout, grip: Grip, p: Point, time: number) {
 }
 
 export function rollBall(m: Match, l: Layout, p: Point, still: boolean, grip?: Grip) {
-  if (m.mode !== "ball" || m.phase !== "ready" || m.elapsed >= duration) return
+  if (m.mode !== "ball" || m.phase !== "ready" || endedMatch(m)) return
   const ready = m.since
   aim(m, [grip?.target ?? l.fieldX(p[0]), 0], still)
-  m.roll = { x: grip ? l.fieldX(grip.x) : 120, y: grip?.y ?? serveY, speed: grip?.speed ?? 0, ready }
+  m.roll = {
+    x: grip ? l.fieldX(grip.x) : 120,
+    y: grip?.y ?? serveY,
+    speed: grip?.speed ?? 0,
+    ready,
+  }
 }
 
 // Keep the scoring window unchanged. The flick sets initial speed, friction slows
@@ -80,6 +86,34 @@ export function ballPose(m: Match, l: Layout, still: boolean, grip?: Grip) {
   return { x, y: ground - lift, ground, lift, squash, radius, angle }
 }
 
+// Project the same timed route onto each room. No per-frame sprite allocation.
+export function cushionHops(xs: number[], floor: number) {
+  const centre = xs[1]
+  const pose = { x: centre, y: floor, air: 0, press: 0, dir: 1 }
+  return (m: Match, still: boolean) => {
+    pose.x = centre
+    pose.y = floor
+    pose.dir = 1
+    pose.air = pose.press = 0
+    if (still || !showing(m)) return pose
+
+    const elapsed = phaseTime(m) - lead
+    const step = Math.max(0, Math.floor(elapsed / beat))
+    const ms = elapsed - step * beat
+    const from = step ? xs[padAt(m, step - 1)] : centre
+    const to = step < stepCount(m) ? xs[padAt(m, step)] : centre
+    const t = clamp(ms / jump, 0, 1)
+    pose.air = 4 * t * (1 - t)
+    // Let the cushion sink just after contact.
+    const impact = ms - jump
+    pose.press = ease(impact / 55) - ease((impact - 55) / 125)
+    pose.dir = to < from ? -1 : 1
+    pose.x = from + (to - from) * ease(t)
+    pose.y += -28 * pose.air + 3 * pose.press
+    return pose
+  }
+}
+
 export function ease(value: number) {
   const u = clamp(value, 0, 1)
   return u * u * (3 - 2 * u)
@@ -94,7 +128,9 @@ export function pounce(progress: number, start: number, contact: number, end: nu
     x: start + (contact - start) * ease((progress - 0.06) / 0.57) + (end - contact) * land,
     air: rise - land,
     crouch:
-      ease(progress / 0.13) - ease((progress - 0.13) / 0.13) + 0.72 * ease((progress - 0.84) / 0.16),
+      ease(progress / 0.13) -
+      ease((progress - 0.13) / 0.13) +
+      0.72 * ease((progress - 0.84) / 0.16),
   }
 }
 

@@ -480,6 +480,15 @@
   --foot: var(--bar);
   white-space: nowrap;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .home:not(.in-round) .tray-scent {
+    animation: tray-scent 3.6s ease-in-out 2;
+  }
+}
+@keyframes tray-scent {
+  0%, 28%, 100% { transform: translateY(1px); opacity: 0.65; }
+  55% { transform: translateY(-1px); opacity: 1; }
+}
 .care-btn svg {
   width: calc(var(--care) * 0.42);
   height: calc(var(--care) * 0.42);

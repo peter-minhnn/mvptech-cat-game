@@ -1,8 +1,12 @@
-import { afterExercise, age, care, complete, log, remember, type Cat, type Game } from "./game.ts"
+import { afterExercise, age, care, complete, log, remember, type Game } from "./game.ts"
+import { duration, endedMatch, type Match } from "./match.ts"
+export { duration, endedMatch, newMatch, offerGame, inProgress, type Match } from "./match.ts"
 import { canExplore, sky } from "./room.ts"
 import type { Point } from "./pixels.ts"
 import { learn } from "./houseState.ts"
 import { bubbleCount, connected } from "./bubbles.ts"
+import { finishEvent } from "./rally.ts"
+import { padAt, padIndex, padX, showing, stepCount } from "./stepGame.ts"
 
 export const activities = {
   wand: ["Cần câu mèo", "Kéo lông vũ qua lại cho bé vồ."],
@@ -11,11 +15,11 @@ export const activities = {
   bubbles: ["Nối bong bóng", "Vuốt từ số 1 theo thứ tự hoặc chạm từng số."],
   boxes: ["Đoán chiếc hộp", "Dõi theo hộp có bé. Chờ trộn xong rồi chọn."],
   fish: ["Vồ cá giấy", "Chạm cá có sọc để bé vồ. Cẩn thận cá chấm bi!"],
+  steps: ["Nhảy đệm", "Nhớ thứ tự bé nhảy rồi chạm lại các đệm."],
   lights: ["Bắt đom đóm", "Chạm đom đóm cho bé nhảy bắt."],
 } as const
 export type Activity = keyof typeof activities
 export const games = Object.keys(activities) as Activity[]
-export const duration = 20000
 export const width = 240
 export const hiding: Point[] = [
   [40, 49],
@@ -29,40 +33,11 @@ export function available(mode: Activity, hour: number) {
   return mode !== "lights" || sky(1, hour).light === "night"
 }
 
-// Only the small simulation state is saved. All times are active play time in ms.
-export function newMatch(mode: Activity, seed = Math.floor(Math.random() * 1000000)) {
-  return {
-    mode,
-    seed,
-    elapsed: 0,
-    score: 0,
-    round: 0,
-    since: 0,
-    phase: "ready" as "ready" | "flight" | "reveal",
-    cat: mode === "lights" ? 176 : 64,
-    x: 176,
-    y: 51,
-    hit: false,
-    record: false,
-    prize: "",
-    report: false,
-  }
+// A practice attempt is settled on reveal. Moving to the next round needs no second write.
+export function saveStep(m: Match) {
+  return m.practice ? m.round + Number(m.phase === "reveal") : Math.floor(m.elapsed / 1000)
 }
-export type Match = ReturnType<typeof newMatch> & {
-  // Saved only between release and return, in field units so rotation is safe.
-  roll?: { x: number; y: number; speed: number; ready: number }
-  fishPhase?: number
-  streak?: number
-  bestStreak?: number
-  leapMs?: number
-  connected?: number
-}
-export function inProgress(c: Cat) {
-  return !!(c.match && c.match.elapsed > 0 && c.match.elapsed < duration)
-}
-export function offerGame(c: Cat, mode: Activity) {
-  if (canExplore(c) && !inProgress(c)) c.match = newMatch(mode)
-}
+
 export const phaseTime = (m: Match) => m.elapsed - m.since
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x))
 
@@ -163,7 +138,7 @@ export function connectBubbles(m: Match, count: number) {
   if (
     m.mode !== "bubbles" ||
     m.phase !== "ready" ||
-    m.elapsed >= duration ||
+    endedMatch(m) ||
     !Number.isInteger(count) ||
     count <= connected(m) ||
     count > bubbleCount(m)
@@ -176,12 +151,19 @@ export function connectBubbles(m: Match, count: number) {
   return true
 }
 
+export function replaySteps(m: Match) {
+  if (m.mode !== "steps" || endedMatch(m) || m.phase !== "ready" || showing(m)) return false
+  m.since = m.elapsed
+  delete m.stepAt
+  return true
+}
+
 export function wandTarget([x, y]: Point): Point {
   return [clamp(x, 26, 214), clamp(y, 32, 82)]
 }
 
 export function aim(m: Match, point: Point | null, still: boolean) {
-  if (!point || m.elapsed >= duration || m.phase === "reveal") return
+  if (!point || endedMatch(m) || m.phase === "reveal") return
   const [x, y] = point
   if (m.phase === "flight") {
     // The feather follows the drag until the paws leave the ground.
@@ -191,6 +173,19 @@ export function aim(m: Match, point: Point | null, still: boolean) {
     return
   }
   switch (m.mode) {
+    case "steps": {
+      const pad = padIndex(x, y)
+      if (showing(m) || pad < 0) return
+      const step = m.steps ?? 0
+      m.x = padX(pad)
+      m.stepAt = m.elapsed
+      if (pad !== padAt(m, step)) reveal(m, false)
+      else {
+        m.steps = step + 1
+        if (m.steps === stepCount(m)) reveal(m, true)
+      }
+      break
+    }
     case "wand":
       ;[m.x, m.y] = wandTarget(point)
       if (Math.abs(m.x - m.cat) > 30) {
@@ -244,10 +239,13 @@ export function flightTime(m: Match) {
   return m.mode === "ball" ? 460 : m.mode === "lights" ? 320 : 280 + Math.abs(m.x - m.cat) * 3
 }
 export function tick(m: Match, ms: number) {
-  m.elapsed = Math.min(duration, m.elapsed + Math.max(0, ms))
+  m.elapsed += Math.max(0, ms)
+  if (!m.practice) m.elapsed = Math.min(duration, m.elapsed)
   if (m.phase === "flight" && phaseTime(m) >= flightTime(m)) {
     const success =
-      m.mode === "ball" || m.mode === "fish" ? m.hit : m.mode !== "wand" || Math.abs(m.cat - m.x) > 30
+      m.mode === "ball" || m.mode === "fish"
+        ? m.hit
+        : m.mode !== "wand" || Math.abs(m.cat - m.x) > 30
     if (m.mode !== "ball") m.cat = m.x
     reveal(m, success)
   } else if (m.phase === "reveal" && phaseTime(m) >= (m.mode === "lights" ? 260 : 520)) {
@@ -255,6 +253,10 @@ export function tick(m: Match, ms: number) {
     delete m.roll
     delete m.fishPhase
     delete m.leapMs
+    if (m.mode === "steps") {
+      delete m.steps
+      delete m.stepAt
+    }
     m.hit = false
     transition(m, "ready")
   }
@@ -269,17 +271,21 @@ export function checkpoint(g: Game, m: Match) {
     !old ||
     old.seed !== m.seed ||
     old.mode !== m.mode ||
-    old.elapsed >= duration ||
+    old.practice !== m.practice ||
+    endedMatch(old) ||
     m.elapsed < old.elapsed
   )
     return
   const saved = (c.match = { ...m })
-  if (saved.elapsed < duration || !saved.score) return
+  if (!endedMatch(saved) || !saved.score) return
+  finishEvent(g, saved.mode, saved.score)
   const records = (c.records ??= {})
   const best = records[m.mode] ?? 0
   saved.record = saved.score > best
   if (m.mode === "bubbles" && best < 5 && saved.score >= 5)
     log(g, "Quả bong bóng thứ tư vỡ trên chóp mũi " + c.name + ". Bé ngồi chờ một lúc rồi hắt xì!")
+  if (m.mode === "steps" && best < 3 && saved.score >= 3)
+    log(g, c.name + " nhảy đúng ba lượt rồi quay lại đệm giữa. Hóa ra bé đã chọn chỗ ngủ trưa.")
   if (saved.record) records[m.mode] = saved.score
   const wasDone = complete(c)
   if (m.mode === "ball") learn(c, "ball")

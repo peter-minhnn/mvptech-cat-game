@@ -1,6 +1,25 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { frameStats, median } from "../src/phoneMeter.ts"
+import { frameStats, median, roundStats } from "../src/phoneMeter.ts"
+import { roundProbe, watchRounds } from "../src/roundProbe.ts"
+
+test("Đo riêng tập và thi, bỏ thời gian tạm dừng, ngừng nhận mẫu khi kết thúc", () => {
+  const stats = roundStats()
+  const stop = watchRounds(stats.sample)
+  roundProbe?.("Tập", 1)
+  roundProbe?.("Tập", 17)
+  roundProbe?.("Tập")
+  roundProbe?.("Tập", 10000)
+  roundProbe?.("Tập", 10060)
+  roundProbe?.("Thi", 20000)
+  roundProbe?.("Thi", 20050)
+  stop()
+  roundProbe?.("Thi", 30000)
+  assert.deepEqual(stats.result(), [
+    { label: "Tập", total: 2, slow: 1, p95: 60 },
+    { label: "Thi", total: 1, slow: 0, p95: 50 },
+  ])
+})
 
 test("Tính P95 theo thứ hạng, chỉ đếm khoảng trên 50 ms", () => {
   const stats = frameStats()

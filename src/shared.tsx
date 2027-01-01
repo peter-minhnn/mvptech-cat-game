@@ -73,7 +73,7 @@ export function CatImage({
   size?: number
   className?: string
   animated?: boolean
-  signs?: { dusty: boolean; tired: boolean }
+  signs?: import("./careFace").FaceSigns
   reaction?: { gesture: Gesture }
   follow?: { current: { look: number; walkingUntil: number } }
   gaze?: { x: number; y: number }
@@ -159,6 +159,8 @@ export function CatImage({
     years,
     signs?.dusty,
     signs?.tired,
+    signs?.concern,
+    signs?.full,
   ])
   return (
     <canvas

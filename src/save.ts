@@ -134,6 +134,7 @@ export function restore(raw: string, now = today(), trial = false) {
       m?.cat?.house?.parties !== undefined ||
       m?.cat?.house?.va !== undefined ||
       m?.cat?.house?.theatre !== undefined ||
+      m?.cat?.house?.rally !== undefined ||
       m?.cat?.house?.cuddles !== undefined ||
       m?.cat?.house?.knocks !== undefined
     )
@@ -175,6 +176,11 @@ export function restore(raw: string, now = today(), trial = false) {
       delete c.lunch
     restoreBoat(c, age(g))
     restoreHouse(c, age(g))
+    // Only zero, one or two distinct scoops can precede the final litter action.
+    if (c.scooped !== undefined) {
+      if (c.tasks.includes("litter") || !Array.isArray(c.scooped)) delete c.scooped
+      else c.scooped = [...new Set(c.scooped.filter((i) => i === 0 || i === 1 || i === 2))].slice(0, 2)
+    }
     const extra = c.refill
     if (
       extra !== undefined &&

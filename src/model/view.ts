@@ -9,6 +9,7 @@ import { kitten } from "./kitten"
 import { Stride } from "./stride"
 import { visitProps } from "./visits"
 import { Curiosity, touchesYarn } from "./curiosity"
+import { faceAt, type Concern } from "../careFace"
 import { Turn } from "./turn"
 import { Lesson } from "./lesson"
 import type { Trick } from "../skills"
@@ -33,6 +34,8 @@ export type ModelState = {
   trick?: Trick
   tired: boolean
   dusty: boolean
+  concern?: Concern
+  full: boolean
   fed: boolean
   water: boolean
   weather: Sky
@@ -227,6 +230,9 @@ export function mountRoom(
       state.trick && state.trick !== "turn" ? lesson.sample(state.trick, 3, cueMs) : undefined,
       curiosity,
       rub,
+      (walk && !state.tray) || tracking || touch !== undefined || rub
+        ? undefined
+        : faceAt(state.concern, state.full, quiet ? 0 : clock, state.dusty),
     )
     visits.pose(state.visit, !!state.activity, curiosity.paw, curiosity.down)
     renderer.render(live, camera)

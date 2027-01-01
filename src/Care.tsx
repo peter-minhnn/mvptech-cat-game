@@ -10,7 +10,7 @@ import { lazy, useEffect, useRef, useState, useTransition } from "react"
 import { Bell, Cat, CircleDot, Dices, Bone, Fish, Hospital, MoonStar, PawPrint } from "./icons"
 import { Sheet, Actions, Line, Money, CatImage, useGame } from "./shared"
 import { favouriteGame } from "./events"
-import { inProgress, offerGame } from "./play"
+import { inProgress, offerGame } from "./match"
 import { canExplore } from "./room"
 import {
   age,

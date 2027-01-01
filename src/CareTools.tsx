@@ -8,7 +8,8 @@ import {
   type ReactNode,
 } from "react"
 import { coatOf } from "./coats"
-import { catPose, serving, type Task, type Flavor } from "./game"
+import { careSigns, catPose, serving, type Task, type Flavor } from "./game"
+import { clumps, traySigns } from "./careFace"
 import { canExplore, steps, visitRoom, nature } from "./room"
 import { contactSound } from "./audio"
 import { Brush, Droplets, Heart } from "./icons"
@@ -390,6 +391,7 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
             reaction={reaction}
             coat={coatOf(c)}
             accessory={c.house?.look}
+            signs={reaction || full ? undefined : careSigns(g)}
             pose={reaction ? "normal" : catPose(g, full)}
           />
         )}
@@ -473,7 +475,14 @@ function Groom({ act }: { act: Act }) {
           disabled={done}
           {...brush.drag}
         >
-          <CatImage animated coat={coatOf(c)} pose={catPose(g, done)} reaction={reaction} />
+          <CatImage
+            animated
+            coat={coatOf(c)}
+            accessory={c.house?.look}
+            signs={done ? undefined : careSigns(g)}
+            pose={catPose(g, done)}
+            reaction={reaction}
+          />
         </button>
         {brush.tool("Lược của bé", done)}
         {done && <Heart className="brush-heart" fill="#df554f" />}
@@ -493,6 +502,7 @@ function Clean({ act }: { act: Act }) {
     c = g.cat!
   const scooped = c.scooped ?? []
   const done = c.tasks.includes("litter")
+  const left = clumps(c)
   const scoop = useTool("litter", (i) => {
     if (scooped.length === 2) return act("litter")
     update((s) => {
@@ -502,10 +512,23 @@ function Clean({ act }: { act: Act }) {
   })
   return (
     <>
-      <p className="center">
-        {done ? "Khay cát đã sạch." : "Kéo xẻng tới từng cục cát hoặc chạm để xúc."}{" "}
-        {!done && (c.sitterUntil >= g.day ? "Người trông đã chuẩn bị cát mới." : "Cát mới hết 10 xu.")}
-      </p>
+      <div className="tray-report" data-left={left}>
+        <CatImage
+          own
+          coat={coatOf(c)}
+          accessory={c.house?.look}
+          pose={done ? "happy" : "normal"}
+          signs={done ? undefined : traySigns(careSigns(g))}
+          gaze={done ? undefined : { x: (scooped.at(-1) ?? 1) * 2 - 2, y: 2 }}
+        />
+        <p role="status">
+          {done
+            ? "Khay cát đã sạch."
+            : "Còn " + left + " cục cát. Kéo xẻng hoặc chạm để xúc."}{" "}
+          {!done &&
+            (c.sitterUntil >= g.day ? "Người trông đã chuẩn bị cát mới." : "Cát mới hết 10 xu.")}
+        </p>
+      </div>
       <div className="care-scene clean-tray">
         {[0, 1, 2].map((i) => (
           <button

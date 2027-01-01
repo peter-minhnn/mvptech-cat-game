@@ -1,0 +1,67 @@
+.rally-album {
+  border-top: 2px dashed var(--sand);
+  padding-block: 0.7rem;
+}
+.rally-picture {
+  width: min(80%, 16rem);
+  aspect-ratio: 2;
+  position: relative;
+  margin: 8px auto 0;
+}
+.rally-picture > * {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+}
+.rally-picture .cat-art {
+  bottom: 0;
+  left: 5%;
+  width: 49%;
+}
+.rally-picture svg:first-of-type {
+  right: 4%;
+  bottom: 0;
+  width: 45%;
+}
+.rally-picture .pennant {
+  width: 25%;
+  right: 13%;
+  top: 15%;
+  transform-origin: 50% 0;
+}
+.flag-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5rem;
+  font-size: 0.9rem;
+}
+.flag-choice button {
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+.flag-choice .pennant {
+  width: 0.9em;
+  height: auto;
+}
+.flag-choice [aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.rally-album p {
+  max-width: 34ch;
+  margin: 0.35rem auto 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .rally-picture .pennant {
+    animation: flag-sway 530ms ease-out;
+  }
+}
+@keyframes flag-sway {
+  0% {
+    transform: rotate(-9deg);
+  }
+  55% {
+    transform: rotate(3deg);
+  }
+}

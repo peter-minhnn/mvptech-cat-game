@@ -127,6 +127,8 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 | Bé dẫn đường | Đợi bé đặt chân bên tô đỏ, chạm tô và cho ăn. Đóng bảng khi chưa thay nước để xem bé tìm tô xanh. |
 | Bé chuyền bóng | Chờ bé đẩy bóng, bắt giữa đường rồi hất lại. Thử chạm, phím mũi tên và hủy kéo. |
 | Nhìn bé, đoán ý | Nhìn chân, tai và mắt bé. Dọn cát, cho hạt, thay nước rồi chăm sức khỏe. |
+| Bé tìm khay cát | Sau bữa ăn, nhìn giọt mồ hôi và đôi mắt đảo tìm chỗ. Xúc một cục, đóng bảng rồi xem lại mặt bé và nút **Dọn cát**. |
+| Bé cần đi gấp | Bé đang dỗi, nhăn mặt và cào cạnh khay. Dọn ngay hoặc chờ 15 giây trong phòng để thử lau sàn. |
 | Trước bữa thứ hai | Chờ khoảng 30 giây để bé gọi ăn. Thử cho uống trước rồi cho ăn. |
 | Bưu thiếp sau buổi diễn | Chọn cảnh cùng Vá hoặc một trong ba con rối, lưu vào Album và tải PNG. |
 | Trăng rơi xuống ao | Kéo que rối cho thỏ khớp với bóng nhạt. Thử thả hụt, xoay máy, diễn tiếp hai cảnh rồi chọn đèn. |
@@ -177,6 +179,7 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 | Tép ghé quán | Nhận đơn đầu của Tép. Thử đưa nhầm món, chọn **Tạm nghỉ** rồi **Tiếp tục**. Sau khi nhận lương, vào **Nhật ký → Khách quen của bé → Mở sổ** để đọc phần mới trong thư của Tép. |
 | Khách quen của bé | Có sẵn sáu dấu. Chạm ô có phong bì, chọn **Trưng trong phòng** rồi **Về phòng**. Kỷ vật nằm trên chồng sách bên trái. |
 | Làm thêm · Sáu công việc | Chọn quán cà phê, kéo món lên đĩa rồi **Tạm nghỉ**. Thử **Tiếp tục** hoặc **Chọn việc khác** để sang ca giao pate. |
+| Nhảy đệm | Chạm một đệm đúng, xem lại, xoay máy rồi chạm tiếp. Thử cả thi và tập. |
 | Chuyền bóng | Kéo cuộn len sang một bên, vuốt về phía bé rồi thả. Thử đổi tốc độ và chạm bé để chuyền. |
 | Giờ ăn của bé | Thử kéo túi hạt nhầm sang tô xanh, sau đó thả vào tô đỏ. Rót nước rồi về phòng thử dọn cát và chải lông. |
 | Thư mời từ khu vườn | Chạm phong bì, chọn **Cá giấy** rồi **Treo lên**. Chọn **Về với bé** để xem bậu cửa. |
@@ -224,10 +227,16 @@ Mực **Bụng** theo thời gian chờ bữa tới. Sau khi được chăm, **S
 
 | Bé đang làm gì? | Bạn có thể làm gì? |
 | --- | --- |
-| Nhìn xuống, chìa chân về phía bát, nghĩ đến cá | Chạm **Bụng** để cho ăn. Bé còn nấp trong thùng cũng có thể nghĩ đến cá. |
+| Mắt mở to, miệng hé, chìa chân về phía bát | Chạm **Bụng** để cho ăn. Bé còn nấp trong thùng cũng có thể nghĩ đến cá. |
 | Thè lưỡi, nghĩ đến giọt nước | Thay nước trong tô xanh. |
-| Bụi dính trên má và bụng, thỉnh thoảng lấy chân rửa mặt | Chạm **Sạch** để dọn cát. |
+| Má và bụng lấm bụi, bé nheo mắt, lấy chân rửa mặt | Chải lông để lau bụi. Nếu khay vẫn bẩn, nút **Dọn cát** vẫn hiện số cục còn lại. |
+| Nhăn mũi, mím miệng, khay có ba cục cát | Khay đầy. Chạm **Dọn cát** và kéo xẻng hoặc chạm từng cục. |
+| Đảo mắt, cụp tai và có giọt mồ hôi | Bé đã ăn uống và cần khay sạch để đi tè. Dọn nốt khay để bé yên tâm. |
+| Nhăn mặt, cào cạnh khay hoặc nhìn khay lúc bệnh | Bé chưa tìm được chỗ sạch. Dọn khay hoặc đưa bé đi khám theo lời nhắc. |
+| Cúi mặt, nhìn xuống sàn | Nếu [bé lỡ đi ngoài khay](#khi-bé-đi-ngoài-khay), chạm vết bẩn để dọn. |
 | Cụp tai, lim dim và ngáp | Xem **Khỏe**. Nếu bé vừa khỏi ốm hoặc hết dỗi, ghé **Góc nghỉ** chọn khăn hay gối. |
+
+Ở cả bản pixel và 3D, bé có thể đổi nét mặt trong chốc lát khi nhiều việc cần làm cùng lúc. Khi giảm chuyển động, bé giữ nét mặt chính. Nút **Dọn cát** và hình bé trong bảng vẫn cập nhật khi xúc. Bé khỏe xin đi tè sau bữa ăn chỉ để nhắc dọn khay. Lời nhắc này không tính giờ và không phát sinh chi phí mới.
 
 ![Bé đói, khát, mệt và được chăm đủ](artwork/nhin-be-doan-y.png)
 
@@ -627,12 +636,31 @@ Thử [vồ lông vũ ở hai phía](artwork/can-cau-v172.mp4). Từ hai lần t
 | Chuyền bóng | Nắm cuộn len, vuốt về phía bé rồi thả. Vuốt nhanh để bóng lăn nhanh lúc đầu. Bé đập chân lên cuộn len và đẩy lại. Cũng có thể chạm bé để chuyền. |
 | Nối bong bóng | Vuốt một nét từ số 1 đến số cuối rồi nhấc tay để bé vồ. Có thể chạm từng số, kéo tiếp từ hạt vàng cuối cùng hoặc dùng phím số 1–4. |
 | Đoán chiếc hộp | Ba hộp giống hệt nhau. Nhớ hộp bé chui vào rồi dõi theo 3 lần đổi chỗ. Từ 2 điểm, hộp đổi 4 lần. Từ 4 điểm, hộp đổi 5 lần và nhanh hơn. Chờ hộp dừng rồi chọn một lần. Khi giảm chuyển động, hộp đứng yên để bạn nhớ vị trí. |
+| Nhảy đệm | Nhớ thứ tự chân bé chạm đệm. Khi thấy **Đến lượt bạn**, chạm theo thứ tự hoặc nhấn phím 1–3. |
 | Vồ cá giấy | Chạm cá có **hai sọc trắng** giữa hai chú cá chấm bi. Cá đổi chỗ sau mỗi cú vồ và bơi nhanh dần khi bé ghi điểm. Dùng ← hoặc → rồi Enter nếu chơi bằng bàn phím. Khi giảm chuyển động, cá đứng yên. Có thể chơi ngay từ ngày đầu, kể cả trước khi nhận thư. |
 | Bắt đom đóm | Chạm đom đóm bay trong phòng để bé nhảy bắt. Trò này mở từ 19 giờ đến trước 6 giờ theo giờ thiết bị. |
 
 Trên máy tính, sau khi bấm **Bắt đầu**, dùng các phím mũi tên để nhắm và Enter hoặc phím cách để chọn. Chơi miễn phí, không cần mua đồ. Đạt ít nhất 1 điểm khi hết giờ sẽ tính cho mục Vui nếu hôm đó chưa chơi. Kỷ lục lưu riêng theo từng trò và từng bé. Chơi lại không nhận thêm dấu chân hay quà chăm đủ.
 
 Chạm **Tạm dừng** ở cuối màn hình để nghỉ. Khi ẩn trang, trò chơi cũng tự tạm dừng. Mở lại trong ngày rồi bấm **Tiếp tục**. Nếu đã bấm **×** để về phòng, vào **Chơi → Tiếp tục chơi**. **Bỏ lượt** xóa lượt dở. Sang ngày mới, bé giữ kỷ lục và bắt đầu lượt mới.
+
+### Tập thử và Hội chân mèo
+
+Vào **Chơi → Trò chơi** trên bản pixel hoặc 3D. Chọn một trong tám trò khi trò đó đang mở rồi nhấn **Tập thử** để chơi tùy thích. Trò Bắt đom đóm vẫn mở từ 19 giờ đến trước 6 giờ. Lượt tập giữ điểm riêng trong ngày, không tính kỷ lục, quà, mục Vui hay cờ. Bấm **Tạm dừng** rồi chọn **Tiếp tục**, **Dừng tập** để về danh sách hoặc **Thi 20s** để chuẩn bị thi từ 0 điểm.
+
+Hội có 21 cặp trò luân phiên theo ngày nuôi. Hai trò có cờ ghi số điểm cần đạt trong một lượt thi. Ngày đầu bé rủ bạn chơi **Cần câu mèo** (3 điểm) và **Nối bong bóng** (2 điểm). Chơi theo thứ tự nào cũng được. Đợi hết giờ để ghi nhận kết quả rồi chọn **Trò tiếp**. Nếu chưa đủ điểm, có thể thi lại. Sang ngày khác, hai trò đổi mới. Trò Bắt đom đóm ở ngoài lịch thi để bạn chơi Hội được cả ban ngày.
+
+Mỗi ngày đạt cả hai mốc được tính một lần. Thắng tổng cộng **1, 3 và 5 ngày** để nhận lần lượt cờ **Nắng sớm**, **Diều giấy** và **Trăng non**. Nghỉ vài ngày vẫn giữ số ngày thắng. Chạm các lá cờ trong danh sách trò chơi hoặc vào **Nhật ký → Xem cờ**. Vuốt ảnh, dùng phím trái/phải hoặc chọn tên từng lá cờ để xem lại bé hôm nhận cờ. Ảnh cũng được giữ trong Album sau khi bé về nhà mới.
+
+Ở `/?3d=1`, mở **Cài đặt → Độ mượt 3D → Đo độ mượt**, bật chuyển động rồi thử cả lượt tập và lượt thi. Mở lại Cài đặt để xem P95 và số khoảng khung hình trên 50 ms riêng từng trò và từng chế độ. Chỉ những lượt có ít nhất hai khung hình chuyển động mới có số đo riêng.
+
+### Nhảy đệm
+
+Mở **Chơi → Trò chơi → Nhảy đệm** từ ngày đầu. Bé nhảy qua ba đệm đánh số. Đợi bé quay lại giữa rồi chạm theo thứ tự, dùng các phím **1, 2, 3** hoặc chọn đệm bằng **← →** và **Enter**. Nhấc tay trên đúng đệm để xác nhận. Rê ngón tay ra ngoài hoặc hủy thao tác sẽ giữ các bước đã đúng. Khi giảm chuyển động, nhìn số đệm trong lời nhắc và dấu vàng dưới đệm.
+
+Mỗi chuỗi đúng được một điểm. Chuỗi đầu dài hai bước, sau đó tăng dần đến năm. Nếu quên, bấm **Xem lại** để giữ các bước đã đúng và xem bé làm mẫu từ đầu. Khi thi, đồng hồ vẫn chạy trong lúc xem. Nếu chọn sai, dấu đỏ đánh dấu đệm vừa chạm, dấu vàng chỉ đệm cần chọn. Bé sẽ làm lại chuỗi đó cho bạn thử từ bước đầu.
+
+Đạt hai điểm trong lượt thi khi trò có cờ để hoàn thành mốc Hội. Lần đầu thi được ít nhất ba điểm, bé để lại một mẩu chuyện trong Nhật ký. Có thể thử riêng bằng **Nhảy đệm** ở `/?kiemtra=1`.
 
 ### Nối bong bóng
 
@@ -820,7 +848,7 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 | `src/gardenVisit.ts`, `src/GardenGuest.tsx`, `src/guestArt.ts`, `src/guest.css`, `src/GardenPhoto.tsx`, `src/gardenPhoto.css` | Khách theo loài hoa, chọn chỗ đậu, ảnh trong Album và bản PNG |
 | `src/RoomPanels.tsx`, `src/YarnRoll.tsx`, `src/picture.ts`, `src/roomArt.ts` | Trò tìm dấu vết, lăn bóng trên thảm, bộ ảnh và tranh phòng khách |
 | `src/gardenMail.ts`, `src/GardenLetter.tsx`, `src/SillCharm.tsx` | Thư của Mực, gợi ý vị khách tiếp theo và quà treo cửa |
-| `src/play.ts`, `src/PlayRoom.tsx`, `src/toyMotion.ts`, `src/play.css`, `src/bubbles.ts`, `src/bubbleArt.ts` | Luật bảy trò, lưu lượt và kỷ lục, chuyển động đồ chơi, điều khiển cảm ứng và bàn phím |
+| `src/match.ts`, `src/play.ts`, `src/stepGame.ts`, `src/stepArt.ts`, `src/PlayRoom.tsx`, `src/toyMotion.ts`, `src/play.css`, `src/bubbles.ts`, `src/bubbleArt.ts` | Luật tám trò, lưu lượt và kỷ lục, chuyển động đồ chơi, điều khiển cảm ứng và bàn phím |
 | `src/skills.ts`, `src/Training.tsx`, `src/TrickCat.tsx`, `src/trainingArt.ts`, `src/training.css` | Kỹ năng, cử chỉ, động tác của bé và kỷ niệm ngày mưa |
 | `src/furniture.ts`, `src/playLayout.ts`, `src/playArt.ts`, `src/Wand.tsx` | Vị trí đồ đạc, vùng chạm, tư thế của bé và đồ chơi trong phòng khách |
 | `src/Care.tsx`, `src/CareTools.tsx`, `src/care.css` | Ba bữa ăn, thao tác chăm sóc, dụng cụ và cửa hàng |

@@ -10,6 +10,7 @@ import type { Garden } from "./garden.ts"
 import type { GuestBook } from "./guestBook.ts"
 import type { Stall } from "./stallState.ts"
 import type { Floor } from "./floor.ts"
+import { clumps, concernFor } from "./careFace.ts"
 import type { Encounter, Milestone } from "./trust.ts"
 import type { Activity, Match } from "./play.ts"
 import { coatOf, defaultCoat, type Coat } from "./coats.ts"
@@ -204,7 +205,7 @@ export function settle(g: Game, item: Bedding) {
 }
 export function canRest(g: Game) {
   const c = g.cat
-  return !!c && canExplore(c) && !!(c.rest || c.nap || (age(g) > 1 && careSigns(g)?.tired))
+  return !!c && canExplore(c) && !!(c.rest || c.nap || (age(g) > 1 && isTired(g)))
 }
 export function canMeet(g: Game) {
   return !!g.cat && canExplore(g.cat) && age(g) >= 7
@@ -476,26 +477,41 @@ export function convalescence(c: Cat) {
   return (2 - meal) * 0.25 + (c.rest === "ready" ? 0.35 : 0) + (c.tasks.includes("litter") ? 0 : 0.15)
 }
 
-export function careSigns(g: Game) {
+export function isTired(g: Game) {
   const c = g.cat
-  if (!c?.signed || c.asleep || c.deadline) return
-  const { food, water } = serving(c)
-  const dusty = !c.tasks.includes("litter")
-  const tired =
+  if (!c?.signed || c.asleep || c.deadline) return false
+  return (
     c.missed === 1 ||
     c.rest === "ready" ||
     (c.missed === 0 &&
       !c.tasks.includes("health") &&
       (age(g) >= c.checkup || (c.origin === 0 && !c.stamps)))
+  )
+}
+
+export function careSigns(g: Game) {
+  const c = g.cat
+  if (!c?.signed || c.asleep || c.deadline) return
+  const { food, water } = serving(c)
+  const left = clumps(c)
+  const full = left === 3
+  const dusty = !!left && !c.tasks.includes("brush")
+  const concern = concernFor(g, food, water, left)
+  const tired = isTired(g)
   const description = [
     c.missed >= 3 ? "Đang bệnh" : c.missed === 2 ? "Đang dỗi" : tired ? "Đang mệt" : "",
     !food && "Đói",
     !water && "Khát",
     dusty && "Lông dính bụi",
+    full ? "Khay cát đầy" : left ? "Khay còn " + left + " cục cát" : "",
+    concern === "urge" && "Mắc tè",
+    concern === "blocked" && (g.day % 2 ? "Mắc đi ngoài" : "Mắc tè"),
+    ((concern === "urge" && full) || concern === "blocked") && "Chưa có chỗ sạch",
+    concern === "accident" && "Bé lỡ đi ngoài khay",
   ]
     .filter(Boolean)
     .join(" · ")
-  return { dusty, tired, description }
+  return { dusty, tired, description, concern, full }
 }
 
 // Derive the pose from today's care so returning to a save shows the same cat.

@@ -5,6 +5,8 @@ import { Art } from "../src/model/art.ts"
 import { approach, Curiosity, touchesYarn } from "../src/model/curiosity.ts"
 import { kitten } from "../src/model/kitten.ts"
 import { Stride } from "../src/model/stride.ts"
+import { catFrame } from "../src/pixels.ts"
+import type { Face } from "../src/careFace.ts"
 
 test("Len ngay dưới chân hoặc quá xa thì bé vẫn đi dạo bình thường", () => {
   assert.equal(approach(390, 300, 187), undefined)
@@ -50,6 +52,43 @@ class Unpainted extends Art {
     return this.oval(parent, "#000", 0, 0, 0, 1, 1, 1)
   }
 }
+
+test("Mắt 3D dịu dần sau khi dọn khay, giọt mồ hôi ẩn đi và bộ phận được dùng lại", () => {
+  const art = new Unpainted()
+  const root = new Group()
+  const animate = kitten(art, root, "calico")
+  const stride = new Stride()
+  const nodes = root.getObjectsByProperty("isMesh", true) as Mesh[]
+  const part = (color: number) =>
+    nodes.find(
+      (m) => m.material instanceof MeshLambertMaterial && m.material.color.getHex() === color,
+    )!.parent!
+  const eye = part(0x30181a)
+  const sweat = part(0x69c6ec)
+  const sample = (concern?: Face, dt = 0) => {
+    const frame = catFrame("normal", 0, -1, undefined, { concern, dusty: false, tired: false })
+    animate("normal", 0, dt, 0, 0, false, false, stride, undefined, 0, 0, false, frame)
+    root.updateMatrixWorld()
+    return eye.scale.y
+  }
+  const relaxed = sample()
+  for (const hz of [30, 60, 120]) {
+    const tense = sample("blocked")
+    assert.ok(tense < relaxed / 2 && sweat.visible)
+    const easing = sample("urge", 1 / hz)
+    assert.ok(easing > tense && easing < relaxed && sweat.visible)
+    for (let i = 1; i <= hz; i++) sample(undefined, 1 / hz)
+    assert.ok(!sweat.visible && Math.abs(eye.scale.y - relaxed) < 0.001)
+    assert.ok(sample("hungry") > relaxed)
+    assert.ok(sample("full") < relaxed && !sweat.visible)
+  }
+  const after = root.getObjectsByProperty("isMesh", true)
+  assert.equal(after.length, nodes.length)
+  assert.ok(
+    after.every((mesh, i) => mesh === nodes[i] && mesh.matrixWorld.elements.every(Number.isFinite)),
+  )
+  art.dispose()
+})
 
 test("Chân bé chạm len hai bên thảm sau khi rình ở 30, 60 và 120 Hz", () => {
   const art = new Unpainted()

@@ -57,9 +57,18 @@ export type Visitor = {
   photo?: RugPhoto
 }
 export type SoiPhoto = Snapshot & { coat: Coat }
+export const flagDays = [1, 3, 5] as const
+export type Rally = {
+  day: number
+  done: number // two bits, in today's schedule order
+  slot?: number // index of this pair in the expanded schedule
+  days: number
+  flags: (Snapshot & { coat: Coat })[]
+}
 export const petZones = ["cheek", "ear", "chin"] as const
 export type PetZone = (typeof petZones)[number]
 export type House = {
+  rally?: Rally
   cuddles?: { day: number; zones: PetZone[]; days: number }
   theatre?: Theatre
   va?: Visitor
@@ -187,6 +196,39 @@ export function restoreHouse(c: Cat, day: number) {
   }
   if (Array.isArray(h.cheeks)) h.cheeks = h.cheeks.slice(-5).filter((v) => v === -1 || v === 1)
   else delete h.cheeks
+  const rally = h.rally
+  if (
+    !rally ||
+    !index(rally.day, day) ||
+    !rally.day ||
+    !index(rally.done, 3) ||
+    !rally.done ||
+    !index(rally.days, rally.day) ||
+    (rally.done === 3 ? !rally.days : rally.days === rally.day)
+  )
+    delete h.rally
+  else {
+    const flags: Rally["flags"] = []
+    if (Array.isArray(rally.flags)) {
+      for (const flag of rally.flags) {
+        if (flags.length >= flagDays.length || flagDays[flags.length] > rally.days) break
+        const last = flags.at(-1)?.day
+        if (
+          !flag ||
+          !index(flag.day, rally.day - Number(rally.done !== 3)) ||
+          flag.day < (last ? last + 2 : 1) ||
+          !coats.includes(flag.coat)
+        )
+          break
+        flags.push({
+          day: flag.day,
+          coat: flag.coat,
+          look: looks.includes(flag.look!) ? flag.look : undefined,
+        })
+      }
+    }
+    rally.flags = flags
+  }
   const cuddles = h.cuddles
   if (
     !cuddles ||

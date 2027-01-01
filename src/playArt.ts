@@ -14,9 +14,11 @@ import {
 import { meowTime } from "./audio"
 import { bubbleCount, bubbleLayout, connected, type Trace } from "./bubbles"
 import { bubbleIcon, bubblePainter } from "./bubbleArt"
+import { padIcon, padPainter } from "./stepArt"
+import { padY } from "./stepGame"
 import {
   boxes,
-  duration,
+  endedMatch,
   firefly,
   flightTime,
   hideAt,
@@ -140,7 +142,14 @@ function box(ctx: Surface, x: number, y: number, k: number) {
   ctx.restore()
 }
 
-function paperFish(ctx: Surface, x: number, y: number, striped: boolean, flap: number, warm = true) {
+function paperFish(
+  ctx: Surface,
+  x: number,
+  y: number,
+  striped: boolean,
+  flap: number,
+  warm = true,
+) {
   const fish = modelSprite?.("fish" + (striped ? "stripe" : "spot") + (warm ? "red" : "blue"))
   if (fish) {
     ctx.drawImage(fish, x - 23 + flap, y - 22, 44 - flap, 44)
@@ -197,14 +206,16 @@ function fishSheet() {
   sheet.height = 26 * 4
   const pen = sheet.getContext("2d")!
   for (let row = 0; row < 4; row++)
-    for (let i = 0; i < 5; i++) paperFish(pen, i * 44 + 23, row * 26 + 13, !!(row % 2), i - 2, row >= 2)
+    for (let i = 0; i < 5; i++)
+      paperFish(pen, i * 44 + 23, row * 26 + 13, !!(row % 2), i - 2, row >= 2)
   return sheet
 }
 
 export function icon(ctx: Surface, mode: Activity, coat: Coat) {
   const { rect: r, ellipse: e } = pixels(ctx)
   ctx.clearRect(0, 0, 56, 44)
-  if (mode === "bubbles") bubbleIcon(ctx)
+  if (mode === "steps") padIcon(ctx)
+  else if (mode === "bubbles") bubbleIcon(ctx)
   else if (mode === "fish") paperFish(ctx, 29, 22, true, 0)
   else if (mode === "wand") {
     strand(ctx, (t) => [21 + 28 * t, 9 - 6 * t], ink, 5)
@@ -239,6 +250,7 @@ export function icon(ctx: Surface, mode: Activity, coat: Coat) {
 type Controls = {
   grip?: Grip
   held?: boolean
+  pad?: number
   cursor?: Point
   idleTime?: number
   nextWand?: Point
@@ -285,11 +297,12 @@ export function makeBoard(
   const swing = featherSpring()
   const bubbles = bubbleLayout(l)
   let pearls: ReturnType<typeof bubblePainter> | undefined
+  let pads: ReturnType<typeof padPainter> | undefined
   const { rect: r, ellipse: e } = pixels(ctx)
   return (
     m: Match,
     still: boolean,
-    { grip, held = false, cursor, idleTime = 0, nextWand, trace }: Controls = {},
+    { grip, held = false, pad = -1, cursor, idleTime = 0, nextWand, trace }: Controls = {},
   ) => {
     ctx.clearRect(0, 0, w, roomHeight)
     const size = m.mode === "fish" ? Math.min(83, l.size) : l.size
@@ -339,13 +352,28 @@ export function makeBoard(
       lastTime = m.elapsed
       lastX = x
       if (live || previousPose !== pose || !sameFrame(previous, frame)) {
-        drawCat(sprite, coat, pose, frame, undefined, accessory, 1, live ? performance.now() : undefined)
+        drawCat(
+          sprite,
+          coat,
+          pose,
+          frame,
+          undefined,
+          accessory,
+          1,
+          live ? performance.now() : undefined,
+        )
         previousPose = pose
         previous = frame
       }
       const offset = pose === "walking" && !live ? 60 : 49
       const left = x - ((offset * k) / 112) * flip
-      const ground = m.mode === "ball" && m.elapsed < duration ? catchY + 7 : pawsY
+      const ground = endedMatch(m)
+        ? pawsY
+        : m.mode === "steps"
+          ? toyY(padY)
+          : m.mode === "ball"
+            ? catchY + 7
+            : pawsY
       // Blinking, looking and breathing only change the sprite, not its DOM placement.
       if (
         lastLeft === left &&
@@ -385,12 +413,19 @@ export function makeBoard(
               ") translateX(-50%)",
       )
     }
-    if (m.elapsed >= duration) {
+    if (endedMatch(m)) {
       cat(m.score ? "happy" : "normal", centre, pawsY, size)
       if (m.score) cheer(centre, pawsY - size - 4)
       return
     }
-    if (m.mode === "bubbles") {
+    if (m.mode === "steps") {
+      pads ??= padPainter(ctx, l, density, !!modelSprite)
+      const p = pads(m, still, m.elapsed > 0, held ? pad : -1)
+      const k = Math.min(size, 73, w * 0.44)
+      const pose = p.air > 0.08 ? "pounce" : show ? (m.hit ? "happy" : "shy") : "normal"
+      cat(pose, p.x, p.y, k, p.dir, p.air > 0 ? p.dir * 2 : 0, p.air * 9, 0, p.air, p.press)
+      if (show && m.hit) cheer(centre, p.y - k)
+    } else if (m.mode === "bubbles") {
       pearls ??= bubblePainter(ctx, bubbles, density, !!modelSprite)
       const n = bubbleCount(m)
       const next = show ? n - 1 : Math.min(n - 1, trace?.count ?? connected(m))
@@ -490,7 +525,13 @@ export function makeBoard(
       const radius = modelSprite ? ball.radius : Math.round(ball.radius)
       const face = tMove < 1 ? Math.sign(goal - prev) : centre < cx ? -1 : 1
       const bat = !still && m.hit && ((moving && progress > 0.55) || (show && age < 170))
-      const pose = bat ? "bat" : show && m.hit ? "happy" : m.round && tMove < 1 ? "walking" : "normal"
+      const pose = bat
+        ? "bat"
+        : show && m.hit
+          ? "happy"
+          : m.round && tMove < 1
+            ? "walking"
+            : "normal"
       cat(
         pose,
         cx,
@@ -553,7 +594,8 @@ export function makeBoard(
       // correction while the paws are pushing off, never after touchdown.
       if (moving && !still && m.mode === "wand" && lastTime >= 0 && progress < 0.63) {
         const blend =
-          1 - Math.exp(-Math.max(0, m.elapsed - lastTime) / 40) * (1 - ease((progress - 0.3) / 0.33))
+          1 -
+          Math.exp(-Math.max(0, m.elapsed - lastTime) / 40) * (1 - ease((progress - 0.3) / 0.33))
         x = lastX + (x - lastX) * blend
       }
       const jump = Math.max(8, pawsY - ty - size * (modelSprite ? 0.32 : 0.55))
@@ -583,7 +625,8 @@ export function makeBoard(
           const selected = Math.abs(m.x - f.x) < 26
           if (show && selected && m.hit) continue
           const cx = xAt(f.x)
-          const cy = toyY(f.y) - (show && selected && !still ? 8 * Math.sin((Math.PI * age) / 520) : 0)
+          const cy =
+            toyY(f.y) - (show && selected && !still ? 8 * Math.sin((Math.PI * age) / 520) : 0)
           const row = Number(f.striped) + 2 * Number(f.warm)
           const column = 2 + Math.round(2 * Math.sin(t / 130 + f.x))
           if (!fins) {

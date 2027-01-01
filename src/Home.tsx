@@ -4,7 +4,7 @@ import { canSail } from "./boatState"
 import { prankIndex, isPorch, isEveryday, type Page } from "./houseState"
 import { lazy, Suspense, useContext, useDeferredValue, useRef, useEffect, useState, useTransition } from "react"
 import { dreamFor, dreamLabel } from "./dream"
-import { floorWarning, pendingFloor } from "./floor"
+import { clumps, floorWarning, needsTray, pendingFloor } from "./careFace"
 import {
   BookHeart,
   Bell,
@@ -21,7 +21,7 @@ import {
 } from "./icons"
 import { Room, invitationText, invitationTrip, tripPlace, useRoaming, useWeather } from "./RoomStage"
 import { canExplore, invitation, visitRoom, type Place, type Trip } from "./room"
-import { offerGame } from "./play"
+import { offerGame } from "./match"
 import { storyFor } from "./events"
 import { Actions, CatImage, Money, RoomPainter, useGame, type Panel } from "./shared"
 import { CareMeters } from "./CareMeters"
@@ -82,6 +82,27 @@ const actions = [
   ["Chải lông", Brush, "brush"],
   ["Chơi", Wand, "play"],
 ] as const
+function LitterTray({ count }: { count: number }) {
+  return (
+    <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden>
+      <path fill="currentColor" d="M3 9h18v3h2v5h-2v5H3v-5H1v-5h2z" />
+      <path fill="#ffdb9c" d="M5 11h14v5H5z" />
+      {[5, 15, 10].slice(0, count).map((x, i) => (
+        <g key={x} transform={`translate(${x - 1} ${i === 2 ? 6 : 9})`}>
+          <path fill="#793f35" d="M0 2h2V0h3v2h2v5H0z" />
+          <path fill="#ce8052" d="M1 3h2V1h2v2h1v2H1z" />
+        </g>
+      ))}
+      <path fill="#437893" d="M5 15h14v5H5z" />
+      <path fill="#8cdece" d="M3 14h18v2H3z" />
+      <path fill="#fff4cf" d="M10 17h4v1h-4z" />
+      {count === 3 && (
+        <path className="tray-scent" fill="#946242" d="M6 7H4V4h2V1h2v4H6zm12 0h-2V4h2V1h2v4h-2z" />
+      )}
+    </svg>
+  )
+}
+
 function Waiting() {
   const { g, open, update, meow, step } = useGame(),
     c = g.cat
@@ -182,6 +203,7 @@ function thought(
   c: Cat,
   pose: ReturnType<typeof catPose>,
   warning: boolean,
+  left: number,
   story?: string,
   gift?: string,
 ): [string, Panel] {
@@ -189,7 +211,7 @@ function thought(
   if (warning)
     return pose === "sick"
       ? ["Bé nhìn khay, kêu khẽ. Đi khám ›", "vet"]
-      : ["Bé cào cạnh khay. Dọn cát nhé! ›", "clean"]
+      : ["Bé cào cạnh khay, chưa có chỗ sạch! ›", "clean"]
   if (pendingFloor(c))
     return [
       c.floor?.step === "fresh" ? "Bé lỡ đi ngoài khay. Dọn nhé! ›" : "Mình dọn sàn tiếp nhé! ›",
@@ -199,6 +221,12 @@ function thought(
   if (pose === "sick")
     return [c.missed >= 5 ? "Bé cần nhập viện ngay." : "Bé bỏ ăn rồi. Đi khám nhé!", "vet"]
   if (pose === "sulking") return ["Bé dỗi rồi. Dỗ bằng pate nhé!", "play"]
+  const meal = serving(c)
+  if (meal.food && needsTray(c, left, meal.water))
+    return [
+      left === 3 ? "Bé mắc tè, khay đầy rồi! ›" : "Bé mắc tè, dọn nốt khay nhé! ›",
+      "clean",
+    ]
   if (c.refill && hungryAgain(c))
     return [
       c.refill.food
@@ -213,7 +241,11 @@ function thought(
   if (c.tasks.includes("food") && !c.tasks.includes("water")) return ["Bé ngó tô nước trống… ›", "food"]
   if (pose === "content")
     return [gift ? "Bé vừa tha về " + gift.toLowerCase() + "." : "Mình nghỉ nhé?", "sleep"]
-  if (!c.tasks.includes("litter")) return ["Bụi cát dính cả lên má rồi… ›", "clean"]
+  if (!c.tasks.includes("litter"))
+    return [
+      c.tasks.includes("brush") ? "Dọn khay cho bé nhé! ›" : "Bụi cát dính cả lên má rồi… ›",
+      "clean",
+    ]
   const check = !c.tasks.includes("health")
   if (check && c.tasks.includes("water") && c.tasks.includes("litter"))
     return ["Kiểm tra sức khỏe cho bé nhé!", "vet"]
@@ -231,6 +263,7 @@ export function Home() {
   const enterDream = () => startDream(() => open("dream"))
   const done = active && complete(c)
   const warning = floorWarning(g)
+  const left = active ? clumps(c) : 0
   const cleaning = warning || (active && !c.asleep && pendingFloor(c))
   const story = !cleaning && c?.eventDone !== g.day ? storyFor(g)?.title : undefined
   const unlocked = c && invitationToBond(c)
@@ -322,7 +355,9 @@ export function Home() {
     c.house.playedOn === age(g) &&
     c.house.toys?.at(-1) === 0
   const request = !hungry && !story && !moment && !surprise && visiting
-  const [message, target] = active ? thought(c, pose, warning, story, gift) : (["", "heart"] as const)
+  const [message, target] = active
+    ? thought(c, pose, warning, left, story, gift)
+    : (["", "heart"] as const)
   useEffect(() => {
     if (pet) {
       const id = setTimeout(() => setPet(false), 1450)
@@ -527,7 +562,12 @@ export function Home() {
             >
               <ShoppingBasket />
             </button>
-            <button className="round" title="Nhật ký" aria-label="Nhật ký" onClick={() => open("book")}>
+            <button
+              className="round"
+              title="Nhật ký"
+              aria-label="Nhật ký"
+              onClick={() => open("book")}
+            >
               <BookHeart />
               {c.regulars?.visits.some((v) => !v.read || v.recipe?.step === 0) && (
                 <span className="new-letter" aria-hidden />
@@ -550,9 +590,16 @@ export function Home() {
                   onClick={() => open(panel)}
                   key={label}
                   className="care-btn box"
+                  aria-description={
+                    panel === "clean" && left
+                      ? left === 3
+                        ? "Khay cát đầy"
+                        : "Còn " + left + " cục cát"
+                      : undefined
+                  }
                 >
                   {panel === "food" && hungry && <i className="new-letter" aria-hidden />}
-                  <Icon />
+                  {panel === "clean" && left ? <LitterTray count={left} /> : <Icon />}
                   {label}
                 </button>
               ))}

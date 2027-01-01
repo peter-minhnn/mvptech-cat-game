@@ -1,3 +1,33 @@
+.rally-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-inline: 0.6rem;
+}
+.rally-heading b {
+  color: var(--accent);
+}
+.rally-heading button {
+  gap: 3px;
+  min-height: 44px;
+}
+.rally-heading .pennant {
+  width: clamp(19px, 6vw, 28px);
+  height: auto;
+}
+.rally-goal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.86rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.rally-goal .pennant {
+  width: 1em;
+  height: auto;
+}
 .game-shelf {
   display: grid;
   gap: calc(var(--px) * 2);
@@ -56,14 +86,8 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     row-gap: 0;
   }
-  .game-shelf button:last-child {
-    grid-column: 1/-1;
-    justify-content: center;
-    grid-template-columns: auto auto;
-  }
-  .game-shelf button:last-child small {
-    display: inline;
-    margin-inline-start: 0.6em;
+  .game-shelf button:nth-last-child(-n + 2) {
+    grid-column: span 3;
   }
   .game-shelf button {
     grid-column: span 2;
@@ -72,6 +96,11 @@
   }
   .game-shelf canvas {
     width: 1.75rem;
+  }
+  .game-shelf .rally-goal {
+    flex-direction: column;
+    font-size: 16px;
+    gap: 0;
   }
   .game-shelf button > svg {
     display: none;
@@ -312,6 +341,10 @@
   min-width: 6.3em;
   min-height: 2.08em;
 }
+.mode-steps.running .actions button {
+  min-width: 0;
+  padding-inline: 0.58em;
+}
 .round-bottom .actions .gold {
   min-width: 7.3em;
 }
@@ -364,7 +397,29 @@
     padding-inline: 7px;
   }
 }
+@media (max-width: 580px), (max-height: 565px) {
+  .round-bottom .actions:has(button:nth-child(3)) {
+    gap: 7px;
+    flex-wrap: nowrap;
+  }
+  .round-bottom .actions:has(button:nth-child(3)) button {
+    min-width: 0;
+    min-height: 42px;
+    padding-inline: clamp(5px, 1.8vw, 13px);
+    font-size: clamp(16px, 4.7vw, 20px);
+    white-space: nowrap;
+  }
+  .round-bottom .actions:has(button:nth-child(3)) svg {
+    display: none;
+  }
+}
 @media (max-width: 359px) {
+  .rally-heading {
+    padding: 0;
+  }
+  .game-shelf button {
+    padding-inline: 0;
+  }
   .game-counts {
     font-size: 0.81rem;
   }
