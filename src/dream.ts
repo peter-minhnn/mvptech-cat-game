@@ -9,7 +9,11 @@ export const dreamLabel = (d: Dream) =>
 
 // Postcards use the cat's age. Mail in the daytime is unavailable once the cat falls asleep.
 export function dreamFor(c: Cat, day: number): Dream | undefined {
-  if (!c.asleep || !c.signed || c.deadline || !complete(c)) return
+  return c.asleep ? nightStory(c, day) : undefined
+}
+
+function nightStory(c: Cat, day: number): Dream | undefined {
+  if (!c.signed || c.deadline || !complete(c)) return
   const card = postcardFor(c, day)
   if (!card?.giftDay || !card.reply) return
   const ink = card.reply.ink
@@ -43,7 +47,7 @@ export function dreamPath(ink: PawInk, entry: Cat["log"][number]) {
 }
 
 export function endDream(c: Cat, morning: number) {
-  const d = dreamFor(c, morning - 1)
+  const d = nightStory(c, morning - 1)
   delete c.dream
   if (d?.step === 3 && d.first !== undefined)
     c.log.unshift({

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react"
-import { ink, paper, pixels, type Point } from "./pixels"
+import { ink, paper, pixels, modelSprite, type Point } from "./pixels"
 
 type Surface = CanvasRenderingContext2D
 
@@ -15,6 +15,24 @@ export function strand(
   const { rect } = pixels(ctx)
   const [x0, y0] = point(start),
     [x1, y1] = point(end)
+  if (modelSprite) {
+    ctx.save()
+    ctx.strokeStyle = color
+    ctx.lineCap = "round"
+    ctx.lineJoin = "round"
+    ctx.lineWidth = size
+    ctx.beginPath()
+    ctx.moveTo(x0, y0)
+    const segments = Math.ceil(24 * (end - start))
+    for (let i = 1; i < segments; i++) {
+      const [x, y] = point(start + ((end - start) * i) / segments)
+      ctx.lineTo(x, y)
+    }
+    ctx.lineTo(x1, y1)
+    ctx.stroke()
+    ctx.restore()
+    return
+  }
   const count = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 12
   for (let i = 0; i <= count; i++) {
     const [x, y] = point(start + ((end - start) * i) / count)
@@ -48,6 +66,18 @@ function cane(ctx: Surface, tip: Point, handle: Point, bend: number) {
     strand(ctx, path, "#ed9a3f", 9, t, t + 0.021)
     strand(ctx, path, "#ffe28b", 7, t, t + 0.011)
   }
+  if (modelSprite) {
+    ctx.save()
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = "#763b40"
+    ctx.fillStyle = "#ffcd6c"
+    ctx.beginPath()
+    ctx.arc(x, y + 1, 3.4, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+    ctx.restore()
+    return
+  }
   const { ellipse: e } = pixels(ctx)
   e(ink, x, y + 1, 4, 4)
   e("#ffbe52", x, y + 1, 3, 3)
@@ -56,6 +86,15 @@ function cane(ctx: Surface, tip: Point, handle: Point, bend: number) {
 
 // The vanes have asymmetric edges, pale shafts and little notches.
 export function plume(ctx: Surface, x: number, y: number, sway = 0) {
+  const feathers = modelSprite?.("plume")
+  if (feathers) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(-sway * 0.035)
+    ctx.drawImage(feathers, -21, -11, 42, 42)
+    ctx.restore()
+    return
+  }
   const { ellipse: e, rect: r, poly: p } = pixels(ctx)
   ctx.save()
   ctx.translate(Math.round(x), Math.round(y))
@@ -130,7 +169,7 @@ export function fishingRod(
   const tipY = Math.max(49, y - 71 + Math.sin(t / 480) * 2 + (held ? 3 : 0))
   const line = (u: number): Point => [
     tipX + (x - tipX) * u + Math.sin(Math.PI * u) * (held ? -swing * 0.55 : 4 + wave * 2 - swing),
-    tipY + (y - tipY - 9) * u,
+    tipY + (y - tipY - (modelSprite ? 1 : 9)) * u,
   ]
   strand(ctx, line, ink, 2)
   strand(ctx, line, "#ffdea2", 1)
@@ -140,7 +179,7 @@ export function fishingRod(
     [w + 1, tipY + Math.min(67, (w - tipX) * 0.53)],
     8 + (held ? 3 : 0) + Math.abs(swing) * 0.4,
   )
-  plume(ctx, x, y, Math.round(wave * 3 + swing))
+  plume(ctx, x, y, modelSprite ? wave * 3 + swing : Math.round(wave * 3 + swing))
 }
 
 export function smallWand(ctx: Surface) {

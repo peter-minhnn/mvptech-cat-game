@@ -11,7 +11,15 @@ import {
 } from "./game.ts"
 import { chooseFlavor, feedSnack } from "./flavor.ts"
 import { fishName } from "./boatState.ts"
-import { imprint, type House, type Look, type RoomId, type Friend, type Page } from "./houseState.ts"
+import {
+  imprint,
+  seasonForDay,
+  type House,
+  type Look,
+  type RoomId,
+  type Friend,
+  type Page,
+} from "./houseState.ts"
 
 export const titles = {
   hall: "Phòng khách",
@@ -30,7 +38,7 @@ export const clothes = { bow: "Nơ anh đào", flower: "Hoa cúc", leaf: "Chồi
 export const seasons = ["Xuân", "Hạ", "Thu", "Đông"]
 export const festivals = ["Hội mai vàng", "Đua diều", "Rước đèn trăng", "Đêm tuyết đầu mùa"]
 export const trails = ["Suối đá", "Vườn bướm", "Đồi cỏ"]
-export const season = (g: Game) => Math.floor((age(g) - 1) / 7) % 4
+export const season = (g: Game) => seasonForDay(age(g))
 export const getHouse = (c: Cat): House => (c.house ??= {})
 export const roomOf = (h: House) => h.room ?? "hall"
 export const pageOf = (h: House) => h.page ?? "rooms"

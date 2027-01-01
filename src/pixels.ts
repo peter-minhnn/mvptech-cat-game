@@ -54,6 +54,7 @@ export type Pose =
   | "pounce"
   | "bat"
   | "batLeft"
+  | "knead"
   | "peeking"
   | "belly"
   | "nibble"
@@ -141,6 +142,7 @@ export function catFrame(
   else if (pose === "hungry") look = -2 + glance(16)
   else if (pose === "thirsty") look = 2 - glance(16)
   return {
+    gesture: tasting || stroking || listening ? gesture : undefined,
     asking,
     askFromBox: !!signs && pose === "shy",
     dusty: dusty && !nap && pose !== "walking",
@@ -189,15 +191,18 @@ export function catFrame(
       : pose === "wet" || pose === "shy"
         ? ([1, -1, 1, -1][(tick % 57) - 6] ?? 0)
         : 0,
-    reach: pushing
-      ? ([0, 3, 7, 10, 12, 9, 4, 1][tick] ?? 0)
-      : tray && pose === "sulking"
-        ? ([2, 6, 9, 6, 2, 6, 9, 6, 2, 6, 9, 6, 2][tick - 14] ?? 0)
-        : gesture && (pose === "bat" || pose === "pounce")
-          ? ([2, 5, 9, 10, 9, 5, 2][tick % 18] ?? 0)
-          : pose === "hungry"
-            ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0)
-            : 0,
+    reach:
+      pose === "knead"
+        ? Math.round(5 * Math.sin(ms / 105))
+        : pushing
+          ? ([0, 3, 7, 10, 12, 9, 4, 1][tick] ?? 0)
+          : tray && pose === "sulking"
+            ? ([2, 6, 9, 6, 2, 6, 9, 6, 2, 6, 9, 6, 2][tick - 14] ?? 0)
+            : gesture && (pose === "bat" || pose === "pounce")
+              ? ([2, 5, 9, 10, 9, 5, 2][tick % 18] ?? 0)
+              : pose === "hungry"
+                ? ([1, 3, 5, 5, 3, 1][(tick % 34) - 7] ?? 0)
+                : 0,
     duck:
       pose === "peeking"
         ? Math.round(6 + 6 * Math.sin(ms / 420))
@@ -221,7 +226,37 @@ export function catFrame(
   }
 }
 
-type Frame = ReturnType<typeof catFrame>
+export type Frame = ReturnType<typeof catFrame> & {
+  spin?: { rank: number; ms: number; direction: number }
+  lesson?: { trick: import("./skills").Trick; rank: number; ms: number }
+  play?: { direction: number; air: number; crouch: number; speed: number }
+}
+// The opt-in room provides its own painter. Pixel-only sessions load no WebGL code.
+type Painter = (
+  ctx: CanvasRenderingContext2D,
+  coat: Coat,
+  pose: Pose,
+  frame: Frame,
+  look: Look | "muc" | "va" | undefined,
+  maturity: number,
+  now?: number,
+) => boolean
+export let paintModel: Painter | undefined
+export let modelSprite: ((name: string) => HTMLCanvasElement | undefined) | undefined
+
+// Preserve the logical dimensions used by the pixel fallback and hit targets.
+export function drawProp(ctx: CanvasRenderingContext2D, name: string, w: number, h: number, scale = 1) {
+  const image = modelSprite?.(name)
+  if (!image) return false
+  ctx.clearRect(0, 0, w, h)
+  const side = w * scale
+  ctx.drawImage(image, (w - side) / 2, (h - side) / 2, side, side)
+  return true
+}
+export function setModelPainter(painter?: Painter, sprite?: typeof modelSprite) {
+  paintModel = painter
+  modelSprite = sprite
+}
 // The sprite is quantized to pixels. Adjacent ticks often share the same image.
 export function sameFrame(a: Frame | undefined, b: Frame) {
   if (!a) return false
@@ -233,12 +268,23 @@ export function drawCat(
   ctx: CanvasRenderingContext2D,
   coat: Coat,
   pose: Pose,
-  frame = catFrame(pose, 0),
+  frame: Frame = catFrame(pose, 0),
   gift?: string,
   accessory?: Look | "muc" | "va",
   maturity = 1,
+  now?: number,
 ) {
   const brush = pixels(ctx)
+  if (paintModel?.(ctx, coat, pose, frame, accessory, maturity, now)) {
+    if (pose === "content") {
+      ctx.save()
+      ctx.translate(49, 0)
+      drawHeart(brush, 45, 20 - frame.breath, "#ce514c")
+      if (gift) drawTreasure(brush, gift)
+      ctx.restore()
+    }
+    return
+  }
   const { rect: r, ellipse: e, poly: p } = brush
   const [fur, light, shade, stripe, ear, iris] = palettes[coat]
   const tabby = coat === "ginger" || coat === "grey" || coat === "white"
@@ -435,7 +481,7 @@ export function drawCat(
       e(fur, -22, 93, 9, 9)
       if (pose === "batLeft") paw(-33, 90)
       else paw(-27 - frame.reach, 99 - frame.reach)
-    } else paw(-10, 102)
+    } else paw(-10, 102 - Math.max(0, frame.reach) * (pose === "knead" ? 1 : 0))
     if (sulking) {
       e(ink, 9, 100, 33, 8)
       e(fur, 9, 100, 32, 7)
@@ -461,7 +507,8 @@ export function drawCat(
       e(ink, x - 3, y - 7, 10, 14)
       e(fur, x - 3, y - 7, 9, 13)
       paw(x, y)
-    } else if (!sulking && pose !== "pounce") paw(10, 102)
+    } else if (!sulking && pose !== "pounce")
+      paw(10, 102 + (pose === "knead" ? Math.min(0, frame.reach) : 0))
     ctx.translate(0, -breath)
     if (pose !== "wet") {
       e(ink, 0, 59, 23, 10)

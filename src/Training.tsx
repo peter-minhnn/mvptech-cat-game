@@ -1,11 +1,20 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react"
 import { coatOf } from "./coats"
-import { Actions, CatImage, Sheet, useGame } from "./shared"
+import { Actions, CatImage, RoomPainter, Sheet, useGame } from "./shared"
 import { CloudMoonRain, Heart, PawPrint, Trophy } from "./icons"
 import { sky } from "./room"
 import { age } from "./game"
 import {
   cueMatches,
+  cueRotation,
   goal,
   learned,
   levelOf,
@@ -55,12 +64,18 @@ const cues = {
 
 function Mat({ rain, print, children }: { rain: boolean; print: boolean; children: ReactNode }) {
   const scene = useRef<HTMLCanvasElement>(null)
+  const painter = useContext(RoomPainter)
   useLayoutEffect(() => {
-    drawPracticeRoom(scene.current!.getContext("2d")!, rain, print)
-  }, [rain, print])
+    const ctx = scene.current!.getContext("2d")!
+    if (painter?.paintRoom(ctx, print ? "pawprint" : "practice", 0, rain, 0, false)) return
+    ctx.save()
+    ctx.scale(ctx.canvas.width / 224, ctx.canvas.height / 128)
+    drawPracticeRoom(ctx, rain, print)
+    ctx.restore()
+  }, [rain, print, painter])
   return (
     <span className="lesson-mat">
-      <canvas aria-hidden ref={scene} width="224" height="128" />
+      <canvas aria-hidden ref={scene} width={painter ? 720 : 224} height={painter ? 432 : 128} />
       {rain && <span className="lesson-drizzle" aria-hidden />}
       {children}
     </span>
@@ -123,7 +138,7 @@ function Lessons() {
   const selected = c.lessons?.choice ?? "five"
   const level = levelOf(c, selected)
   const cue = cues[selected]
-  const [response, show] = useState<{ rank: number; at: number }>()
+  const [response, show] = useState<{ rank: number; at: number; direction: number }>()
   const [miss, setMiss] = useState(false)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -136,7 +151,7 @@ function Lessons() {
     undefined,
   )
   const invitation = rainyInvitation(g)
-  function tryCue() {
+  function tryCue(direction = 1) {
     const now = performance.now()
     if (busy) return
     let rank: number | undefined
@@ -144,7 +159,7 @@ function Lessons() {
       rank = practice(s, selected)
     })
     if (!rank) return
-    show({ rank, at: now })
+    show({ rank, at: now, direction })
     setBusy(true)
     setMiss(false)
     if (rank === goal) meow("happy")
@@ -161,6 +176,19 @@ function Lessons() {
     points.push([x, y])
     if (points.length > 512) points.shift()
     const pen = trail.current!.getContext("2d")!
+    if (last) {
+      pen.beginPath()
+      pen.lineCap = "round"
+      pen.moveTo(last[0], last[1])
+      pen.lineTo(x, y)
+      pen.lineWidth = 5
+      pen.strokeStyle = "#824044"
+      pen.stroke()
+      pen.lineWidth = 3
+      pen.strokeStyle = "#ffe76c"
+      pen.stroke()
+      return
+    }
     pen.fillStyle = "#824044"
     pen.fillRect(x - 2, y - 2, 5, 5)
     pen.fillStyle = "#ffe76c"
@@ -170,6 +198,27 @@ function Lessons() {
     pointer.current = undefined
     trail.current?.getContext("2d")?.clearRect(0, 0, 224, 128)
   }
+  useEffect(() => {
+    const cancel = () => {
+      if (pointer.current) clear()
+    }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && pointer.current) {
+        e.preventDefault()
+        clear()
+      }
+    }
+    window.addEventListener("keydown", escape)
+    document.addEventListener("visibilitychange", cancel)
+    window.addEventListener("resize", cancel)
+    window.addEventListener("blur", cancel)
+    return () => {
+      window.removeEventListener("keydown", escape)
+      document.removeEventListener("visibilitychange", cancel)
+      window.removeEventListener("resize", cancel)
+      window.removeEventListener("blur", cancel)
+    }
+  }, [])
   function choose(t: Trick) {
     if (t === selected) return
     clear()
@@ -200,12 +249,16 @@ function Lessons() {
               trace(e)
             }}
             onPointerMove={trace}
+            onPointerCancel={(e) => {
+              if (pointer.current?.id === e.pointerId) clear()
+            }}
             onPointerUp={(e) => {
               const d = pointer.current
               if (!d || d.id !== e.pointerId) return
               trace(e)
               clear()
-              if (cueMatches(selected, d.points, performance.now() - d.at)) tryCue()
+              if (cueMatches(selected, d.points, performance.now() - d.at))
+                tryCue(selected === "turn" && cueRotation(d.points) > 0 ? -1 : 1)
               else setMiss(true)
             }}
             onLostPointerCapture={(e) => {
@@ -217,9 +270,15 @@ function Lessons() {
           >
             <Mat rain={sky(age(g), 12).rain} print={!!c.lessons?.keepsake}>
               {response ? (
-                <TrickCat key={response.at} coat={coat} trick={selected} rank={response.rank} />
+                <TrickCat
+                  key={response.at}
+                  coat={coat}
+                  trick={selected}
+                  rank={response.rank}
+                  direction={response.direction}
+                />
               ) : (
-                <CatImage animated coat={coat} pose="normal" />
+                <CatImage animated coat={coat} pose="normal" accessory={c.house?.look} />
               )}
               <canvas ref={trail} className="lesson-trail" width="224" height="128" aria-hidden />
             </Mat>
@@ -265,7 +324,7 @@ function Lessons() {
         <span className="lesson-count">
           <Trophy size={20} fill="#ffce54" /> {learned(c).length}/4 trò
         </span>
-        <button className="gold" aria-disabled={busy} onClick={tryCue}>
+        <button className="gold" aria-disabled={busy} onClick={() => tryCue()}>
           {busy ? (
             "Chờ bé…"
           ) : level === goal ? (

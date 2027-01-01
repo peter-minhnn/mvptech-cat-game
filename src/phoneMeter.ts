@@ -1,6 +1,7 @@
 // Record only active frames. Sorting and report formatting happen after the game stops.
 export function frameStats() {
   let previous: number | undefined
+  let elapsed = 0
   let slow = 0,
     total = 0
   const intervals = new Map<number, number>()
@@ -8,6 +9,7 @@ export function frameStats() {
     frame(now: number) {
       if (previous !== undefined && now > previous) {
         const ms = now - previous
+        elapsed += ms
         if (ms > 50) slow++
         const tenth = Math.round(ms * 10)
         intervals.set(tenth, (intervals.get(tenth) ?? 0) + 1)
@@ -18,6 +20,7 @@ export function frameStats() {
     pause() {
       previous = undefined
     },
+    elapsed: () => elapsed,
     result() {
       let count = 0
       for (const [key, n] of [...intervals].sort(([a], [b]) => a - b)) {
@@ -36,11 +39,13 @@ export function median(values: number[]) {
   return (sorted[middle] + sorted[sorted.length - middle - 1]) / 2
 }
 
-export function measurePhone() {
+export function measurePhone(mode: "check" | "3d" = "check") {
   const frames = frameStats()
   const touches: number[] = []
   const clues: number[] = []
   const doors: number[] = []
+  const switches: number[] = []
+  const albums: number[] = []
   const decorations: number[] = []
   let group: number | null = null
   let gift: number | null = null
@@ -51,7 +56,7 @@ export function measurePhone() {
   let pending:
     | {
         start: number
-        kind: "door" | "wand" | "album" | "gift" | "clue" | "decorate" | "group"
+        kind: "door" | "wand" | "album" | "gift" | "clue" | "decorate" | "group" | "room" | "photos"
         changed: () => boolean
       }
     | undefined
@@ -62,6 +67,8 @@ export function measurePhone() {
       const ms = performance.now() - pending.start
       if (pending.changed()) {
         if (pending.kind === "door") doors.push(Math.round(ms * 10) / 10)
+        else if (pending.kind === "room") switches.push(Math.round(ms))
+        else if (pending.kind === "photos") albums.push(Math.round(ms))
         else if (pending.kind === "album") album = Math.round(ms)
         else if (pending.kind === "gift") gift = Math.round(ms)
         else if (pending.kind === "clue") clues.push(Math.round(ms))
@@ -77,6 +84,25 @@ export function measurePhone() {
   function input(event: Event) {
     if (paused || !(event.target instanceof Element)) return
     const target = event.target
+    if (mode === "3d") {
+      if (target.closest(".room-switch button")) {
+        const before = document.querySelector(".dayhouse .house-bg")
+        pending = {
+          kind: "room",
+          start: performance.now(),
+          changed: () => !before?.isConnected && !!document.querySelector(".dayhouse .house-bg"),
+        }
+      } else if (target.closest(".house-door, [data-open-album]")) {
+        const door = !!target.closest(".house-door")
+        const selector = door ? "dialog[open][data-panel=house]" : "dialog[open][data-panel=album]"
+        pending = {
+          kind: door ? "door" : "photos",
+          start: performance.now(),
+          changed: () => !!document.querySelector(selector),
+        }
+      }
+      return
+    }
     if (event.type === "click" && target.closest(".house-door")) {
       if (pending?.kind !== "door")
         pending = {
@@ -155,8 +181,10 @@ export function measurePhone() {
   const visibility = () => (document.hidden ? pause() : resume())
   const events = new AbortController()
   const options = { capture: true, signal: events.signal }
-  document.addEventListener("pointerdown", input, options)
-  document.addEventListener("pointerup", input, options)
+  if (mode === "check") {
+    document.addEventListener("pointerdown", input, options)
+    document.addEventListener("pointerup", input, options)
+  }
   document.addEventListener("click", input, options)
   document.addEventListener("visibilitychange", visibility, options)
   window.addEventListener("pagehide", pause, options)
@@ -170,6 +198,9 @@ export function measurePhone() {
     result() {
       return {
         ...frames.result(),
+        elapsed: frames.elapsed(),
+        roomSwitch: median(switches),
+        photos: median(albums),
         house: doors[0] ?? null,
         reopens: Math.max(0, doors.length - 1),
         reopen: median(doors.slice(1)),

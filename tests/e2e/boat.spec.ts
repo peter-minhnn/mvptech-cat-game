@@ -8,6 +8,24 @@ function afterLunch() {
   return g
 }
 
+test("Thuyền 3D giữ hình và vùng kéo khi xoay ngang", async ({ page, start }) => {
+  await start(afterLunch())
+  await page.goto("/?3d=1")
+  await button(page, "Cửa sổ").tap()
+  const d = page.getByRole("dialog")
+  await button(d, "Thuyền giấy").tap()
+  const boat = d.locator(".pond-piece canvas")
+  await expect(boat).toHaveAttribute("width", "144")
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(boat).toBeInViewport()
+  expect(
+    await boat.evaluate((el: HTMLCanvasElement) => {
+      const ctx = el.getContext("2d")!
+      return [ctx.getImageData(0, 0, 1, 1).data[3], ctx.getImageData(72, 60, 1, 1).data[3]]
+    }),
+  ).toEqual([0, 255])
+})
+
 test("Thuyền giấy từ cửa sổ, thả hụt, hủy, xoay máy, vuốt sóng và mở lại thư từ Nhật ký", async ({
   page,
   start,
@@ -116,6 +134,7 @@ test("Dùng phím để đua, tiếp tục từng nhịp, lưu ảnh hoa đăng 
 test("Ba cảnh đo dùng riêng một bản mẫu, kéo đèn khi giảm chuyển động", async ({ page, start }) => {
   await start(family(1))
   await button(page, "Nhật ký").tap()
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("Nhật ký của Bắp")
   const main = await saved(page)
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/?kiemtra=1")

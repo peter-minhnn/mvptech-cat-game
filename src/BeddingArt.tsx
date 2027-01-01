@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
 import type { Bedding } from "./game"
-import { pixels, ink, paper } from "./pixels"
+import { pixels, ink, paper, modelSprite, drawProp } from "./pixels"
 
 function draw(ctx: CanvasRenderingContext2D, item: Bedding, morning: boolean) {
   const { rect: r, ellipse: e, poly: p } = pixels(ctx)
@@ -83,6 +83,25 @@ function draw(ctx: CanvasRenderingContext2D, item: Bedding, morning: boolean) {
 
 export default function BeddingArt({ item, morning = false }: { item: Bedding; morning?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => draw(canvas.current!.getContext("2d")!, item, morning), [item, morning])
-  return <canvas aria-hidden width={48} height={28} ref={canvas} />
+  const scale = modelSprite ? 3 : 1
+  useLayoutEffect(() => {
+    const ctx = canvas.current!.getContext("2d")!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    if (!drawProp(ctx, item === "blanket" ? "towel" : "pillow", 48, 28, 0.97)) draw(ctx, item, morning)
+    else if (morning) {
+      if (item === "blanket") {
+        const stamp = modelSprite?.("pink")
+        if (stamp) ctx.drawImage(stamp, 19, 6, 10, 10)
+      } else
+        for (const x of [10, 38]) {
+          ctx.fillStyle = "#ffab83"
+          ctx.beginPath()
+          ctx.moveTo(x - 4, 9)
+          ctx.lineTo(x, 1)
+          ctx.lineTo(x + 5, 9)
+          ctx.fill()
+        }
+    }
+  }, [item, morning, scale])
+  return <canvas aria-hidden width={48 * scale} height={28 * scale} ref={canvas} />
 }

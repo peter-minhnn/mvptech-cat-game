@@ -308,11 +308,14 @@ export function makeScene(ctx: CanvasRenderingContext2D, coat: Coat, e: Encounte
     r("#ffbc77", 151, 76, 53, 2)
   }
   const sprite = document.createElement("canvas")
-  sprite.width = sprite.height = 112
+  const density = ctx.canvas.width / 224
+  ctx.setTransform(density, 0, 0, density, 0, 0)
+  sprite.width = sprite.height = density > 1 ? 224 : 112
   const pet = sprite.getContext("2d")!
+  pet.scale(sprite.width / 112, sprite.height / 112)
   const { ellipse: shadow, rect } = pixels(ctx)
   ctx.imageSmoothingEnabled = false
-  return (ms: number) => {
+  return (ms: number, now?: number) => {
     ctx.drawImage(layer, 0, 0)
     const t = Math.min(1, ms / 750)
     const u = 1 - (1 - t) ** 2
@@ -375,9 +378,10 @@ export function makeScene(ctx: CanvasRenderingContext2D, coat: Coat, e: Encounte
         f.ear = lift
       }
       if (at === 100 && !step) f.look = 2
-      if (at !== 100) shadow("#5a426852", x, y - 2, Math.round(size * 0.37), 5)
-      drawCat(pet, coat, pose, f)
+      if (at !== 100 && density === 1) shadow("#5a426852", x, y - 2, Math.round(size * 0.37), 5)
+      drawCat(pet, coat, pose, f, undefined, undefined, 1, now)
       ctx.save()
+      ctx.imageSmoothingEnabled = density > 1
       ctx.translate(Math.round(x), Math.round(y))
       if (at === 3 && pose === "walking") ctx.scale(-1, 1)
       const center = pose === "shy" ? 56 : pose === "walking" ? 67 : 49

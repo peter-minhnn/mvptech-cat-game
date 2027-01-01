@@ -6,12 +6,19 @@ import { FloorMark } from "./FloorMark"
 import { PawPrint } from "./icons"
 import { Actions, CatImage, Sheet, useGame } from "./shared"
 import { useCarry } from "./useCarry"
+import { drawProp, modelSprite } from "./pixels"
 import "./floorCleanup.css"
 
 function Sprite({ tool }: { tool: Tool }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => drawTool(ref.current!.getContext("2d")!, tool), [tool])
-  return <canvas ref={ref} width={40} height={32} aria-hidden />
+  const k = modelSprite ? 3 : 1
+  useLayoutEffect(() => {
+    const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(k, 0, 0, k, 0, 0)
+    const id = tool === "bag" ? "bin" : tool === "scoop" ? "litter" : tool
+    if (!drawProp(ctx, id, 40, 32, 0.88)) drawTool(ctx, tool)
+  }, [tool, k])
+  return <canvas className="cleanup-tool" ref={ref} width={40 * k} height={32 * k} aria-hidden />
 }
 
 export default function FloorCleanup() {

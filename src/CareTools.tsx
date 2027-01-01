@@ -1,10 +1,18 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import {
+  useContext,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react"
 import { coatOf } from "./coats"
 import { catPose, serving, type Task, type Flavor } from "./game"
 import { canExplore, steps, visitRoom, nature } from "./room"
 import { contactSound } from "./audio"
 import { Brush, Droplets, Heart } from "./icons"
-import { Actions, CatImage, useGame } from "./shared"
+import { Actions, CatImage, PropPainter, useGame } from "./shared"
 import "./care.css"
 
 type Tool = "food" | "water" | "brush" | "litter" | "listen"
@@ -103,11 +111,13 @@ export function useTool(type: Tool, apply: (index: number) => boolean) {
       reset()
     }
     window.addEventListener("keydown", cancelGrab)
+    window.addEventListener("pagehide", reset)
     document.addEventListener("visibilitychange", reset)
     window.addEventListener("resize", reset)
     window.addEventListener("blur", reset)
     return () => {
       window.removeEventListener("keydown", cancelGrab)
+      window.removeEventListener("pagehide", reset)
       document.removeEventListener("visibilitychange", reset)
       window.removeEventListener("resize", reset)
       window.removeEventListener("blur", reset)
@@ -144,13 +154,30 @@ export function useTool(type: Tool, apply: (index: number) => boolean) {
   }
   const tool = (label: string, disabled: boolean, sprite?: ReactNode) => (
     <button ref={ref} aria-label={label} className={"care-tool " + type} disabled={disabled} {...drag}>
-      {sprite ?? <Prop type={type} />}
+      <span className="tool-art" aria-hidden>
+        {sprite ?? <Prop type={type} />}
+      </span>
     </button>
   )
   return { tool, drag, tap }
 }
 
+export function useProp(name: string) {
+  const paint = useContext(PropPainter)
+  const [image, set] = useState<string>()
+  useLayoutEffect(() => {
+    if (paint) set(paint(name))
+  }, [name, paint])
+  return image
+}
 function Prop({ type }: { type: Tool }) {
+  const image = useProp(type)
+  if (image)
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <image href={image} width="100" height="100" />
+      </svg>
+    )
   return (
     <svg viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden>
       {type === "food" ? (
@@ -210,6 +237,13 @@ export function Bowl({
   full: boolean
   blue?: boolean
 }) {
+  const image = useProp("bowl-" + (blue ? "blue" : "red") + (full ? "full" : "empty"))
+  if (image)
+    return (
+      <svg viewBox="0 20 100 65" aria-hidden>
+        <image href={image} width="100" height="100" />
+      </svg>
+    )
   return (
     <svg viewBox="0 0 32 20" shapeRendering="crispEdges" aria-hidden>
       <path fill="currentColor" d="M3 7h2V5h22v2h2v3h1v4h2v4H0v-4h2v-4h1z" />

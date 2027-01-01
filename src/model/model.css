@@ -1,0 +1,490 @@
+.preview-room .sheet[open] {
+  animation: enter 170ms cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.preview-room .game .sheet .house-scene:not(:has([data-held])) .hold-this::after,
+.preview-room .game .sheet .house-scene :is(.main-cat, .little-bird, .tent-prize),
+.preview-room .game .sheet :is(.brush-heart, .clean-tray strong),
+.preview-room .game:not(.still) .sheet .supper:has([data-using]) [data-drop] span::before {
+  animation-timing-function: ease-in-out;
+}
+.preview-room .house-object[width="112"],
+.preview-room .night-light,
+.preview-room .porch-view,
+.preview-room canvas:has(+ .moment-controls),
+.preview-room
+  :is(.stage-card, .picture, .friend-photo canvas, .garden-photo canvas, .river-photo canvas),
+.preview-room :is(.fair-stage, .fair-photo, .stall) canvas,
+.preview-room :is(.garden-pot, .cleanup-tool, .pond-piece canvas, .racer canvas, .guest-flight canvas),
+.preview-room
+  :is(
+    .work-scenery,
+    .job-charm,
+    .playdate-stage canvas,
+    .playdate-options canvas,
+    .pack-stage canvas,
+    .gift-art,
+    .rest-wall,
+    [data-model-piece]
+  ),
+.preview-room
+  :is(
+    .work-prop,
+    .dream canvas,
+    .linen canvas,
+    canvas[width="144"][height="84"],
+    canvas[width="112"][height="80"]
+  ),
+.preview-room .house-bg,
+.preview-room .bond-picture canvas,
+.preview-room .lesson-mat canvas,
+.preview-room canvas.cat-art,
+.preview-room .play-board canvas,
+.preview-room .yarn-roll canvas,
+.preview-room .yarn-cat {
+  image-rendering: auto;
+}
+.preview-room .lesson-mat > canvas:first-child {
+  aspect-ratio: 7 / 4;
+}
+.preview-room .garden-world .guest-flight canvas[width="144"] {
+  width: 100%;
+  animation-name: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview-room .game:not(.still) .garden-world .guest-flight canvas[width="144"] {
+    animation-name: garden-flutter;
+    animation-timing-function: ease-in-out;
+  }
+  .preview-room .game .garden-world[data-stage] .garden-plant canvas,
+  .preview-room .game .garden .dew svg {
+    animation-timing-function: ease-in-out;
+  }
+}
+@keyframes garden-flutter {
+  50% {
+    transform: scale(0.82, 1.04) translateY(-3%);
+  }
+}
+.preview-room .rest-room[data-choice="pillow"][data-phase="walk"] .rest-pet canvas {
+  scale: 1;
+  left: 36%;
+}
+.preview-room .rest-room[data-choice="blanket"][data-phase="walk"] .rest-pet canvas {
+  scale: -1 1;
+  left: 34%;
+}
+.preview-room .game:not(.still) .rest-room[data-phase="walk"] .rest-pet,
+.preview-room
+  .game
+  .work-scene
+  :is(.work-hit, .served, .snapshot, .scrub, .scooter .cat-art, .soap-target),
+.preview-room .game .dream :is(.dream-piece:enabled, .dream-school, .mark-heart) canvas,
+.preview-room .game .dream .dream-piece:enabled::before,
+.preview-room .game .dream .dream-school {
+  animation-timing-function: ease-in-out;
+}
+.preview-room .game .live .road-stripes::before,
+.preview-room .game .live .road-stripes::after {
+  animation-timing-function: linear;
+}
+.preview-room .game .courier .scooter {
+  transition-timing-function: cubic-bezier(0.24, 0.7, 0.26, 1);
+}
+.preview-room .game:not(.still) .pack-stage::after,
+.preview-room
+  .game:not(.still)
+  :is(
+    .trail-gift button,
+    .trail-gift.opened canvas,
+    .print-spot span,
+    .return-paw.stamped,
+    .work-letter svg,
+    .house-scene.street .side-cat
+  ) {
+  animation-timing-function: ease-in-out;
+}
+.preview-room .game:not(.still) .airmail > span {
+  transition-timing-function: ease-in-out, linear;
+}
+.preview-room .game:not(.still) :is(.lesson-drizzle i, .window-rain i, .storm-drips) {
+  animation-timing-function: linear;
+}
+.preview-room .lesson-drizzle {
+  inset: 11% 75% 47% 11%;
+}
+/* Keep the window and arrows still while the text below changes rooms. */
+.preview-room .sheet:has(.dayhouse .room-switch) {
+  height: min(90dvh, 700px);
+}
+.preview-room .sheet:has(.dayhouse .room-switch) > .paper {
+  min-height: 100%;
+}
+@media (max-width: 710px) {
+  .preview-room .sheet:has(.dayhouse .room-switch) {
+    height: min(96dvh, 600px);
+  }
+}
+@media (min-height: 601px) {
+  .preview-room .sheet:has(.dayhouse) .panorama {
+    width: min(100%, max(300px, calc(155dvh - 570px)));
+  }
+}
+.preview-room .home.in-round .rug:not(.woven) {
+  border: 0;
+  border-radius: 50%;
+  clip-path: none;
+  background: radial-gradient(
+    ellipse closest-side,
+    #759bd1 0 80%,
+    #fff1d2 81% 83%,
+    #82aade 84% 93%,
+    #536fa8 94%
+  );
+  box-shadow:
+    0 5px #465a85,
+    0 8px 7px #60323452;
+}
+.preview-room .home.in-round .rug:not(.woven)::before {
+  display: none;
+}
+.preview-room .clean-tray {
+  background:
+    radial-gradient(ellipse 2px 1px, #b6784552 90%, transparent) 4px 9px / 27px 21px,
+    radial-gradient(ellipse 2px 2px, #fffcdeaa 75%, transparent) 8px 5px / 23px 19px,
+    radial-gradient(ellipse 1px 2px, #cc854f55 80%, transparent) 12px 7px / 19px 31px,
+    linear-gradient(#e3a365, #ffdb9e 20%, #ffe0b3 80%, #ecc086);
+  box-shadow:
+    0 0 0 var(--px) var(--ink),
+    inset 0 8px #50877b,
+    inset 0 12px 14px #8546205e,
+    inset 0 -5px #a8ded0;
+}
+.preview-room .care-scene:not(.clean-tray) {
+  background:
+    linear-gradient(
+      to top,
+      #ce895b,
+      #edb376 24%,
+      #ffc790 25%,
+      #ffe3bc 26% 28%,
+      #bf68454d 29%,
+      transparent 34%
+    ),
+    repeating-linear-gradient(90deg, #ffe0cc33 0 19px, transparent 19px 40px),
+    linear-gradient(125deg, #fcceac, #eea194 80%);
+}
+.preview-room .supper .cat-art {
+  bottom: 23%;
+}
+.preview-room .supper[data-meal] .cat-art {
+  transform-origin: 50% 95%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview-room
+    .game:not(.still)
+    .supper
+    .snack-cat:is([data-reaction="sip"], [data-reaction="eat"])
+    > .cat-art,
+  .preview-room .game:not(.still) .supper[data-meal] > .cat-art {
+    animation: taste-bowl 1.35s ease-in-out;
+  }
+  .preview-room .game:not(.still) .supper .cat-art {
+    transition: translate 0.22s ease-out;
+  }
+  .preview-room .game:not(.still) .supper:has([data-drop][data-over]) .cat-art {
+    translate: var(--toward, -14%) 6%;
+    animation: sniff-bowl 0.58s ease-in-out infinite alternate;
+  }
+  .preview-room
+    .supper:is(
+      [data-meal="sip"],
+      :has([data-drop="water"][data-over], .snack-cat[data-reaction="sip"])
+    ) {
+    --toward: 17%;
+  }
+}
+@keyframes sniff-bowl {
+  to {
+    translate: var(--toward, -14%) 10%;
+  }
+}
+@keyframes taste-bowl {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  30%,
+  66% {
+    translate: var(--toward, -17%) 11%;
+  }
+  49%,
+  83% {
+    translate: var(--toward, -17%) 8%;
+  }
+}
+.model-warning {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  font-size: min(2dvh, 16px);
+  white-space: nowrap;
+}
+.model-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: auto;
+}
+.model-layer canvas:first-child {
+  z-index: -1;
+}
+.model-layer canvas:last-child {
+  z-index: 1;
+}
+.home:is(.in-round, .in-trail) .modeled canvas:last-child {
+  display: none;
+}
+.home.in-round:has(.mode-lights) .modeled canvas:first-child {
+  filter: brightness(0.72) saturate(1.12);
+}
+.home:not(.in-round, .in-trail) .modeled ~ .rug:not(.woven),
+.home:not(.in-round, .in-trail) .modeled ~ div.dish,
+.modeled ~ .dish-hit .dish,
+.modeled ~ .yarn span,
+.home:not(.in-round, .in-trail) .modeled ~ .pet .cat-art,
+.modeled ~ .pet::before {
+  opacity: 0;
+}
+.preview-room .modeled ~ .pet.roam:is(.out, .back, .to-paw.stay) {
+  animation-timing-function: cubic-bezier(0.36, 0, 0.54, 1);
+}
+.preview-room .modeled ~ .pet.roam.out[data-hunt] {
+  animation-name: stalk-yarn;
+}
+@keyframes stalk-yarn {
+  0%,
+  26% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: var(--rest);
+  }
+}
+.preview-room .modeled ~ .pet:not(.roam) {
+  transition-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
+}
+.preview-room .courier .scooter .cat-art {
+  width: 112%;
+  left: 1%;
+  bottom: 18%;
+}
+.preview-room .home:not(.in-round, .in-trail) {
+  --ground: calc(var(--base) + max(44px, var(--job)) + var(--care) + var(--gap) + 3.4dvh);
+}
+.preview-room .home:not(.in-round, .in-trail) .floor-toy {
+  width: max(44px, calc(var(--size) * 0.21));
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .preview-room .home:not(.in-round, .in-trail) {
+    --ground: 22dvh;
+  }
+}
+.home.night .model-layer canvas {
+  filter: brightness(0.72) hue-rotate(6deg);
+}
+.framed-moment {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(3.72deg);
+  overflow: hidden;
+}
+.framed-moment > canvas,
+.framed-moment .moment-stage,
+.framed-moment .moment-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home.night .framed-moment {
+  filter: brightness(0.72) hue-rotate(6deg);
+}
+.modeled ~ .spot-frame,
+.modeled ~ .spot-basket {
+  z-index: 3;
+}
+.preview-room .home:has(.pet.to-nest.stay, .pet.to-basket.stay) .spot-basket {
+  z-index: 1;
+}
+.preview-room .modeled ~ .pet:focus-visible,
+.preview-room .modeled ~ .floor-toy:focus-visible {
+  outline: var(--px) dashed var(--ink);
+}
+.preview-room .exit-preview {
+  position: absolute;
+  top: calc(var(--edge) + var(--tool) * 1.25 + env(safe-area-inset-top));
+  right: var(--edge);
+  padding: 4px 7px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 18px;
+}
+.preview-room:has([role="dialog"], .in-round, .in-trail) .exit-preview {
+  display: none;
+}
+@media (max-width: 830px) and (orientation: portrait) {
+  .preview-room .exit-preview {
+    left: calc(50% + clamp(36px, 4.8dvh, 48px) + 12px);
+    right: auto;
+    translate: -50% 0;
+    top: calc(2.3dvh + env(safe-area-inset-top));
+    font-size: 18px;
+  }
+}
+@media (max-width: 390px) and (orientation: portrait) {
+  .preview-room .exit-preview {
+    font-size: 16px;
+    padding: 4px;
+  }
+  .preview-room .home,
+  .preview-room .home + .tools {
+    --tool: 34px;
+    --gap: 9px;
+  }
+  .preview-room .exit-preview {
+    left: calc(50% + 43px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .preview-room .exit-preview {
+    top: calc(var(--edge) + 52px);
+    font-size: 15px;
+  }
+}
+/* The promise is pinned above the books. Keep its existing hit target. */
+.home:has(.modeled) .pledge {
+  width: max(36px, 7dvh);
+  height: max(36px, 7.8dvh);
+  left: calc(50% + var(--spread) - 3.6dvh);
+  top: 29%;
+  rotate: 6deg;
+  border: 0;
+  background: linear-gradient(140deg, #ffefc9, #ffdbb4);
+  box-shadow: 0.5dvh 0.65dvh 0.7dvh #7536384d;
+}
+.home:has(.modeled) .pledge::before {
+  width: 1.4dvh;
+  height: 1.4dvh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd390, #b76434);
+  box-shadow: 0 2px 3px #81442980;
+}
+.home:has(.modeled) .pledge i {
+  display: none;
+}
+.home:has(.modeled) .pledge svg {
+  inset: 24%;
+  width: 52%;
+  height: 52%;
+  color: #e06854;
+}
+.preview-room .care-btn svg {
+  background: url("./care.svg") 0 50% / 400% 100% no-repeat;
+  scale: 1.15;
+}
+.preview-room .care-btn svg path {
+  display: none;
+}
+.preview-room .care-btn:nth-child(2) svg {
+  background-position-x: 33.333%;
+}
+.preview-room .care-btn:nth-child(3) svg {
+  background-position-x: 66.667%;
+}
+.preview-room .care-btn:nth-child(4) svg {
+  background-position-x: 100%;
+}
+.preview-room .status-panel .summary {
+  border-bottom: var(--px) solid #642e3540;
+  padding-bottom: 0.28em;
+}
+@media (max-height: 650px) {
+  .home:has(.modeled) .pledge {
+    top: 32%;
+    left: calc(50% + var(--spread) - 5.4dvh);
+  }
+  .preview-room .status-panel .summary {
+    padding-bottom: 0;
+    border: 0;
+  }
+}
+.preview-room .pet {
+  cursor: grab;
+  transform-origin: 44% 96%;
+  touch-action: none;
+}
+.preview-room .dock:has(.pet-contact) .job {
+  grid-column: 3/-1;
+  font-size: clamp(16px, 2.5dvh, 22px);
+  white-space: nowrap;
+}
+.preview-room .pet[data-caress] {
+  cursor: grabbing;
+}
+.pet-contact {
+  height: var(--job);
+  gap: 4px;
+  font-size: clamp(16px, 2.5dvh, 22px);
+  white-space: nowrap;
+  padding: 0 0 var(--px);
+  --foot: #cc8076;
+}
+.pet-contact svg {
+  color: #c2494a;
+  width: 1em;
+  height: 1em;
+}
+.pet-contact + .pet-contact {
+  --foot: #7297ad;
+}
+.pet-contact + .pet-contact svg {
+  color: #446ba3;
+}
+
+@media (max-width: 540px) {
+  .pet-contact {
+    flex-direction: column;
+    gap: 0;
+    font-size: clamp(15px, 4.7vw, 19px);
+  }
+  .preview-room .dock:has(.pet-contact) .job {
+    font-size: clamp(15px, 4.6vw, 20px);
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .preview-room .dock:has(.pet-contact) {
+    grid-template-columns: repeat(6, 1fr) 1.65fr;
+    gap: 6px;
+  }
+  .preview-room .dock:has(.pet-contact) .job {
+    grid-column: auto;
+    font-size: 15px;
+  }
+  .preview-room .dock:has(.pet-contact) button {
+    min-height: 0;
+    height: 40px;
+    font-size: 15px;
+    gap: 1px;
+  }
+  .pet-contact {
+    flex-direction: column;
+  }
+}
+@media (max-width: 650px) {
+  .preview-room .dock:has(.pet-contact) .job svg {
+    display: none;
+  }
+}

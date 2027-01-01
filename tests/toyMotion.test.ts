@@ -1,8 +1,71 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { newMatch, receiver, tick, type Match } from "../src/play.ts"
+import { aim, flightTime, newMatch, receiver, tick, type Match } from "../src/play.ts"
 import { catchY, playLayout, serveY } from "../src/playLayout.ts"
-import { ballPose, featherSpring, grabBall, pullBall, rollBall } from "../src/toyMotion.ts"
+import { ballPose, featherSpring, grabBall, pullBall, rollBall, pounce } from "../src/toyMotion.ts"
+
+test("Bé lấy đà, chạm lông vũ ở đỉnh rồi đáp xuống mà không trượt qua đích", () => {
+  for (const direction of [1, -1]) {
+    const from = 100
+    const contact = from + 50 * direction
+    const end = from + 86 * direction
+    assert.equal(pounce(0.13, from, contact, end).crouch, 1)
+    const top = pounce(0.63, from, contact, end)
+    assert.equal(top.x, contact)
+    assert.equal(top.air, 1)
+    let last = from
+    for (let i = 0; i <= 100; i++) {
+      const { x, air } = pounce(i / 100, from, contact, end)
+      assert.ok(air >= 0 && air <= 1)
+      assert.ok((x - last) * direction >= 0 && Math.abs(x - last) < 1.6)
+      last = x
+    }
+    assert.equal(last, end)
+  }
+})
+
+test("Kéo đổi hướng không tua nhanh cú nhảy, lưu chuỗi trúng rồi đếm lại khi hụt", () => {
+  const m: Match = newMatch("wand", 1)
+  aim(m, [204, 41], false)
+  const ms = flightTime(m)
+  tick(m, 90)
+  aim(m, [110, 50], false)
+  assert.equal(flightTime(m), ms)
+  tick(m, 280)
+  aim(m, [182, 55], false)
+  assert.equal(m.x, 110)
+  tick(m, ms - 370)
+  assert.equal(m.streak, 1)
+  const restored = JSON.parse(JSON.stringify(m)) as Match
+  tick(restored, 520)
+  aim(restored, [199, 55], false)
+  tick(restored, 800)
+  assert.equal(restored.bestStreak, 2)
+  tick(restored, 520)
+  aim(restored, [44, 55], false)
+  tick(restored, 55)
+  aim(restored, [192, 55], false)
+  tick(restored, 800)
+  assert.equal(restored.streak, 0)
+  assert.equal(restored.score, 2)
+  assert.equal(restored.bestStreak, 2)
+})
+
+test("Hủy kéo len trả bóng về giữa thảm mà không ghi điểm", () => {
+  const l = playLayout(180)
+  const m = newMatch("ball", 4)
+  const grip = grabBall(l, [l.centre, serveY], 0)
+  pullBall(l, grip, [45, 170], 100)
+  const held = ballPose(m, l, false, grip)
+  grip.cancel = { time: m.elapsed, x: grip.x, y: grip.y }
+  assert.deepEqual(ballPose(m, l, false, grip), held)
+  tick(m, 110)
+  const mid = ballPose(m, l, false, grip)
+  assert.ok(held.x < mid.x && mid.x < l.centre)
+  tick(m, 115)
+  assert.deepEqual(ballPose(m, l, false, grip), ballPose(m, l, false))
+  assert.equal(m.score, 0)
+})
 
 test("Giữ cuộn len dưới tay, thả tại chỗ đó, bé vỗ cho lăn về rồi tính một điểm", () => {
   for (const w of [112, 125, 260, 548]) {

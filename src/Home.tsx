@@ -1,11 +1,12 @@
 import { coatOf } from "./coats"
 import { canSail } from "./boatState"
 import { prankIndex, isPorch, isEveryday, type Page } from "./houseState"
-import { lazy, Suspense, useDeferredValue, useEffect, useState, useTransition } from "react"
+import { lazy, Suspense, useContext, useDeferredValue, useRef, useEffect, useState, useTransition } from "react"
 import { dreamFor, dreamLabel } from "./dream"
 import { floorWarning, pendingFloor } from "./floor"
 import {
   BookHeart,
+  Bell,
   Heart,
   BriefcaseBusiness,
   ShoppingBasket,
@@ -17,15 +18,16 @@ import {
   Hospital,
   PawPrint,
 } from "./icons"
-import { Room, invitationText, tripPlace, useRoaming, useWeather } from "./RoomStage"
+import { Room, invitationText, invitationTrip, tripPlace, useRoaming, useWeather } from "./RoomStage"
 import { canExplore, invitation, visitRoom, type Place, type Trip } from "./room"
 import { offerGame } from "./play"
 import { storyFor } from "./events"
-import { Actions, CatImage, Money, useGame, type Panel } from "./shared"
+import { Actions, CatImage, Money, RoomPainter, useGame, type Panel } from "./shared"
 import { CareMeters } from "./CareMeters"
 import {
   age,
   canMeet,
+  canRest,
   catPose,
   complete,
   hungryAgain,
@@ -36,7 +38,7 @@ import {
   revivedCost,
   type Cat,
 } from "./game"
-import { CarePanels } from "./Care"
+import { CarePanels, useWakeCat } from "./Care"
 import { beginEncounter, invitationToBond, titles } from "./trust"
 import { rainyInvitation, startRain, selectTrick } from "./skills"
 
@@ -217,7 +219,8 @@ function thought(
 }
 
 export function Home() {
-  const { g, open, meow, step, notify, panel, update } = useGame(),
+  const wake = useWakeCat()
+  const { g, open, meow, step, panel, update } = useGame(),
     c = g.cat
   const active = c?.signed && !c.deadline
   const dream = c && dreamFor(c, age(g))
@@ -236,8 +239,12 @@ export function Home() {
   const gift = done && c.stamps % 7 === 0 ? c.gifts.at(-1) : undefined
   const weather = useWeather(active ? age(g) : g.day)
   const [onMat, setMat] = useState(false)
-  const roam = useRoaming(cleaning || onMat ? null : c, weather)
-  const visiting = roam?.phase === "stay" ? roam.trip : undefined
+  const petButton = useRef<HTMLButtonElement>(null)
+  const [engaged, engage] = useState<"stroke" | "call">()
+  const roam = useRoaming(cleaning || onMat ? null : c, weather, !!engaged, petButton)
+  const Contact = useContext(RoomPainter)?.Contact
+  const canContact = !!Contact && active && canExplore(c) && !cleaning
+  const visiting = roam?.phase === "stay" ? invitationTrip(roam) : undefined
   const suggest =
     !cleaning && !hungry && active && canExplore(c) && !story && !moment && !surprise
       ? visiting
@@ -251,6 +258,7 @@ export function Home() {
     open("explore")
   }
   const invite = (trip: Trip) => {
+    if (trip === "nest") return open("rest")
     if (trip === "fetch" || trip === "sprawl") {
       update((s) => {
         ;(s.cat!.house ??= {}).page = "porch"
@@ -350,7 +358,7 @@ export function Home() {
         cat={active ? c : null}
         weather={weather}
         roam={roam}
-        onMat={onMat}
+        petButton={petButton}
         setMat={setMat}
         pose={pose}
         sleepGift={dream?.ink}
@@ -360,10 +368,8 @@ export function Home() {
         invite={invite}
         pet={() => {
           if (dream) return enterDream()
-          if (!c || c.asleep) {
-            notify("Bé đang ngủ ngon. Hẹn mai nhé!")
-            return
-          }
+          if (!c) return
+          if (c.asleep) return wake()
           meow()
           if (c.missed < 2) setPet(true)
           open("play")
@@ -442,30 +448,38 @@ export function Home() {
                   else open(target)
                 }}
               >
-                {story && <BookHeart size={19} />}
-                {(moment || surprise) && <Heart size={19} fill="#ff9284" />}
-                {(suggest || request) && <PawPrint size={18} />}
-                {dream
-                  ? openingDream
-                    ? "Đang vào giấc mơ…"
-                    : g.quick
-                      ? dreamLabel(dream) + " ›"
-                      : dream.step === 3
-                        ? "Sáng mai xem Nhật ký nhé!"
-                        : dream.ink === "blue"
-                          ? "Đuôi cá vừa động đậy… ›"
-                          : "Có sao trên gối kìa! ›"
-                  : clue
-                    ? "Ai vừa đẩy bóng nữa thế? ›"
-                    : surprise
-                      ? "Bí mật ngày mưa ›"
-                      : moment
-                        ? titles[moment] + " ›"
-                        : pet && pose === "happy"
-                          ? "Rừ rừ…"
-                          : request || suggest
-                            ? invitationText(request || suggest!, weather, c, roam?.trick)
-                            : message}
+                {engaged ? (
+                  <span role="status">
+                    {engaged === "call" ? c.name + " ơi!" : "Rừ rừ… Bé dụi má vào tay bạn."}
+                  </span>
+                ) : (
+                  <>
+                    {story && <BookHeart size={19} />}
+                    {(moment || surprise) && <Heart size={19} fill="#ff9284" />}
+                    {(suggest || request) && <PawPrint size={18} />}
+                    {dream
+                      ? openingDream
+                        ? "Đang vào giấc mơ…"
+                        : g.quick
+                          ? dreamLabel(dream) + " ›"
+                          : dream.step === 3
+                            ? "Sáng mai xem Nhật ký nhé!"
+                            : dream.ink === "blue"
+                              ? "Đuôi cá vừa động đậy… ›"
+                              : "Có sao trên gối kìa! ›"
+                      : clue
+                        ? "Ai vừa đẩy bóng nữa thế? ›"
+                        : surprise
+                          ? "Bí mật ngày mưa ›"
+                          : moment
+                            ? titles[moment] + " ›"
+                            : pet && pose === "happy"
+                              ? "Rừ rừ…"
+                              : request || suggest
+                                ? invitationText(request || suggest!, weather, c, roam?.trick)
+                                : message}
+                  </>
+                )}
               </button>
               {canExplore(c) && (
                 <button
@@ -526,29 +540,37 @@ export function Home() {
             </button>
           </nav>
           <nav className="dock" aria-label="Chăm bé">
-            {actions.map(([label, Icon, panel]) => (
-              <button
-                disabled={c.asleep}
-                onClick={() => open(panel)}
-                key={label}
-                className="care-btn box"
-              >
-                {panel === "food" && hungry && <i className="new-letter" aria-hidden />}
-                <Icon />
-                {label}
-              </button>
-            ))}
+            {!c.asleep &&
+              actions.map(([label, Icon, panel]) => (
+                <button
+                  disabled={c.asleep}
+                  onClick={() => open(panel)}
+                  key={label}
+                  className="care-btn box"
+                >
+                  {panel === "food" && hungry && <i className="new-letter" aria-hidden />}
+                  <Icon />
+                  {label}
+                </button>
+              ))}
+            {canContact && <Contact pet={petButton} engage={engage} busy={onMat} />}
             {c.asleep ? (
-              <button
-                className="gold job"
-                onClick={() => (g.quick ? step() : dream ? enterDream() : open("sleep"))}
-              >
-                <MoonStar />
-                {g.quick ? "Sang ngày mới" : dream ? dreamLabel(dream) : "Bé đang ngủ"}
-              </button>
+              <>
+                <button className="gold job wake-cat" data-wake="" onClick={wake}>
+                  <Bell /> Gọi bé dậy
+                </button>
+                <button
+                  className="soft job sleep-options"
+                  onClick={() => (g.quick ? step() : dream ? enterDream() : open("sleep"))}
+                >
+                  <MoonStar />
+                  {g.quick ? "Sang ngày mới" : dream ? dreamLabel(dream) : "Bé đang ngủ"}
+                </button>
+              </>
             ) : (
               <button className="gold job" onClick={() => open("work")}>
-                <BriefcaseBusiness /> Đi làm thêm · còn {g.limit - g.shifts} ca
+                <BriefcaseBusiness /> {canContact ? "Làm thêm · " : "Đi làm thêm · còn "}
+                {g.limit - g.shifts} ca
               </button>
             )}
           </nav>
@@ -570,7 +592,7 @@ export function Panels() {
   if (panel === "theatrePrint" && g.cat && canExplore(g.cat)) return <TheatrePrint />
   if (panel === "house" && g.cat && canExplore(g.cat)) return <House />
   if (panel === "floor" && g.cat?.floor) return <FloorCleanup />
-  if (panel === "rest" && g.cat?.rest && canExplore(g.cat)) return <RestCorner />
+  if (panel === "rest" && canRest(g)) return <RestCorner />
   if (panel === "curtain" && g.cat?.room?.visit?.place === "window" && canExplore(g.cat))
     return <Curtain />
   if (panel === "work") return g.stall && g.cat && canExplore(g.cat) ? <NightStall /> : <Work />

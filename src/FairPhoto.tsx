@@ -5,7 +5,7 @@ import { keepsake } from "./fairGame"
 import { patrons } from "./regulars"
 import { Camera, ChevronLeft, ChevronRight, Download } from "./icons"
 import { ink, paper } from "./pixels"
-import { useGame } from "./shared"
+import { useGame, useSets } from "./shared"
 import "./friendPhoto.css"
 import "./fairPhoto.css"
 
@@ -36,6 +36,7 @@ async function download(image: HTMLCanvasElement, names: string, line: string, i
 
 export default function FairPhoto({ cat, album = false }: { cat: Cat; album?: boolean }) {
   const { notify } = useGame()
+  const sets = useSets()
   const [index, choose] = useState(0)
   const canvas = useRef<HTMLCanvasElement>(null)
   const book = cat.regulars!
@@ -44,8 +45,8 @@ export default function FairPhoto({ cat, album = false }: { cat: Cat; album?: bo
   const valid =
     photo?.guests?.length === 2 && photo.guests.every((job) => patrons[job] && keepsake(book, job))
   useLayoutEffect(() => {
-    if (valid) groupPortrait(canvas.current!.getContext("2d")!, book, photo)
-  }, [book, photo, valid])
+    if (valid) groupPortrait(canvas.current!.getContext("2d")!, book, photo, sets)
+  }, [book, photo, valid, sets])
   if (!valid) return null
   const [a, b] = photo.guests
   const names = patrons[a].name + ", " + cat.name + " và " + patrons[b].name
@@ -58,7 +59,13 @@ export default function FairPhoto({ cat, album = false }: { cat: Cat; album?: bo
         </h3>
       )}
       <figure className="friend-photo">
-        <canvas ref={canvas} width={288} height={180} role="img" aria-label={names + " · " + line} />
+        <canvas
+          ref={canvas}
+          width={sets ? 1152 : 288}
+          height={sets ? 720 : 180}
+          role="img"
+          aria-label={names + " · " + line}
+        />
         <figcaption>
           <h3>{names}</h3>
           <small>{line}</small>

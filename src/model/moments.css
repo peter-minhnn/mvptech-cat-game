@@ -1,0 +1,111 @@
+.preview-room .moment-stage {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 192 / 100;
+  pointer-events: none;
+}
+.moment-stage canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: auto;
+}
+.moment-stage .moment-pet,
+.moment-stage .moment-front,
+.moment-stage .clue-position {
+  position: absolute;
+}
+.clue-position {
+  top: 0;
+  left: 0;
+  translate: 0 var(--scratch-y, 0px);
+}
+.moment-front {
+  inset: 0;
+}
+.moment-stage .moment-clue {
+  filter: drop-shadow(0 2px 1px #4c213553);
+}
+.moment-stage[data-scene="dream"] .moment-pet {
+  filter: saturate(0.88);
+}
+.preview-room .play-picture:has(.moment-stage) .find-clue::before {
+  display: none;
+}
+.preview-room .play-picture:has(.moment-stage) .find-clue:focus-visible {
+  outline: 2px dashed #fff3bb;
+  outline-offset: -4px;
+  border-radius: 50%;
+}
+.preview-room .yarn-roll::before {
+  inset: 84% -4% -5%;
+  clip-path: none;
+  background: radial-gradient(ellipse, #48274199, transparent 70%);
+}
+.preview-room .yarn-roll canvas {
+  scale: 1.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .moment-stage .moment-clue {
+    animation: clue-bob 1.9s ease-in-out infinite alternate;
+  }
+  .game:not(.still) .moment-stage:is([data-scene="bird"], [data-scene="butterfly"]) .clue-position {
+    transition: transform 0.31s ease-out;
+  }
+  .game:not(.still) .moment-stage:is([data-scene="snack"], [data-scene="sock"]) .moment-front {
+    animation: pull-out 0.3s ease-out;
+  }
+  .game:not(.still) .moment-stage:is([data-scene="butterfly"], [data-scene="bird"]) .moment-clue {
+    animation-duration: 0.65s;
+  }
+  .game:not(.still) .moment-stage:is([data-scene="leaf"], [data-scene="scratch"]) .moment-clue {
+    animation: clue-tap 1s ease-in-out infinite alternate;
+  }
+  .preview-room .game:not(.still) .play-picture + .center svg[data-filled] {
+    animation: stamp-paw 0.25s ease-out;
+  }
+  .game:not(.still) .moment-stage:is([data-scene="snack"], [data-scene="sock"]) .moment-clue {
+    transition: none;
+    animation: clue-peek 1.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes clue-bob {
+  from {
+    transform: translateY(4%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-7%) rotate(5deg);
+  }
+}
+@keyframes clue-tap {
+  to {
+    transform: scale(0.88);
+  }
+}
+@keyframes stamp-paw {
+  0% {
+    transform: translateY(-3px) scale(1.18);
+  }
+  60% {
+    transform: translateY(1px) scale(0.9);
+  }
+}
+@keyframes clue-peek {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(5deg);
+  }
+}
+@keyframes pull-out {
+  from {
+    transform: translateY(-4%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

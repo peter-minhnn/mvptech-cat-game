@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react"
-import { Actions, Sheet, CatImage, useGame } from "./shared"
+import { Actions, Sheet, CatImage, useGame, useSets } from "./shared"
 import { age, type Game } from "./game"
 import { coatOf } from "./coats"
 import { season } from "./house"
@@ -19,6 +19,7 @@ const begins = {
 type Props = { paid?: boolean; leave?: () => void }
 export default function Weave({ paid = false, leave }: Props) {
   const { g, update, back, meow, notify, open } = useGame()
+  const sets = useSets()
   const c = g.cat!,
     h = c.house ?? {},
     v = h.va,
@@ -132,7 +133,7 @@ export default function Weave({ paid = false, leave }: Props) {
     note = "Ngày " + pic.day + " • " + colors[pic.color] + " • Đã lưu vào Album"
     buttons = (
       <>
-        <button className="soft" onClick={() => saveRug(c)}>
+        <button className="soft" onClick={() => saveRug(c, sets)}>
           Lưu ảnh
         </button>
         <button className="gold" onClick={() => open("theatre")}>

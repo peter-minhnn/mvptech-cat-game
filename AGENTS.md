@@ -4,6 +4,9 @@ Mỗi khi lập kế hoạch hoặc thêm việc mới, luôn đưa **hiệu nă
 
 ## Hình ảnh và cảm giác tương tác
 
+- Giữ phòng 3D thử nghiệm ở `/?3d=1` theo [mockup](artwork/meo-oi-3d-mockup.png), bé đầu tròn, chân ngắn, vật liệu mờ, phòng hồng ấm và giao diện pixel. Giữ bản pixel ở `/` và dùng chung luật chăm bé. Chỉ tải mã 3D khi người chơi chọn, dự phòng bằng pixel nếu máy không hỗ trợ.
+- Ưu tiên chuyển động mượt và code dễ bảo trì. Tách dựng hình, điều khiển chuyển động và dữ liệu game. Dùng thời gian thực cho hoạt ảnh, tránh cấp phát và render React từng khung hình, giới hạn độ phân giải, dừng khi khuất và giải phóng tài nguyên GPU. So riêng độ mượt, tải đầu và tải 3D sau mỗi thay đổi. Kiểm tra thiết bị thật trước khi bật mặc định.
+
 - Giữ nét pixel, bảng màu, phông chữ và đúng bé mèo của người chơi. Vẽ vật phẩm trên nền trong suốt để hòa vào cảnh. Tránh nền vuông, viền thẻ quanh từng món, lớp màu phủ, hiệu ứng sáng và trang trí rập khuôn. Chỉ dùng nền khi cần cho bối cảnh hoặc để nội dung dễ đọc.
 - Với thao tác nắm, kéo, trượt, lăn hoặc thả, luôn có phản hồi theo chuyển động của tay. Thể hiện lúc nhấc lên, bám ngón tay hoặc chuột, đến đúng chỗ và đặt xuống. Vật lăn xoay theo quãng đường. Khi thả hụt hoặc hủy, vật trở lại nhẹ nhàng, giữ nguyên tiến độ.
 - Giữ chuyển động mượt trên điện thoại. Ưu tiên transform và cập nhật trực tiếp khi kéo, tránh render React mỗi khung hình. Tôn trọng cài đặt giảm chuyển động của game và thiết bị. Luôn có cách chạm hoặc dùng bàn phím, giữ nút hành động ở chân bảng và tránh che vùng chơi.

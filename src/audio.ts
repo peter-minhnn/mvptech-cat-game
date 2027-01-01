@@ -27,7 +27,7 @@ let rustling: AudioBufferSourceNode | undefined
 let touchRequest = 0
 
 // Short, non-tonal contact sounds. Use the existing context, mute and visibility lifecycle.
-export async function contactSound(kind: "crunch" | "lap" | "purr" | "shake") {
+export async function contactSound(kind: "crunch" | "lap" | "purr" | "shake" | "clap") {
   if (document.hidden) return
   const request = ++touchRequest
   const ctx = await resumeAudio()
@@ -38,6 +38,7 @@ export async function contactSound(kind: "crunch" | "lap" | "purr" | "shake") {
     lap: [0.46, 0.139, 0.046, 0.24],
     purr: [0.78, 0.038, 0.065, 0.058],
     shake: [0.31, 0.083, 0.035, 0.7],
+    clap: [0.42, 0.21, 0.19, 0.63],
   }[kind]
   const data = ctx.createBuffer(1, Math.round(ctx.sampleRate * length), ctx.sampleRate)
   const samples = data.getChannelData(0)
@@ -46,7 +47,10 @@ export async function contactSound(kind: "crunch" | "lap" | "purr" | "shake") {
     const t = i / ctx.sampleRate
     const u = (t % gap) / gap
     noise += filter * (Math.random() * 2 - 1 - noise)
-    const envelope = Math.sin(u * Math.PI) * Math.exp(-(kind === "purr" ? 1.5 : 5) * u)
+    const envelope =
+      kind === "clap"
+        ? Math.min(1, u * 85) * Math.exp(-u * 11)
+        : Math.sin(u * Math.PI) * Math.exp(-(kind === "purr" ? 1.5 : 5) * u)
     samples[i] =
       gain *
       envelope *

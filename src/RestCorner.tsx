@@ -5,7 +5,7 @@ import { Piece } from "./DecorArt"
 import { age, settle, type Bedding } from "./game"
 import { pendingFloor } from "./floor"
 import { personality, sky } from "./room"
-import { Actions, CatImage, Sheet, useGame } from "./shared"
+import { Actions, CatImage, Sheet, useGame, useSets } from "./shared"
 import { useCarry } from "./useCarry"
 import { restRoom } from "./restArt"
 import BeddingArt from "./BeddingArt"
@@ -61,16 +61,19 @@ export default function RestCorner() {
   const { g, update, meow, close, open } = useGame()
   const cat = g.cat!,
     { rug, basket } = furnishings(g)
-  const chosen = cat.rest === "ready" ? undefined : cat.rest
+  const chosen = cat.rest === "ready" ? undefined : (cat.rest ?? cat.nap)
   const trait = personality(cat)
   const [phase, setPhase] = useState<Phase>("still")
   const [miss, setMiss] = useState<Bedding>()
   const background = useRef<HTMLCanvasElement>(null)
   const day = age(g)
   const weather = sky(day, new Date().getHours())
+  const sets = useSets()
   useLayoutEffect(() => {
-    restRoom(background.current!.getContext("2d")!, weather)
-  }, [weather.light, weather.rain])
+    const ctx = background.current!.getContext("2d")!
+    if (sets) sets.rest(ctx, weather)
+    else restRoom(ctx, weather)
+  }, [weather.light, weather.rain, sets])
 
   function place(item: Bedding) {
     let ok = false
@@ -135,7 +138,13 @@ export default function RestCorner() {
     <Sheet title="Góc nghỉ của bé">
       <section className="rest-corner">
         <div className="rest-room" data-choice={chosen} data-phase={phase} data-trait={trait}>
-          <canvas ref={background} className="rest-wall" width={192} height={128} aria-hidden />
+          <canvas
+            ref={background}
+            className="rest-wall"
+            width={sets ? 576 : 192}
+            height={sets ? 384 : 128}
+            aria-hidden
+          />
           {weather.rain && <i className="rest-rain" aria-hidden />}
           <Piece id={rug} className="rest-rug" />
           <Piece id={basket} className="rest-bed" />
@@ -145,6 +154,7 @@ export default function RestCorner() {
             <CatImage
               animated
               coat={coatOf(cat)}
+              accessory={cat.house?.look}
               reaction={reaction}
               pose={
                 walking

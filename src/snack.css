@@ -131,11 +131,11 @@
 .supper[data-flavor] .water[data-grab] {
   z-index: 3;
 }
-.supper[data-flavor] .food[data-grab] svg {
-  transform: translate(var(--hold-x), calc(var(--hold-y) - 12px)) rotate(var(--grip)) scale(1.08);
+.supper[data-flavor] .food[data-grab] .tool-art {
+  transform: translate3d(var(--hold-x), calc(var(--hold-y) - 12px), 0) rotate(var(--grip)) scale(1.08);
 }
-.supper[data-flavor]:has([data-drop="food"][data-over]) .food[data-grab] svg {
-  transform: translate(var(--hold-x), calc(var(--hold-y) - 32px)) rotate(22deg);
+.supper[data-flavor]:has([data-drop="food"][data-over]) .food[data-grab] .tool-art {
+  transform: translate3d(var(--hold-x), calc(var(--hold-y) - 32px), 0) rotate(22deg);
 }
 .supper[data-flavor] .food[data-using] .scoop-grains {
   opacity: 0;
@@ -144,7 +144,7 @@
   background: var(--crumb);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .game:not(.still) .supper[data-flavor] .food[data-using] svg {
+  .game:not(.still) .supper[data-flavor] .food[data-using] .tool-art {
     animation: spoon-tip 690ms ease-in-out;
   }
   .game:not(.still) .supper[data-flavor] .food[data-using] .scoop-grains {

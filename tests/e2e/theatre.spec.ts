@@ -1,5 +1,24 @@
 import { button, expect, family, saved, test, withGift } from "./game"
 
+test("Rạp bóng 3D khớp tâm rối khi xoay máy và giữ cảnh sau khi tải lại", async ({ page, start }) => {
+  await start(family(3))
+  await page.goto("/?3d=1")
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
+  for (const label of ["Chơi", "Trò chơi", "Rạp bóng"]) await button(page, label).tap()
+  const stage = page.locator(".shadow-stage .house-bg")
+  await expect(stage).toHaveAttribute("width", "720")
+  await page.setViewportSize({ width: 844, height: 390 })
+  const target = page.locator(".shadow-mark canvas")
+  await target.scrollIntoViewIfNeeded()
+  const mark = (await target.boundingBox())!
+  await page.touchscreen.tap(mark.x + mark.width / 2, mark.y + mark.height / 2)
+  await button(page, "Cảnh sau").tap()
+  await page.reload()
+  await expect(stage).toHaveAttribute("height", "432")
+  await expect(page.locator(".shadow-show")).toContainText("Tiếng gõ dưới ao")
+  expect((await saved(page))?.cat?.house?.theatre).toBeUndefined()
+})
+
 test("Rạp bóng từ ngày đầu • chơi bằng tay, trở lại qua Nhật ký rồi chọn đèn cá", async ({
   page,
   start,

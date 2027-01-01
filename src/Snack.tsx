@@ -6,7 +6,7 @@ import { canInviteMuc, chooseFlavor, feedSnack, flavorFor, flavors } from "./fla
 import { LunchInvite } from "./LunchInvite"
 import { catPose, type Flavor } from "./game"
 import { CatImage, useGame } from "./shared"
-import { Pantry, type Act } from "./CareTools"
+import { Pantry, useProp, type Act } from "./CareTools"
 import "./snack.css"
 
 // A few short, uneven bursts of filtered noise from the bag. No extra audio request.
@@ -115,6 +115,13 @@ function scoopFrom(bag: HTMLButtonElement) {
 }
 
 function Spoon({ loaded }: { loaded: boolean }) {
+  const image = useProp(loaded ? "loaded" : "spoon")
+  if (image)
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <image href={image} width="100" height="100" />
+      </svg>
+    )
   return (
     <svg viewBox="0 0 40 40" shapeRendering="crispEdges" aria-hidden>
       <path

@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, type ReactNode } from "react"
 import type { Coat } from "./coats"
+import { modelSprite } from "./pixels"
 import { drawBackdrop, kitten, motif, target } from "./picture"
 import { moments, steps } from "./room"
 import { useGame } from "./shared"
@@ -11,6 +12,7 @@ const position = ([x, y]: number[]) => `translate3d(${x * 4 - 50}%,${y * 4 - 50}
 const spin = ([x]: number[]) => `rotate(${(x - at(steps)[0]) / 12}rad)`
 
 type Props = {
+  children?: ReactNode
   coat: Coat
   step: number
   advance: () => void
@@ -18,8 +20,9 @@ type Props = {
   setRolling: (rolling: boolean) => void
 }
 
-export function YarnRoll({ coat, step, advance, rolling, setRolling }: Props) {
+export function YarnRoll({ coat, step, advance, rolling, setRolling, children }: Props) {
   const { g } = useGame()
+  const density = modelSprite ? 5 : 1
   const rug = useRef<HTMLCanvasElement>(null)
   const cat = useRef<HTMLCanvasElement>(null)
   const ball = useRef<HTMLDivElement>(null)
@@ -28,16 +31,20 @@ export function YarnRoll({ coat, step, advance, rolling, setRolling }: Props) {
   const pose = done && !rolling ? "happy" : step === 1 || rolling ? "batLeft" : "normal"
 
   useLayoutEffect(() => {
-    drawBackdrop(rug.current!.getContext("2d")!, "ball", 0)
-    motif(yarn.current!.getContext("2d")!, "ball", 12, 12)
-  }, [])
+    if (rug.current) drawBackdrop(rug.current.getContext("2d")!, "ball", 0)
+    const ctx = yarn.current!.getContext("2d")!
+    ctx.setTransform(density, 0, 0, density, 0, 0)
+    motif(ctx, "ball", 12, 12)
+  }, [density])
 
   useLayoutEffect(() => {
-    const ctx = cat.current!.getContext("2d")!
+    if (!cat.current) return
+    const ctx = cat.current.getContext("2d")!
+    ctx.setTransform(density, 0, 0, density, 0, 0)
     ctx.clearRect(0, 0, 86, 86)
-    ctx.imageSmoothingEnabled = false
+    ctx.imageSmoothingEnabled = density > 1
     kitten(ctx, coat, pose, 0, 0, 86, pose === "happy" ? 0 : -2)
-  }, [coat, pose])
+  }, [coat, pose, density])
 
   useLayoutEffect(() => {
     if (!rolling) return
@@ -53,7 +60,7 @@ export function YarnRoll({ coat, step, advance, rolling, setRolling }: Props) {
     const turn = yarn.current!.animate(frames(spin), time)
     const reach = { transform: "translateX(-3%) rotate(-3deg)" }
     const sit = { transform: "none" }
-    const paw = cat.current!.animate(
+    const paw = cat.current?.animate(
       done ? [sit, reach, sit] : step === 1 ? [sit, reach] : [reach, sit],
       { duration: time, easing: "ease-in-out" },
     )
@@ -68,23 +75,33 @@ export function YarnRoll({ coat, step, advance, rolling, setRolling }: Props) {
       travel.onfinish = travel.oncancel = null
       travel.cancel()
       turn.cancel()
-      paw.cancel()
+      paw?.cancel()
     }
   }, [rolling, step, done, setRolling])
 
   return (
     <>
-      <canvas ref={rug} className="picture" width={192} height={100} aria-hidden />
-      <canvas
-        ref={cat}
-        className="yarn-cat"
-        data-ready={step === 1}
-        width={86}
-        height={86}
-        aria-hidden
-      />
+      {children || (
+        <>
+          <canvas ref={rug} className="picture" width={192} height={100} aria-hidden />
+          <canvas
+            ref={cat}
+            className="yarn-cat"
+            data-ready={step === 1}
+            width={86 * density}
+            height={86 * density}
+            aria-hidden
+          />
+        </>
+      )}
       <div ref={ball} className="yarn-roll" style={{ transform: position(at(step)) }}>
-        <canvas ref={yarn} width={25} height={25} style={{ transform: spin(at(step)) }} aria-hidden />
+        <canvas
+          ref={yarn}
+          width={25 * density}
+          height={25 * density}
+          style={{ transform: spin(at(step)) }}
+          aria-hidden
+        />
         {!done && (
           <button
             className="find-clue"

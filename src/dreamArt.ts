@@ -30,9 +30,8 @@ function bank({ ellipse: e, rect: r }: Brush, x: number, y: number, k: number, c
 }
 
 // The foreground uses a 240-pixel sky. Match the positions of the interactive sprites in dream.css.
-export function paintSky(ctx: CanvasRenderingContext2D, d: Dream) {
-  const w = ctx.canvas.width,
-    mid = Math.round(w / 2),
+export function paintSky(ctx: CanvasRenderingContext2D, d: Dream, w = ctx.canvas.width, smooth = false) {
+  const mid = Math.round(w / 2),
     lane = Math.round(Math.min(w * 0.27, 240 * 0.34))
   const b = pixels(ctx)
   const { rect: r, ellipse: e, poly: p } = b
@@ -62,11 +61,17 @@ export function paintSky(ctx: CanvasRenderingContext2D, d: Dream) {
         "#b594d7",
         "#f3aed1",
       ]
-  shades.forEach((color, i) => {
-    const y = i * 20
-    r(color, 0, y, w, 21)
-    if (i > 0) for (let x = 0; x < w; x += 2) r(color, x, y - 1 - (x % 4 === 0 ? 1 : 0), 1)
-  })
+  if (smooth) {
+    const sky = ctx.createLinearGradient(0, 0, 0, 194)
+    shades.forEach((color, i) => sky.addColorStop(i / (shades.length - 1), color))
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, w, 194)
+  } else
+    shades.forEach((color, i) => {
+      const y = i * 20
+      r(color, 0, y, w, 21)
+      if (i > 0) for (let x = 0; x < w; x += 2) r(color, x, y - 1 - (x % 4 === 0 ? 1 : 0), 1)
+    })
   // Tiny dotted lights stay put when a clue is tapped.
   for (let i = 0; i < w * 0.68; i++) {
     const x = Math.floor(((i * 0.618034 + 0.12) % 1) * w),

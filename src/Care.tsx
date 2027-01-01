@@ -16,6 +16,7 @@ import {
   care,
   catPose,
   complete,
+  wakeCat,
   hire,
   level,
   log,
@@ -227,7 +228,22 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
     </>
   )
 }
+export function useWakeCat() {
+  const { update, close, meow, notify } = useGame()
+  return () => {
+    let woke = false
+    update((s) => {
+      woke = wakeCat(s)
+    })
+    if (!woke) return
+    close()
+    meow("happy")
+    notify("Bé vươn vai rồi. Chơi tiếp nhé!")
+  }
+}
+
 export function CarePanels() {
+  const wake = useWakeCat()
   const [openingDecor, startOpening] = useTransition()
   const [openingDream, startDream] = useTransition()
   const { panel, g, update, open, close, notify, step, meow } = useGame()
@@ -288,27 +304,28 @@ export function CarePanels() {
             <p>
               {dream
                 ? "Bé ôm quà của Mực ngủ say. Ghé vào giấc mơ của bé nhé!"
-                : "Bé đang ngủ ngon. Hôm nay bạn đã làm đủ rồi. Hẹn gặp nhau ngày mai!"}
+                : "Bé đang ngủ ngon. Bạn có thể gọi bé dậy để chơi tiếp hôm nay."}
             </p>
           </div>
-          {(dream || g.quick) && (
-            <Actions>
-              {dream && (
-                <button
-                  className="gold"
-                  disabled={openingDream}
-                  onClick={() => startDream(() => open("dream"))}
-                >
-                  {openingDream ? "Đang mở…" : dreamLabel(dream)}
-                </button>
-              )}
-              {g.quick && (
-                <button className={dream ? "soft" : "gold"} onClick={() => step()}>
-                  Sang ngày mới
-                </button>
-              )}
-            </Actions>
-          )}
+          <Actions>
+            <button className="gold" data-wake="" onClick={wake}>
+              <Bell /> Gọi bé dậy
+            </button>
+            {dream && (
+              <button
+                className="soft"
+                disabled={openingDream}
+                onClick={() => startDream(() => open("dream"))}
+              >
+                {openingDream ? "Đang mở…" : dreamLabel(dream)}
+              </button>
+            )}
+            {g.quick && (
+              <button className="soft" onClick={() => step()}>
+                Sang ngày mới
+              </button>
+            )}
+          </Actions>
         </>
       ) : (
         <>

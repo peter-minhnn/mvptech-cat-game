@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { type Cat } from "./game"
-import { ink, paper } from "./pixels"
+import { ink, paper, modelSprite } from "./pixels"
 import { nightPicture } from "./boatArt"
 import { drawings, letter, wishes } from "./boatGame"
 import { Actions, useGame } from "./shared"
@@ -18,7 +18,7 @@ async function savePicture(scene: HTMLCanvasElement, cat: Cat) {
   ctx.fillRect(0, 0, out.width, out.height)
   ctx.fillStyle = paper
   ctx.fillRect(12, 12, 1512, 1128)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!modelSprite
   ctx.drawImage(scene, 40, 36, 1456, 936)
   await document.fonts.load("60px VT323", "Đêm hoa đăng")
   ctx.textAlign = "center"
@@ -65,8 +65,8 @@ export default function BoatPhoto({ cat, full = false }: { cat: Cat; full?: bool
       {photo && (
         <section className={"river-photo" + (full ? " river-play" : "")} aria-label="Đêm hoa đăng">
           <canvas
-            width={224}
-            height={144}
+            width={modelSprite ? 672 : 224}
+            height={modelSprite ? 432 : 144}
             ref={canvas}
             role="img"
             aria-label={cat.name + " và Mực bên hai chiếc đèn"}

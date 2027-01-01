@@ -6,6 +6,7 @@ import { Actions, CatImage, useGame } from "./shared"
 import { launchBoat, lightLantern, readBoat, wave, wishes } from "./boatGame"
 import { lotus, vessel, waterside } from "./boatArt"
 import { drawMuc } from "./mucArt"
+import { modelSprite } from "./pixels"
 import type { Wish } from "./boatState"
 import BoatPhoto from "./BoatPhoto"
 
@@ -55,10 +56,13 @@ export default function BoatPond({ night = false }: { night?: boolean }) {
   useLayoutEffect(() => {
     if (done) return
     const brush = craft.current!.querySelector("canvas")!.getContext("2d")!
+    const scale = brush.canvas.width / 48
+    brush.setTransform(scale, 0, 0, scale, 0, 0)
     brush.clearRect(0, 0, 48, 40)
     if (night) {
       lotus(brush, 24, 30, wish === "home")
       const other = companion.current!.getContext("2d")!
+      other.setTransform(scale, 0, 0, scale, 0, 0)
       other.clearRect(0, 0, 48, 40)
       lotus(other, 24, 30, wish !== "home")
     } else vessel(brush)
@@ -208,6 +212,7 @@ export default function BoatPond({ night = false }: { night?: boolean }) {
           <span className="river-cat" data-catch={caught}>
             <CatImage
               coat={coatOf(c)}
+              accessory={c.house?.look}
               animated
               pose={caught ? "batLeft" : photo ? "happy" : "normal"}
               follow={look}
@@ -215,12 +220,17 @@ export default function BoatPond({ night = false }: { night?: boolean }) {
           </span>
           {night && (
             <span className="pond-piece companion" data-afloat={floating}>
-              <canvas ref={companion} width={48} height={40} aria-hidden />
+              <canvas
+                ref={companion}
+                width={modelSprite ? 144 : 48}
+                height={modelSprite ? 120 : 40}
+                aria-hidden
+              />
             </span>
           )}
           <span ref={craft} className="pond-piece" data-afloat={distance > 0}>
             {!!distance && <i key={distance} className="water-ring" />}
-            <canvas width={48} height={40} aria-hidden />
+            <canvas width={modelSprite ? 144 : 48} height={modelSprite ? 120 : 40} aria-hidden />
           </span>
           {!distance && <i className="pickup-tip" />}
         </button>

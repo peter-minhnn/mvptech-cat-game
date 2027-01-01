@@ -13,6 +13,25 @@ function nextMorning(g: Game, first: 0 | 1) {
   for (const task of ["food", "water", "litter", "health", "play"] as const) care(g, task)
 }
 
+test("Vườn 3D dùng chậu trong suốt và giữ giọt sương khi tải lại", async ({ page, start }) => {
+  const g = withGift()
+  nextMorning(g, 0)
+  await start(g)
+  await page.goto("/?3d=1")
+  await button(page, title).tap()
+  const d = page.getByRole("dialog")
+  const pot = d.locator(".garden-plant canvas").first()
+  await expect(pot).toHaveAttribute("width", "240")
+  await button(d, "Chậu Biển").tap()
+  await button(d, "Gieo hạt").press("Enter")
+  await button(d, "Giọt sương ở giữa").tap()
+  await page.reload()
+  await expect(button(page, "Hứng sương · 1/3")).toBeVisible()
+  expect(
+    await pot.evaluate((el: HTMLCanvasElement) => el.getContext("2d")!.getImageData(0, 0, 1, 1).data[3]),
+  ).toBe(0)
+})
+
 test("Chọn chậu, nhớ từng giọt khi tải lại, sang ngày mới và ngắm hoa trong Album", async ({
   page,
   start,

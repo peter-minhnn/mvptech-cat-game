@@ -4,11 +4,12 @@ import type { Cat } from "./game"
 import type { Activity } from "./guestBook"
 import { Camera, Download } from "./icons"
 import { kitten, motif } from "./picture"
-import { drawHeart, ink, paper, pixels } from "./pixels"
+import { PhotoTurn, type Pages } from "./PhotoTurn"
+import { drawHeart, ink, paper, pixels, modelSprite } from "./pixels"
 import { activities, preferences } from "./playdateGame"
 import { patrons } from "./regulars"
 import { floor, plant } from "./scenes"
-import { useGame } from "./shared"
+import { useGame, useSets } from "./shared"
 import { plume, strand } from "./Wand"
 import "./friendPhoto.css"
 
@@ -17,7 +18,7 @@ type Surface = CanvasRenderingContext2D
 // The moving scene and the print share a 240 × 120 pixel grid.
 export function drawPlaydateRoom(ctx: Surface) {
   const { rect: r, ellipse: e } = pixels(ctx)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!modelSprite
   r("#eda798", 0, 0, 240, 80)
   for (let x = 0; x < 240; x += 16) {
     r("#e09b92", x, 0, 8, 80)
@@ -59,21 +60,38 @@ export function drawToy(ctx: Surface, activity: Activity, x: number, y: number) 
   drawHeart(brush, x, y - 5, paper)
 }
 
-function drawPair(ctx: Surface, coat: Coat, guest: Coat, activity: Activity) {
-  drawPlaydateRoom(ctx)
+function drawPair(
+  ctx: Surface,
+  coat: Coat,
+  guest: Coat,
+  activity: Activity,
+  sets: ReturnType<typeof useSets>,
+) {
+  if (sets) {
+    sets.friends(ctx)
+    const scale = ctx.canvas.width / 240
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    ctx.imageSmoothingEnabled = true
+  } else drawPlaydateRoom(ctx)
   const brush = pixels(ctx)
   const nap = activity === "nap"
   const chase = activity === "chase"
   if (nap) {
-    ctx.save()
-    ctx.translate(120, 101)
-    ctx.scale(3, 1)
-    drawToy(ctx, activity, 0, 0)
-    ctx.restore()
+    const pillow = modelSprite?.("pillow")
+    if (pillow) ctx.drawImage(pillow, 13, 71, 214, 49)
+    else {
+      ctx.save()
+      ctx.translate(120, 101)
+      ctx.scale(3, 1)
+      drawToy(ctx, activity, 0, 0)
+      ctx.restore()
+    }
     drawHeart(brush, 120, 39, "#d55352")
   } else if (chase) {
     strand(ctx, (t) => [125 - t * 5 - 6 * Math.sin(Math.PI * t), t * 40], ink, 2)
-    drawToy(ctx, activity, 120, 58)
+    const feather = modelSprite?.("plume")
+    if (feather) ctx.drawImage(feather, 100, 38, 40, 40)
+    else drawToy(ctx, activity, 120, 58)
   } else {
     brush.ellipse("#415884", 110, 104, 14, 3)
     drawHeart(brush, 120, 40, "#d55352")
@@ -90,7 +108,11 @@ function drawPair(ctx: Surface, coat: Coat, guest: Coat, activity: Activity) {
     else kitten(ctx, fur, chase ? "pounce" : left ? "bat" : "happy", chase ? 22 : 33, 10, 96, 2)
     ctx.restore()
   }
-  if (activity === "ball") drawToy(ctx, activity, 110, 92)
+  if (activity === "ball") {
+    const ball = modelSprite?.("ball")
+    if (ball) ctx.drawImage(ball, 96, 78, 28, 28)
+    else drawToy(ctx, activity, 110, 92)
+  }
 }
 
 function download(snap: HTMLCanvasElement, title: string, caption: string, id: string) {
@@ -102,7 +124,7 @@ function download(snap: HTMLCanvasElement, title: string, caption: string, id: s
   ctx.fillRect(0, 0, card.width, card.height)
   ctx.fillStyle = paper
   ctx.fillRect(8, 8, 1008, 592)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!modelSprite
   ctx.drawImage(snap, 32, 32, 960, 480)
   ctx.fillStyle = ink
   ctx.font = "46px VT323, monospace"
@@ -117,22 +139,31 @@ function download(snap: HTMLCanvasElement, title: string, caption: string, id: s
   link.click()
 }
 
-export function FriendPhoto({ cat, job }: { cat: Cat; job: number }) {
+export function FriendPhoto({ cat, job, pages }: { cat: Cat; job: number; pages?: Pages }) {
   const { notify } = useGame()
+  const sets = useSets()
   const canvas = useRef<HTMLCanvasElement>(null)
   const guest = patrons[job]
   const photo = cat.regulars?.visits.find((v) => v.job === job)?.photo
   const valid =
     guest && photo && coats.includes(photo.coat) && preferences[job]?.favorite === photo.activity
   useLayoutEffect(() => {
-    if (valid) drawPair(canvas.current!.getContext("2d")!, photo.coat, guest.coat, photo.activity)
-  }, [valid, photo?.coat, guest, photo?.activity])
+    if (valid) drawPair(canvas.current!.getContext("2d")!, photo.coat, guest.coat, photo.activity, sets)
+  }, [valid, photo?.coat, guest, photo?.activity, sets])
   if (!valid) return null
   const title = cat.name + " và " + guest.name
   const caption = "Ngày " + photo.day + " · " + activities[photo.activity]
   return (
     <figure className="friend-photo">
-      <canvas ref={canvas} width={240} height={120} role="img" aria-label={title + " · " + caption} />
+      <PhotoTurn pages={pages}>
+        <canvas
+          ref={canvas}
+          width={sets ? 720 : 240}
+          height={sets ? 360 : 120}
+          role="img"
+          aria-label={title + " · " + caption}
+        />
+      </PhotoTurn>
       <figcaption>
         <h3>{title}</h3>
         <small>{caption}</small>
@@ -163,8 +194,14 @@ export default function FriendAlbum({ cat }: { cat: Cat }) {
     .regulars!.visits.filter((v) => v.photo && patrons[v.job])
     .sort((a, b) => b.photo!.day - a.photo!.day)
   if (!entries.length) return null
-  const { job, trip } = entries.find((v) => v.job === selected) ?? entries[0]
-  const hasTrip = trip?.step === 3 && !!trip.day && !!trip.coat
+  const index = Math.max(0, entries.findIndex((v) => v.job === selected))
+  const { job } = entries[index]
+  const hasTrip = entries.map(({ trip }) => trip?.step === 3 && !!trip.day && !!trip.coat)
+  function choose(i: number) {
+    select(entries[i].job)
+    showAway(away && hasTrip[i])
+  }
+  const pages = { index, count: entries.length, select: choose }
   return (
     <section className="friend-album center" aria-label="Album tình bạn">
       <h3>
@@ -172,22 +209,19 @@ export default function FriendAlbum({ cat }: { cat: Cat }) {
       </h3>
       {entries.length > 1 && (
         <div role="group" aria-label="Chọn bạn">
-          {entries.map((v) => (
+          {entries.map((v, i) => (
             <button
               key={v.job}
               className={v.job === job ? "gold" : "soft"}
               aria-pressed={v.job === job}
-              onClick={() => {
-                select(v.job)
-                showAway(false)
-              }}
+              onClick={() => choose(i)}
             >
               {patrons[v.job].name}
             </button>
           ))}
         </div>
       )}
-      {hasTrip && (
+      {hasTrip[index] && (
         <div role="group" aria-label="Chọn ảnh">
           <button
             className={away ? "soft" : "gold"}
@@ -201,12 +235,12 @@ export default function FriendAlbum({ cat }: { cat: Cat }) {
           </button>
         </div>
       )}
-      {hasTrip && away ? (
+      {hasTrip[index] && away ? (
         <Suspense fallback={<small role="status">Đang lấy ảnh…</small>}>
-          <VisitPrint cat={cat} job={job} />
+          <VisitPrint cat={cat} job={job} pages={pages} />
         </Suspense>
       ) : (
-        <FriendPhoto cat={cat} job={job} />
+        <FriendPhoto cat={cat} job={job} pages={pages} />
       )}
     </section>
   )

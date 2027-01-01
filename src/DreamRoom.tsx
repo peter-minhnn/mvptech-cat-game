@@ -3,6 +3,7 @@ import { coatOf, type Coat } from "./coats"
 import type { Dream } from "./dream"
 import { choose, names, options, pictures, story, type Target } from "./dreamGame"
 import { paintSky, paintSymbol } from "./dreamArt"
+import { drawProp, modelSprite } from "./pixels"
 import { X, MoonStar } from "./icons"
 import { CatImage, useGame } from "./shared"
 import TrailGift from "./TrailGift"
@@ -15,8 +16,13 @@ function Sky({ dream }: { dream: Dream }) {
     const canvas = ref.current!
     const draw = () => {
       if (!canvas.clientHeight) return
-      canvas.width = Math.round((canvas.clientWidth * 240) / canvas.clientHeight)
-      paintSky(canvas.getContext("2d")!, { ink, step, first })
+      const w = Math.round((canvas.clientWidth * 240) / canvas.clientHeight)
+      const scale = modelSprite ? Math.max(1, Math.min(3, 1440 / w)) : 1
+      canvas.width = Math.round(w * scale)
+      canvas.height = Math.round(240 * scale)
+      const ctx = canvas.getContext("2d")!
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / 240, 0, 0)
+      paintSky(ctx, { ink, step, first }, w, !!modelSprite)
     }
     draw()
     const observer = new ResizeObserver(draw)
@@ -28,10 +34,14 @@ function Sky({ dream }: { dream: Dream }) {
 
 function SymbolArt({ target, coat }: { target: Target; coat: Coat }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const size = modelSprite ? 112 : 56
   useLayoutEffect(() => {
-    paintSymbol(ref.current!.getContext("2d")!, target, coat)
-  }, [target, coat])
-  return <canvas width={56} height={56} ref={ref} aria-hidden />
+    const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(size / 56, 0, 0, size / 56, 0, 0)
+    if (!drawProp(ctx, target === "fish" ? "fishspotblue" : target, 56, 56))
+      paintSymbol(ctx, target, coat)
+  }, [target, coat, size])
+  return <canvas width={size} height={size} ref={ref} aria-hidden />
 }
 
 export default function DreamRoom({ dream }: { dream: Dream }) {
@@ -88,7 +98,7 @@ export default function DreamRoom({ dream }: { dream: Dream }) {
       <div className="dream-world">
         <Sky dream={dream} />
         <div className="dream-bed" aria-hidden>
-          <CatImage coat={coat} animated sleep />
+          <CatImage coat={coat} animated sleep accessory={g.cat?.house?.look} />
           <span className="sleep-toy">
             <TrailGift coat={coat} color={ink} />
           </span>

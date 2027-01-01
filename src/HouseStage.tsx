@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useContext,
   useLayoutEffect,
   useRef,
   useState,
@@ -8,21 +9,51 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react"
-import { CatImage, useGame } from "./shared"
+import { CatImage, RoomPainter, useGame } from "./shared"
 import type { Coat } from "./coats"
-import type { Look } from "./houseState"
-import type { Pose, Gesture } from "./pixels"
+import type { Look, RoomId } from "./houseState"
+import { modelSprite, type Pose, type Gesture } from "./pixels"
 import { prop, backdrop, type View } from "./houseArt"
 import { season, type Beat, type Item } from "./house"
 
+const modeledItems = new Set<Item>([
+  "box",
+  "ball",
+  "plant",
+  "rope",
+  "pillow",
+  "basket",
+  "brush",
+  "bird",
+  "seeds",
+  "soap",
+  "fish",
+  "chicken",
+  "pot",
+  "bowl",
+  "jug",
+  "towel",
+  "shower",
+  "dryer",
+])
+
 export function Sprite({ item, extra = "" }: { item: Item; extra?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const modeled = !!modelSprite && modeledItems.has(item)
+  const size = modeled ? 112 : 36
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
-    ctx.clearRect(0, 0, 36, 36)
-    prop(ctx, item)
-  }, [item])
-  return <canvas width={36} height={36} ref={ref} className={"house-object " + extra} aria-hidden />
+    ctx.clearRect(0, 0, size, size)
+    const image = modeled && modelSprite?.(item)
+    if (image) ctx.drawImage(image, 0, 0)
+    else {
+      ctx.save()
+      ctx.scale(size / 36, size / 36)
+      prop(ctx, item)
+      ctx.restore()
+    }
+  }, [item, modeled, size])
+  return <canvas width={size} height={size} ref={ref} className={"house-object " + extra} aria-hidden />
 }
 export type Actor = {
   stage?: number
@@ -49,6 +80,7 @@ type Grip = {
 type Props = {
   trigger: Ref<() => void>
   view: View
+  nextRoom?: RoomId
   hero: Actor
   other?: Actor
   move?: Beat
@@ -63,6 +95,7 @@ type Props = {
 export default function HouseStage({
   trigger,
   view,
+  nextRoom,
   hero,
   other,
   move,
@@ -84,10 +117,20 @@ export default function HouseStage({
   const quiet = () => !g.motion || matchMedia("(prefers-reduced-motion: reduce)").matches
   const wall = g.cat?.house?.furnishing?.wall
   const customPost = !!g.cat?.house?.furnishing?.pieces.rope
-  useLayoutEffect(
-    () => backdrop(bg.current!.getContext("2d")!, view, s, dark || view === "bed", wall, customPost),
-    [view, s, dark, wall, customPost],
-  )
+  const { paintRoom, warmRoom } = useContext(RoomPainter) ?? {}
+  useEffect(() => {
+    if (nextRoom) return warmRoom?.(nextRoom, s, wall, customPost, "tour")
+  }, [warmRoom, nextRoom, s, wall, customPost])
+  const density = paintRoom ? 3 : 1
+  useLayoutEffect(() => {
+    const ctx = bg.current!.getContext("2d")!
+    const night = dark || view === "bed"
+    if (paintRoom?.(ctx, view, s, night, wall ?? 0, customPost)) return
+    ctx.save()
+    ctx.scale(density, density)
+    backdrop(ctx, view, s, night, wall, customPost)
+    ctx.restore()
+  }, [view, s, dark, wall, customPost, density, paintRoom])
   function transform(d: Grip, x: number, y: number, held: boolean) {
     const angle = move?.roll ? (x * 360) / (Math.PI * d.size) : held ? -10 : 0
     return (
@@ -270,7 +313,7 @@ export default function HouseStage({
         onLostPointerCapture={(e) => release(e, true)}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <canvas className="house-bg" ref={bg} aria-hidden width={240} height={144} />
+        <canvas className="house-bg" ref={bg} aria-hidden width={240 * density} height={144 * density} />
         {children}
         <CatImage
           className="actor main-cat"

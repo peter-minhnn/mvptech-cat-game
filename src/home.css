@@ -199,46 +199,45 @@
   position: absolute;
   inset: 0;
 }
-.meter-fill::before {
+.meter-fill::before,
+.meter-fill::after {
   content: "";
   position: absolute;
-  inset: -2px -100% 0 0;
-  background: var(--bar);
-  clip-path: polygon(
-    0 2px,
-    6% 2px,
-    6% 0,
-    16% 0,
-    16% 2px,
-    25% 2px,
-    25% 4px,
-    38% 4px,
-    38% 2px,
-    56% 2px,
-    56% 0,
-    66% 0,
-    66% 2px,
-    75% 2px,
-    75% 4px,
-    88% 4px,
-    88% 2px,
-    100% 2px,
-    100% 100%,
-    0 100%
+  inset: 0 -100% -8px 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bar), white 24%),
+    var(--bar) 55%,
+    color-mix(in srgb, var(--bar), var(--ink) 18%)
   );
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q12.5 -3 25 4 T50 4 T75 4 T100 4 V40 H0Z'/%3E%3C/svg%3E")
+    0 0 / 50% 100% repeat-x;
+}
+.meter-fill::before {
+  opacity: 0.53;
+  transform: translateX(-12.5%);
+}
+.meter-fill::after {
+  top: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .game:not(.still) .meter-fill {
-    transition: transform 950ms cubic-bezier(0.26, 0.6, 0.32, 1);
+    transition: transform 1.55s cubic-bezier(0.25, 0.58, 0.29, 1);
   }
   .game:not(.still) .stats:not([data-pause]) .meter-fill::before {
-    animation: ripple 4.8s linear infinite var(--flow, normal);
+    animation: ripple 4.8s linear var(--shift, 0s) infinite reverse;
+  }
+  .game:not(.still) .stats:not([data-pause]) .meter-fill::after {
+    animation: ripple 3.6s linear var(--shift, 0s) infinite;
   }
   .stat:nth-child(even) {
-    --flow: reverse;
+    --shift: -1.2s;
   }
 }
 @keyframes ripple {
+  from {
+    transform: translateX(0);
+  }
   to {
     transform: translateX(-50%);
   }
@@ -495,6 +494,24 @@
 .job svg {
   width: 1.12em;
   height: 1.12em;
+}
+.dock .wake-cat,
+.dock .sleep-options {
+  grid-column: span 2;
+  gap: 0.32em;
+  font-size: clamp(16px, 4.9vw, 23px);
+}
+.night .dock {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 360px), (max-height: 475px) {
+  .dock .sleep-options svg {
+    display: none;
+  }
+  .dock .sleep-options,
+  .dock .wake-cat {
+    font-size: 16px;
+  }
 }
 .standby {
   position: absolute;

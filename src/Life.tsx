@@ -1,6 +1,6 @@
 import { coatOf } from "./coats"
 import { greeting } from "./trust"
-import { drawCat, ink, paper } from "./pixels"
+import { drawCat, ink, modelSprite, paper } from "./pixels"
 import { drawRoom, pairCanvas } from "./roomArt"
 import { Explore, Friend, Photos } from "./RoomPanels"
 import { isPair, photos } from "./room"
@@ -12,7 +12,7 @@ import { canSail, boatPage } from "./boatState"
 import { inProgress, offerGame } from "./play"
 import { Download, PawPrint, BookHeart, Heart, Gift, ChevronRight, Fish } from "./icons"
 import { Sheet, useGame, Line, Actions, CatImage } from "./shared"
-import { openAlbum, weeksAway } from "./albumPage"
+import { albumSelection, openAlbum, weeksAway } from "./albumPage"
 import { canExplore } from "./room"
 import { fairGuests } from "./guestBook"
 import { startRain } from "./skills"
@@ -36,10 +36,24 @@ import {
   rewards,
   treasures,
   type Cat,
+  type Game,
   type Report,
 } from "./game"
 
-const Album = lazy(() => import("./Album"))
+const loadAlbum = () => import("./Album")
+const Album = lazy(loadAlbum)
+
+// Start the visible collections alongside the album instead of waiting
+// for its component to mount. Archived weeks have their own cover.
+function prepareAlbum(g: Game) {
+  const { memory, total } = albumSelection(g)
+  const cat = memory ? (total ? undefined : memory.cat) : g.cat
+  void Promise.allSettled([
+    loadAlbum(),
+    cat?.house?.theatre?.cards?.length && import("./TheatrePrint"),
+    cat?.regulars?.visits.some((v) => v.photo) && import("./FriendPhoto"),
+  ])
+}
 const Journey = lazy(() => import("./Journey"))
 const RegularsPanel = lazy(() => import("./RegularsPanel"))
 const RecipeBook = lazy(() => import("./RecipeBook"))
@@ -512,7 +526,15 @@ function Journal() {
         <button className="soft" onClick={() => open("promise")}>
           Giấy hứa
         </button>
-        <button className="soft" disabled={opening} onClick={() => startOpening(() => open("album"))}>
+        <button
+          className="soft"
+          data-open-album
+          disabled={opening}
+          onClick={() => {
+            prepareAlbum(g)
+            startOpening(() => open("album"))
+          }}
+        >
           {opening ? "Đang mở…" : "Album"}
         </button>
       </Actions>
@@ -709,8 +731,18 @@ function Leaving() {
     </Sheet>
   )
 }
+const SessionMeter = lazy(() =>
+  import("./model/SessionMeter").catch(() => ({
+    default: () => (
+      <Line title="Độ mượt 3D" note="Chưa tải được công cụ đo. Hãy tải lại trang khi có mạng." />
+    ),
+  })),
+)
+
 function SettingsPanel() {
   const { g, update, open, toggleTrial } = useGame()
+  const params = new URLSearchParams(location.search)
+  const preview = params.get("3d") === "1"
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState(false)
   const change = () => {
@@ -786,6 +818,18 @@ function SettingsPanel() {
               Sang ngày mới
             </button>
           )}
+          {!params.has("kiemtra") && !g.quick && (
+            <Line title="Phòng 3D" note="Bản 3D chơi trên bản sao riêng, chỉ lưu trong thẻ này.">
+              <button className="soft" onClick={() => location.assign(preview ? "./" : "?3d=1")}>
+                {preview ? "Về 2D" : "Thử 3D"}
+              </button>
+            </Line>
+          )}
+          {preview && modelSprite && !params.has("kiemtra") && (
+            <Suspense fallback={<Line title="Độ mượt 3D" note="Đang tải công cụ đo…" />}>
+              <SessionMeter />
+            </Suspense>
+          )}
           <Line title="Cách chơi" note="Tiến trình tự lưu trên trình duyệt này.">
             <button className="soft" onClick={() => open("help")}>
               <ChevronRight aria-label="Cách chơi" />
@@ -797,7 +841,13 @@ function SettingsPanel() {
             </button>
           )}
           <Actions>
-            <button className="soft" onClick={() => open("album")}>
+            <button
+              className="soft"
+              onClick={() => {
+                prepareAlbum(g)
+                open("album")
+              }}
+            >
               <BookHeart size={18} />
               Album kỷ niệm
             </button>

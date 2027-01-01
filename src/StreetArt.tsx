@@ -1,10 +1,11 @@
 import { useState, useLayoutEffect, useRef } from "react"
-import { drawCat, catFrame, ink, paper, pixels } from "./pixels"
+import { drawCat, catFrame, ink, paper, pixels, modelSprite } from "./pixels"
 import { coatOf } from "./coats"
 import { prop, backdrop } from "./houseArt"
 import { growth, type Snapshot } from "./houseState"
 import { occasion } from "./porch"
 import type { Cat } from "./game"
+import { useSets } from "./shared"
 
 export type Scenery = "porch" | "alley" | "park" | "fishery" | "festival"
 export function landscape(ctx: CanvasRenderingContext2D, place: Scenery, s: number, evening = false) {
@@ -148,24 +149,40 @@ export function landscape(ctx: CanvasRenderingContext2D, place: Scenery, s: numb
 }
 export function Place({ place, s, dark }: { place: Scenery; s: number; dark: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => landscape(ref.current!.getContext("2d")!, place, s, dark), [s, place, dark])
-  return <canvas ref={ref} width={240} height={144} className="porch-view" aria-hidden />
+  const sets = useSets()
+  const scale = sets ? 3 : 1
+  useLayoutEffect(() => {
+    const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    const draw = sets?.street ?? landscape
+    draw(ctx, place, s, dark)
+  }, [s, place, dark, sets, scale])
+  return <canvas ref={ref} width={240 * scale} height={144 * scale} className="porch-view" aria-hidden />
 }
-function drawMoment(canvas: HTMLCanvasElement, c: Cat, photo: Snapshot) {
+function drawMoment(
+  canvas: HTMLCanvasElement,
+  c: Cat,
+  photo: Snapshot,
+  sets: ReturnType<typeof useSets>,
+) {
   const { day, look } = photo,
     m = occasion(day)
 
   canvas.width = 1440
   canvas.height = 1032
   const ctx = canvas.getContext("2d")!
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!modelSprite
   ctx.scale(6, 6)
-  landscape(ctx, "festival", Math.floor(day / 30) % 4, true)
+  const draw = sets?.street ?? landscape
+  draw(ctx, "festival", Math.floor(day / 30) % 4, true)
   const face = document.createElement("canvas")
-  face.width = face.height = 112
+  const detail = modelSprite ? 2 : 1
+  face.width = face.height = 112 * detail
+  const pen = face.getContext("2d")!
+  pen.scale(detail, detail)
   for (const buddy of [false, true]) {
     drawCat(
-      face.getContext("2d")!,
+      pen,
       buddy ? "calico" : coatOf(c),
       "happy",
       catFrame("happy", 0),
@@ -191,7 +208,8 @@ export function KeepsakePhotos({ cat }: { cat: Cat }) {
   const [index, select] = useState(0)
   const ref = useRef<HTMLCanvasElement>(null)
   const photo = photos[photos.length - 1 - index] ?? photos.at(-1)!
-  useLayoutEffect(() => drawMoment(ref.current!, cat, photo), [cat, photo])
+  const sets = useSets()
+  useLayoutEffect(() => drawMoment(ref.current!, cat, photo, sets), [cat, photo, sets])
   return (
     <section aria-label="Ảnh ngày đáng nhớ" className="center">
       <canvas
@@ -204,7 +222,7 @@ export function KeepsakePhotos({ cat }: { cat: Cat }) {
         <button className="soft" disabled={index >= photos.length - 1} onClick={() => select(index + 1)}>
           Ảnh trước
         </button>
-        <button className="gold" onClick={() => saveMoment(cat, photo)}>
+        <button className="gold" onClick={() => saveMoment(cat, photo, sets)}>
           Lưu ảnh
         </button>
         <button className="soft" disabled={!index} onClick={() => select(index - 1)}>
@@ -214,9 +232,9 @@ export function KeepsakePhotos({ cat }: { cat: Cat }) {
     </section>
   )
 }
-export function saveMoment(c: Cat, photo: Snapshot) {
+export function saveMoment(c: Cat, photo: Snapshot, sets: ReturnType<typeof useSets>) {
   const canvas = document.createElement("canvas")
-  drawMoment(canvas, c, photo)
+  drawMoment(canvas, c, photo, sets)
   const link = document.createElement("a")
   link.download = "meo-oi-ngay-" + photo.day + ".png"
   link.href = canvas.toDataURL()

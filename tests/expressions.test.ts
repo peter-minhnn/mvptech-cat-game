@@ -50,6 +50,18 @@ test("Mực Bụng vơi theo hai lần chờ, không đổi phần thưởng và
   assert.equal(c.nextMealAt, undefined)
   assert.deepEqual(needs(g, Date.now() + 8 * 3600000), [100, 100, 100, 100])
 })
+test("Các thước vơi riêng theo giờ chăm, không xóa nhiệm vụ và không phạt bản lưu cũ", () => {
+  const g = setup()
+  for (const t of ["food", "water", "health", "litter", "play"] as const) care(g, t)
+  const later = Date.now() + 90 * 60000
+  assert.deepEqual(needs(g, later), [80, 96, 99, 91])
+  assert.ok(complete(g.cat!))
+  const loaded = restore(JSON.stringify(g))
+  assert.deepEqual(needs(loaded.g, later), [80, 96, 99, 91])
+  delete g.cat!.caredAt
+  assert.deepEqual(needs(g, later), [80, 100, 100, 100])
+})
+
 test("Đói, khát, bụi và mệt có thể đi cùng nhau, tự hết sau khi được chăm", () => {
   const g = setup(),
     c = g.cat!

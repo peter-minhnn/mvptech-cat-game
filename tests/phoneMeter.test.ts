@@ -20,6 +20,7 @@ test("Không tính thời gian ra ngoài hoặc khung đầu khi mở lại", ()
   stats.pause()
   stats.frame(10021)
   stats.frame(10039)
+  assert.equal(stats.elapsed(), 34)
   assert.deepEqual(stats.result(), { total: 2, slow: 0, p95: 18 })
 })
 

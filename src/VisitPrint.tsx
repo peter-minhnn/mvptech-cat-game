@@ -5,7 +5,8 @@ import type { Gift } from "./guestBook"
 import { Download } from "./icons"
 import { drawPackGift } from "./packGiftArt"
 import { kitten } from "./picture"
-import { drawHeart, ink, paper, pixels } from "./pixels"
+import { PhotoTurn, type Pages } from "./PhotoTurn"
+import { drawHeart, ink, paper, pixels, modelSprite } from "./pixels"
 import { patrons } from "./regulars"
 import { useGame } from "./shared"
 import { drawVisit } from "./visitArt"
@@ -14,9 +15,11 @@ import "./friendPhoto.css"
 import "./visitPrint.css"
 
 function portrait(ctx: CanvasRenderingContext2D, job: number, coat: Coat, gift: Gift) {
+  const scale = ctx.canvas.width / 240
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
   drawVisit(ctx, job, 3)
   const brush = pixels(ctx)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!modelSprite
   const nap = job === 1 || job === 5
   for (const x of [83, 157]) brush.ellipse("#38283e55", x, 131, 29, 4)
   // Keep the tails outside the frame's centre when curled up together.
@@ -56,7 +59,9 @@ function portrait(ctx: CanvasRenderingContext2D, job: number, coat: Coat, gift: 
   brush.ellipse("#38283e55", x, 132, 15, 3)
   ctx.save()
   ctx.translate(x - 16, 103)
-  drawPackGift(ctx, gift)
+  const image = modelSprite?.(gift)
+  if (image) ctx.drawImage(image, 0, 0, 32, 32)
+  else drawPackGift(ctx, gift)
   ctx.restore()
 }
 
@@ -75,7 +80,7 @@ async function download(
   ctx.fillRect(0, 0, card.width, card.height)
   ctx.fillStyle = paper
   ctx.fillRect(8, 8, 1008, 768)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!modelSprite
   ctx.drawImage(snap, 32, 32, 960, 576)
   await document.fonts.load("46px VT323", caption)
   ctx.fillStyle = ink
@@ -100,7 +105,7 @@ async function download(
   link.click()
 }
 
-export default function VisitPrint({ cat, job }: { cat: Cat; job: number }) {
+export default function VisitPrint({ cat, job, pages }: { cat: Cat; job: number; pages?: Pages }) {
   const { notify } = useGame()
   const canvas = useRef<HTMLCanvasElement>(null)
   const trip = cat.regulars?.visits.find((v) => v.job === job)?.trip
@@ -123,7 +128,15 @@ export default function VisitPrint({ cat, job }: { cat: Cat; job: number }) {
   const { ending } = visits[job]
   return (
     <figure className="friend-photo visit-print">
-      <canvas ref={canvas} width={240} height={144} role="img" aria-label={title + " · " + caption} />
+      <PhotoTurn pages={pages}>
+        <canvas
+          ref={canvas}
+          width={modelSprite ? 720 : 240}
+          height={modelSprite ? 432 : 144}
+          role="img"
+          aria-label={title + " · " + caption}
+        />
+      </PhotoTurn>
       <figcaption>
         <h3>{title}</h3>
         <small>{caption}</small>

@@ -1,6 +1,18 @@
 import { useLayoutEffect, useRef } from "react"
 import type { Coat } from "./coats"
-import { catFrame, drawCat, drawHeart, ink, palettes, paper, pixels, type Pose } from "./pixels"
+import type { Look } from "./houseState"
+import {
+  catFrame,
+  drawCat,
+  drawHeart,
+  ink,
+  paintModel,
+  palettes,
+  paper,
+  pixels,
+  type Pose,
+  type Frame,
+} from "./pixels"
 import { meowTime } from "./audio"
 import { useGame } from "./shared"
 import type { Trick } from "./skills"
@@ -53,6 +65,8 @@ function perform(
   rank: number,
   tick: number,
   still: boolean,
+  look?: Look,
+  now?: number,
 ) {
   const { rect: r } = pixels(ctx)
   const n = still ? 10 : tick
@@ -90,7 +104,7 @@ function perform(
     ctx.translate(112, 0)
     ctx.scale(-1, 1)
   }
-  drawCat(ctx, coat, pose, frame)
+  drawCat(ctx, coat, pose, frame, undefined, look, 1, now)
   ctx.restore()
   if (rank === 1) {
     r(ink, 94, 10, 9, 3)
@@ -113,33 +127,65 @@ function perform(
   }
 }
 
-export function TrickCat({ coat, trick, rank = 3 }: { coat: Coat; trick: Trick; rank?: number }) {
+export function TrickCat({
+  coat,
+  trick,
+  rank = 3,
+  direction = 1,
+}: {
+  coat: Coat
+  trick: Trick
+  rank?: number
+  direction?: number
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const { g } = useGame()
+  const look = g.cat?.house?.look
+  const size = paintModel ? 224 : 112
   useLayoutEffect(() => {
+    // The room already drives the same cue on its own live rig.
+    if (paintModel && ref.current!.closest(".home .modeled ~ .pet")) return
     const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(size / 112, 0, 0, size / 112, 0, 0)
+    const live = !!paintModel && !ctx.canvas.closest(".pet")
+    const cue: Frame | undefined = live ? catFrame("normal", 0) : undefined
+    if (cue) {
+      if (trick === "turn") cue.spin = { rank, ms: 0, direction }
+      else cue.lesson = { trick, rank, ms: 0 }
+    }
     const media = matchMedia("(prefers-reduced-motion: reduce)")
-    let id: number,
-      tick = 0
-    function sync() {
-      clearInterval(id)
-      if (document.hidden) return
+    let id = 0,
+      elapsed = 0,
+      last = 0,
+      previous = -1
+    const duration = trick === "turn" && rank < 3 ? 1050 : 1500
+    function frame(now: number) {
       const still = media.matches || !g.motion
-      const frame = () => {
-        perform(ctx, coat, trick, rank, tick++, still)
-        if (tick >= 18) clearInterval(id)
-      }
-      frame()
-      if (!still && tick < 18) id = window.setInterval(frame, 90)
+      elapsed = still ? duration : Math.min(duration, elapsed + Math.max(0, last ? now - last : 0))
+      last = now
+      const tick = Math.floor(elapsed / 90)
+      if (cue?.spin) cue.spin.ms = elapsed
+      if (cue?.lesson) cue.lesson.ms = elapsed
+      const painted = cue && paintModel?.(ctx, coat, "normal", cue, look, 1, now)
+      if (!painted && (live || tick !== previous || still))
+        perform(ctx, coat, trick, rank, tick, still, look, live ? now : undefined)
+      previous = tick
+      if (elapsed < duration) id = requestAnimationFrame(frame)
+    }
+    function sync() {
+      cancelAnimationFrame(id)
+      last = 0
+      if (document.hidden) return
+      frame(performance.now())
     }
     sync()
     document.addEventListener("visibilitychange", sync)
     media.addEventListener("change", sync)
     return () => {
-      clearInterval(id)
+      cancelAnimationFrame(id)
       document.removeEventListener("visibilitychange", sync)
       media.removeEventListener("change", sync)
     }
-  }, [coat, trick, rank, g.motion])
-  return <canvas aria-hidden className="cat-art trick-cat" ref={ref} width={112} height={112} />
+  }, [coat, trick, rank, direction, g.motion, look, size])
+  return <canvas aria-hidden className="cat-art trick-cat" ref={ref} width={size} height={size} />
 }

@@ -7,6 +7,7 @@ import { paddle, restartRace, score } from "./boatGame"
 import { laps } from "./boatState"
 import { age } from "./game"
 import { sky } from "./room"
+import { modelSprite } from "./pixels"
 
 export default function BoatRace() {
   const { g, open, back, update, meow } = useGame()
@@ -72,8 +73,8 @@ export default function BoatRace() {
             >
               {n > 0 && <i key={n} className="water-ring" />}
               <canvas
-                width={48}
-                height={40}
+                width={modelSprite ? 144 : 48}
+                height={modelSprite ? 120 : 40}
                 ref={rival ? muc : player}
                 role="img"
                 aria-label={rival ? "Thuyền đỏ của Mực" : "Thuyền xanh của bé"}

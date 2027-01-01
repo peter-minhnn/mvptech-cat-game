@@ -14,6 +14,7 @@ export function grabBall(l: Layout, start: Point, time: number) {
     y: serveY,
     speed: 0,
     target: undefined as number | undefined,
+    cancel: undefined as { time: number; x: number; y: number } | undefined,
   }
 }
 export type Grip = ReturnType<typeof grabBall>
@@ -58,8 +59,12 @@ export function ballPose(m: Match, l: Layout, still: boolean, grip?: Grip) {
   const u = moving ? distance : returning ? 1 - distance : 0
   const startX = moving ? l.xAt(m.roll?.x ?? 120) : l.centre
   const startY = moving ? (m.roll?.y ?? serveY) : serveY
-  const x = clamp(grip?.x ?? startX + (l.xAt(m.x) - startX) * u, 14, l.w - 15)
-  const ground = grip?.y ?? startY + (catchY - startY) * u
+  const cancel = grip?.cancel
+  const release = cancel ? ease((m.elapsed - cancel.time) / 225) : 0
+  const handX = cancel ? cancel.x + (l.centre - cancel.x) * release : grip?.x
+  const handY = cancel ? cancel.y + (serveY - cancel.y) * release : grip?.y
+  const x = clamp(handX ?? startX + (l.xAt(m.x) - startX) * u, 14, l.w - 15)
+  const ground = handY ?? startY + (catchY - startY) * u
   const arc = still
     ? 0
     : moving
@@ -67,12 +72,30 @@ export function ballPose(m: Match, l: Layout, still: boolean, grip?: Grip) {
       : returning && m.hit
         ? 8 * Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t)
         : 0
-  const lift = still ? 0 : (grip ? 3 : moving && m.roll ? 3 * (1 - t) : 0) + arc
+  const lift = still ? 0 : (grip ? 3 * (1 - release) : moving && m.roll ? 3 * (1 - t) : 0) + arc
   const squash =
     still || !m.hit ? 0 : returning ? Math.max(0, 1 - age / 95) : Math.max(0, (t - 0.88) / 0.12)
-  const radius = 14 - Math.round(3 * clamp((serveY - ground) / (serveY - catchY), 0, 1))
+  const radius = 14 - 3 * clamp((serveY - ground) / (serveY - catchY), 0, 1)
   const angle = still ? 0 : (x - l.centre) / 13
   return { x, y: ground - lift, ground, lift, squash, radius, angle }
+}
+
+export function ease(value: number) {
+  const u = clamp(value, 0, 1)
+  return u * u * (3 - 2 * u)
+}
+
+// Push off, touch the toy at the apex, then absorb the landing. The two
+// horizontal arcs meet at zero velocity, including when the toy is near a wall.
+export function pounce(progress: number, start: number, contact: number, end: number) {
+  const rise = ease((progress - 0.18) / 0.45)
+  const land = ease((progress - 0.63) / 0.37)
+  return {
+    x: start + (contact - start) * ease((progress - 0.06) / 0.57) + (end - contact) * land,
+    air: rise - land,
+    crouch:
+      ease(progress / 0.13) - ease((progress - 0.13) / 0.13) + 0.72 * ease((progress - 0.84) / 0.16),
+  }
 }
 
 // The ribbon trails a change of direction and oscillates briefly after release.

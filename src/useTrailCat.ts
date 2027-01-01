@@ -1,7 +1,7 @@
 import { useLayoutEffect, type RefObject } from "react"
 import { meowTime } from "./audio"
 import type { Coat } from "./coats"
-import { catFrame, drawCat, type Pose } from "./pixels"
+import { catFrame, drawCat, paintModel, type Pose } from "./pixels"
 import { crossing, trailLayout, type Stop } from "./trailPath"
 import type { Hideout } from "./trail"
 import type { PawInk } from "./postcard"
@@ -25,6 +25,8 @@ export function useTrailCat(
     const sprite = stage.current!
     const holder = sprite.parentElement!
     const ctx = sprite.getContext("2d")!
+    const scale = sprite.width / 112
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
     const layout = trailLayout(width)
     const media = matchMedia("(prefers-reduced-motion: reduce)")
     const start = performance.now()
@@ -43,7 +45,8 @@ export function useTrailCat(
       smelling = false,
       parcel?: PawInk,
     ) {
-      const dx = pose === "walking" ? 57 : 49
+      const live = !!paintModel && motion && !media.matches
+      const dx = pose === "walking" && !live ? 57 : 49
       const scale = size / 112
       holder.style.transform =
         "translate(" +
@@ -56,11 +59,11 @@ export function useTrailCat(
         scale +
         ")"
       const tick = pose + Math.floor(ms / 100) + smelling
-      if (tick === previous) return
+      if (tick === previous && !live) return
       previous = tick
       const frame = catFrame(pose, ms, meowTime(), smelling ? "sniff" : undefined)
       if (sniff) frame.look = layout.targets[sniff].pin.x < x ? -2 : 2
-      drawCat(ctx, coat, pose, frame)
+      drawCat(ctx, coat, pose, frame, undefined, undefined, 1, live ? performance.now() : undefined)
       if (parcel) {
         // Keep the bow at the mouth through the jump and each walking stride.
         ctx.save()
@@ -115,7 +118,14 @@ export function useTrailCat(
           !!sniff,
         )
       rest()
-      if (!still && !document.hidden) idle = window.setInterval(rest, 100)
+      if (!still && !document.hidden) {
+        if (paintModel)
+          id = requestAnimationFrame(function loop() {
+            rest()
+            id = requestAnimationFrame(loop)
+          })
+        else idle = window.setInterval(rest, 100)
+      }
     }
     sync()
     media.addEventListener("change", sync)

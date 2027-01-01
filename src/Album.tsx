@@ -16,9 +16,10 @@ import { plotsFor, flowers } from "./gardenGame"
 import { albumSelection, selectPage } from "./albumPage"
 import { homePhoto, type HomePhoto } from "./homeMail"
 import { drawHomePhoto } from "./homePhotoArt"
+import { usePageTurn } from "./usePageTurn"
 import { BookHeart, Camera, ChevronLeft, ChevronRight, Download, Heart, PawPrint } from "./icons"
 import { Notes } from "./Notes"
-import { ink, paper } from "./pixels"
+import { ink, paper, modelSprite } from "./pixels"
 import { Signed } from "./PromiseText"
 import { personalities, photos } from "./room"
 import { Friend, Picture } from "./RoomPanels"
@@ -81,7 +82,7 @@ async function downloadPhoto(photo: HomePhoto, image: HTMLCanvasElement) {
   ctx.fillRect(0, 0, 1024, 880)
   ctx.fillStyle = paper
   ctx.fillRect(8, 8, 1008, 864)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!modelSprite
   ctx.drawImage(image, 32, 32, 960, 544)
   await document.fonts.load("48px VT323", "Tuần nhà mới")
   ctx.fillStyle = "#ad413e"
@@ -123,18 +124,41 @@ function Weekly({
 }) {
   const [back, flip] = useState(false)
   const [error, showError] = useState(false)
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const print = useRef<HTMLButtonElement>(null)
+  const front = useRef<HTMLSpanElement>(null)
+  // Weekly is keyed by the archived cat. Its weeks are immutable, even
+  // though saving the current page clones the whole game.
+  const pages = useRef(new Map<number, HTMLCanvasElement>())
   const { week } = photo
   useLayoutEffect(() => {
-    drawHomePhoto(canvas.current!.getContext("2d")!, photo)
+    const cache = pages.current
+    let image = cache.get(week)
+    if (!image) {
+      // Recycle the oldest surface. At most three 720 × 408 prints per open album.
+      if (cache.size === 3) {
+        const oldest = cache.keys().next().value!
+        image = cache.get(oldest)!
+        cache.delete(oldest)
+      } else {
+        image = document.createElement("canvas")
+        image.className = "picture"
+        image.width = modelSprite ? 720 : 240
+        image.height = modelSprite ? 408 : 136
+      }
+      drawHomePhoto(image.getContext("2d")!, photo)
+    }
+    cache.delete(week)
+    cache.set(week, image)
+    if (front.current!.firstChild !== image) front.current!.replaceChildren(image)
   }, [photo])
   function changeWeek(next: number) {
     flip(false)
     showError(false)
-    const sheet = canvas.current?.closest("dialog")
+    const sheet = print.current?.closest("dialog")
     if (sheet) sheet.scrollTop = 0
     turn(next)
   }
+  const gestures = usePageTurn(print, week, total, changeWeek)
   return (
     <>
       <section className="new-mail" aria-label={"Ảnh từ nhà mới của " + photo.name}>
@@ -147,13 +171,15 @@ function Weekly({
           </span>
         </div>
         <button
+          ref={print}
+          {...gestures}
           className="mail-print"
           aria-expanded={back}
           aria-label={back ? "Xem mặt trước" : "Lật ảnh xem kỷ vật"}
           aria-describedby={back ? "mail-keepsakes" : "mail-title"}
           onClick={() => flip(!back)}
         >
-          <canvas ref={canvas} className="picture" width={240} height={136} hidden={back} />
+          <span ref={front} hidden={back} className="mail-front" />
           {back && (
             <span className="mail-back" id="mail-keepsakes">
               <b>
@@ -187,7 +213,9 @@ function Weekly({
         </button>
         <button
           className="gold"
-          onClick={() => void downloadPhoto(photo, canvas.current!).catch(() => showError(true))}
+          onClick={() =>
+            void downloadPhoto(photo, pages.current.get(week)!).catch(() => showError(true))
+          }
         >
           <Download size={19} /> Lưu ảnh
         </button>

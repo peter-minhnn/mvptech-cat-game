@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 import { coatOf, type Coat } from "./coats"
 import type { Cat } from "./game"
-import { drawHeart, ink, palettes, paper, pixels } from "./pixels"
+import { drawHeart, ink, palettes, paper, pixels, modelSprite, drawProp } from "./pixels"
 import { CatImage } from "./shared"
 import type { PawInk } from "./postcard"
 import { gifts } from "./trail"
@@ -114,12 +114,16 @@ export default function TrailGift({
   wrapped?: boolean
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const scale = modelSprite ? 2 : 1
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    const name = wrapped ? "gift-" + color : color === "red" ? "heart" : "fishspotblue"
+    if (drawProp(ctx, name, 56, 40, wrapped || color === "red" ? 0.86 : 1)) return
     ctx.clearRect(0, 0, 56, 40)
     drawGift(ctx, color, coat, wrapped)
-  }, [color, coat, wrapped])
-  return <canvas ref={ref} aria-hidden width={56} height={40} />
+  }, [color, coat, wrapped, scale])
+  return <canvas ref={ref} aria-hidden width={56 * scale} height={40 * scale} />
 }
 
 export function GiftMemory({ cat, color, day }: { cat: Cat; color: PawInk; day: number }) {

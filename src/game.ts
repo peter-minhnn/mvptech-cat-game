@@ -84,6 +84,7 @@ export type Cat = {
   lunch?: { flavor: Flavor; slide: number; day?: number }
   boat?: Boat
   nextMealAt?: number
+  caredAt?: Partial<Record<"litter" | "health" | "play", number>>
   // Set only on the day the cat returns from a sick visit.
   recovering?: boolean
   bond: number
@@ -99,6 +100,7 @@ export type Cat = {
   floor?: Floor
   firstCleanup?: boolean
   rest?: "ready" | Bedding
+  nap?: Bedding
   vetDue: number
   checkup: number
   sitterUntil: number
@@ -194,9 +196,15 @@ export function canExplore(c: Cat) {
 }
 export function settle(g: Game, item: Bedding) {
   const c = g.cat
-  if (!c || !canExplore(c) || c.rest !== "ready") return false
-  c.rest = item
+  if (!canRest(g) || !c || c.rest === "blanket" || c.rest === "pillow") return false
+  if (c.rest === "ready") c.rest = item
+  else if (!c.nap) c.nap = item
+  else return false
   return true
+}
+export function canRest(g: Game) {
+  const c = g.cat
+  return !!c && canExplore(c) && !!(c.rest || c.nap || (age(g) > 1 && careSigns(g)?.tired))
 }
 export function canMeet(g: Game) {
   return !!g.cat && canExplore(g.cat) && age(g) >= 7
@@ -255,8 +263,10 @@ export function leave(g: Game, reason: Memory["reason"], owner?: string) {
   if (!g.cat) return
   delete g.cat.floor
   delete g.cat.rest
+  delete g.cat.nap
   delete g.cat.refill
   delete g.cat.nextMealAt
+  delete g.cat.caredAt
   delete g.cat.recovering
   delete g.stall
   delete g.albumPage
@@ -354,10 +364,12 @@ export function advance(g: Game, days: number) {
       })
     }
     delete c.rest
+    delete c.nap
     if (c.dream) endDream(c, age(g))
     g.shifts = 0
     g.limit = age(g) % 30 === 3 && c.signed ? 2 : 3
     c.tasks = []
+    delete c.caredAt
     delete c.refill
     delete c.nextMealAt
     if (c.floor?.step === "done") delete c.floor
@@ -414,6 +426,15 @@ const essentials = (c: Cat) =>
   c.tasks.includes("health")
 export const complete = (c: Cat) => essentials(c) && c.missed === 0
 
+// Waking up is not a day boundary. Leave the current meal, shifts, stamps
+// and any unfinished dream intact until the normal daily rollover.
+export function wakeCat(g: Game) {
+  const c = g.cat
+  if (!c?.signed || c.deadline || !c.asleep) return false
+  c.asleep = false
+  return true
+}
+
 export function serving(c: Cat) {
   return c.refill ?? { round: 1, food: c.tasks.includes("food"), water: c.tasks.includes("water") }
 }
@@ -436,6 +457,11 @@ export function mealDue(c: Cat | null, now = Date.now()) {
 
 const mealInterval = 3 * 3600000
 export const appetiteStep = mealInterval / 40
+export const careReserves = {
+  litter: { interval: 20 * 60000, limit: 18 },
+  health: { interval: 90 * 60000, limit: 6 },
+  play: { interval: 10 * 60000, limit: 30 },
+} as const
 export function scheduleMeal(c: Cat) {
   const { round, food, water } = serving(c)
   if (food && water && round < 3) c.nextMealAt = Date.now() + mealInterval
@@ -562,6 +588,7 @@ export function care(g: Game, task: Task, gameWithToy = false): string {
   if (task === "treat") learn(c, "treat")
   if (task === "treat" || (task === "food" && !c.tasks.length)) remember(c, "foodie")
   c.tasks.push(task)
+  if (task === "litter" || task === "health" || task === "play") (c.caredAt ??= {})[task] = Date.now()
   if (task === "food" || task === "water") scheduleMeal(c)
   if (c.missed === 1 && essentials(c)) c.missed = 0
   if (!wasDone && complete(c)) {
@@ -590,6 +617,15 @@ export function care(g: Game, task: Task, gameWithToy = false): string {
 export function needs(g: Game, now = Date.now()) {
   const c = g.cat!,
     has = (t: Task) => c.tasks.includes(t)
+  // A completed day's care stays credited. Only the visible reserves taper
+  // between sessions, and a full third meal ends the day's countdown.
+  const settled = c.refill?.round === 3 && !hungryAgain(c)
+  function reserve(task: keyof typeof careReserves) {
+    const { interval, limit } = careReserves[task]
+    const at = c.caredAt?.[task]
+    if (!at || settled || !canExplore(c)) return 100
+    return 100 - Math.min(limit, Math.floor(Math.max(0, now - at) / interval))
+  }
   // Only the wait for an actual refill consumes fullness. The daily checklist
   // and the third serving stay complete regardless of time spent away.
   const full =
@@ -606,15 +642,15 @@ export function needs(g: Game, now = Date.now()) {
           : c.missed
             ? 10
             : 35,
-    has("litter") ? 100 : c.missed ? 15 : 45,
+    has("litter") ? reserve("litter") : c.missed ? 15 : 45,
     has("health")
-      ? 100
+      ? reserve("health")
       : c.missed >= 3
         ? 10
         : healthPrice(g)
           ? 35
           : Math.min(95, [45, 65, 90][c.origin] + c.stamps * 4),
-    has("play") && c.missed !== 2 ? 100 : c.missed ? 10 : 40,
+    has("play") && c.missed !== 2 ? reserve("play") : c.missed ? 10 : 40,
   ]
 }
 export const jobs = [

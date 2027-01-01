@@ -168,6 +168,7 @@ test("Đóng khi đồ chơi tải chậm không tự mở lại. Chạm cá sau
 test("Cảnh thử nghe tim, thư và cá giấy tách khỏi bản chính", async ({ page, start }) => {
   await start(family(3))
   await button(page, "Nhật ký").tap()
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("Nhật ký của Bắp")
   const before = await saved(page)
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/?kiemtra=1")

@@ -1,8 +1,18 @@
 import { kitten } from "./picture"
-import { ink, pixels, type Pose } from "./pixels"
+import { ink, pixels, type Pose, paintModel, catFrame } from "./pixels"
 
 // Mực wears the same red bow in the games and on the postcard.
 export function drawMuc(ctx: CanvasRenderingContext2D, x: number, y: number, pose: Pose, size: number) {
+  if (paintModel) {
+    const layer = document.createElement("canvas")
+    layer.width = layer.height = 224
+    const pen = layer.getContext("2d")!
+    pen.scale(2, 2)
+    if (paintModel(pen, "calico", pose, { ...catFrame(pose, 600), look: -2 }, "muc", 1)) {
+      ctx.drawImage(layer, x - (size * 49) / 112, y, size, size)
+      return
+    }
+  }
   kitten(ctx, "calico", pose, x - Math.round((size * 49) / 112), y, size, -2)
   const { rect: r, ellipse: e } = pixels(ctx)
   const b = y + Math.round(size * (pose === "sleeping" ? 0.47 : 0.6))

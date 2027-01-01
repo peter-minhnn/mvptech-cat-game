@@ -1,6 +1,6 @@
 import type { Coat } from "./coats"
 import type { Look } from "./houseState"
-import { catFrame, drawCat, sameFrame, type Gesture, type Pose } from "./pixels"
+import { catFrame, drawCat, paintModel, sameFrame, type Gesture, type Pose } from "./pixels"
 import { meowTime, type Voice } from "./audio"
 import { createContext, useContext, useRef, useEffect, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, X, PawPrint, Coins } from "./icons"
@@ -25,6 +25,28 @@ export type Context = {
 }
 export const AppContext = createContext<Context>(null!)
 export const useGame = () => useContext(AppContext)
+export const PropPainter = createContext<((name: string) => string | undefined) | undefined>(
+  undefined,
+)
+type Painter = typeof import("./model/portraits").roomPainter & {
+  Home: typeof import("./Home").Home
+  Panels: typeof import("./Home").Panels
+  ModelLayer: typeof import("./model/ModelLayer").default
+  Contact: typeof import("./model/Contact").default
+  FloorYarn: typeof import("./model/FloorYarn").default
+  yarnRoute: typeof import("./model/curiosity").yarnRoute
+  sets: typeof import("./model/sets")
+  MomentStage: typeof import("./model/MomentStage").default
+}
+export const RoomPainter = createContext<Painter | undefined>(undefined)
+export function useSets() {
+  const painter = useContext(RoomPainter)
+  return paintModel && painter?.sets
+}
+export function useMomentStage() {
+  const painter = useContext(RoomPainter)
+  return paintModel && painter?.MomentStage
+}
 
 export function CatImage({
   coat,
@@ -38,6 +60,7 @@ export function CatImage({
   signs,
   reaction,
   follow,
+  gaze,
   stage,
   own,
   maturity,
@@ -53,6 +76,7 @@ export function CatImage({
   signs?: { dusty: boolean; tired: boolean }
   reaction?: { gesture: Gesture }
   follow?: { current: { look: number; walkingUntil: number } }
+  gaze?: { x: number; y: number }
   stage?: RefObject<HTMLCanvasElement | null>
   own?: boolean
   maturity?: number
@@ -65,36 +89,58 @@ export function CatImage({
     // While playing, the round clock drives this very same canvas.
     if (stage) return
     const ctx = canvas.current!.getContext("2d")!
+    const density = ctx.canvas.width / 112
+    ctx.setTransform(density, 0, 0, density, 0, 0)
     let previous: ReturnType<typeof catFrame> | undefined
     let lastPose: Pose | undefined
-    const paint = (ms = reaction?.gesture === "tray" ? 2800 : reaction ? 400 : 0, meow = -1) => {
+    const paint = (
+      ms = reaction?.gesture === "tray" ? 2800 : reaction ? 400 : 0,
+      meow = -1,
+      now?: number,
+    ) => {
       const tracking = follow?.current
       const pose = tracking && tracking.walkingUntil > performance.now() ? "walking" : state
       const frame = catFrame(pose, ms, meow, reaction?.gesture, signs)
       if (tracking?.look && pose !== "walking") frame.look = tracking.look
-      if (lastPose === pose && sameFrame(previous, frame)) return
-      if (lastPose !== pose) ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
+      if (gaze) {
+        frame.look = gaze.x
+        frame.lookY = gaze.y
+      }
+      if (now === undefined && lastPose === pose && sameFrame(previous, frame)) return
+      if (lastPose !== pose)
+        ctx.canvas.classList.toggle("chasing", !!tracking && pose === "walking")
       lastPose = pose
       previous = frame
-      drawCat(ctx, coat, pose, frame, gift, accessory, years)
+      drawCat(ctx, coat, pose, frame, gift, accessory, years, now)
     }
     if (!animated || !g.motion) return paint()
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
     const start = performance.now()
-    const animate = () => paint(performance.now() - start, meowTime())
-    let id: number | undefined
+    let id = 0,
+      timer = 0
+    const animate = (now: number): void => {
+      if (!paintModel) return sync()
+      paint(Math.max(0, now - start), meowTime(), now)
+      id = requestAnimationFrame(animate)
+    }
+    const stop = () => {
+      clearInterval(timer)
+      cancelAnimationFrame(id)
+    }
     const sync = () => {
-      clearInterval(id)
+      stop()
       if (document.hidden) return
       if (reduced.matches) return paint()
-      animate()
-      id = window.setInterval(animate, 100)
+      if (paintModel && ctx.canvas.closest("dialog")) return animate(performance.now())
+      const tick = () => paint(performance.now() - start, meowTime())
+      tick()
+      timer = window.setInterval(tick, 100)
     }
     sync()
     reduced.addEventListener("change", sync)
     document.addEventListener("visibilitychange", sync)
     return () => {
-      clearInterval(id)
+      stop()
       reduced.removeEventListener("change", sync)
       document.removeEventListener("visibilitychange", sync)
     }
@@ -105,6 +151,8 @@ export function CatImage({
     animated,
     g.motion,
     follow,
+    gaze?.x,
+    gaze?.y,
     stage,
     reaction,
     accessory,
@@ -115,8 +163,8 @@ export function CatImage({
   return (
     <canvas
       ref={stage ?? canvas}
-      width={112}
-      height={112}
+      width={paintModel ? 224 : 112}
+      height={paintModel ? 224 : 112}
       aria-hidden
       className={"cat-art " + state + " " + className}
       style={{ width: size }}
@@ -169,6 +217,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
+      data-panel={panel}
       aria-label={title}
       className={"sheet" + (wide ? " wide" : "")}
       onCancel={(e) => {

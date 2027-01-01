@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react"
 import { catFrame, drawCat, ink, paper, pixels } from "./pixels"
 import { backdrop, prop } from "./houseArt"
 import { landscape } from "./StreetArt"
+import { useSets } from "./shared"
 import { growth, type RugPhoto } from "./houseState"
 import type { Cat } from "./game"
 import type { Coat } from "./coats"
@@ -190,10 +191,11 @@ function rug(ctx: Ctx, color: number, torn = false) {
 }
 
 export type Setting = "studio" | "home" | "porch" | "fishery" | "may"
-function world(ctx: Ctx, place: Setting, season: number) {
+function world(ctx: Ctx, place: Setting, season: number, sets: ReturnType<typeof useSets>) {
+  const outdoors = sets?.street ?? landscape
   if (place === "home") backdrop(ctx, "hall", season)
   else if (place !== "studio")
-    landscape(ctx, place === "may" ? "porch" : place, season, place !== "fishery")
+    outdoors(ctx, place === "may" ? "porch" : place, season, place !== "fishery")
   else {
     backdrop(ctx, "hall", season, false, 2)
     const { rect: r, ellipse: e } = pixels(ctx)
@@ -235,10 +237,13 @@ export function ClothBackdrop({
   distance?: number
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const sets = useSets()
+  const scale = sets ? 3 : 1
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!,
       { rect: r, ellipse: e } = pixels(ctx)
-    world(ctx, place, season)
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    world(ctx, place, season, sets)
     if (stitch !== undefined) {
       rug(ctx, color, stitch === 0)
       if (stitch > 1)
@@ -259,19 +264,27 @@ export function ClothBackdrop({
         }
       }
     }
-  }, [place, season, color, stitch, step, corner, distance])
-  return <canvas className="house-bg" aria-hidden width={240} height={144} ref={ref} />
+  }, [place, season, color, stitch, step, corner, distance, sets, scale])
+  return <canvas className="house-bg" aria-hidden width={240 * scale} height={144 * scale} ref={ref} />
 }
-function printPhoto(canvas: HTMLCanvasElement, name: string, pic: RugPhoto) {
+function printPhoto(
+  canvas: HTMLCanvasElement,
+  name: string,
+  pic: RugPhoto,
+  sets: ReturnType<typeof useSets>,
+) {
   const ctx = canvas.getContext("2d")!
   canvas.width = 1440
   canvas.height = 1032
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = !!sets
   ctx.scale(6, 6)
-  world(ctx, pic.spot ? "porch" : "home", Math.floor((pic.day - 1) / 7) % 4)
+  world(ctx, pic.spot ? "porch" : "home", Math.floor((pic.day - 1) / 7) % 4, sets)
   rug(ctx, pic.color)
   const sprite = document.createElement("canvas")
-  sprite.width = sprite.height = 112
+  const detail = sets ? 2 : 1
+  sprite.width = sprite.height = 112 * detail
+  const pen = sprite.getContext("2d")!
+  pen.scale(detail, detail)
   function draw(
     coat: Coat,
     x: number,
@@ -281,7 +294,7 @@ function printPhoto(canvas: HTMLCanvasElement, name: string, pic: RugPhoto) {
     stage = 1,
   ) {
     const pose = pic.spot ? "happy" : "sleeping"
-    drawCat(sprite.getContext("2d")!, coat, pose, catFrame(pose, 0), undefined, accessory, stage)
+    drawCat(pen, coat, pose, catFrame(pose, 0), undefined, accessory, stage)
     ctx.drawImage(sprite, x, y, size, size)
   }
   draw(pic.coat, pic.spot ? 24 : 37, 22, 90, pic.look, growth(pic.day))
@@ -300,9 +313,9 @@ function printPhoto(canvas: HTMLCanvasElement, name: string, pic: RugPhoto) {
     1320,
   )
 }
-export function saveRug(c: Cat) {
+export function saveRug(c: Cat, sets: ReturnType<typeof useSets>) {
   const canvas = document.createElement("canvas")
-  printPhoto(canvas, c.name, c.house!.va!.photo!)
+  printPhoto(canvas, c.name, c.house!.va!.photo!, sets)
   const a = document.createElement("a")
   a.href = canvas.toDataURL("image/png")
   a.download = "meo-oi-cung-va.png"
@@ -311,7 +324,8 @@ export function saveRug(c: Cat) {
 export function RugPicture({ cat }: { cat: Cat }) {
   const pic = cat.house!.va!.photo!,
     ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => printPhoto(ref.current!, cat.name, pic), [pic, cat.name])
+  const sets = useSets()
+  useLayoutEffect(() => printPhoto(ref.current!, cat.name, pic, sets), [pic, cat.name, sets])
   return (
     <section className="center">
       <canvas
@@ -320,7 +334,7 @@ export function RugPicture({ cat }: { cat: Cat }) {
         role="img"
         aria-label={cat.name + " và Vá • " + colors[pic.color]}
       />
-      <button className="gold" onClick={() => saveRug(cat)}>
+      <button className="gold" onClick={() => saveRug(cat, sets)}>
         Lưu ảnh cùng Vá
       </button>
     </section>

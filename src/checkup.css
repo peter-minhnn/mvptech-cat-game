@@ -40,7 +40,7 @@
   width: clamp(56px, 16vw, 80px);
   --grip: -12deg;
 }
-.listen-space .care-tool.listen[data-using] svg {
+.listen-space .care-tool.listen[data-using] .tool-art {
   animation: consult 1600ms ease-out;
 }
 @keyframes consult {

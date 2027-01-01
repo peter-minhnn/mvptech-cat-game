@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react"
-import { Actions, Sheet, useGame } from "./shared"
+import { Actions, Sheet, useGame, useSets } from "./shared"
 import { coatOf } from "./coats"
 import { age, type Game } from "./game"
 import { growth, keeps, toys, type Page, type PorchPage } from "./houseState"
@@ -34,6 +34,7 @@ type Props = {
 const kg = (g: number) => (g / 1000).toFixed(2).replace(".", ",") + " kg"
 export default function Porch({ page, title, go }: Props) {
   const { g, update, close, meow, open, notify } = useGame()
+  const sets = useSets()
   const c = g.cat!,
     h = c.house ?? {},
     d = age(g)
@@ -295,7 +296,7 @@ export default function Porch({ page, title, go }: Props) {
     } else {
       foreground = badge(m.item)
       buttons = (
-        <button className="gold" onClick={() => saveMoment(c, photo)}>
+        <button className="gold" onClick={() => saveMoment(c, photo, sets)}>
           Lưu ảnh
         </button>
       )

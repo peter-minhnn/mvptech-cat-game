@@ -32,6 +32,11 @@ import { saveGame, trialKey, type Panel } from "./save"
 import "./phone.css"
 
 const scenes = {
+  nap: {
+    title: "Bé tìm chỗ nghỉ",
+    icon: CloudMoonRain,
+    hint: "Đợi bé giẫm chân trong giỏ rồi chạm bé. Kéo khăn vào giỏ hoặc đặt gối lên thảm.",
+  },
   guide: {
     title: "Bé dẫn đường",
     icon: PawPrint,
@@ -392,7 +397,7 @@ function prepare(scene: Scene) {
     adopt(g, 0, "Cam")
     const c = g.cat!
     if (scene !== "album") g.day = 3
-    const lead = scene === "guide" || scene === "nudge"
+    const lead = scene === "guide" || scene === "nudge" || scene === "nap"
     if (lead) g.day = 10
     if (scene === "theatre") {
       g.day = 10
@@ -458,9 +463,9 @@ function prepare(scene: Scene) {
       else c.items.pate = 1
       c.floor = { day: g.day, step: "fresh", kind: sick ? "pee" : "poop", spot: sick ? "rug" : "drawer" }
     } else if (lead) {
-      care(g, "health")
+      if (scene !== "nap") care(g, "health")
       care(g, "litter")
-      if (scene === "nudge") {
+      if (scene === "nudge" || scene === "nap") {
         care(g, "food")
         care(g, "water")
       }
@@ -487,7 +492,7 @@ function prepare(scene: Scene) {
       }
     }
     c.bond = c.stamps = g.day
-    if (scene === "expressions") c.bond = c.stamps = 0
+    if (scene === "expressions" || scene === "nap") c.bond = c.stamps = 0
     if (scene === "appetite") c.nextMealAt = Date.now() + 20000
     if (scene === "bell") panels.push("play")
     if (scene === "work") panels.push("work")

@@ -188,13 +188,18 @@ const poses: Record<HomePhoto["scene"], Pose> = {
 }
 
 export function drawHomePhoto(ctx: CanvasRenderingContext2D, photo: HomePhoto) {
-  ctx.imageSmoothingEnabled = false
+  const scale = ctx.canvas.width / 240
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  ctx.imageSmoothingEnabled = scale > 1
   interior(ctx, photo)
   const { rect: r, ellipse: e } = pixels(ctx)
   const { scene, cheek, coat } = photo
   const pose = poses[scene]
   const sprite = document.createElement("canvas")
-  sprite.width = sprite.height = 112
+  const detail = scale > 1 ? 2 : 1
+  sprite.width = sprite.height = 112 * detail
+  const pen = sprite.getContext("2d")!
+  pen.scale(detail, detail)
   const frame = catFrame(pose, 500, -1, scene === "nap" ? cheek : undefined)
   if (scene === "window") {
     frame.look = -3
@@ -208,16 +213,16 @@ export function drawHomePhoto(ctx: CanvasRenderingContext2D, photo: HomePhoto) {
   }
   if (scene === "dinner") frame.lookY = 2
   if (scene === "box") frame.duck = 0
-  drawCat(sprite.getContext("2d")!, coat, pose, frame)
+  drawCat(pen, coat, pose, frame)
   const x = scene === "box" ? 63 : scene === "ball" ? 57 : 71
   e("#4e344866", 118, 120, 47, 6)
   if (scene === "nap" && cheek === "right") {
     ctx.save()
     ctx.translate(240, 0)
     ctx.scale(-1, 1)
-    ctx.drawImage(sprite, x, 13)
+    ctx.drawImage(sprite, x, 13, 112, 112)
     ctx.restore()
-  } else ctx.drawImage(sprite, x, 13)
+  } else ctx.drawImage(sprite, x, 13, 112, 112)
   if (scene === "night") {
     r(ink, 64, 119, 127, 16)
     r("#7786be", 66, 120, 123, 14)

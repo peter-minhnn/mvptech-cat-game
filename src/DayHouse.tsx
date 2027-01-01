@@ -215,9 +215,10 @@ export default function House() {
   if (page === "va") return <Weave leave={() => go("porch")} />
   if (isPorch(page)) return <Porch key={page} page={page} title={tabTitles[page]} go={go} />
   if (isEveryday(page)) return <Everyday key={page} page={page} title={tabTitles[page]} go={go} />
+  const neighbor = (by: number) => rooms[(rooms.indexOf(room) + by + rooms.length) % rooms.length]
   const swipe = (by: number) => {
     slide(by)
-    go("rooms", rooms[(rooms.indexOf(room) + by + rooms.length) % rooms.length])
+    go("rooms", neighbor(by))
   }
   const family = h.friends ?? [],
     f = activeFriend(h)
@@ -730,6 +731,7 @@ export default function House() {
                       : undefined,
                 }}
                 view={view}
+                nextRoom={inside ? neighbor(direction || 1) : undefined}
                 move={move}
                 other={
                   showOther

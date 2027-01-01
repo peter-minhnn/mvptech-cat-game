@@ -3,7 +3,7 @@ import { lazy, startTransition, useLayoutEffect, useRef, useState } from "react"
 import { canMeet, hungryAgain } from "./game"
 import { canSail, boatPage } from "./boatState"
 import { Camera, Check, PawPrint } from "./icons"
-import { Actions, Sheet, useGame } from "./shared"
+import { Actions, Sheet, useGame, useMomentStage } from "./shared"
 import { drawPicture, target } from "./picture"
 import { YarnRoll } from "./YarnRoll"
 import { inProgress, offerGame } from "./play"
@@ -22,11 +22,13 @@ import { gamesWithMuc, pairPhotos } from "./friend"
 
 export const Friend = lazy(() => import("./FriendPanel"))
 
-export function Picture({ coat, moment, step = steps }: { coat: Coat; moment: Moment; step?: number }) {
+export function Picture({ coat, moment, step }: { coat: Coat; moment: Moment; step?: number }) {
+  const MomentStage = useMomentStage()
   const ref = useRef<HTMLCanvasElement>(null)
   useLayoutEffect(() => {
-    drawPicture(ref.current!.getContext("2d")!, coat, moment, step)
-  }, [coat, moment, step])
+    if (!MomentStage) drawPicture(ref.current!.getContext("2d")!, coat, moment, step)
+  }, [coat, moment, step, MomentStage])
+  if (MomentStage) return <MomentStage coat={coat} moment={moment} step={step} />
   return (
     <canvas
       ref={ref}
@@ -47,8 +49,9 @@ export function Explore() {
   const info = moments[moment]
   const [rolling, setRolling] = useState(false)
   const done = step === steps && !rolling
-  const point = target(moment, step)
-  const swipe = useRef<{ start: number; progress: number } | null>(null)
+  const MomentStage = useMomentStage()
+  const point = target(moment, step, !!MomentStage)
+  const swipe = useRef<{ start: number; progress: number; height: number } | null>(null)
   const advance = (count = 1) => {
     update((s) => {
       for (let i = 0; i < count; i++) followClue(s)
@@ -65,7 +68,9 @@ export function Explore() {
             advance={advance}
             rolling={rolling}
             setRolling={setRolling}
-          />
+          >
+            {MomentStage && <MomentStage coat={coatOf(c)} moment="ball" step={step} rolling={rolling} />}
+          </YarnRoll>
         ) : (
           <Picture coat={coatOf(c)} moment={moment} step={step} />
         )}
@@ -75,19 +80,32 @@ export function Explore() {
             aria-label={info.action + " " + (step + 1) + "/" + steps}
             style={{ left: (point[0] / 192) * 100 + "%", top: point[1] + "%" }}
             onPointerDown={(e) => {
-              if (place !== "scratch") return
+              if (place !== "scratch" || !e.isPrimary || e.button !== 0) return
               e.currentTarget.setPointerCapture(e.pointerId)
-              swipe.current = { start: e.clientY, progress: 0 }
+              swipe.current = {
+                start: e.clientY,
+                progress: 0,
+                height: e.currentTarget.parentElement!.clientHeight,
+              }
             }}
             onPointerMove={(e) => {
               const drag = swipe.current
               if (!drag || !e.currentTarget.hasPointerCapture(e.pointerId)) return
-              const distance = e.currentTarget.parentElement!.clientHeight * 0.18
-              const progress = Math.floor((e.clientY - drag.start) / distance)
+              const distance = drag.height * 0.18
+              const delta = Math.max(0, e.clientY - drag.start)
+              const progress = Math.floor(delta / distance)
+              if (MomentStage)
+                e.currentTarget.parentElement!.style.setProperty(
+                  "--scratch-y",
+                  Math.max(0, delta - Math.max(progress, drag.progress) * distance) + "px",
+                )
               if (progress <= drag.progress) return
               advance(Math.min(steps - step, progress - drag.progress))
               drag.progress = progress
             }}
+            onLostPointerCapture={(e) =>
+              e.currentTarget.parentElement?.style.removeProperty("--scratch-y")
+            }
             onPointerCancel={() => {
               swipe.current = null
             }}
@@ -106,7 +124,12 @@ export function Explore() {
             </>
           ) : (
             Array.from({ length: steps }, (_, i) => (
-              <PawPrint key={i} size={24} color={i < step ? "#ab403c" : "#d2bf9f"} />
+              <PawPrint
+                key={i}
+                size={24}
+                color={i < step ? "#ab403c" : "#d2bf9f"}
+                data-filled={i < step || undefined}
+              />
             ))
           )}
         </h3>

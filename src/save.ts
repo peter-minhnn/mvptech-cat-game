@@ -2,6 +2,7 @@ import {
   afterExercise,
   age,
   canMeet,
+  canRest,
   jobs,
   payEntry,
   mealDue,
@@ -74,10 +75,7 @@ const home = [
   "trail",
 ] as const
 export type Panel =
-  | "intro"
-  | (typeof general)[number]
-  | (typeof adoption)[number]
-  | (typeof home)[number]
+  "intro" | (typeof general)[number] | (typeof adoption)[number] | (typeof home)[number]
 
 export const storageKey = "meo-oi-v1"
 export const trialKey = "meo-oi-trial-v1"
@@ -186,6 +184,15 @@ export function restore(raw: string, now = today(), trial = false) {
       delete c.refill
     if (c.refill && !validFlavor(c.refill.flavor)) delete c.refill.flavor
     const bowls = serving(c)
+    if (c.caredAt !== undefined) {
+      const times = c.caredAt
+      c.caredAt = {}
+      for (const task of ["litter", "health", "play"] as const) {
+        const value = times?.[task]
+        if (value && Number.isSafeInteger(value) && value > 0 && c.tasks.includes(task))
+          c.caredAt[task] = value
+      }
+    }
     if (!bowls.food || !bowls.water || bowls.round === 3) delete c.nextMealAt
     else if (!Number.isSafeInteger(c.nextMealAt) || c.nextMealAt! <= 0) {
       // A legacy save has no timestamp. Start the wait without taking away a full bowl.
@@ -213,6 +220,7 @@ export function restore(raw: string, now = today(), trial = false) {
       !(c.tasks.includes("health") || c.tasks.includes("treat")))
   )
     delete c.rest
+  if (c && c.nap !== "blanket" && c.nap !== "pillow") delete c.nap
   if (!trial) sync(g, now)
   if (g.draft && (g.cat || !origins[g.draft.origin] || typeof g.draft.name !== "string")) delete g.draft
   const shift = g.shift
@@ -271,7 +279,7 @@ export function restore(raw: string, now = today(), trial = false) {
   if (!canSail(g)) allowed.delete("boat")
   if (!allowed.has("boat") || !g.cat?.boat?.reply) allowed.delete("regatta")
   if (!allowed.has("regatta") || !g.cat?.boat?.best) allowed.delete("lantern")
-  if (!g.cat?.rest || g.cat.asleep) allowed.delete("rest")
+  if (!canRest(g)) allowed.delete("rest")
   if (!g.cat?.reports?.length) allowed.delete("report")
   if (allowed.has("dream") && !dreamFor(g.cat!, age(g))) allowed.delete("dream")
   if (!g.cat?.encounter || g.cat.asleep || g.cat.missed >= 2) allowed.delete("trust")
@@ -319,7 +327,8 @@ export function restore(raw: string, now = today(), trial = false) {
   return { g, history }
 }
 
-function readTrial(store: Storage) {
+export type GameStore = Pick<Storage, "getItem" | "setItem" | "removeItem">
+function readTrial(store: GameStore) {
   const raw = store.getItem(trialKey)
   if (!raw) return
   try {
@@ -330,7 +339,7 @@ function readTrial(store: Storage) {
   }
 }
 
-export function loadGame(store?: Storage) {
+export function loadGame(store?: GameStore) {
   try {
     // Resolve the default inside try. Access to localStorage itself can throw.
     const data = store ?? localStorage
@@ -345,7 +354,7 @@ export function loadGame(store?: Storage) {
   return { g: newGame(), history: [], failed: false }
 }
 
-export function saveGame(g: Game, panels: Panel[], store?: Storage) {
+export function saveGame(g: Game, panels: Panel[], store?: GameStore) {
   // One atomic record keeps a reward and the panel that granted it in sync.
   try {
     // An old tab must not resurrect a trial that was ended in another tab.
@@ -359,7 +368,7 @@ export function saveGame(g: Game, panels: Panel[], store?: Storage) {
 }
 
 // Only enter after persisting the copy. Only discard it after validating the original.
-export function switchTrial(g: Game, now = today(), store?: Storage): Game | undefined {
+export function switchTrial(g: Game, now = today(), store?: GameStore): Game | undefined {
   try {
     const data = store ?? localStorage
     const raw = data.getItem(storageKey)

@@ -1,12 +1,12 @@
 # Mèo Ơi! — Tiến trình phát triển
 
-**Cập nhật ngày 31/12/2026** · [Bé dẫn đường](README.md#bé-dẫn-đường) đã có trong game chính. Có 72 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 153 tình huống trên mỗi trình duyệt Chromium và WebKit.
+**Cập nhật ngày 01/01/2027** · [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ) đã có trong game chính. Trong [Phòng 3D](README.md#phòng-3d), bé đã có thể cùng bạn ghé [sáu phòng](artwork/nha-v169.mp4), [xoay theo tay](artwork/xoay-v170.mp4) và [khám phá mười cảnh](#mười-cảnh-khám-phá--v171). Có 73 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 187 tình huống trên mỗi trình duyệt Chromium và WebKit.
 
 ## Bắt đầu phiên tiếp theo
 
-**Việc tiếp theo** — Thử **Bé dẫn đường** và **Bé chuyền bóng** ở đầu [trang kiểm tra](README.md#thử-trên-điện-thoại) trên Safari iOS và Chrome Android thật. Chuyển ứng dụng giữa bữa, nắm bóng khi đang lăn, xoay ngang và nghe tiếng bé. Đo lại [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền khi phát hành.
+**Việc tiếp theo** — Thử phòng 3D và Bé tìm chỗ nghỉ trên Safari iOS và Chrome Android thật. Xem thời gian vào phòng, nhiệt máy khi chơi lâu, xoay ngang, vuốt khi bé đang đi, vỗ tay, kéo bóng lúc có mưa, chuyển ứng dụng rồi trở lại. Kiểm tra lại [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền khi phát hành.
 
-**Dự kiến v1.67 · Bé tìm chỗ nghỉ** — Khi mệt, bé ghé giỏ quen, giẫm chân lên khăn rồi cuộn mình. Chạm giỏ để đưa gối cho bé, giữ đúng tiến trình khám và hồi phục, không tự chuyển ngày. Thử kéo trúng, hụt, hủy, phím, xoay, tải lại và giảm chuyển động. So với v1.66 về P95, khoảng trên 50 ms khi có mưa và loa, tốc độ tải đầu, FCP, LCP, TBT, CLS, SEO và Best Practices.
+**Tiếp theo sau v1.82** — Thử bé rình bóng hai bên thảm, chạm bé để vào Bóng len, vuốt và gọi về giữa bước. Lặp lại [hai lượt mở Nhà và Album](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính) trên Safari iOS và Chrome Android thật. Kiểm tra cảm ứng khi vuốt nhanh, thời gian mở lại Album, P95, khoảng trên 50 ms, nhiệt máy và bộ nhớ GPU. Trước khi bật mặc định, so tốc độ tải đầu và tải 3D, FCP, LCP, TBT, CLS, SEO và Best Practices trên tên miền phát hành.
 
 1. Xem trạng thái Git để biết những thay đổi chưa commit. Đọc [README.md](README.md) nếu cần hướng dẫn cài đặt.
 2. Dùng Node.js 22.13 trở lên. Nếu chưa cài thư viện, chạy `npm ci`. Chạy `npm run dev` và mở địa chỉ Vite in ra.
@@ -28,6 +28,24 @@ Chạy `npm run check` để kiểm thử và build. Sau khi Playwright đóng m
 
 | Trạng thái | Tính năng | Tệp cần mở |
 | --- | --- | --- |
+| [x] | v1.82 · [Bé rình cuộn len](#bé-rình-cuộn-len--v182) | [Chuyển động](src/model/curiosity.ts), [phòng 3D](src/model/view.ts), [kiểm tra chân chạm bóng](tests/curiosity.test.ts) |
+| [x] | v1.81 · [Vuốt ảnh bạn, bưu thiếp và đo hai lượt liên tiếp](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính) | [Vuốt](src/usePageTurn.ts), [ảnh](src/PhotoTurn.tsx), [kịch bản dài](tests/soak/album.spec.ts) |
+| [x] | v1.80 · [So sánh hai lượt chơi, chuẩn bị lần chuyển phòng đầu](README.md#phòng-3d) | [Phòng](src/model/ModelLayer.tsx), [bộ đo](src/phoneMeter.ts), [kết quả](src/model/SessionMeter.tsx) |
+| [x] | v1.79 · [Chuẩn bị phòng kế tiếp, mở lại album và đo độ mượt](README.md#phòng-3d) | [Phông và ảnh](src/model/portraits.ts), [cuộn len](src/model/room.ts), [phép đo](src/model/SessionMeter.tsx) |
+| [x] | v1.78 · [Mở phòng 3D và đổi cảnh](README.md#phòng-3d), thu hồi mô hình sau khi xem ảnh | [Tải phòng](src/model/Preview.tsx), [bộ nhớ](src/model/portraits.ts), [kiểm thử](tests/e2e/model.spec.ts) |
+| [x] | v1.77 · [Kéo xẻng](artwork/khay-cat-v177.png), thả bóng len và xem lại ảnh | [Dụng cụ](src/CareTools.tsx), [quán tính](src/model/roll.ts), [ảnh](src/picture.ts), [rạp bóng](src/TheatrePrint.tsx) |
+| [x] | v1.76 · [Vuốt ảnh tuần](README.md#ảnh-từ-nhà-mới), nghỉ và trở lại phòng 3D | [Ảnh](src/Album.tsx), [cử chỉ](src/usePageTurn.ts), [chuyển động](src/model/damped.ts), [phòng](src/model/view.ts) |
+| [x] | v1.75 · [Bé đi dạo rồi quay về thảm](artwork/dang-di-v175.mp4) | [Gáy và vai](src/model/kitten.ts), [bàn chân](src/model/legs.ts), [nhịp bước](src/model/stride.ts), [trò chơi](src/model/portraits.ts) |
+| [x] | v1.74 · [Bé cuộn đuôi ngủ](artwork/ngu-v174.png), rạp bóng, ngoài hiên và ảnh lưu | [Tư thế](src/model/kitten.ts), [chân](src/model/legs.ts), [phông](src/model/sets.ts), [ảnh rạp bóng](src/TheatrePrint.tsx) |
+| [x] | v1.73 · [Gọi bé dậy](README.md#mơ-cùng-bé) và [phòng 3D](README.md#phòng-3d) | [Bước chân](src/model/stride.ts), [phòng tập](src/model/lesson.ts), [đạo cụ](src/model/extras.ts), [phông cảnh](src/model/sets.ts) |
+| [x] | v1.72 · [Vồ và chuyền bóng](README.md#chơi-cùng-bé) | [Chuyển động](src/toyMotion.ts), [trò chơi](src/playArt.ts), [clip](artwork/can-cau-v172.mp4) |
+| [x] | v1.71 · [Mười cảnh khám phá](README.md#phòng-3d) | [Cảnh](src/model/MomentStage.tsx), [tranh nền](src/model/memoryArt.ts), [đạo cụ](src/model/clues.ts), [kiểm thử](tests/e2e/moments.spec.ts) |
+| [x] | v1.70 · [Xoay theo tay và chuyển phòng](README.md#phòng-3d) | [Chuyển động](src/model/turn.ts), [đạo cụ](src/model/props.ts), [clip](artwork/xoay-v170.mp4) |
+| [x] | v1.69 · [Chuyển động và sáu phòng trong Nhà](README.md#phòng-3d) | [Mèo](src/model/kitten.ts), [bảng](src/model/portraits.ts), [phông cảnh](src/model/interior.ts), [clip](artwork/nha-v169.mp4) |
+| [x] | v1.68 · [Cuộn len, bữa ăn và trò chơi 3D](README.md#phòng-3d) | [Vật lý](src/model/roll.ts), [chân](src/model/legs.ts), [mô hình dùng chung](src/model/portraits.ts), [thước nước](src/CareMeters.tsx), [clip](artwork/len-3d-v168.mp4) |
+| [x] | v1.67.2 · Bé tự đi dạo, vuốt lông và vỗ tay gọi bé | [Bước chân](src/model/legs.ts), [tương tác](src/model/Contact.tsx), [clip](artwork/bon-chan-3d.mp4) |
+| [x] | v1.67.1 · Dáng đi bốn chân và ánh sáng trong [phòng 3D](README.md#phòng-3d) | [Nhịp bước](src/model/stride.ts), [mèo](src/model/kitten.ts), [bối cảnh](src/model/backdrop.ts), [kiểm thử](tests/stride.test.ts) |
+| [x] | v1.67 · [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ) và [Phòng 3D](README.md#phòng-3d) tùy chọn | [RoomStage.tsx](src/RoomStage.tsx), [mô hình](src/model), [bài thử](tests/e2e/model.spec.ts) |
 | [x] | v1.66 · [Bé dẫn đường](README.md#bé-dẫn-đường). Bé chờ bên tô, đẩy đồ chơi ưa thích và cho bạn bắt giữa đường | [room.ts](src/room.ts), [RoomStage.tsx](src/RoomStage.tsx), [pixels.ts](src/pixels.ts), [MatToy.tsx](src/MatToy.tsx), [bài thử](tests/e2e/guide.spec.ts) |
 | [x] | v1.64.1 · Dấu hiệu đói, khát, dơ, mệt trên mèo. Thước nước theo bữa, giữ lịch chăm khi tắt hiệu ứng | [game.ts](src/game.ts), [pixels.ts](src/pixels.ts), [CareMeters.tsx](src/CareMeters.tsx), [home.css](src/home.css) |
 | [x] | v1.65 · Bưu thiếp rạp bóng. Mỗi cảnh giữ một ảnh theo bé, có thể tải PNG từ Album | [TheatrePrint.tsx](src/TheatrePrint.tsx), [theatre.ts](src/theatre.ts), [Album.tsx](src/Album.tsx), [houseState.ts](src/houseState.ts) |
@@ -145,6 +163,58 @@ Dùng [pixel.css](src/pixel.css) để chỉnh giao diện chung và [icons.tsx]
 - Mỗi kết thúc giấc mơ mở một hạt cho đúng bé, kể cả khi chỉ có lời kể v1.9. Sau ba giọt đầu, phải sang ngày khác mới tưới tiếp để hoa nở. Không trừ xu, không mất cây nếu bỏ lỡ ngày và không ghi trùng hoa khi mơ lại.
 - Mỗi chậu đã nở giữ một ảnh. Có thể đổi chỗ đậu trước khi chụp. Lưu ngày, màu lông, chậu và vị trí để vẽ lại ảnh khi cần. Không lưu dữ liệu PNG vào bản chơi. Nút Kết quả chỉ có ở trang đo và phải chạm được cả trong lẫn sau trò tìm quà.
 
+## Chơi cùng bé · v1.72
+
+- Cả sáu trò dùng thời gian khung hình của trình duyệt khi đang chơi. Thanh thời gian cập nhật trực tiếp. Khi giảm chuyển động, bé giữ tư thế tĩnh và đồng hồ cập nhật theo giây. Khi ẩn trang, game tạm dừng và lưu lại.
+- [Bé vồ lông vũ](artwork/can-cau-v172.mp4) có lấy đà, giơ hai chân trước và hạ vai khi tiếp đất. Bé 3D quay theo đúng hướng chạy, bóng đổ ở sàn. Cần câu đổi hướng lúc lấy đà, giữ thời lượng cú nhảy. Khi đang trên không, bé ghi nhớ điểm mới cho lượt tiếp theo. Cá giấy nghiêng theo nhịp bơi, đom đóm đậu thoáng qua khi bắt trúng.
+- Bé ló ra rồi rụt xuống ở Trốn tìm và Đoán chiếc hộp. Khi hủy kéo len, bóng trở về giữa thảm mà không tính lượt. Chuỗi trúng lưu cùng ván, không tăng thưởng hoặc thay đổi điểm chăm sóc.
+- Clip dùng đồng hồ mô phỏng, 270 khung ở 60 hình/giây. Các phép đo trên trình duyệt bên dưới thực hiện riêng, không quay clip.
+
+## Mười cảnh khám phá · v1.71
+
+- [Bóng len](artwork/ball-v171.png), [Tủ gỗ](artwork/snack-v171.png) và [Giờ ngủ](artwork/dream-v171.png) cùng bảy cảnh còn lại dùng phông minh họa vẽ một lần, đạo cụ trong suốt và bé 3D. Bé nhìn theo vật, giơ chân khi chơi và nhắm mắt nằm trong giỏ khi ngủ. Vị trí chạm và hình gợi ý cùng dùng tọa độ của cảnh. Dấu chân trên cây cào di chuyển theo ngón tay.
+- Ảnh trong Khoảnh khắc và trên tường được vẽ tĩnh, không chạy hoạt ảnh cho từng ảnh nhỏ. Năm cảnh Gắn bó tăng độ nét của bé trong bản thử. Bản pixel ở `/` vẫn dùng tranh gốc.
+- Dùng cùng cơ chế chuyển bảng với Nhà để giữ cảnh cũ trong khi chờ mã bảng. Kiểm tra WebGL trước khi khôi phục bảng để máy thiếu WebGL dùng hình và vùng chạm pixel cùng lúc.
+
+## Xoay theo tay và chuyển phòng · v1.70
+
+- Vào **Chơi → Dạy bé → Xoay vòng**. Vẽ theo một trong hai chiều. Vệt vẽ bám tay, hủy khi nhấn Esc, đổi kích thước hoặc rời trang. Bài tập có thể dùng nút và bàn phím. Bé bước tới, quay nửa vòng rồi học xoay trọn vòng. Chân trụ đi theo cung tròn, đầu quay trước và đuôi theo sau. Khi tự khoe bài xoay, bé dùng cùng động tác.
+- Phòng tập 3D giữ dấu chân kỷ niệm trên cửa kính. [Clip hai chiều](artwork/xoay-v170.mp4) không tiếng, ghi 30 hình/giây theo đồng hồ mô phỏng. Thêm cá, thịt gà, nồi, tô, khăn, vòi sen, máy sấy và bình tưới. Đạo cụ dùng hình trong suốt dựng một lần. Khi khôi phục bảng, bộ vẽ sẵn sàng trước khi chọn kích thước canvas.
+- Bản 3D tranh thủ dựng trước nền phòng khi rảnh. Sau khi chuyển phòng, chuẩn bị phòng kế tiếp theo chiều vừa đi. Giữ tối đa ba phông. Khi đổi hướng nhanh, hủy công việc đang chờ. Trang chính vẫn dùng pixel và chung luật chăm bé.
+
+## Từ vai lên cằm và sáu phòng trong Nhà · v1.69
+
+- Trong bản 3D, đầu đi theo đường cong của vai, cằm đưa ra trước khi cúi, vòng cổ ôm nghiêng và bo mép. Vị trí đầu, thân và bàn chân dùng chung tiến trình đứng lên. Khi ăn, bé chuyển dần giữa ngửi, nhai và ngẩng đầu.
+- Bảng mở bằng chuyển động liên tục. Hoạt ảnh mèo dùng thời gian thực và mỗi bé giữ tư thế riêng, kể cả khi hai bé chung màu lông. Cảnh phòng chính dừng khi bị che. Khi chuyển tab, tắt chuyển động hoặc bật giảm chuyển động trên thiết bị, hình mèo trong bảng ngừng chạy.
+- Sáu phòng trong Nhà và các cảnh đi suối, đồi cỏ, cánh đồng và hội mùa dùng phông dựng từ mô hình. Dùng lại hai phông gần đây, dùng chung bộ vẽ với mèo. Vị trí vật phẩm, màu tường, mùa và luật chơi giữ nguyên. Thêm hình 3D cho trụ cào, cây, gối, giỏ, chim, gói hạt, xà phòng và dùng lại các mẫu len, hộp, bàn chải.
+- Chiều cao bảng giữ ổn định khi chuyển phòng. [Ảnh bé bước đi](artwork/dang-di-v169.png) và [clip không tiếng 25 hình/giây](artwork/nha-v169.mp4) được chụp riêng với lượt đo hiệu năng.
+
+## Cuộn len, bữa ăn và trò chơi 3D · v1.68
+
+- [Xem clip](artwork/len-3d-v168.mp4) và [ảnh trong phòng](artwork/len-3d-v168.png). Clip không tiếng dùng đồng hồ mô phỏng 30 Hz. Số đo bên dưới lấy riêng khi chơi trên trình duyệt.
+- Chân có bề mặt cong liền từ vai hoặc hông qua gối đến cổ chân. Mỗi bàn chân có ba ngón. Sau khi thả, len rơi, nảy, xoay theo quãng lăn và dừng tại vị trí mới. Nếu bước đi chạm bóng, bé đá bóng theo hướng đang đi. Cú đá không cộng thêm lượt chăm. Có thể bắt lại, hủy kéo, dùng phím hoặc xoay máy.
+- Mèo và các dụng cụ dùng chung mô hình trong phòng, bảng chăm sóc, ảnh và các trò nhỏ. Phòng vẫn hiện sau sân chơi. Mô hình dụng cụ được vẽ một lần trên nền trong suốt, dùng lại khi kéo. Các cảnh truyện, đồ trang trí riêng và giao diện vẫn có phần vẽ pixel.
+- Cả hai chế độ có hai lớp sóng. [Bốn thước](README.md#nhìn-bé-đoán-ý) thay đổi theo giờ ăn và giờ chăm. Bản lưu thiếu giờ chăm không bị trừ điểm. Trạng thái hoàn thành, tiền và lịch bệnh giữ nguyên.
+
+## Bé đi dạo, vuốt lông và vỗ tay · v1.67.2
+
+- Bé tự chọn lúc đi dạo, xen giữa những lần nghỉ và hoạt động trong phòng. Đã bỏ đuổi theo con trỏ trong cả hai chế độ. Kéo đồ chơi vẫn thu hút bé.
+- Phòng 3D có tư thế đứng riêng. Hông nâng lên, lưng duỗi ra, cổ và vòng chuông đi theo vai. Mỗi chân có hai đoạn, nhấc bàn chân khi vung và đặt xuống khi chịu lực. Nhịp dựa vào quãng đường và thời gian.
+- Vuốt trực tiếp hoặc chọn **Vuốt lông** để bé dụi má. Nút **Vỗ tay** phát tiếng gọi và bé về thảm. Không dùng micro, không đổi bản lưu hay lượt chơi.
+- [Ảnh trong phòng](artwork/bon-chan-3d.png) và [clip không tiếng](artwork/bon-chan-3d.mp4) dùng 500 khung hình theo đồng hồ mô phỏng 60 Hz. Đo P95 riêng khi chơi.
+
+## Dáng đi và ánh sáng phòng 3D · v1.67.1
+
+- Bé đổi hướng theo đà, di chuyển bốn chân theo quãng đường và kích thước trên màn hình. Vai, hông, đuôi và đầu lệch nhịp tự nhiên. Bé giơ chân, rửa mặt, ngáp và duỗi mình. Tắt chuyển động hoặc xoay máy sẽ bỏ quán tính cũ.
+- Nền tường, phối cảnh sàn gỗ và vệt nắng được vẽ khi dựng lại bối cảnh. Đồ đạc có thêm chi tiết, bóng đổ và màu theo ánh sáng ngoài cửa. Biểu tượng đồ chăm bé chỉ tải trong bản thử.
+- [Xem chuyển động](artwork/dang-di-3d.mp4) và [ảnh trong game](artwork/phong-3d-v1671.png). Clip dùng đồng hồ mô phỏng 60 khung hình/giây. Độ mượt thực tế được đo riêng trong trình duyệt.
+
+## Bé tìm chỗ nghỉ và phòng 3D · v1.67
+
+- Khi mệt từ ngày thứ hai, bé tới giỏ, giẫm khăn rồi cuộn mình. Chạm bé hoặc giỏ để mở Góc nghỉ. Game lưu lựa chọn trong ngày riêng với quá trình hồi phục sau khám.
+- Mở **Cài đặt → Thử 3D** hoặc `/?3d=1`. Mỗi thẻ có một bản sao riêng, dùng cùng luật và nút điều khiển. [Ảnh chụp trong game](artwork/phong-3d.png). Bảng chăm sóc, trò nhỏ và một số cảnh đặc biệt vẫn là pixel.
+- Phòng 3D vẽ sẵn phần tĩnh. Bé và bóng dùng thời gian thực, độ phân giải tối đa 1,25 triệu điểm ảnh mỗi lớp. Tạm dừng khi có bảng che hoặc ẩn trang, hỗ trợ giảm chuyển động và dự phòng pixel khi thiếu hoặc mất WebGL 2.
+
 ## Bé dẫn đường · v1.66
 
 - [x] Bé ưu tiên bữa ăn và nước trước khi rủ chơi. Chào bạn và khám phá đồ vừa đặt xong, bé đi đến bên tô, nhìn xuống rồi ngẩng đầu. Tô đỏ đổi sang xanh khi chỉ còn thiếu nước. Có thể chạm tô ngay cả khi bé chưa ra khỏi thùng.
@@ -226,7 +296,242 @@ Chưa đo trên điện thoại thật hay tên miền phát hành vì đợt n�
 - [ ] **Kiểm tra lại thời gian chặn trên điện thoại.** Ghi hiệu năng lúc mở cảnh mưa và chạm gọi mèo trên thiết bị thật. Tìm nguyên nhân nếu thời gian chặn tăng cao như ở lượt mô phỏng đầu tiên.
 - [ ] **Kiểm tra lại tên miền khi phát hành.** Đo đủ bốn mục ở trên, kiểm tra phản hồi `/robots.txt` và chính sách lập chỉ mục trên Vercel. Bản cục bộ đã có [robots.txt](public/robots.txt) dạng văn bản.
 
-## Kiểm tra gần nhất · 31/12/2026
+## Kiểm tra gần nhất · 01/01/2027
+
+### Bé rình cuộn len · v1.82
+
+Trong `/?3d=1`, bé xen kẽ đi dạo với rình len. Lúc xuất phát, bé chọn vị trí bóng đang nằm yên trong tầm với. Bé hạ người, ve đuôi và bước tới. Va chạm dùng vị trí bàn chân trên mô hình. Chạm bé khi dừng cạnh bóng để vào trò Bóng len. Không tự cộng lượt chơi. Khi ghé cửa sổ, bé giơ chân và dõi theo mưa. Bé cúi ngửi chậu cây và đồ vừa đặt.
+
+| Kiểm tra | Kết quả so với v1.81 |
+| --- | --- |
+| Hiệu năng | Dùng vòng vẽ hiện có, không thêm bộ hẹn giờ hoặc cập nhật React từng khung. Mô phỏng khớp chân bằng Node ở bốn kích thước, hai hướng và bước thời gian 30/60/120 Hz, chạm bóng 24/24. Chưa đo lại P95 và khoảng trên 50 ms. Mốc phòng v1.81 là 18/17 ms và 0/0 trên Chromium/WebKit. |
+| Tốc độ tải | JS gzip theo Vite, tải đầu 101,27 → 101,26 kB, Home 36,86 → 36,95 kB, Preview 32,56 → 33,15 kB, CSS Preview 4,57 → 4,62 kB. Three.js giữ 123,23 kB. HTML mở đầu không tải trước Preview hay Three.js. Mốc hiện canvas 3D v1.81 khi đo riêng là 48/60 ms. |
+| SEO | Kiểm tra tĩnh bản build có tiêu đề, mô tả, ngôn ngữ vi, robots.txt cho phép thu thập. Hai gói PhoneCheck và Preview giữ noindex. |
+| Best Practices | TypeScript và build đạt, Node 276/276 → 280/280. Bổ sung kiểm tra hành vi rình, lời mời và gọi về trong kịch bản Playwright có sẵn. Chưa chạy kịch bản trình duyệt. |
+
+Theo yêu cầu không chạy localhost, chưa đo lại Lighthouse (Performance, SEO và Best Practices trước đó đều 100), FCP, LCP, CLS, TBT, thời gian hiện canvas, console và mạng. Khi thử trên máy thật, bật loa, mưa và chuyển động để đo lại. Kéo bóng sang hai bên, thả hụt, hủy, xoay máy, gọi bé, tải lại rồi lặp lại khi tắt tiếng và giảm chuyển động.
+
+### Album và hai lượt chơi dài · v1.81
+
+Bản build cục bộ, khung nhìn 390 × 844, bé ngày 3. Bật tiếng, chuyển động và mưa, game tạm ẩn mưa khi có bảng. Số liệu theo thứ tự Chromium/WebKit. So sánh độ trễ Album bằng cùng kịch bản trên cả hai bản.
+
+| Kiểm tra | Kết quả so với v1.80 |
+| --- | --- |
+| Mở lần đầu trên mạng chậm | Thêm 100 ms cho từng tệp JS Album, FriendPhoto và TheatrePrint. Từ lúc nhấn trong Nhật ký đến khi cùng có hai canvas, lượt đầu 255/256 → 136/149 ms. Hai bộ ảnh đang có được tải song song với Album. Thử giữ yêu cầu Album để kiểm tra hai gói kia đã bắt đầu và không cần tải Three.js ở bản pixel. |
+| Mở lại | Năm lượt mỗi trình duyệt, đổi 12 cặp ảnh sân khấu và ảnh bạn mỗi lượt, đóng 1,3 giây. Không thêm độ trễ mạng. Từ nhấn đến khung sau khi có ảnh bạn, lần đầu 50/66 → 43/66 ms. Trung vị bốn lần mở lại 29,5/26,5 → 29/29,5 ms. WebKit mở lại chậm hơn 3 ms trong mẫu này. |
+| Đổi ảnh | P95 khi chuyển 17–18/17–20 → 17–18/19–20 ms. Không có khoảng trên 50 ms ở cả hai bản. Mở lần đầu có 348 bộ đệm WebGL, mở lại còn 88, sau mỗi lượt về 88. Không lưu thêm bản sao toàn ảnh cho hiệu ứng. |
+| Cử chỉ | Vuốt để đổi bưu thiếp, ảnh đôi và ảnh ghé thăm. Chỉ cập nhật React khi thả đủ xa. Bắt sự kiện hủy và xoay máy trong lúc giữ ảnh. Kiểm tra bằng chuột, chạm, phím trái/phải, thả hụt, đổi hướng màn hình, giảm chuyển động và tải lại. Xem ảnh chụp khi giữ và sau khi thả trên WebKit ở 390 × 844 và 790 × 390. |
+| WebKit chơi lâu | Hai lượt 10 phút đồng hồ thực trong cùng thẻ. Mỗi phút đi qua 6 phòng, đổi 3 cặp ảnh rồi vỗ tay. P95 18 → 18 ms. Khoảng trên 50 ms từ 0/36.245 đến 1/36.210. Bộ đo trong game ghi Vào nhà 37 → 25 ms, Đổi phòng 13 → 14 ms và Album 42 → 43,5 ms. Đo theo khung trình duyệt nhận diện bảng mới, khác phép đo chờ canvas bên trên. |
+| Tài nguyên | Mỗi phút sau khi quay về, kiểm tra trạng thái loa, mưa, số phần tử DOM và hiệu giữa số lệnh tạo và xóa bộ đệm WebGL. Có 190 phần tử và 6 vệt mưa ở cả 20 lần lấy mẫu. Bộ đệm từ 88 ở phút đầu lên 96 ở phút thứ hai rồi giữ ở 96 đến hết. Chưa thể suy ra dung lượng GPU hay kết luận về rò rỉ bộ nhớ từ số đếm này. |
+| Chromium | Hai lượt một phút bằng cấu hình đo riêng, xác nhận WebGL chạy qua Metal trên Apple M4. P95 16,8 → 16,8 ms. Khoảng trên 50 ms từ 1/3.594 đến 0/3.602. Khi thử bằng Chromium headless shell dùng SwiftShader trên cùng máy, P95 là 116,7 và 199,9 ms. Hai cách dựng hình có hiệu năng rất khác nhau. |
+| Phạm vi | Một số bài kiểm thử khác chạy đồng thời trên máy, nên các lượt dài chỉ giúp theo dõi trải nghiệm qua nhiều vòng. Hai lượt WebKit dùng script cục bộ có đếm bộ đệm và đọc DOM. [Kịch bản chạy lại](tests/soak/album.spec.ts) dùng cùng nhịp thao tác và báo cáo từ game, không can thiệp vào WebGL. Chưa có điện thoại kết nối để đo cảm ứng, nhiệt và bộ nhớ GPU thực. |
+| Tải 3D | Từ đầu tài liệu đến khi có canvas, trung vị 5 lượt v1.80 là 49/60 ms. v1.81 đạt 65/67 ms khi đang chạy bộ kiểm thử và 48/60 ms khi chạy riêng. Khi tải lại nhanh ở lượt đầu, WebKit hủy một yêu cầu meow.mp3. |
+| Phòng chính | Vỗ tay gọi bé, loa và 6 vệt mưa. Trong 9,1 giây, P95 17/18 → 18/17 ms. Không có khoảng nào trên 50 ms trong 569 khoảng mỗi trình duyệt. |
+| Kiểm thử | TypeScript, build, Node 276/276. Chạy toàn bộ bằng cấu hình preview, đạt ngay 372/374 lượt. WebKit báo lỗi nhập mô-đun khi hai bài nghe tim và thuyền giấy rời trang ngay sau khi nhấn Nhật ký. Thêm bước xác nhận Nhật ký đã mở trước khi rời trang, vẫn kiểm tra lỗi console và yêu cầu mạng. Chạy lại hai lần mỗi bài trên cả hai trình duyệt, đạt 8/8. Chạy lại từ bản build mới, gồm hai bài đã sửa và các bài tải song song, vuốt Album, đạt 10/10. |
+
+### Lần đổi phòng đầu và hai lượt đo · v1.80
+
+Đo cả v1.79 và v1.80 trên bản build cục bộ ở khung nhìn 390 × 844, bản lưu ngày 3, có loa, mưa và chuyển động. Mưa tự ẩn lúc mở bảng. Các cặp kết quả ghi theo thứ tự Chromium/WebKit.
+
+| Kiểm tra | So với v1.79 |
+| --- | --- |
+| Lần chuyển phòng đầu | Giới hạn CPU Chromium còn 1/4 sau khi có canvas 3D, WebKit bình thường. Mỗi vòng chờ 1,38 giây ở phòng chính, mở Nhà rồi nhấn Phòng sau 12 lần cách nhau 150 ms. Trung vị 5 lần chuyển đầu tiên tính từ nút tới lúc vẽ phông giảm 20/4 → 4/1 ms. Lớn nhất 32/5 → 13/3 ms. Đây là số đo sau khi đã có thời gian chuẩn bị phông. |
+| Nhịp chuyển phòng | Trung vị P95 của 5 vòng 26/19 → 21/20 ms. Khoảng dài nhất 52/33 → 29/35 ms. Số khoảng trên 50 ms ở Chromium 1/559 → 0/569, WebKit 0/564 → 0/563. |
+| Lúc chờ | Tách hai lần chuẩn bị phông ở mốc 320 và 740 ms, bỏ qua khi đang kéo hoặc thẻ bị ẩn. Trung vị P95 lúc ở màn hình chính trong phép thử giới hạn CPU 17/17 → 17/19 ms. Không ghi nhận khoảng trên 50 ms lúc chờ. |
+| Bộ nhớ | Giữ tối đa hai phông sau một giây ở phòng chính, tốn thêm tối đa 1,19 MiB dữ liệu ảnh RGBA thô so với một phông. Bật rồi tắt bảng, kiểm tra khi tắt loa và hiệu ứng trên cả hai trình duyệt. Có hai phông khi về phòng, còn một khi ẩn thẻ hoặc sau 31 giây giả lập. Giữ 88 bộ đệm WebGL khi ở phòng chính, 256 khi duyệt đủ sáu phòng, bằng bản trước. Đây là số bộ đệm, chưa đo dung lượng GPU. |
+| Vào 3D | Thời gian đến khi có canvas trong DOM, lượt đầu 127/105 → 85/86 ms, trung vị 5 lượt 60/105 → 49/60 ms. Bản trước có dao động lớn giữa các chuỗi thử, chưa thể quy mức giảm cho riêng thay đổi này. |
+| Phòng chính | Vỗ tay gọi bé với loa và 6 vệt mưa. Trong 9,1 giây, P95 giữ 17/18 ms, không có khoảng trên 50 ms trong 569/568 khoảng. |
+| Album | 5 lần mở, mỗi lần đổi 12 cặp ảnh bạn và sân khấu. Lần đầu 54/83 → 38/62 ms, trung vị 4 lần mở lại sau khi đóng 1,3 giây 30,5/26,5 → 26/28,5 ms. P95 khi đổi ảnh 17/17–18 → 17–18/20 ms. Không có khoảng trên 50 ms. Sau mỗi vòng đều về 88 bộ đệm. |
+| Kiểm thử | TypeScript, build, Node 276/276 và 80/80 lượt Playwright được chọn trên Chromium và WebKit đạt. Kiểm tra kéo nhanh xẻng, kéo hụt, hủy, tải lại, xoay máy, thiếu WebGL, ảnh album, âm thanh và mưa. Thêm kiểm tra hai phông ở màn hình chính rồi chạy lại 4/4 lượt liên quan. Kiểm tra thời hạn 10 phút bằng đồng hồ giả lập. |
+| Bộ đo trong Cài đặt | Hai lượt ngắn mỗi trình duyệt, đi qua 6 phòng, mở Album, gọi bé, giả lập rời trang rồi quay lại. Chromium 19 → 18 ms, WebKit 18 → 18 ms P95. Không có khoảng trên 50 ms. Hai kết quả cùng hiện, không tràn ngang ở 320 × 568 và 844 × 390. Phép đo trong game tính tới khung trình duyệt nhận ra nội dung mới, khác phép đo riêng thời gian vẽ phông ở trên. |
+| Thiết bị thật | Không có điện thoại kết nối. Các lượt ngắn và đồng hồ giả lập không thay thế được hai lượt 10 phút thực trên iOS và Android để đo nhiệt máy, độ trễ cảm ứng và bộ nhớ GPU. Cần đo trên máy thật trước khi bật 3D mặc định. |
+
+### Đổi phòng và xem lại ảnh · v1.79
+
+Đo lại cả v1.78 và v1.79 trên bản build cục bộ, cùng bản lưu ngày 3, khung nhìn 390 × 844. Bật loa, mưa và chuyển động. Game ẩn mưa khi đang mở bảng. Các số theo thứ tự Chromium/WebKit.
+
+| Kiểm tra | Kết quả so với v1.78 |
+| --- | --- |
+| Chuyển phòng | Ba vòng, mỗi vòng chuyển 12 lần cách nhau 150 ms. Giới hạn CPU Chromium còn 1/4 sau khi mở phòng chính. WebKit chạy bình thường. Với 5 phòng mới mỗi vòng, trung vị từ nhấn nút tới khi vẽ xong phông giảm 20/5 → 5/1 ms, lớn nhất 38/10 → 25/5 ms. Đây là thời gian người chơi chờ vẽ phông sau khi nhấn. Game đã chuẩn bị một phần công việc trước khi nhấn. |
+| Nhịp khung hình | P95 theo vòng trên Chromium 25, 26, 23 → 25, 26, 26 ms. Khoảng trên 50 ms từ 3/321 xuống 1/335, lớn nhất 60 → 52 ms. WebKit 19, 20, 20 → 19, 19, 19 ms, cả hai đều 0/339 trên 50 ms, lớn nhất 46 → 25 ms. Lần chuyển đầu ngay khi mở Nhà vẫn có thể khựng trên CPU chậm. |
+| Tài nguyên | Cuộn len dùng chung một hình vòng cho 15 sợi. Các phòng dùng chung hình học khi dựng một lượt. Bộ đệm WebGL khi xem đủ sáu phòng 312 → 256. Sau khi đóng và chờ 1,38 giây còn 144 → 88, giữ 11 texture và 3 chương trình. Đếm lệnh tạo và xóa tài nguyên, không quy đổi thành dung lượng GPU. |
+| Album | Năm vòng, mỗi vòng đổi ảnh bạn và ảnh sân khấu cùng lúc 12 lần rồi đóng 1,3 giây. Từ lúc nhấn Album đến khung kế tiếp khi đã có ảnh, lần đầu 60/80 → 54/83 ms. Trung vị bốn lần mở lại 30,5/41,5 → 30,5/26,5 ms. P95 khi đổi ảnh 17–18/18–19 → 17/17–18 ms. Không có khoảng trên 50 ms trong 342/356 khoảng ở bản mới. |
+| Bộ nhớ ảnh | Lần đầu mở dùng 348 bộ đệm thay cho 404. Mở lại cùng ảnh chỉ dùng 88 vì giữ tối đa 12 ảnh mèo tĩnh, tối đa 3 MiB dữ liệu RGBA thô. Sau mỗi lượt đều về 88 bộ đệm. Heap JS Chromium sau thu gom từ vòng 1 đến vòng 5 tăng 7.610 → 8.210 KiB, bản trước 7.812 → 8.566 KiB. Năm vòng chưa đủ để kết luận bộ nhớ ổn định lâu dài. |
+| Mở 3D | Từ đầu tài liệu tới khi có canvas trong DOM, lượt đầu 130/94 → 127/105 ms. Trung vị 5 lượt gồm 4 lượt mở lại 57/69 → 60/105 ms. WebKit dao động 69–162 ms. Đo thêm một chuỗi 11 lượt được trung vị 56/78 ms, chưa thấy cải thiện tốc độ vào 3D. Khi tải lại liên tục, WebKit hủy 3 yêu cầu tiếng mèo đang phát. |
+| Phòng chính | Vỗ tay gọi bé, đo 9,1 giây với loa, chuyển động và 6 vệt mưa. P95 18/19 → 17/18 ms, không khoảng nào trên 50 ms trong 569 khoảng mỗi trình duyệt. |
+| Kiểm thử | TypeScript, build và Node 276/276 đạt. Chọn 80/368 lượt Playwright trên Chromium và WebKit, gồm cả kéo nhanh xẻng, so điểm ảnh khi còn giữ, hủy và xúc lại. Lần đầu đạt 78/80. Bài mới đã bấm thừa khi bảng Cài đặt tự mở lại sau tải trang, còn bài đi hai vòng hết 30 giây. Sửa bước kiểm tra bảng và chạy riêng 8 lượt liên quan, đạt 8/8 với cùng giới hạn thời gian. Các lượt chơi kiểm tra cả lỗi console và yêu cầu mạng. |
+| Kiểm tra bổ sung | Tắt loa và chuyển động trên cả hai trình duyệt. Cùng album dùng 256 → 88 bộ đệm khi mở lại, về 256 sau khi giả lập 31 giây ở phòng chính hoặc ẩn thẻ, xác nhận phải dựng lại ảnh. Dùng đồng hồ giả lập kiểm tra giới hạn 10 phút. Chủ động chặn gói đo, bảng báo chưa tải được và vẫn vào Chơi với bé. |
+| Điện thoại | Thêm nút Đo độ mượt trong Cài đặt 3D. Đo theo nhịp trình duyệt, bỏ qua thời gian thẻ bị ẩn, không ghi bản lưu hay gửi dữ liệu. Không có điện thoại kết nối để đo nhiệt độ, bộ nhớ GPU thực hay phản hồi cảm ứng. Cần thử hai phiên liên tiếp trên Safari iOS và Chrome Android trước khi bật mặc định. |
+
+### Mở phòng 3D, đổi cảnh và đóng album · v1.78
+
+| Kiểm tra | Kết quả so với v1.77 |
+| --- | --- |
+| Mở phòng | Bản build cục bộ, 390 × 844, Chromium/WebKit. Đo lại cả hai bản bằng MutationObserver từ đầu tài liệu đến khi có canvas 3D đã dựng, không tính thời gian chờ Playwright nhận ra phần tử. Lượt đầu 527/579 → 130/94 ms. Trung vị 5 lượt gồm 4 lượt mở lại 373/512 → 57/69 ms. Đây là lúc có canvas trong DOM, chưa đo lúc màn hình vật lý hiển thị. |
+| Sáu phòng | Đổi 12 lần cách nhau 150 ms, giới hạn tốc độ CPU Chromium ở 1/4, WebKit bình thường. P95 28/18 → 20/20 ms, lớn nhất 53/36 → 65/30 ms. Trên 50 ms từ 1/107 và 0/111 thành 1/105 và 0/112 khoảng. Vẫn có một lần khựng trên CPU chậm. |
+| Phông cảnh | Khi đang xem, giữ tối đa 6 phông thay cho 3 và tái dùng canvas cũ nhất khi đầy. Dữ liệu RGBA thô tối đa khoảng 7,12 MiB thay cho 3,56 MiB. Về phòng chính một giây, chỉ giữ một phông khoảng 1,19 MiB. Mở lại ngay sẽ hủy hẹn thu hồi. |
+| Mở album | Ba bạn, bốn cảnh rạp bóng. Đổi bạn và cảnh 12 lần sau một vòng làm nóng, P95 17/20 → 18/18 ms, 0/68 và 0/71 khoảng trên 50 ms. Không tạo thêm canvas ở cả hai bản. Heap JS Chromium sau thu gom rác khi đang xem 8.885 → 8.541 KiB, sau ba vòng mở rồi đóng 9.462 → 8.305 KiB. |
+| WebGL | Đếm lệnh tạo và xóa trên cả hai trình duyệt. Sau khi đóng album, số buffer/texture/program còn giữ giảm từ 404/20/6 xuống 144/11/3. Sau khi đóng Nhà từ 312/17/6 xuống 144/11/3. Đây là số đối tượng, chưa đo được dung lượng GPU thật. Không có điện thoại kết nối để đo trên Safari iOS hoặc Chrome Android. |
+| Mở lại | Đo riêng trên Chromium sau 3, 6 và 9 lần mở rồi đóng album. Mỗi lần đo đều còn 144 buffer, 11 texture, 3 program và 291 nút DOM. Heap JS sau thu gom lần lượt 8.687, 9.316, 9.537 KiB rồi về 9.091 KiB sau khi chờ thêm. Chưa đủ để kết luận về tổng bộ nhớ khi chơi lâu. |
+| Chạm và kéo | WebKit nhận đủ 8/8 lần vuốt ngay khi có mèo. Bật loa, chuyển động và mưa trong phòng ngày 3, vỗ tay gọi bé rồi đo 9 giây. P95 18/19 ms, 0/562 khoảng trên 50 ms mỗi trình duyệt. Game ẩn mưa khi mở bảng. Kéo xẻng 16 lượt rồi hủy và kéo lại, P95 giữ 17/17 ms, 0/353 và 0/9 khoảng trên 50 ms. Mẫu kéo WebKit quá ngắn để suy rộng. |
+| MVP Orbit | Thử bản lưu riêng ngày 3. Kéo qua khay, thả hụt rồi xúc tiếp, giữ tiến độ và trừ đúng 10 xu khi xong. Không thấy vệt xanh sau khi thả. Kiểm tra lúc còn giữ xẻng bằng so sánh điểm ảnh trong Playwright. |
+| Kiểm thử | Build và Node 276/276 đạt. Chọn 78/366 bài Playwright. Lượt đầu 77/78, WebKit hụt lần vuốt lông đầu tiên khi phòng đã hiện nhưng mã thao tác còn tải. Sau khi tải đồng thời cả vuốt và kéo len với phòng, đạt 78/78 trên Chromium và WebKit, không đổi thời gian chờ. Bổ sung hai tình huống kiểm tra số lần dựng phông và thu hồi bộ đệm khi đổi phòng, cùng đường về bản chính khi mất gói 3D. |
+| Tải và tìm kiếm | Xem [mốc tải đầu](#mốc-đo-màn-hình-mở-đầu). Trang chính giữ tiêu đề, mô tả, ngôn ngữ vi và robots.txt, bản 3D vẫn noindex. WebKit hủy một lượt tải tiếng mèo khi chuyển trang liên tiếp. Không gặp lỗi mạng khác hay lỗi console trong phép đo. |
+
+### Dụng cụ chăm bé, cuộn len và album · v1.77
+
+| Kiểm tra | Kết quả so với v1.76 |
+| --- | --- |
+| Dọn khay | Giữ SVG đứng yên trong một lớp HTML di chuyển, bỏ bộ lọc đổ bóng khi kéo, dùng chung cho xẻng, lược, đồ ăn, nước và ống nghe. Khôi phục bề mặt cát trong phòng 3D. [Ảnh WebKit khi đang kéo](artwork/khay-cat-v177.png). Chưa tái hiện được vệt xanh ban đầu trên WebKit độc lập. Bài kiểm thử so vùng giữa khay trước và sau 7 lượt kéo khi chưa buông, không thấy thay đổi điểm ảnh trên Chromium và WebKit. |
+| Đo trong game | Bản build cục bộ, 390 × 844, theo thứ tự Chromium/WebKit, một lượt mỗi trình duyệt. Bật loa và chuyển động, ngày 3 có 6 vệt mưa trong phòng. Game ẩn mưa khi mở bảng. Các khoảng đo là giữa hai lần requestAnimationFrame. So trực tiếp cùng thao tác trước và sau khi sửa. |
+| Kéo xẻng | Kéo nhanh 16 lượt, hủy rồi thả. P95 giữ 17/17 ms, lớn nhất 28/20 → 21/18 ms. Trên 50 ms có 0/177 và 0/24 khoảng. Mẫu WebKit ngắn hơn Chromium. |
+| Xem ảnh | Mở album có 3 bạn và 4 cảnh rạp bóng, xem một vòng trước khi đo. Đổi đồng thời bạn và cảnh 12 lượt, số canvas tạo mới từ 36 xuống 0 mỗi trình duyệt. P95 17/20 → 17/19 ms, trên 50 ms có 0/69 và 0/72 khoảng. Dùng lại lớp vẽ tạm theo canvas đích, giữ nguyên kích thước ảnh lưu. |
+| Bộ nhớ | Chromium, thu gom rác trước khi đọc. Heap JS khi mở album 8.844 → 8.845 KiB. Sau ba vòng xem rồi đóng, heap JS 9.733 → 9.702 KiB, giữ 306 nút DOM và 242 bộ lắng nghe. Chưa đủ để kết luận giảm tổng bộ nhớ hay bộ nhớ GPU, chỉ xác nhận giảm số lần tạo canvas. |
+| Len | Lấy vận tốc theo thời gian giữa các điểm chạm và vị trí lúc buông. Thử 30, 60, 120 và 240 mẫu/giây. Kéo 8 lượt rồi thả lăn, P95 18/19 → 17/17 ms, lớn nhất 21/20 → 26/18 ms. Trên 50 ms có 0/215 và 0/103 khoảng. |
+| Gọi dậy và đi dạo | P95 18/18 → 17/19 ms, lớn nhất 20/26 → 26/25 ms. Trên 50 ms có 0/573 và 0/572 khoảng. Mở phòng tới canvas 868/908 → 861/904 ms. Xem [tải đầu và gói 3D](#mốc-đo-màn-hình-mở-đầu). |
+| Quay lại | Mô phỏng pagehide/pageshow, xoay máy khi kéo bóng và vuốt ảnh. Lượt hủy không ghi điểm, nhấc lại ghi đúng một lượt. Album giữ tuần 8, đổi sang tuần 7 rồi tải lại đúng tuần 7. Chơi len rồi ngủ, ba lần rời 350 ms đều có 0 lượt vẽ khi ẩn. Khung đầu sau khi trở lại mất 3–13/7–21 ms so với 12–19/9–26 ms. Lần gọi đầu đánh thức được bé. Chưa có điện thoại kết nối để thử trực tiếp Safari iOS và Chrome Android. |
+| Kiểm thử | Build đạt, Node 275 → 276 bài đạt. Playwright chọn 126 trong 362 bài. Lượt song song đạt 120/126, 6 bài Chromium bị quá thời gian hoặc hụt mốc chuyển động khi mở album, phòng 3D, đá len và vồ lông vũ. Chạy lại riêng với một worker, đạt 6/6 sau 28,2 giây, giữ nguyên các ngưỡng. Chưa xác định nguyên nhân lần hụt. Đã thử kéo đúng, hụt, hủy, xoay, tải lại, giảm chuyển động và tắt loa. |
+| SEO và Best Practices | Kiểm tra tiêu đề, mô tả, ngôn ngữ vi, robots.txt và khả năng lập chỉ mục tại trang chính. Bản 3D vẫn noindex. Không ghi nhận lỗi console hay yêu cầu mạng thất bại trong các lượt đo. Đo lại trên tên miền khi phát hành. |
+
+### Vuốt ảnh tuần, nghỉ và trở lại phòng 3D · v1.76
+
+| Kiểm tra | Kết quả so với v1.75 |
+| --- | --- |
+| Ảnh từ nhà mới | Vuốt ngang hoặc dùng phím mũi tên để đổi tuần, chạm để lật. Hủy, vuốt hụt và kéo quá tuần đầu hoặc cuối đều giữ trang. Tái sử dụng tối đa ba canvas trong album của một bé. Đóng bảng hoặc đổi bé sẽ bỏ bộ nhớ đệm. Bản lưu vẫn chỉ giữ lựa chọn trang. |
+| Phương pháp | Bản build cục bộ, 390 × 844, Chromium/WebKit theo thứ tự. Bật loa, chuyển động và mưa ngày thứ 3, 6 vệt trong phòng. Game ẩn mưa khi mở nhật ký. Một lượt mỗi trình duyệt trừ khi ghi khác. Đo so với v1.75 cùng kịch bản, chưa đủ mẫu để kết luận tốc độ trên điện thoại thật. |
+| Lật ảnh | Mở ảnh mới nhất từ Nhật ký, đổi tuần 16 lần giữa ba ảnh và lật hai mặt mỗi lần. Lượt vẽ WebGL ngoài màn hình từ 17 xuống 3 trên cả hai trình duyệt. P95 giữa các khung trình duyệt 17/20 → 18/20 ms, trên 50 ms có 0/310 và 0/309 khoảng. Từ chạm mở tới thấy ảnh 109/101 → 125/102 ms. |
+| Chơi rồi nghỉ | Dùng chung cách giữ đà cho vai, hướng quay và tư thế nằm. Sau khi kéo thả len, tắt đèn rồi gọi dậy, P95 trình duyệt và WebGL đều 18/19 ms. Trên 50 ms có 0/175 và 0/173 khoảng trình duyệt, 0/159 và 0/158 khoảng vẽ. Đây là mốc đầu cho chuỗi này. |
+| Trở lại | Mô phỏng ba cặp pagehide/pageshow liên tiếp, mỗi lần rời 350 ms. Lượt vẽ WebGL khi rời trang 21–22 → 0 mỗi lần. Từ pageshow tới lần vẽ đầu 12–19/9–26 ms. Lần cuối gọi bé ngay khi trở lại, cả hai trình duyệt đều nhận thao tác. Chưa thử chuyển ứng dụng thật trên iOS và Android vì phiên chỉ có trình duyệt máy tính. |
+| Đi dạo | Ngủ, gọi dậy rồi đi dạo. P95 18/20 → 18/18 ms, lớn nhất 24/29 → 20/26 ms. Trên 50 ms có 0/572 và 0/573 khoảng. Thời gian mở phòng tới canvas 868/911 → 868/908 ms. Xem [tốc độ tải](#mốc-đo-màn-hình-mở-đầu). |
+| Kiểm thử | Build đạt, Node 274 → 275 bài đạt. Playwright đạt 76/76 bài đã chọn trong 358 bài, gồm memories, model, dream, rest, toys, browser. Có kiểm tra giảm chuyển động, tắt loa, kéo thả, xoay, tải lại, lỗi console và yêu cầu mạng. Trang chính có tiêu đề, mô tả, ngôn ngữ vi và robots.txt cho phép lập chỉ mục. Phòng thử vẫn noindex. Đo lại SEO và Best Practices trên tên miền khi phát hành. |
+
+### Dáng đi và cổ mèo 3D · v1.75
+
+| Kiểm tra | Kết quả so với v1.74 |
+| --- | --- |
+| Chuyển động | Hạ đầu khi bước, nối gáy với vai, giảm độ nảy của cằm và để chuông rủ xuống khi cổ nghiêng. Giữ đà khi đứng lên, đổi hướng hoặc dừng. Bước ngắn khi đi chậm và tăng sải chân theo tốc độ. [Clip minh họa](artwork/dang-di-v175.mp4) dùng mô hình trong game với đường đi đặt sẵn, 396 khung hình ở 60 hình/giây. Đo hiệu năng riêng trong game. |
+| Kiểm thử | Node 272 → 274 bài đạt. Thêm thử đổi hướng ở 30, 60, 90, 120 Hz và giới hạn nhịp chạy. Build đạt. Playwright đạt 56/56 trường hợp đã chọn trên Chromium và WebKit trong các nhóm model, dream, browser, toys, skills, rest, guide. Kiểm tra thả đúng, thả hụt và hủy, va chạm với len, vỗ tay, ngủ và gọi dậy, xoay máy, tải lại, giảm chuyển động và tắt tiếng. |
+| Hiệu năng | Một lượt mỗi trình duyệt theo thứ tự Chromium/WebKit, bản build cục bộ 390 × 844, ngày 3, loa và chuyển động bật, 6 vệt mưa. Gọi dậy rồi đi dạo, P95 giữa các khung trình duyệt 17/19 → 18/20 ms, lớn nhất 28/30 → 24/29 ms. Trên 50 ms có 0/574 và 0/571 khoảng. |
+| Cần câu | Kéo bốn đường, P95 trình duyệt 18/17 → 17/18 ms, P95 vẽ canvas 17/17 → 17/18 ms. Trên 50 ms có 0/257 và 0/226 khoảng trình duyệt, 0/256 và 0/226 khoảng vẽ. |
+| Tốc độ tải | Từ điều hướng đến canvas phòng khi ngủ 853/907 → 868/911 ms, mở lại bảng Cần câu 862/885 → 865/910 ms. Xem [tải đầu và gói 3D](#mốc-đo-màn-hình-mở-đầu). Một lượt chưa đủ để kết luận về tốc độ trên máy thật. |
+| SEO và Best Practices | Trang chính có tiêu đề, mô tả, ngôn ngữ vi và robots.txt cho phép lập chỉ mục. Bản thử vẫn noindex. Không ghi nhận lỗi console hoặc yêu cầu thất bại khi thử tắt tiếng và chuyển động rồi gọi dậy, xoay ngang và tải lại. Ưu tiên sửa dáng đi trong lượt này. Chuyển phép đo lật ảnh và thử chuyển ứng dụng sang v1.76. Chưa có iOS và Android thật, cần thử lại trên thiết bị và tên miền trước phát hành. |
+
+### Dáng ngủ, sân khấu và ảnh lưu · v1.74
+
+| Kiểm tra | Kết quả so với v1.73 |
+| --- | --- |
+| Dáng ngủ | [Ảnh từ Chromium](artwork/ngu-v174.png). Hạ vai, kéo hai chân trước về phía cằm, thu chân sau và đặt đuôi dọc theo hông. Nhịp thở tập trung ở lưng. Không thêm lưới hay vòng lặp hoạt ảnh. Kiểm tra bố cục dọc và ngang. |
+| Cảnh và ảnh | Dùng chung phông cho rạp bóng và ảnh sân khấu, ngày hội và ảnh sinh nhật. Giữ hình rối dạng bóng cắt để khớp đích. Cải thiện ảnh ngoài hiên, ảnh tuần, bạn bè, Vá, vườn và hoa đăng. Giữ kích thước tệp PNG khi xuất và bản lưu riêng của 3D. Phông dựng sẵn, một số chi tiết và giao diện vẫn giữ nét pixel. |
+| Kiểm thử | Node giữ 272/272. Playwright có 146 trường hợp khác nhau đã đạt trong 354 trường hợp trên Chromium và WebKit. Đợt đầu đạt 105/106. Bài xoay vòng chỉ thấy 3 lần vẽ trong 12 khung trên Chromium khi chạy song song. Chạy lại từng trình duyệt với cùng ngưỡng, đạt 2/2. Đợt tiếp đạt 58/58, có 18 trường hợp lặp. Chưa xác định nguyên nhân lần hụt. Đã thử kéo đúng, hụt và hủy, bàn phím, xoay màn hình, tải lại, giảm chuyển động, tắt tiếng và lưu ảnh. |
+| Hiệu năng | Một lượt mỗi trình duyệt, bản build cục bộ 390 × 844, ngày 3, loa và chuyển động bật, 6 vệt mưa. Các cặp số theo thứ tự Chromium/WebKit. Từ ngủ đến khi gọi dậy và đi dạo, P95 trình duyệt 18/17 → 17/19 ms, lớn nhất 33/26 → 28/30 ms. Số khoảng trên 50 ms là 0/574 và 0/571. |
+| Cần câu | Kéo bốn đường. P95 trình duyệt 18/19 → 18/17 ms. P95 vẽ lại canvas 17–18/19–20 → 17/17 ms. Cả hai phép đo có 0/251 và 0/224 khoảng trên 50 ms. |
+| Tốc độ tải | Từ điều hướng đến khi thấy canvas phòng bé ngủ 896/927 → 853/907 ms. Mở lại bảng Cần câu 850–861/901–907 → 862/885 ms. [Tải đầu và gói 3D](#mốc-đo-màn-hình-mở-đầu) đo riêng. Chưa đủ mẫu để kết luận tốc độ thay đổi trên máy thật. |
+| SEO và Best Practices | Kiểm tra tiêu đề, ngôn ngữ, mô tả, robots.txt, noindex bản thử, lỗi console và yêu cầu mạng. Xem kết quả Lighthouse bên dưới. Chưa có thiết bị iOS và Android thật trong phiên này. Kiểm tra lại trên máy thật và tên miền khi phát hành. |
+
+### Gọi bé dậy, dáng đi và cảnh 3D · v1.73
+
+| Kiểm tra | Kết quả so với v1.72 |
+| --- | --- |
+| Phạm vi | Node 269 → 272, đạt 272/272. Playwright có 162 trường hợp khác nhau đã đạt trên Chromium và WebKit trong tổng số 350. Đợt đầu đạt 121/122. Lần đo động tác giả vờ ngủ trên Chromium không ổn định khi so hai ảnh. Sau khi điều khiển đồng hồ và đo vị trí tai, cả hai trình duyệt đều qua. Hai đợt sau đạt 34/34 và 14/14, có lặp lại một số bài. Build và kiểm tra khoảng trắng đạt. |
+| Thao tác | Gọi dậy bằng nút, chạm bé hoặc dùng bàn phím. Giữ ngày và số sao khi ngủ lại. Phân biệt ngủ thật với bài tập. Kiểm tra kéo đúng, hụt, hủy, xoay ngang, tải lại, giảm chuyển động, tắt tiếng và tải ảnh nhóm. Kiểm tra thêm vườn, thuyền, dọn sàn, quà, sáu ca làm và quầy bánh. |
+| Cách đo | Build cục bộ 390 × 844, ngày 3, bật chuyển động, loa và 6 vệt mưa. Các cặp số theo thứ tự Chromium/WebKit. P95 là khoảng cách giữa hai khung hình, càng nhỏ càng tốt. |
+| Gọi bé dậy | Khi khởi tạo âm thanh lần đầu, Chromium có 1/572 khoảng trên 50 ms, dài nhất 123 ms. Chuyển tiếng chào sang lúc bấm gọi. Lần đo cuối từ trước khi gọi đến khi bé đi dạo, hai trình duyệt đều yêu cầu meow.mp3, P95 18/17 ms, dài nhất 33/26 ms, mỗi bên 0/572 khoảng trên 50 ms. Đây là nhịp trình duyệt, chưa đo thời gian tới lúc nghe được tiếng trên máy thật. |
+| Cần câu | Khôi phục trò chơi và kéo 4 đường trong mỗi lượt. V1.72 có P95 trình duyệt 18/17 ms và canvas 17/17 ms. Hai lượt mới có P95 trình duyệt 18/19 ms và canvas 18/20 rồi 17/19 ms. Tổng số khoảng trên 50 ms ở trình duyệt là 0/506 và 0/446, trên canvas là 0/505 và 0/446. Theo dõi mức tăng 2–3 ms trên WebKit bằng máy thật. |
+| Tốc độ tải | Từ điều hướng đến khi thấy bảng Cần câu 862/909 ms → 861/907 và 850/901 ms. Canvas phòng 3D khi ngủ xuất hiện sau 896/927 ms. [Tải đầu, tải 3D và Lighthouse](#mốc-đo-màn-hình-mở-đầu) đo riêng. |
+| SEO và Best Practices | Lighthouse trang chính giữ 100 ở cả hai mục trên điện thoại mô phỏng và máy tính. Kiểm tra tiêu đề, mô tả, ngôn ngữ, robots.txt và noindex của bản 3D. Các bài trình duyệt kiểm tra lỗi console, lỗi trang, HTTP và yêu cầu mạng thất bại trong lúc chơi. Sau khi đo chuyển động, chỉnh riêng hình ca bột cho quầy bánh và xem lại ảnh chụp trên Chromium. |
+| Phạm vi 3D | Cảnh tĩnh dựng trước, ghép mèo và đạo cụ từ bộ dựng 3D. Trang chính vẫn là pixel. Giao diện, tranh truyện, hình rối bóng và một số ảnh lưu vẫn dùng nét pixel. Chưa thử trên iOS, Android thật hoặc tên miền phát hành. |
+
+### Sáu trò chơi · v1.72
+
+| Kiểm tra | Kết quả so với v1.71 |
+| --- | --- |
+| Phạm vi | Node từ 266 lên 269 bài, đều đạt. Playwright đạt 58/58 lượt liên quan trên Chromium và WebKit, chưa chạy đủ 336 lượt. Thử chơi hai hướng, kéo và thả, hụt, hủy kéo len, xoay máy, tải lại, giảm chuyển động, tắt loa và dự phòng pixel. Kiểm tra thêm trên cả hai trình duyệt, hủy kéo trả bóng về và giữ 0 điểm. |
+| Cách đo | Một lượt trước và một lượt sau trên mỗi trình duyệt, bản build cục bộ 390 × 844, ngày 3, bật loa, chuyển động và 6 vệt mưa. Khôi phục Cần câu mèo 3D, kéo 4 đường qua lại, đo cả nhịp trình duyệt và thời điểm canvas đồ chơi thực sự được vẽ lại. Số mẫu giữa hai trình duyệt khác nhau do tốc độ gửi sự kiện chuột. |
+| Hiệu năng | P95 khoảng khung trình duyệt Chromium/WebKit 18/19 → 18/17 ms, số khoảng trên 50 ms 0/297 → 0/296. P95 giữa các lần vẽ đồ chơi 17/29 → 17/17 ms, số khoảng trên 50 ms 0/271 → 0/294. Thời gian vẽ lại dài nhất WebKit 30 → 18 ms. |
+| Tốc độ tải | Từ điều hướng đến lúc Playwright thấy bảng trò chơi 3D 894/892 → 862/909 ms. Mốc này khác phép đo mở phòng chính. [Trang chính](#mốc-đo-màn-hình-mở-đầu) tăng 2 byte. Cần đo lặp trên thiết bị thật để xác nhận. |
+| SEO và Best Practices | Giữ 100/100 cả hai nhóm trên trang chính, không có cảnh báo Lighthouse. Kiểm tra lại tiêu đề, mô tả, ngôn ngữ, robots.txt và noindex hai trang thử. Chưa đo tên miền phát hành. |
+
+### Bảng khám phá và Khoảnh khắc · v1.71
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Phạm vi | Node 266/266 như v1.70. Playwright đạt 56/56 lượt trong các nhóm moments, model, yarn, memories và skills trên Chromium và WebKit. Chưa chạy toàn bộ 334 lượt. Đã thử kéo, hủy, xoay máy, tải lại, phím Enter, treo ảnh, thiếu WebGL, giảm chuyển động và tắt loa. Kiểm tra riêng cây cào, kéo 11 px thì dấu chân đi 11 px, kéo hết mở được ảnh trên cả hai trình duyệt. |
+| Độ mượt | Một lượt mỗi trình duyệt trên bản build cục bộ 390 × 844, ngày 3, bật loa, chuyển động và sáu vệt mưa. Trong ba lần lăn bóng sau khi mở, P95 khung hình Chromium/WebKit là 18/18 ms, 0/350 khoảng trên 50 ms. P95 giữa hai lần vẽ bé là 17/18 ms, 0/358 khoảng trên 50 ms. v1.70 đo bài Xoay ở 18/18 ms, chưa đo riêng bóng len. |
+| Mở bảng | Đo từ click đến khung trình duyệt tiếp theo sau khung đầu thấy canvas bé. Trong v1.71, trước và sau khi chuyển bảng bằng React transition, Chromium từ 362 xuống 67 ms, WebKit từ 376 xuống 68 ms. Không gộp thời gian mở vào số đo lăn bóng. |
+| Tải 3D | Thời điểm Playwright nhận thấy canvas phòng chính từ 835/838 lên 873/923 ms so với v1.70. Mã cảnh mới tải cùng bản thử. Cần đo lặp trên điện thoại thật để tách chi phí khởi tạo WebGL và thời gian chờ của công cụ. |
+| Trang chính | Xem [mốc đo màn hình mở đầu](#mốc-đo-màn-hình-mở-đầu). Dung lượng +69 byte, điểm hiệu năng, khả năng tiếp cận, SEO và Best Practices giữ 100. Không thấy lỗi ứng dụng trong các bài đã chạy. |
+
+### Chuyển phòng và bài Xoay vòng · v1.70
+
+| Kiểm tra | So với v1.69 |
+| --- | --- |
+| Kiểm thử | Node 265 → 266 bài, đều đạt. Playwright chạy lại ba nhóm model, skills và house, đạt 42/42 lượt trên Chromium và WebKit. Có thử kéo đúng, hụt, hủy, xoay màn hình, tải lại, dự phòng pixel, tắt âm thanh và giảm chuyển động. Chưa chạy trọn bộ 330 lượt. |
+| Cách đo | Bản build cục bộ, Chromium và WebKit mô phỏng 390 × 844, DPR 1, ngày 3, loa và chuyển động bật, 6 vệt mưa. Mỗi lượt mở Nhà sau khi thấy canvas phòng chính 1,2 giây, đi qua sáu phòng rồi quay về, cách nhau 660 ms. Đo một lượt trước sửa và ba lượt sau sửa. Không tính thời gian ghi clip. |
+| Mở Nhà | Từ sự kiện click tới hai khung hình trình duyệt sau khi vẽ nền đầu tiên, mốc cũ 58/75 ms, trung vị mới 42/55 ms. Riêng thời gian tới khi vẽ nền từ 26/29 xuống 15/15 ms. Phông các phòng kế tiếp vẽ sau 1–5 ms khi đã chuẩn bị. Đây là thời gian cục bộ, chưa tính mạng di động. |
+| Độ mượt | P95 khoảng khung hình khi mở và đổi phòng, Chromium 17 → 18–19 ms, WebKit 18 → 18–20 ms. Số khoảng trên 50 ms lần lượt 0/384 → 0/1.141 và 1/374 → 1/1.125. WebKit có một lần 85 ms khi mở Nhà, lúc đó mốc hai khung hình lên 116 ms. P95 giữa hai lần vẽ mèo từ 17/18 lên 18/18–20 ms, 0/1.814 khoảng trên 50 ms. |
+| Xoay | Trước đây bài tập đổi tư thế mỗi 90 ms. Nay khi diễn lại, P95 khung hình 18/18 ms, 0/231 khoảng trên 50 ms. P95 giữa hai lần vẽ mô hình cũng 18/18 ms, 0/189 khoảng trên 50 ms. |
+| Tốc độ tải | Từ điều hướng đến phát hiện canvas 3D, mốc v1.69 ghi 827/844 ms, đo lại trước sửa 875/872 ms, trung vị mới 835/838 ms. [Trang mở đầu](#mốc-đo-màn-hình-mở-đầu) tăng 41 byte, không tải Three.js. Mã DayHouse tải khi vào Nhà, 6,00 kB gzip. |
+| SEO và Best Practices | Lighthouse giữ 100 cả bốn nhóm trên trang chính, không có cảnh báo. HTML có tiêu đề, mô tả và ngôn ngữ vi. Trang chính cho lập chỉ mục, hai trang thử noindex. robots.txt trả 200 text/plain. Không thấy lỗi console hoặc yêu cầu mạng thất bại trong các lượt đo. |
+| Phạm vi | Bản cục bộ, chưa đo trên điện thoại thật hay tên miền phát hành vì chưa có thiết bị và chưa triển khai. Kiểm tra lại lúc chạm mở ngay khi vừa vào game, máy nóng và khi đổi ứng dụng. |
+
+### Sáu phòng và chuyển động trong bảng · v1.69
+
+| Kiểm tra | Kết quả so với v1.68 |
+| --- | --- |
+| Tương tác | Node giữ 265/265. Hai nhóm Playwright đạt 42/42 và 42/42, có 8 lượt trùng. Bao gồm vuốt, kéo trúng, kéo hụt, hủy, xoay, tải lại, đóng bảng, giảm chuyển động và WebGL dự phòng. Chưa chạy lại tất cả bài kiểm thử trình duyệt. |
+| Hình mèo trong bảng | Trước đây, P95 giữa hai lần vẽ mèo trong Phòng khách khoảng 300/296 ms trên Chromium/WebKit. Nay 18/18 ms, 0/568 khoảng trên 50 ms. Bảng ăn đạt 18/19 ms, 0/320. Đếm các lần vẽ thật trên canvas, tách khỏi nhịp trình duyệt. Chromium đo lại bằng bản đầy đủ, lần đầu dùng headless shell nên tốc độ máy không hoàn toàn tương đương. |
+| Độ mượt | 390 × 844 mô phỏng, DPR 1, ngày 3, bật loa và chuyển động. Sáu vệt mưa ngoài phòng chính. Khi vuốt, đi dạo và gọi về, P95 18/18 ms, 0/845 khoảng trên 50 ms. Lần trước 17,5/18 ms, 0/1.121, có thêm thao tác thả len. Khi mở và xem Phòng khách 18/18 ms, 0/576, bảng ăn 18/19 ms, 0/326. Mưa tạm dừng sau khi mở bảng. |
+| Tải 3D | Một lượt cục bộ từ điều hướng đến lúc phát hiện canvas ở Chromium/WebKit từ 817/825 lên 827/844 ms. Không tải Three.js trên trang chính. [Mốc đo trang chính](#mốc-đo-màn-hình-mở-đầu). |
+| Chuyển phòng | Sau khi cố định bảng, thử lại trên Chromium và WebKit đều đạt. Chromium 1110 × 705, DPR 1,5, vị trí nút Phòng sau giữ y = 97,69 px ở cả sáu phòng. P95 khung hình 18 ms, 1/225 khoảng trên 50 ms (54 ms), P95 vẽ mèo 17 ms. Một lượt riêng vừa chơi vừa chụp màn hình trước khi cố định bảng có khoảng 189 ms. |
+| SEO và Best Practices | Lighthouse trang chính giữ 100 cả bốn mục, sáu lượt không có cảnh báo. Trang chính có ngôn ngữ vi, tiêu đề và mô tả. Phòng thử noindex. robots.txt trả text/plain 200. Không có lỗi console hoặc yêu cầu thất bại trong lượt đo. Khi tắt loa và chuyển động, ảnh mèo đứng yên và không tải MP3. |
+| Phạm vi | Bản build cục bộ. Đã thử hai mèo tam thể trong bữa trưa. Còn kiểm tra trên iOS và Android thật, đo nhiệt máy khi chơi lâu và kiểm tra lại trên tên miền phát hành. |
+
+### Cuộn len và trò chơi 3D · v1.68
+
+| Kiểm tra | Kết quả so với v1.67.2 |
+| --- | --- |
+| Tương tác | Node 262 → 265/265, kiểm tra bước vật lý ở 30, 60 và 120 Hz, bật biên, cú đá và các thước sau khi tải lại. Playwright 322/322 trên Chromium và WebKit. Sau khi thêm bài Chuyền bóng và cập nhật đạo cụ, chạy lại nhóm 3D, đồ chơi, bóng len và bữa ăn đạt 28/28. TypeScript, Prettier và build đạt. |
+| Hiệu năng | Màn hình 390 × 844 mô phỏng, loa, sáu vệt mưa, chuyển động và sóng bật. Thả bóng, bé đi dạo đá bóng, gọi về và vuốt. P95 khoảng giữa các lần gọi requestAnimationFrame ở DPR 1 giữ 17,5/18 ms trên Chromium/WebKit. Không có khoảng trên 50 ms trong 1.121 mẫu, lần trước 0/1.016 khi chưa đá bóng. |
+| Kéo ba lần | P95 ở DPR 3 từ 18,8/18 xuống 17,5/18 ms, 0/642 khoảng trên 50 ms so với 0/616. Bản pixel DPR 1 giữ 17,6/18 ms, 0/583 so với 0/582. |
+| Tải | Một lượt từ điều hướng đến canvas 3D, có bản lưu. Chromium/WebKit DPR 1 từ 815/823 thành 817/825 ms. DPR 3 từ 842/821 thành 828/828 ms. Trang chính không tải Three.js. Khi chạm trong phép đo phòng, chỉ ghi nhận thêm meow.mp3. Tắt tiếng và chuyển động thì không tải tiếng mèo. [Mốc tải đầu](#mốc-đo-màn-hình-mở-đầu). |
+| SEO và Best Practices | Lighthouse 100 → 100 cho cả hai, Accessibility 100. Không có cảnh báo trong sáu lượt. HTML tiếng Việt đủ tiêu đề và mô tả, /robots.txt trả text/plain 200, phòng thử noindex. Không có lỗi console hoặc yêu cầu thất bại trong lúc đo. |
+| Phạm vi | Trình duyệt mô phỏng trên bản build cục bộ. Chưa đo trên máy thật hoặc tên miền phát hành. Cần thử iOS và Android, nhiệt máy khi chơi lâu, kiểm tra lại bốn mục khi phát hành. |
+
+### Đi dạo, vuốt lông và vỗ tay · v1.67.2
+
+| Kiểm tra | Kết quả so với v1.67.1 |
+| --- | --- |
+| Luật và tương tác | Node.js 261 → 262/262. Playwright 315/318 khi chạy bốn tiến trình cùng lúc quay hình. Hai bài 3D trên Chromium và một bài thuyền giấy trên WebKit quá hạn. Chạy lại cả hai nhóm với hai tiến trình đạt 18/18. Kiểm tra 30, 60 và 120 Hz, rê chuột, chạm, vuốt, hủy, phím, thả bóng, xoay, tải lại, mất WebGL và giảm chuyển động. TypeScript, Prettier và build đạt. |
+| Hiệu năng | 390 × 844 mô phỏng, bật loa, sáu vệt mưa và chuyển động. Khoảng cách giữa các lần gọi requestAnimationFrame ở DPR 1 khi bé tự đi dạo, được gọi rồi vuốt có P95 Chromium/WebKit 17,5/18 ms, 0/1.016 khoảng trên 50 ms, dài nhất 20 ms. Lượt trước đi đến giỏ và về là 17,3/18 ms, 1/1.252 khoảng trên 50 ms. Hai tình huống khác nhau, lần này không đếm lệnh WebGL. |
+| Kéo bóng ba lần | P95 3D DPR 3 từ 21,9/18 xuống 18,8/18 ms, 0/616 khoảng trên 50 ms so với 0/681. Lần trước khi bỏ bộ đếm WebGL, Chromium đạt 18,7 ms. Bản pixel DPR 1 hiện đạt 17,6/18 ms, 0/582 khoảng trên 50 ms. |
+| Tốc độ tải | Đo từ lúc điều hướng đến khi thấy canvas, một lần mỗi cấu hình có bản lưu. Chromium/WebKit DPR 1 từ 849/875 về 815/823 ms, DPR 3 từ 841/830 thành 842/821 ms. Bản pixel không yêu cầu Three.js. Sau chạm chỉ ghi nhận yêu cầu meow.mp3, tắt âm và chuyển động thì không tải tiếng mèo. Xem [mốc tải đầu](#mốc-đo-màn-hình-mở-đầu). |
+| SEO và Best Practices | Lighthouse trang chính giữ 100 cả bốn mục trong sáu lượt. Tiêu đề và mô tả tiếng Việt, lang=vi, robots.txt trả 200 text/plain, noindex riêng cho phòng thử. Không có cảnh báo Lighthouse, lỗi console, yêu cầu hỏng hay HTTP lỗi trong lượt đo. |
+| Phạm vi | Bản build cục bộ, chưa đo trên điện thoại thật hay tên miền phát hành. Đã kiểm tra hủy vuốt khi đang ở ngoài thảm bằng cảm ứng mô phỏng 360 × 760. Cần thử nhiệt máy, thời gian đáp tiếng gọi và độ mượt trên iOS và Android. |
+
+### Dáng đi và ánh sáng phòng 3D · v1.67.1
+
+| Kiểm tra | Kết quả so với v1.67 |
+| --- | --- |
+| Luật và tương tác | Node.js 257 → 261/261. Playwright 312/312 trên Chromium và WebKit, sau đó chạy lại nhóm phòng 3D đạt 8/8 gồm hai lượt mới kiểm tra bật giảm chuyển động giữa bước đi và mở khung ảnh trên máy tính bảng. TypeScript, Prettier cho các tệp mã đã sửa và build đạt. Kiểm tra nhịp bước ở 30, 60, 120 Hz, đổi hướng, nắm, thả, hủy, xoay và tải lại. |
+| Bố cục | 16 kích thước × 2 trình duyệt như đợt trước. Đã sửa vùng chạm khung ảnh ở 768 × 1.024. Đã mở đủ chín bộ lông trên cả hai trình duyệt. |
+| Hiệu năng | Đo khoảng giữa các lần gọi requestAnimationFrame ở 390 × 844, sáu vệt mưa, thước nước, loa và chuyển động bật. Ba lần kéo thả bóng, P95 Chromium/WebKit ở DPR 1 từ 17,4/18 lên 17,7/18 ms. Có 3/584 khoảng trên 50 ms, trước là 0/587. DPR 3 từ 17,6/18 lên 21,9/18 ms, 0/681 so với 0/610. Khi bé tới giỏ và quay lại, P95 17,3/18 ms, 1/1.252 khoảng trên 50 ms. Cả bốn lần khựng đều trên Chromium, dài nhất 83,2 ms. Lượt này có đếm lệnh vẽ WebGL. |
+| Đo lại Chromium | Không đếm lệnh WebGL, cùng cách đo như v1.67. P95 khi kéo bóng ở DPR 1 là 17,5 ms và ở DPR 3 là 18,7 ms. Đi tới giỏ rồi quay lại đạt 17,4 ms. Không có khoảng trên 50 ms trong 1.287 mẫu. Tải nền trên máy thay đổi giữa các lượt. |
+| Tải máy | Trước khi bổ sung giảm độ phân giải, một lượt Chromium DPR 3 khi máy chạy nhiều tiến trình khác có P95 117,9 ms và 193/210 khoảng trên 50 ms. Bản mới hạ độ phân giải phần chuyển động nếu hơn 1/4 số khung vượt 20 ms trong cửa sổ tối thiểu 900 ms và 12 khung. Khi cố ý làm trễ vòng vẽ, chiều ngang bộ đệm giảm từ 683 xuống 390 điểm ảnh trong khi chiều rộng hiển thị giữ nguyên 390 px. Không tái tạo được đúng tải CPU trên để so sánh trực tiếp. |
+| Tốc độ tải | [Trang chính](#mốc-đo-màn-hình-mở-đầu) giữ Performance 100, TBT 0 ms. Three.js chỉ được tải trong bản thử. Từ khi điều hướng tới khi thấy canvas 3D, mỗi trường hợp một lượt có bản lưu, Chromium/WebKit ở DPR 1 từ 825/837 thành 849/875 ms, DPR 3 từ 832/842 thành 841/830 ms. |
+| SEO và Best Practices | Trang chính 100 → 100 cho cả hai, Accessibility 100, sáu lượt không có cảnh báo Lighthouse. Giữ tiêu đề, mô tả tiếng Việt, robots.txt và noindex riêng cho bản thử. Không có lỗi console hoặc phản hồi HTTP lỗi khi đo. Tắt tiếng và chuyển động thì không tải tiếng mèo, không có lệnh vẽ WebGL trong khoảng quan sát sau khi phòng ổn định. |
+| Phạm vi | Bản build cục bộ trên trình duyệt mô phỏng. Chưa thử điện thoại thật. Cần đo trên iOS, Android, kiểm tra nhiệt máy và đo bốn mục trên tên miền khi phát hành. |
+
+### Bé tìm chỗ nghỉ và phòng 3D · v1.67
+
+| Kiểm tra | Kết quả so với v1.66 |
+| --- | --- |
+| Luật chơi và thao tác | Node.js 256 → 257/257, Playwright 306 → 312/312. TypeScript, Prettier cho tệp mã đã sửa và build đạt. Chạy lại 6/6 bài liên quan sau khi chỉnh tư thế và thêm kiểm tra mất WebGL. Đã thử thao tác chạm, phím, kéo, thả hụt, hủy, xoay, tải lại, giữ lịch khám và tách tiến độ 3D. |
+| Bố cục | 16 kích thước × Chromium và WebKit. Tâm các nút kiểm tra đều nhận đúng thao tác sau khi xử lý vùng chạm của giỏ ở chiều rộng 360 và 390 px. Đợt trước đo 128 tổ hợp trong các cảnh khác. |
+| Hiệu năng | 390 × 844 mô phỏng, bật loa, sáu vệt mưa, thước nước và chuyển động. Kéo thả bóng ba lần mỗi lượt. P95 Chromium/WebKit bản pixel 17,6/18 → 17,5/18 ms, 0/585 khoảng trên 50 ms. Phòng 3D ở DPR 1 đạt 17,4/18 ms, 0/587. DPR 3 với canvas giới hạn 683 × 1.477 đạt 17,6/18 ms, 0/610. Đây là khoảng cách giữa các lần gọi requestAnimationFrame. Một lượt thăm dò trên Chromium khi chạy đồng thời bộ kiểm thử có 1/84 khoảng trên 50 ms (79,6 ms). Các số đo chính chạy riêng. |
+| Tốc độ tải | [Trang chính](#mốc-đo-màn-hình-mở-đầu) Performance 100 → 100, tải đầu +1,93%. Đã xác nhận không yêu cầu Three.js khi vào phòng pixel. Từ lúc điều hướng đến khi thấy canvas 3D trên máy cục bộ mất 825/837 ms ở DPR 1 và 832/842 ms ở DPR 3, mỗi trường hợp một lượt có sẵn bản lưu. Đây là lần đo 3D đầu tiên. |
+| SEO | Trang chính 100 → 100, tiêu đề và mô tả tiếng Việt giữ nguyên. Đã xác nhận trang thử 3D dùng `noindex`, robots.txt trả 200. |
+| Best Practices | Trang chính 100 → 100, Accessibility 100. Khi có bảng che hoặc giảm chuyển động, số lệnh WebGL drawElements đo trong 450 ms giảm từ 1.647 xuống 0, trở về 1.647 khi bật lại trên cả hai trình duyệt. Không gặp lỗi JavaScript hay phản hồi HTTP lỗi trong phép đo này. |
+| Phạm vi | Các điểm Lighthouse chỉ dành cho trang chính. Chưa có thiết bị thật hoặc bản triển khai cho lần đo này. Cần đo lại trên iOS, Android và tên miền phát hành. |
 
 ### Bé dẫn đường · v1.66
 
@@ -735,18 +1040,18 @@ Trước đây kịch bản đủ 5 điểm sau 1,17–1,20 giây nhưng phải 
 
 ### Mốc đo màn hình mở đầu
 
-Lighthouse 13.9.1 trên bản build cục bộ v1.66, chưa có bản lưu. Mỗi cột là trung vị của ba lượt theo từng cấu hình. So với v1.65, FCP và LCP điện thoại mô phỏng từ 751,4 lên 751,8 ms, máy tính từ 201,5 lên 202,4 ms. CLS điện thoại từ 0,001 xuống 0, máy tính giữ 0,001 sau khi làm tròn. Accessibility đạt 100 ở cả sáu lượt.
+Lighthouse 13.9.1 trên bản build cục bộ v1.81 tại `/`, chưa có bản lưu. Trung vị ba lượt mỗi cấu hình. So với v1.80, FCP và LCP điện thoại mô phỏng từ 752,8 lên 754,4 ms, máy tính từ 202,8 lên 204,3 ms. CLS và TBT giữ nguyên khi làm tròn. Accessibility đạt 100 ở cả hai cấu hình, không có cảnh báo Lighthouse.
 
 | Cấu hình | Performance | FCP | LCP | TBT | CLS | SEO | Best Practices |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Điện thoại mô phỏng | 100 | 751,8 ms | 751,8 ms | 0 ms | 0 | 100 | 100 |
-| Máy tính | 100 | 202,4 ms | 202,4 ms | 0 ms | 0,001 | 100 | 100 |
+| Điện thoại mô phỏng | 100 | 754,4 ms | 754,4 ms | 0 ms | 0,0009 | 100 | 100 |
+| Máy tính | 100 | 204,3 ms | 204,3 ms | 0 ms | 0,0007 | 100 | 100 |
 
-Lighthouse ghi nhận 135.121 → 135.244 byte tải đầu (+123 byte, khoảng 0,09%). JS gzip màn mở đầu từ 98,49 lên 98,60 kB. Phần điều khiển đồ chơi nằm trong phòng chính, tải sau khi vào game.
+Dung lượng tải đầu theo Lighthouse từ 139.110 lên 139.114 byte. JS gzip ban đầu theo Vite từ 101,26 lên 101,27 kB, Home từ 36,80 lên 36,86 kB. Three.js và Preview giữ 123,23 và 32,56 kB gzip, chỉ tải khi chọn 3D. CSS bản thử giữ 4,57 kB. Album và phần nhận thao tác vuốt tách riêng từ 9,70 lên 9,95 kB JS gzip, CSS giữ 1,70 kB. Khi có bộ ảnh bạn hoặc rạp bóng, phần chuyển ảnh dùng chung thêm 0,42 kB JS và 0,30 kB CSS gzip. Hai gói đo độ mượt giữ 2,37 kB gzip.
 
 Trước khi tối ưu âm thanh, bản có năm cảnh gắn bó đạt 97 điểm Performance trên mobile với TBT 202,5 ms. Hai lượt mở Chromium mới mất 76 và 86 ms chỉ để tạo `AudioContext`, ngay cả khi trình duyệt chặn tự phát. Nay game thử phát tiếng chào với `preload="none"` và mở Web Audio khi phát được hoặc khi người chơi chạm. Ở v1.6, năm lượt Lighthouse có TBT 0 ms và một lượt mô phỏng điện thoại có TBT 5 ms. Chỉ số này đo lúc tải trang. Trong lần đo trước, một lần chạm đầu trên Chromium mất 87 ms để khởi tạo âm thanh, trên WebKit dưới 1 ms. Khi có thiết bị thật, đo lại từ lúc chạm đến khi nghe tiếng và nhìn thấy phản hồi.
 
-Tiêu đề, mô tả và ngôn ngữ `vi` có sẵn trong HTML. Trang game cho phép lập chỉ mục. Riêng trang đo `/?kiemtra=1` có thẻ `noindex` sau khi tải. Đường dẫn `/robots.txt` trả `text/plain` và không chặn đường dẫn nào. Người chơi đã xác nhận nghe được tiếng trên điện thoại ở bản trước. Phiên này chỉ đo bản preview cục bộ. Cần thử v1.52 trên máy thật và đo đủ bốn mục trên tên miền khi phát hành.
+Tiêu đề, mô tả và ngôn ngữ `vi` có sẵn trong HTML. Trang game cho phép lập chỉ mục. Hai trang thử `/?kiemtra=1` và `/?3d=1` có thẻ `noindex` sau khi tải. Đường dẫn `/robots.txt` trả `text/plain` và không chặn đường dẫn nào. Cần thử v1.81 trên máy thật và đo đủ bốn mục trên tên miền khi phát hành.
 
 ## Ghi tiếp sau mỗi phiên
 
@@ -803,3 +1108,16 @@ Sửa ngày cập nhật và việc nên làm trước ở đầu tệp. Đánh 
 | 31/12/2026 | v1.61–v1.64 · [Rạp bóng tí hon](README.md#rạp-bóng-tí-hon), ba cảnh, hai đèn và một màn diễn cùng Vá | Node 249/249, Playwright 288/288 và chạy lại 32/32 ca liên quan sau chỉnh sửa. 288 bố cục, 67 cảnh thử mỗi trình duyệt. P95 17,4–18,6 ms, một khoảng 246 ms trên WebKit, 0/901 khoảng trên 50 ms khi đo lại. Lighthouse 100 ở cả bốn hạng mục, FCP/LCP 757,7 và 207,2 ms, tải đầu +126 byte. Cần đo tiếp trên thiết bị thật và tên miền phát hành. |
 | 31/12/2026 | v1.64.1–v1.65 · [Nhìn bé, đoán ý](README.md#nhìn-bé-đoán-ý), thước nước và [bưu thiếp](README.md#bưu-thiếp-sau-buổi-diễn) | Node 254/254, Playwright 296/296, 448 bố cục. P95 18–19 ms, 0/1.852 khoảng trên 50 ms. Lighthouse 100 cả bốn mục, FCP/LCP 751,4 và 201,5 ms, tải đầu +1.294 byte. Tiếp tục đo trên thiết bị thật và tên miền phát hành. |
 | 31/12/2026 | v1.66 · [Bé dẫn đường](README.md#bé-dẫn-đường) | Node 256/256, Playwright 306/306, 128 bố cục. P95 17,5–18 ms, 0/1.965 khoảng trên 50 ms. Lighthouse 100 cả bốn mục, FCP/LCP 751,8 và 202,4 ms, tải đầu +123 byte. Còn thử trên thiết bị thật và tên miền phát hành. |
+| 31/12/2026 | v1.67 · [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ) và [Phòng 3D](README.md#phòng-3d) | Node 257/257, Playwright 312/312. 3D kéo bóng P95 17,4–18 ms ở DPR 1, 0/587 khoảng trên 50 ms khi đo riêng. Trang chính Lighthouse 100 cả bốn mục, tải đầu +2.609 byte. Còn thử máy thật và tên miền phát hành. |
+| 31/12/2026 | v1.67.1 · [Dáng đi và ánh sáng phòng 3D](README.md#phòng-3d) | Node 261/261, Playwright 312/312 và nhóm 3D sau bổ sung 8/8. P95 bước đi 17,3/18 ms, có khựng trên Chromium. Trang chính Lighthouse giữ 100 cả bốn mục, tải đầu giảm 5 byte. Còn thử trên máy thật và tên miền phát hành. |
+| 31/12/2026 | v1.67.2 · [Bé tự đi dạo, vuốt lông và vỗ tay](README.md#phòng-3d) | Node 262/262. Playwright 315/318, chạy lại hai nhóm liên quan đạt 18/18. P95 đi dạo, gọi và vuốt 17,5/18 ms, 0/1.016 khoảng trên 50 ms. Lighthouse trang chính 100 cả bốn mục, tải đầu tăng 36 byte. Còn kiểm tra điện thoại thật và tên miền phát hành. |
+| 31/12/2026 | v1.68 · [Cuộn len, bữa ăn và trò chơi 3D](README.md#phòng-3d) | Node 265/265, Playwright 322/322, nhóm kiểm tra lại sau bổ sung 28/28. P95 đi dạo, đá bóng và gọi về 17,5/18 ms, 0/1.121 khoảng trên 50 ms. Lighthouse trang chính 100 cả bốn mục, tải đầu tăng 578 byte. Còn thử trên máy thật và tên miền phát hành. |
+| 31/12/2026 | v1.69 · [Chuyển động và sáu phòng trong Nhà](README.md#phòng-3d) | Node 265/265, hai nhóm Playwright 42/42 và 42/42, kiểm tra lại vị trí nút trên hai trình duyệt. P95 vẽ mèo trong Phòng khách 18/18 ms. Khi mở và chuyển sáu phòng trên máy tính có một khoảng 54 ms. Lighthouse trang chính 100 cả bốn mục, tải đầu tăng 81 byte. Còn thử trên máy thật. |
+| 31/12/2026 | v1.70 · [Xoay theo tay và chuyển phòng](README.md#phòng-3d) | Node 266/266, Playwright 42/42 lượt liên quan. Mở Nhà từ 58/75 xuống 42/55 ms, WebKit có một lần khựng 85 ms. P95 xoay 18 ms, 0/231 khoảng trên 50 ms. Trang chính +41 byte, FCP/LCP 753,2 và 203,2 ms. Lighthouse giữ 100 cả bốn nhóm. Cần thử thiết bị thật và đo trên tên miền khi phát hành. |
+| 31/12/2026 | v1.71 · [Mười cảnh khám phá](README.md#phòng-3d) | Node 266/266, Playwright 56/56 lượt liên quan. P95 khi lăn bóng 18/18 ms. Bản thử tải thêm mã cảnh, trang chính +69 byte, FCP/LCP 753,3 và 203,2 ms. Lighthouse giữ 100 cả bốn nhóm. Chờ đo thiết bị thật và tên miền phát hành. |
+| 31/12/2026 | v1.72 · [Chơi cùng bé](README.md#chơi-cùng-bé) | Node 269/269, Playwright 58/58 lượt liên quan. P95 vẽ cần câu WebKit từ 29 xuống 17 ms. Tải đầu +2 byte, FCP/LCP 753,1 và 203,4 ms. Lighthouse giữ 100 cả bốn nhóm. Cần đo trên iOS và Android thật. |
+| 01/01/2027 | v1.78 · [Mở phòng, đổi cảnh và đóng album](#mở-phòng-3d-đổi-cảnh-và-đóng-album--v178) | Node 276/276, Playwright 78/78 bài chọn. P95 đổi phòng 20/20 ms. Tải đầu tăng 195 byte. Lighthouse giữ 100 ở cả bốn nhóm. Còn đo GPU và độ mượt trên điện thoại thật. |
+| 01/01/2027 | v1.79 · [Đổi phòng và xem lại ảnh](#đổi-phòng-và-xem-lại-ảnh--v179) | Node 276/276, Playwright 78/80 rồi 8/8 lượt chạy lại. Trên CPU Chromium chậm, thời gian chờ phông mới 20 → 5 ms. Tải đầu tăng 25 byte. Performance, Accessibility, SEO và Best Practices giữ 100 tại `/`. Còn đo nhiệt và GPU trên máy thật. |
+| 01/01/2027 | v1.80 · [Lần đổi phòng đầu và hai lượt đo](#lần-đổi-phòng-đầu-và-hai-lượt-đo--v180) | Node 276/276, Playwright 80/80 lượt chọn. Chờ phông đầu sau khi mở Nhà 20/4 → 4/1 ms. Tải đầu +7 byte. Performance, Accessibility, SEO và Best Practices giữ 100 trên bản build cục bộ. Còn đo nhiệt và GPU trên máy thật. |
+| 01/01/2027 | v1.81 · [Album và hai lượt chơi dài](#album-và-hai-lượt-chơi-dài--v181) | Node 276/276, Playwright 372/374 rồi 8/8 lượt kiểm tra lại. P95 hai lượt WebKit 10 phút đều 18 ms. Tải đầu +4 byte. Performance, Accessibility, SEO và Best Practices giữ 100 tại `/`. Cần đo trên điện thoại thật. |
+| 01/01/2027 | v1.82 · [Bé rình cuộn len](#bé-rình-cuộn-len--v182) | Node 280/280, build đạt. JS tải đầu −0,01 kB, Preview +0,59 kB gzip. SEO kiểm tra tĩnh. Chưa chạy trình duyệt theo yêu cầu. |

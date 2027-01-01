@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { adopt, advance, age, care, leave, newGame, type Game } from "../src/game.ts"
+import { adopt, advance, age, care, leave, newGame, wakeCat, type Game } from "../src/game.ts"
 import { dreamFor } from "../src/dream.ts"
 import { choose, options, type Target } from "../src/dreamGame.ts"
 import { restore, saveGame, switchTrial, loadGame } from "../src/save.ts"
@@ -19,6 +19,26 @@ function night(ink: PawInk = "blue") {
   return g
 }
 const dream = (g: Game) => dreamFor(g.cat!, age(g))
+
+test("Gọi bé dậy không đổi ngày, không mất giấc mơ và không nhận thưởng hai lần", () => {
+  const g = night()
+  assert.ok(choose(g, 0, "star"))
+  const expected = structuredClone(g)
+  expected.cat!.asleep = false
+  assert.ok(wakeCat(g))
+  assert.equal(wakeCat(g), false)
+  assert.deepEqual(g, expected)
+  assert.equal(dream(g), undefined)
+  assert.equal(choose(g, 1, "fish"), false)
+  g.cat!.asleep = true
+  assert.equal(dream(g)?.step, 1)
+  assert.ok(choose(g, 1, "fish"))
+  assert.ok(choose(g, 2, "moon"))
+  assert.ok(wakeCat(g))
+  const next = resume(g, 1).g
+  assert.equal(next.cat!.log.filter((l) => l.dream).length, 1)
+  assert.equal(next.cat!.dream, undefined)
+})
 const resume = (g: Game, later = 0) =>
   restore(JSON.stringify({ ...g, panels: ["sleep", "dream"] }), g.date + later)
 const routes = [

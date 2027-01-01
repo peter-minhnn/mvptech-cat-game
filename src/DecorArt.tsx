@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react"
 import { ink, paper, pixels, drawHeart } from "./pixels"
 import { isBasket, type Basket, type Item, type Rug } from "./decor"
+import { useSets } from "./shared"
 
 type Brush = ReturnType<typeof pixels>
 function star({ rect: r }: Brush, x: number, y: number, color = "#ffdc6a") {
@@ -239,18 +240,22 @@ export function Piece({
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const basket = isBasket(id)
+  const sets = useSets()
+  const scale = sets ? 3 : 1
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
+    if (sets) return sets.decor(ctx, id, !!front, !!sample)
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
     if (isBasket(id)) bed(ctx, id, front)
     else rug(ctx, id, sample)
-  }, [id, front, sample])
+  }, [id, front, sample, sets])
   return (
     <canvas
       aria-hidden
       ref={ref}
-      width={basket || sample ? 56 : 156}
-      height={basket || sample ? 36 : 32}
+      data-model-piece={sets ? "" : undefined}
+      width={(basket || sample ? 56 : 156) * scale}
+      height={(basket || sample ? 36 : 32) * scale}
       className={className}
       style={style}
     />

@@ -13,7 +13,8 @@ import type { Activity } from "./guestBook"
 import { Camera, Heart } from "./icons"
 import { activities, finishPlaydate, preferences } from "./playdateGame"
 import { patrons } from "./regulars"
-import { Actions, CatImage, Sheet, useGame } from "./shared"
+import { Actions, CatImage, Sheet, useGame, useSets } from "./shared"
+import { drawProp, modelSprite } from "./pixels"
 import "./playdate.css"
 
 const poses = { chase: "pounce", ball: "bat", nap: "sleeping" } as const
@@ -26,10 +27,14 @@ const lines = {
 
 function Toy({ activity }: { activity: Activity }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const size = modelSprite ? 112 : 40
   useLayoutEffect(() => {
-    drawToy(ref.current!.getContext("2d")!, activity, 20, 20)
-  }, [activity])
-  return <canvas width={40} height={40} ref={ref} aria-hidden />
+    const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(size / 40, 0, 0, size / 40, 0, 0)
+    if (!drawProp(ctx, activity === "chase" ? "plume" : activity === "nap" ? "pillow" : "ball", 40, 40))
+      drawToy(ctx, activity, 20, 20)
+  }, [activity, size])
+  return <canvas width={size} height={size} ref={ref} aria-hidden />
 }
 
 function Stage({
@@ -46,12 +51,14 @@ function Stage({
   const room = useRef<HTMLCanvasElement>(null)
   const friend = patrons[job]
   const pose = playing ? poses[playing] : "normal"
-  useLayoutEffect(() => drawPlaydateRoom(room.current!.getContext("2d")!), [])
+  const sets = useSets()
+  const { g } = useGame()
+  useLayoutEffect(() => (sets?.friends ?? drawPlaydateRoom)(room.current!.getContext("2d")!), [sets])
   return (
     <div className="playdate-stage" data-activity={playing}>
-      <canvas width={240} height={120} ref={room} aria-hidden />
+      <canvas width={sets ? 720 : 240} height={sets ? 360 : 120} ref={room} aria-hidden />
       <div className="playdate-host">
-        <CatImage coat={coat} animated={!!playing} pose={pose} />
+        <CatImage coat={coat} accessory={g.cat?.house?.look} animated={!!playing} pose={pose} />
       </div>
       <div ref={guest} className="playdate-guest" role="img" aria-label={friend.name}>
         <CatImage coat={friend.coat} animated={!!playing} pose={pose} />

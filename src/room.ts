@@ -246,6 +246,8 @@ export type Trip =
   | "hide"
   | "bowl"
   | "nudge"
+  | "nest"
+  | "stroll"
   | "dash"
   | "welcome"
   | "paw"

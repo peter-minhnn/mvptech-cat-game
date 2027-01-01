@@ -10,32 +10,53 @@ import { paintPlant } from "./GardenPlant"
 import { drawGuest } from "./guestArt"
 import { catFrame, drawCat, ink, paper, pixels } from "./pixels"
 import { Download } from "./icons"
-import { useGame } from "./shared"
+import { useGame, useSets } from "./shared"
 import "./gardenPhoto.css"
 
-// Rebuild the keepsake at native pixel resolution. Only the choices go into the save.
-function picture(canvas: HTMLCanvasElement, plot: Plot) {
+type Sets = ReturnType<typeof useSets>
+
+// Render from the saved choices using the same plant and visitor as the live garden.
+function gardenFrame(canvas: HTMLCanvasElement, sets: Sets) {
+  const scale = sets ? 2 : 1
+  canvas.width = 360 * scale
+  canvas.height = 270 * scale
+  const ctx = canvas.getContext("2d")!
+  ctx.scale(scale, scale)
+  ctx.imageSmoothingEnabled = !!sets
+  drawGarden(ctx, 360)
+  const layer = document.createElement("canvas")
+  layer.width = layer.height = 112 * scale
+  const brush = layer.getContext("2d")!
+  brush.scale(scale, scale)
+  function flower(plot: Plot) {
+    layer.width = 80 * scale
+    layer.height = 104 * scale
+    const pot = plot.plant!.pot
+    if (sets) sets.gardenPlant(brush, "bloom", plot.flower, pot, false)
+    else paintPlant(brush, "bloom", plot.flower, pot)
+  }
+  function guest(plot: Plot) {
+    layer.width = 48 * scale
+    layer.height = 40 * scale
+    if (sets) sets.gardenVisitor(brush, guestFor(plot.flower).kind === "butterfly")
+    else drawGuest(brush, plot.flower)
+  }
+  return { ctx, layer, brush, flower, guest }
+}
+
+function picture(canvas: HTMLCanvasElement, plot: Plot, sets: Sets) {
   const plant = plot.plant!
   const { perch, photo } = plant.visit!
-  const ctx = canvas.getContext("2d")!
-  ctx.imageSmoothingEnabled = false
-  drawGarden(ctx, 360)
+  const { ctx, layer, brush, flower, guest } = gardenFrame(canvas, sets)
   const { ellipse: e } = pixels(ctx)
   e("#dc996f", 106, 235, 66, 6)
   e("#dc996f", 251, 235, 49, 5)
-  const layer = document.createElement("canvas")
-  const brush = layer.getContext("2d")!
-  layer.width = layer.height = 112
   const pose = perch === "head" ? "happy" : "normal"
   drawCat(brush, photo!.coat, pose, catFrame(pose, 400, -1, perch === "flower" ? "bell" : undefined))
   ctx.drawImage(layer, 26, 78, 160, 160)
-  layer.width = 80
-  layer.height = 104
-  paintPlant(brush, "bloom", plot.flower, plant.pot)
+  flower(plot)
   ctx.drawImage(layer, 198, 99, 106, 138)
-  layer.width = 48
-  layer.height = 40
-  drawGuest(brush, plot.flower)
+  guest(plot)
   const bottom = perch === "head" ? 100 : 102
   ctx.drawImage(
     layer,
@@ -46,11 +67,9 @@ function picture(canvas: HTMLCanvasElement, plot: Plot) {
   )
 }
 
-export function downloadGardenPhoto(plot: Plot, name: string) {
+export function downloadGardenPhoto(plot: Plot, name: string, sets: Sets) {
   const snap = document.createElement("canvas")
-  snap.width = 360
-  snap.height = 270
-  picture(snap, plot)
+  picture(snap, plot, sets)
   const day = plot.plant!.visit!.photo!.day
   downloadPrint(
     snap,
@@ -69,7 +88,7 @@ function downloadPrint(snap: HTMLCanvasElement, title: string, caption: string, 
   ctx.fillRect(0, 0, print.width, print.height)
   ctx.fillStyle = paper
   ctx.fillRect(12, 12, 1512, 1236)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = snap.width > 360
   ctx.drawImage(snap, 48, 48, 1440, 1080)
   ctx.fillStyle = ink
   ctx.font = "64px VT323, monospace"
@@ -87,6 +106,7 @@ function downloadPrint(snap: HTMLCanvasElement, title: string, caption: string, 
 export function GardenFriends({ cat, photos }: { cat: Cat; photos: Plot[] }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const { notify } = useGame()
+  const sets = useSets()
   const first = photos[0].plant!.visit!.photo!
   const second = photos[1].plant!.visit!.photo!
   const last =
@@ -95,29 +115,20 @@ export function GardenFriends({ cat, photos }: { cat: Cat; photos: Plot[] }) {
       : second
   const sill = sillFor(cat, photos)
   useLayoutEffect(() => {
-    const ctx = ref.current!.getContext("2d")!
-    ctx.imageSmoothingEnabled = false
-    drawGarden(ctx, 360)
+    const { ctx, layer, brush, flower, guest } = gardenFrame(ref.current!, sets)
     const { ellipse: e } = pixels(ctx)
     e("#dc996f", 180, 235, 66, 6)
-    const layer = document.createElement("canvas")
-    layer.width = layer.height = 112
-    const brush = layer.getContext("2d")!
     drawCat(brush, last.coat, "happy", catFrame("happy", 400))
     ctx.drawImage(layer, 104, 86, 152, 152)
     for (const plot of photos) {
       const left = guestFor(plot.flower).kind === "butterfly"
       const x = left ? 65 : 295
       e("#dc996f", x, 235, 38, 5)
-      layer.width = 80
-      layer.height = 104
-      paintPlant(brush, "bloom", plot.flower, plot.plant!.pot)
-      ctx.drawImage(layer, x - 40, 134)
-      layer.width = 48
-      layer.height = 40
-      drawGuest(brush, plot.flower)
+      flower(plot)
+      ctx.drawImage(layer, x - 40, 134, 80, 104)
+      guest(plot)
       const head = plot.plant!.visit!.perch === "head"
-      ctx.drawImage(layer, head ? (left ? 124 : 178) : x - 24, (head ? 58 : 98) + (left ? 4 : 0))
+      ctx.drawImage(layer, head ? (left ? 124 : 178) : x - 24, (head ? 58 : 98) + (left ? 4 : 0), 48, 40)
     }
     if (sill) {
       ctx.save()
@@ -125,7 +136,7 @@ export function GardenFriends({ cat, photos }: { cat: Cat; photos: Plot[] }) {
       drawSill(ctx, sill)
       ctx.restore()
     }
-  }, [photos, sill, last.coat])
+  }, [photos, sill, last.coat, sets])
   return (
     <figure className="garden-photo">
       <canvas
@@ -166,7 +177,8 @@ export default function GardenPhoto({ plot, name }: { plot: Plot; name: string }
   const visit = plot.plant!.visit!
   const guest = guestFor(plot.flower)
   const { notify } = useGame()
-  useLayoutEffect(() => picture(ref.current!, plot), [plot])
+  const sets = useSets()
+  useLayoutEffect(() => picture(ref.current!, plot, sets), [plot, sets])
   return (
     <figure className="garden-photo">
       <canvas
@@ -194,7 +206,7 @@ export default function GardenPhoto({ plot, name }: { plot: Plot; name: string }
           className="soft"
           onClick={() => {
             try {
-              downloadGardenPhoto(plot, name)
+              downloadGardenPhoto(plot, name, sets)
             } catch {
               notify("Chưa lưu được ảnh. Bạn thử lại nhé.")
             }

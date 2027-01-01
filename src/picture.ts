@@ -1,5 +1,5 @@
 import type { Coat } from "./coats"
-import { drawCat, catFrame, ink, paper, pixels, type Point, type Pose } from "./pixels"
+import { drawCat, catFrame, ink, paper, pixels, modelSprite, type Point, type Pose } from "./pixels"
 import { plant } from "./scenes"
 import type { Moment } from "./room"
 
@@ -56,7 +56,25 @@ const clues: Record<Moment, Point[]> = {
     [64, 70],
   ],
 }
-export function target(moment: Moment, step: number) {
+const modelTargets: Partial<Record<Moment, Point[]>> = {
+  leaf: [
+    [99, 84],
+    [61, 79],
+    [24, 84],
+  ],
+  snack: [
+    [37, 61],
+    [72, 18],
+    [54, 39],
+  ],
+  sock: [
+    [46, 18],
+    [72, 61],
+    [33, 39],
+  ],
+}
+export function target(moment: Moment, step: number, modeled = false) {
+  if (modeled && modelTargets[moment]) return modelTargets[moment][step]
   return clues[moment][step]
 }
 
@@ -153,7 +171,12 @@ export function motif(ctx: CanvasRenderingContext2D, moment: Moment, x: number, 
       }
       r(paper, -3, -3, 4, 3)
       break
-    case "ball":
+    case "ball": {
+      const ball = modelSprite?.("ball")
+      if (ball) {
+        ctx.drawImage(ball, -12, -12, 25, 25)
+        break
+      }
       e(ink, 0, 0, 12, 12)
       e("#634181", 0, 0, 11, 11)
       e("#905ab1", -1, -1, 10, 9)
@@ -165,8 +188,25 @@ export function motif(ctx: CanvasRenderingContext2D, moment: Moment, x: number, 
       }
       r("#fff0fb", -7, -7, 4, 2)
       r("#e9bffa", -8, -5, 2, 2)
+    }
   }
   ctx.restore()
+}
+
+// One scratch surface per destination. Copy each subject before drawing the
+// next one. Closing an album releases the owner and its temporary surface.
+const layers = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>()
+export function photoLayer(owner: HTMLCanvasElement, detail: number) {
+  let pen = layers.get(owner)
+  if (!pen) {
+    pen = document.createElement("canvas").getContext("2d")!
+    pen.canvas.dataset.photoLayer = ""
+    layers.set(owner, pen)
+  }
+  const size = 112 * detail
+  if (pen.canvas.width !== size) pen.canvas.width = pen.canvas.height = size
+  pen.setTransform(detail, 0, 0, detail, 0, 0)
+  return pen
 }
 
 export function kitten(
@@ -178,10 +218,10 @@ export function kitten(
   size: number,
   look = 0,
 ) {
-  const canvas = document.createElement("canvas")
-  canvas.width = canvas.height = 112
-  drawCat(canvas.getContext("2d")!, coat, pose, { ...catFrame(pose, 600), look })
-  ctx.drawImage(canvas, x, y, size, size)
+  const scale = modelSprite && size > 60 && ctx.canvas.width > 288 ? 2 : 1
+  const pen = photoLayer(ctx.canvas, scale)
+  drawCat(pen, coat, pose, { ...catFrame(pose, 600), look })
+  ctx.drawImage(pen.canvas, x, y, size, size)
 }
 
 // Downsample the same artwork onto the pixel grid of the room window.

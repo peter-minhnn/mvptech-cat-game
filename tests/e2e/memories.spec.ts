@@ -1,6 +1,6 @@
 import { adopt, advance, leave } from "../../src/game"
 import { titles } from "../../src/trust"
-import { button, expect, expectPng, family, saved, test } from "./game"
+import { button, expect, expectPng, family, friends, saved, test } from "./game"
 
 for (const [at, first, second] of [
   [3, "Đưa tay ra", "Đợi bé lại gần"],
@@ -143,6 +143,195 @@ test("Đổi tuần, lật ảnh và tải lại sau khi đã đón bé khác", 
   const state = await saved(page)
   expect(state?.cat?.room?.frame).toBe("foodie")
   expect(state?.album).toEqual(g.album)
+})
+
+function illustratedAlbum() {
+  const g = friends(3)
+  g.cat!.house = {
+    theatre: {
+      cue: 6,
+      lamp: 1,
+      cards: [
+        { scene: 0, day: 2, coat: "ginger", lamp: 1 },
+        { scene: 3, day: 3, coat: "calico", lamp: 0, star: true },
+      ],
+    },
+  }
+  return g
+}
+
+test("Chỉ tải hai bộ ảnh đã có khi mở Album và không đợi gói Album", async ({ page, start }) => {
+  const assets = new Set<string>()
+  page.on("request", (request) => {
+    const chunk = /\/assets\/(Album|FriendPhoto|TheatrePrint|three)-[\w-]+\.js$/.exec(request.url())
+    if (chunk) assets.add(chunk[1])
+  })
+  await start(illustratedAlbum())
+  await button(page, "Nhật ký").tap()
+  await expect(button(page, "Album")).toBeVisible()
+  expect(assets.size).toBe(0)
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(/\/assets\/Album-[\w-]+\.js$/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  try {
+    await button(page, "Album").tap()
+    await expect.poll(() => [...assets].sort()).toEqual(["Album", "FriendPhoto", "TheatrePrint"])
+  } finally {
+    release()
+  }
+  await expect(page.locator(".friend-album canvas")).toBeVisible()
+  await expect(page.locator(".stage-card")).toBeVisible()
+  expect(assets.has("three")).toBe(false)
+})
+
+for (const mode of ["pixel", "3D"]) {
+  test(`Vuốt bưu thiếp và ảnh bạn, hủy khi xoay máy · ${mode}`, async ({ page, start }) => {
+    const game = illustratedAlbum()
+    game.motion = true
+    await start(game)
+    if (mode === "3D") await page.goto("/?3d=1")
+    await button(page, "Nhật ký").tap()
+    await button(page, "Album").tap()
+    const card = page.locator(".print-book .photo-turn")
+    const photo = page.locator(".friend-album .photo-turn")
+    const names = page.locator('.friend-album [aria-label="Chọn bạn"] button')
+    const drag = async (target: typeof card, distance: number, rotate = false) => {
+      await target.scrollIntoViewIfNeeded()
+      const box = (await target.boundingBox())!
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + distance * box.width, y, { steps: 5 })
+      await expect(target).toHaveAttribute("data-pulling", "")
+      if (rotate) {
+        await page.setViewportSize({ width: 844, height: 390 })
+        await expect(target).not.toHaveAttribute("data-pulling", "")
+      }
+      await page.mouse.up()
+      await expect(target).not.toHaveAttribute("data-pulling", "")
+    }
+    await drag(card, -0.08)
+    await expect(card).toHaveAccessibleName(/^Ảnh 1 trên 2/)
+    await drag(card, -0.32)
+    await expect(card.locator("canvas")).toHaveAccessibleName(/và Vá/)
+    await card.press("ArrowLeft")
+    await expect(card).toHaveAccessibleName(/^Ảnh 1 trên 2/)
+    await drag(photo, -0.32)
+    await expect(names.nth(1)).toHaveAttribute("aria-pressed", "true")
+    await button(page, "Ghé thăm").tap()
+    await expect(page.locator(".visit-print")).toBeVisible()
+    await drag(photo, -0.32, true)
+    await expect(names.nth(1)).toHaveAttribute("aria-pressed", "true")
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await photo.press("ArrowRight")
+    await expect(names.nth(2)).toHaveAttribute("aria-pressed", "true")
+    await expect(button(page, "Ghé thăm")).toHaveAttribute("aria-pressed", "true")
+    await expect(photo.locator("canvas")).toHaveCSS("animation-name", "none")
+    await page.reload()
+    await expect(names.first()).toHaveAttribute("aria-pressed", "true")
+    expect((await saved(page))!.cat!.regulars).toEqual(game.cat!.regulars)
+  })
+}
+
+test("Đổi ảnh bạn và sân khấu 3D nhiều lần không lẫn hình, mở lại vẫn như cũ", async ({
+  page,
+  start,
+}) => {
+  await start(illustratedAlbum())
+  await page.goto("/?3d=1")
+  const album = async () => {
+    await button(page, "Nhật ký").tap()
+    await button(page, "Album").tap()
+    await expect(page.locator(".friend-album canvas")).toBeVisible()
+    await expect(page.locator(".stage-card")).toBeVisible()
+  }
+  await album()
+  const read = () =>
+    page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLCanvasElement>(".stage-card, .friend-album canvas"),
+        (c) => c.toDataURL(),
+      ),
+    )
+  const before = await read()
+  const names = page.locator('.friend-album [aria-label="Chọn bạn"] button')
+  const next = button(page, "Cảnh tiếp")
+  for (let i = 1; i <= 6; i++) {
+    await next.press("Enter")
+    await names.nth(i % 3).press("Enter")
+    const current = await read()
+    expect(current[0] === before[0]).toBe(i % 2 === 0)
+    expect(current[1] === before[1]).toBe(i % 3 === 0)
+  }
+  const buffers = await page.evaluateHandle(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const create = gl.createBuffer
+    const remove = gl.deleteBuffer
+    let created = 0
+    let deleted = 0
+    gl.createBuffer = function () {
+      created++
+      return create.call(this)
+    }
+    gl.deleteBuffer = function (buffer) {
+      deleted++
+      remove.call(this, buffer)
+    }
+    return () => ({ created, deleted })
+  })
+  await button(page, "Đóng").tap()
+  await expect.poll(() => buffers.evaluate((read) => read().deleted)).toBeGreaterThan(0)
+  const created = await buffers.evaluate((read) => read().created)
+  await album()
+  expect((await read()).every((image, i) => image === before[i])).toBe(true)
+  expect(await buffers.evaluate((read) => read().created)).toBe(created)
+})
+
+test("Vuốt ảnh tuần 3D, thả hụt, hủy rồi xem lại đúng ảnh đã vẽ", async ({ page, start }) => {
+  const g = newHome()
+  g.motion = true
+  await start(g)
+  await page.goto("/?3d=1")
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
+  await button(page, "Nhật ký").tap()
+  await button(page, "Ảnh mới nhất").tap()
+  const print = button(page, "Lật ảnh xem kỷ vật")
+  const canvas = print.locator("canvas")
+  await expect(canvas).toHaveAttribute("width", "720")
+  const original = await canvas.elementHandle()
+  const header = page.locator(".mail-head")
+  const drag = async (distance: number, cancel = false) => {
+    const box = (await print.boundingBox())!
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + distance * box.width, y, { steps: 5 })
+    await expect(print).toHaveAttribute("data-pulling", "")
+    if (cancel) await page.evaluate(() => window.dispatchEvent(new Event("pagehide")))
+    await page.mouse.up()
+    if (cancel) await page.evaluate(() => window.dispatchEvent(new Event("pageshow")))
+    await expect(print).not.toHaveAttribute("data-pulling", "")
+  }
+  await drag(-0.3)
+  await drag(0.09)
+  await drag(0.3, true)
+  await expect(header).toContainText("Tuần 2 / 2")
+  await drag(0.3)
+  await expect(header).toContainText("Tuần 1 / 2")
+  await print.press("ArrowRight")
+  await expect(header).toContainText("Tuần 2 / 2")
+  expect(await canvas.evaluate((node, old) => node === old, original)).toBe(true)
+  await print.tap()
+  await button(page, "Xem mặt trước").tap()
+  await page.reload()
+  await expect(header).toContainText("Tuần 2 / 2")
 })
 
 test("Cả hai mặt ảnh và nút lưu vừa màn hình khi xoay máy", async ({ page, start }) => {

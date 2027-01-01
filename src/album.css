@@ -91,6 +91,8 @@
   font-size: 0.94rem;
 }
 .mail-print {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
   container-type: inline-size;
   min-width: 0;
   background: #fffdf4;
@@ -104,6 +106,38 @@
 }
 .mail-print [hidden] {
   display: none;
+}
+.mail-front:not([hidden]) {
+  display: block;
+  overflow: hidden;
+}
+.game:not(.still) .mail-print:not([data-pulling]) {
+  transition: transform 155ms ease-out;
+}
+.mail-print[data-pulling] {
+  cursor: grabbing;
+}
+.mail-print[data-enter="next"] {
+  --slide: 6%;
+}
+.mail-print[data-enter="prev"] {
+  --slide: -6%;
+}
+.mail-print[data-enter] .picture {
+  animation: mail-in 170ms ease-out;
+}
+.mail-back {
+  animation: mail-flip 160ms ease-out;
+}
+@keyframes mail-in {
+  from {
+    transform: translateX(var(--slide));
+  }
+}
+@keyframes mail-flip {
+  from {
+    transform: perspective(560px) rotateY(-24deg);
+  }
 }
 .mail-print .picture {
   aspect-ratio: 240/136;

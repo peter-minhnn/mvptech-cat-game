@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react"
-import { ink, paper, pixels } from "./pixels"
+import { ink, paper, pixels, drawProp, modelSprite } from "./pixels"
 import "./jobCharm.css"
 
 // All six miniatures rest on row 22, with a transparent margin below.
@@ -154,6 +154,12 @@ export function paint(ctx: CanvasRenderingContext2D, job: number) {
 
 export default function JobCharm({ job }: { job: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => paint(ref.current!.getContext("2d")!, job), [job])
-  return <canvas className="job-charm" aria-hidden ref={ref} width="24" height="24" />
+  const size = modelSprite ? 112 : 24
+  useLayoutEffect(() => {
+    const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(size / 24, 0, 0, size / 24, 0, 0)
+    const prop = ["cup", "ball", "sponge", "camera", "bike", "basket"][job]
+    if (!prop || !drawProp(ctx, prop, 24, 24)) paint(ctx, job)
+  }, [job, size])
+  return <canvas className="job-charm" aria-hidden ref={ref} width={size} height={size} />
 }

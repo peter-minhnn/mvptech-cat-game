@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -30,8 +31,8 @@ import "./style.css"
 import "./home.css"
 import { afterExercise, mealDue, today, sync, advance, age, type Game } from "./game"
 import { growth } from "./houseState"
-import { loadGame, saveGame, switchTrial } from "./save"
-import { AppContext, type Panel } from "./shared"
+import { loadGame, saveGame, switchTrial, type GameStore } from "./save"
+import { AppContext, RoomPainter, type Panel } from "./shared"
 import { Opening } from "./Intro"
 
 const voicePitch = (game: Game) => (game.cat?.signed ? [1.07, 1, 0.89][growth(age(game))] : 1)
@@ -39,10 +40,13 @@ const Onboarding = lazy(() => import("./Onboarding"))
 
 // The opening only needs the street and adoption flow. Load the room and
 // its stories together when entering the game or opening a menu.
-const Home = lazy(() => import("./Home").then((room) => ({ default: room.Home })))
-const Panels = lazy(() => import("./Home").then((room) => ({ default: room.Panels })))
+const pixelRoom = {
+  Home: lazy(() => import("./Home").then((room) => ({ default: room.Home }))),
+  Panels: lazy(() => import("./Home").then((room) => ({ default: room.Panels }))),
+}
 
-function App({ store, children }: { store?: Storage; children?: ReactNode }) {
+function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
+  const { Home, Panels } = useContext(RoomPainter) ?? pixelRoom
   const [initial] = useState(() => loadGame(store))
   const [g, setGame] = useState(initial.g)
   const current = useRef(g)
@@ -79,6 +83,8 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
         "brush",
         "floor",
         "rest",
+        "explore",
+        "photos",
         "curtain",
         "lunch",
         "boat",
@@ -101,8 +107,10 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
   const soundOn = !g.mute && ready
   const waiting = !g.mute && !ready
   const meow = (voice = voiceFor(current.current.cat)) => {
-    if (voice && !current.current.mute && !document.hidden)
-      void meowSound(voice, false, voicePitch(current.current))
+    if (!voice || current.current.mute || document.hidden) return
+    const pitch = voicePitch(current.current)
+    if (g.cat?.asleep && !current.current.cat?.asleep && greetOnTap(voice, pitch)) return
+    void meowSound(voice, false, pitch)
   }
   const toggleSound = () => {
     // A browser waiting for a gesture is different from a saved mute preference.
@@ -147,6 +155,14 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
       if (away || document.hidden || current.current.mute) return
       // The speaker handles its own click, including the very first tap.
       if (event?.target instanceof Node && speaker.current?.contains(event.target)) return
+      // Wake has its own trusted click. Until then voiceFor returns null and
+      // opening a cold output device inside pointerup blocks the first pose.
+      if (
+        current.current.cat?.asleep &&
+        event?.target instanceof Element &&
+        event.target.closest("[data-wake]")
+      )
+        return
       if (!event && !audioRunning()) {
         const voice = voiceFor(current.current.cat)
         if (voice) void autoGreet(voice, false, voicePitch(current.current))
@@ -291,7 +307,9 @@ function App({ store, children }: { store?: Storage; children?: ReactNode }) {
           <button
             ref={speaker}
             className="round"
-            aria-label={waiting ? "Chạm để phát âm thanh" : soundOn ? "Tắt âm thanh" : "Bật âm thanh"}
+            aria-label={
+              waiting ? "Chạm để phát âm thanh" : soundOn ? "Tắt âm thanh" : "Bật âm thanh"
+            }
             title={waiting ? "Chạm để phát âm thanh" : undefined}
             onClick={toggleSound}
           >
@@ -345,5 +363,25 @@ if (new URLSearchParams(location.search).get("kiemtra") === "1") {
     <Suspense fallback={<div className="notice">Đang mở bàn thử…</div>}>
       <PhoneCheck App={App} />
     </Suspense>,
+  )
+} else if (new URLSearchParams(location.search).get("3d") === "1") {
+  // Mount as soon as the module arrives, without waiting for a Suspense
+  // fallback to finish displaying. Keep the real save out of the error path.
+  root.render(
+    <div className="notice" role="status">
+      Đang mở phòng 3D…
+    </div>,
+  )
+  import("./model/Preview").then(
+    ({ default: Preview }) => root.render(<Preview App={App} />),
+    () =>
+      root.render(
+        <div className="notice" role="alert">
+          Chưa tải được phòng 3D.{" "}
+          <a href="./" style={{ pointerEvents: "auto" }}>
+            Về bản chính
+          </a>
+        </div>,
+      ),
   )
 } else root.render(<App />)

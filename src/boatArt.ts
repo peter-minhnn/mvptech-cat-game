@@ -1,4 +1,4 @@
-import { ink, paper, pixels } from "./pixels"
+import { ink, paper, pixels, modelSprite, drawProp } from "./pixels"
 import { kitten } from "./picture"
 import { drawMuc } from "./mucArt"
 import type { Cat } from "./game"
@@ -196,6 +196,13 @@ export function emblem(ctx: Brush, x: number, y: number, id: Drawing) {
 
 // Each sprite is drawn once on transparent pixels. Its parent handles the motion.
 export function vessel(ctx: Brush, drawing?: Drawing, rival = false) {
+  const k = ctx.canvas.width / 48
+  ctx.setTransform(k, 0, 0, k, 0, 0)
+  if (drawProp(ctx, rival ? "rival-boat" : drawing ? "race-boat" : "letter-boat", 48, 40)) {
+    const badge = (rival || drawing) && modelSprite?.(rival ? "gold" : drawing!)
+    if (badge) ctx.drawImage(badge, 23, 3, 15, 15)
+    return
+  }
   const { rect: r, poly: p } = pixels(ctx)
   ctx.clearRect(0, 0, 48, 40)
   if (drawing || rival) {
@@ -250,6 +257,11 @@ export function vessel(ctx: Brush, drawing?: Drawing, rival = false) {
   ])
 }
 export function lotus(ctx: Brush, x: number, y: number, warm: boolean) {
+  const candle = modelSprite?.(warm ? "lotus-peach" : "lotus-lilac")
+  if (candle) {
+    ctx.drawImage(candle, x - 24, y - 30, 48, 48)
+    return
+  }
   const { rect: r, poly: p, ellipse: e } = pixels(ctx)
   const petal = warm ? "#ff9775" : "#b596ec",
     shade = warm ? "#d54b65" : "#8451ad"
@@ -296,7 +308,9 @@ export function lotus(ctx: Brush, x: number, y: number, warm: boolean) {
 export function nightPicture(ctx: Brush, cat: Cat) {
   const { photo, reply } = cat.boat!
   if (!photo || !reply) return
-  ctx.imageSmoothingEnabled = false
+  const scale = ctx.canvas.width / 224
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  ctx.imageSmoothingEnabled = !!modelSprite
   waterside(ctx, "photo")
   kitten(ctx, photo.coat, "happy", 25, 16, 70, 2)
   drawMuc(ctx, 167, 16, "happy", 70)

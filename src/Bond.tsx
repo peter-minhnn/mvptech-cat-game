@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react"
+import { paintModel } from "./pixels"
 import { coatOf, type Coat } from "./coats"
 import { canExplore, level, levels, type Cat } from "./game"
 import { Brush, Check, ChevronRight, Heart, MoonStar, PawPrint, Bell } from "./icons"
@@ -166,11 +167,20 @@ function Picture({
     const draw = makeScene(ref.current!.getContext("2d")!, coat, { at, step, right })
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
     let timer: number | undefined
+    let animation = 0
     const start = performance.now()
     function sync() {
       clearInterval(timer)
+      cancelAnimationFrame(animation)
       if (document.hidden) return
       if (!g.motion || reduced.matches || (at === 30 && step === 0)) return draw(1400)
+      if (paintModel) {
+        animation = requestAnimationFrame(function loop(now) {
+          draw(Math.max(0, now - start), now)
+          animation = requestAnimationFrame(loop)
+        })
+        return
+      }
       const tick = () => draw(performance.now() - start)
       tick()
       timer = window.setInterval(tick, 100)
@@ -180,13 +190,14 @@ function Picture({
     reduced.addEventListener("change", sync)
     return () => {
       clearInterval(timer)
+      cancelAnimationFrame(animation)
       document.removeEventListener("visibilitychange", sync)
       reduced.removeEventListener("change", sync)
     }
   }, [coat, at, step, right, g.motion])
   return (
     <div className="bond-picture">
-      <canvas width={224} height={128} ref={ref} aria-hidden />
+      <canvas width={paintModel ? 672 : 224} height={paintModel ? 384 : 128} ref={ref} aria-hidden />
       {step !== 2 && (
         <button
           aria-label={"Chạm tranh · " + label}

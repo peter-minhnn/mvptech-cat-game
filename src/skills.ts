@@ -100,7 +100,11 @@ export function cueMatches(trick: Trick, points: [number, number][], ms: number)
   const [x, y] = points[0]
   const [u, v] = points[points.length - 1]
   if (trick === "down") return v - y >= 24 && v - y > Math.abs(u - x)
-  // Accumulate the turn about the cat in either direction. Ignore short cuts through the centre.
+  return Math.abs(cueRotation(points)) >= 1.5 * Math.PI
+}
+
+// Clockwise is positive on the screen. Ignore shortcuts through the centre.
+export function cueRotation(points: [number, number][]) {
   let rotation = 0,
     previous: number | undefined
   for (const [px, py] of points) {
@@ -115,5 +119,5 @@ export function cueMatches(trick: Trick, points: [number, number][], ms: number)
     }
     previous = a
   }
-  return Math.abs(rotation) >= 1.5 * Math.PI
+  return rotation
 }

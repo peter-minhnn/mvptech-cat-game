@@ -12,7 +12,7 @@ import {
 } from "react"
 import { coatOf } from "./coats"
 import type { Point } from "./houseState"
-import { Actions, CatImage, Sheet, useGame } from "./shared"
+import { Actions, CatImage, Sheet, useGame, useSets } from "./shared"
 import { Camera } from "./icons"
 import { actAt, aligned, perform, type Action, type Act } from "./theatre"
 import { puppet, stageArt } from "./theatreArt"
@@ -53,12 +53,17 @@ function Projection({
   const point = useRef(lit ? act.goal : act.start)
   const [instruction, hint] = useState("")
   const guest = act.puppet === "kitten"
+  const sets = useSets()
+  const scale = sets ? 3 : 1
 
   useLayoutEffect(() => {
-    stageArt(bg.current!.getContext("2d")!, act.puppet, lit, ending)
+    const ctx = bg.current!.getContext("2d")!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    const draw = sets?.theatre ?? stageArt
+    draw(ctx, act.puppet, lit, ending)
     if (mark.current) puppet(mark.current.getContext("2d")!, act.puppet, "guide")
     puppet(shape.current!.getContext("2d")!, act.puppet, lit ? "lit" : "shadow")
-  }, [act.puppet, lit, ending])
+  }, [act.puppet, lit, ending, scale, sets])
 
   function move(v: Point) {
     const p: Point = [clamp(v[0], 54, 186), clamp(v[1], 36, 85)]
@@ -187,7 +192,7 @@ function Projection({
       <div className="panorama" data-dir="0">
         <div className="room-frame">
           <div className="house-scene shadow-stage" data-lit={lit || undefined}>
-            <canvas className="house-bg" ref={bg} width={240} height={144} aria-hidden />
+            <canvas className="house-bg" ref={bg} width={240 * scale} height={144 * scale} aria-hidden />
             {!lit && (
               <span className="shadow-mark" style={{ transform: position(act.goal) }}>
                 <canvas

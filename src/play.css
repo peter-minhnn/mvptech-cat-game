@@ -132,6 +132,25 @@
   transform-origin: 0 0;
   max-width: none;
 }
+.preview-room .in-round .modeled ~ .pet::before {
+  opacity: 1;
+  clip-path: none;
+  background: radial-gradient(ellipse, #4a243ac4, #48243c5e 45%, transparent 72%);
+  height: 11%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .running .points[data-hit] svg {
+    animation: catch-paw 320ms ease-out;
+  }
+}
+@keyframes catch-paw {
+  35% {
+    transform: translateY(-12%) scale(1.25) rotate(-12deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
 .in-round:has(.mode-lights) .scene {
   filter: brightness(0.72) saturate(1.12);
 }

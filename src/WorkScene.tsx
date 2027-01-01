@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from "react"
 import { coatOf, coats } from "./coats"
 import type { Shift } from "./game"
 import { Heart } from "./icons"
-import { CatImage, useGame } from "./shared"
+import { drawProp, modelSprite } from "./pixels"
+import { CatImage, useGame, useSets } from "./shared"
 import { laneAt } from "./shift"
 import { orderNames as menu, patrons } from "./regulars"
 import { paintTool, tools, workplace, type Tool } from "./workArt"
@@ -27,14 +28,34 @@ const chores = ["Dọn cát", "Cho ăn", "Thêm nước"]
 
 function Prop({ tool }: { tool: Tool }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => paintTool(ref.current!.getContext("2d")!, tool), [tool])
-  return <canvas aria-hidden ref={ref} width={32} height={32} className="work-prop" data-tool={tool} />
+  const size = modelSprite ? 112 : 32
+  useLayoutEffect(() => {
+    const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(size / 32, 0, 0, size / 32, 0, 0)
+    const name = tool === "yarn" ? "ball" : tool === "bed" ? "basket" : tool
+    if (!drawProp(ctx, name, 32, 32)) paintTool(ctx, tool)
+  }, [tool, size])
+  return (
+    <canvas aria-hidden ref={ref} width={size} height={size} className="work-prop" data-tool={tool} />
+  )
 }
 
 function Scenery({ job, front = false }: { job: number; front?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => workplace(ref.current!.getContext("2d")!, job, front), [job, front])
-  return <canvas ref={ref} width={192} height={104} aria-hidden className="work-scenery" />
+  const sets = useSets()
+  useLayoutEffect(
+    () => (sets?.work ?? workplace)(ref.current!.getContext("2d")!, job, front),
+    [job, front, sets],
+  )
+  return (
+    <canvas
+      ref={ref}
+      width={sets ? 576 : 192}
+      height={sets ? 312 : 104}
+      aria-hidden
+      className="work-scenery"
+    />
+  )
 }
 
 function position(i: number) {

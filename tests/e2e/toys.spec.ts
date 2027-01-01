@@ -1,6 +1,43 @@
 import { receiver } from "../../src/play"
 import { catchY, playLayout, roomHeight, serveY } from "../../src/playLayout"
 import { button, expect, family, saved, test } from "./game"
+import { storageKey } from "../../src/save"
+
+test("Vồ lông vũ hai phía trong phòng 3D, đổi hướng và lưu chuỗi trúng", async ({ page, start }) => {
+  const g = family(3)
+  g.motion = true
+  g.mute = false
+  await start(g)
+  await page.goto("/?3d=1")
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
+  await button(page, "Chơi").tap()
+  await button(page, "Trò chơi").tap()
+  await button(page.getByRole("dialog"), "Cần câu mèo").tap()
+  const board = page.locator(".play-board")
+  const cat = page.locator(".in-round .pet .cat-art").first()
+  await button(page, "Bắt đầu").tap()
+  const position = () =>
+    cat.evaluate((el) => {
+      const matrix = new DOMMatrix(getComputedStyle(el).transform)
+      return { x: matrix.e, y: matrix.f, scale: matrix.a }
+    })
+  const startAt = await position()
+  await board.tap({ position: { x: 325, y: 335 } })
+  await expect.poll(async () => (await position()).y).toBeLessThan(startAt.y - 40)
+  await expect(page.locator(".points")).toHaveText("1 điểm")
+  expect((await position()).x).toBeGreaterThan(startAt.x + 60)
+  await expect(page.locator(".round-caption")).toContainText("sang trái")
+  await board.tap({ position: { x: 55, y: 340 } })
+  await expect.poll(async () => (await position()).y).toBeLessThan(startAt.y - 40)
+  expect((await position()).scale).toBeGreaterThan(0)
+  await expect(page.locator(".points")).toHaveText("2 điểm")
+  await button(page, "Tạm dừng").tap()
+  await page.reload()
+  await expect(button(page, "Tiếp tục")).toBeVisible()
+  expect(
+    await page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)!).cat.match, "3d:" + storageKey),
+  ).toMatchObject({ score: 2, streak: 2, bestStreak: 2 })
+})
 
 test("Kéo len thấy bóng dịch theo tay, thả về phía bé rồi giữ điểm khi tạm dừng", async ({
   page,

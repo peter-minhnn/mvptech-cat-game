@@ -16,6 +16,24 @@ function saved(g: Game) {
   return JSON.stringify({ ...g, panels: ["rest"] })
 }
 
+test("Nghỉ ngắn giữ lịch khám và hồi phục riêng, sang ngày mới cất gối", () => {
+  const g = home(1)
+  const c = g.cat!
+  const before = structuredClone(g)
+  assert.equal(settle(g, "pillow"), true)
+  assert.equal(settle(g, "blanket"), false)
+  before.cat!.nap = "pillow"
+  assert.deepEqual(g, before)
+  const { g: h } = restore(saved(g), g.date)
+  assert.equal(h.cat?.nap, "pillow")
+  advance(g, 1)
+  assert.equal(c.nap, undefined)
+  assert.equal(
+    c.log.some((e) => e.rest),
+    false,
+  )
+})
+
 test("Chỉ mở góc nghỉ sau khi khám vì ốm hoặc dỗ thành công", () => {
   const g = home(0)
   care(g, "health")

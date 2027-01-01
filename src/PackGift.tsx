@@ -3,20 +3,23 @@ import { coatOf } from "./coats"
 import { drawPlaydateRoom } from "./FriendPhoto"
 import { gifts, type Gift } from "./guestBook"
 import { drawPackGift } from "./packGiftArt"
-import { drawHeart, ink, paper, pixels } from "./pixels"
+import { drawHeart, ink, paper, pixels, drawProp, modelSprite } from "./pixels"
 import { patrons } from "./regulars"
-import { Actions, CatImage, useGame } from "./shared"
+import { Actions, CatImage, useGame, useSets } from "./shared"
 import { giftNames } from "./visitGame"
 import "./packGift.css"
 
 export function GiftArt({ gift }: { gift: Gift }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const size = modelSprite ? 112 : 32
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(size / 32, 0, 0, size / 32, 0, 0)
+    if (drawProp(ctx, gift, 32, 32)) return
     ctx.clearRect(0, 0, 32, 32)
     drawPackGift(ctx, gift)
-  }, [gift])
-  return <canvas className="gift-art" width={32} height={32} ref={ref} aria-hidden />
+  }, [gift, size])
+  return <canvas className="gift-art" width={size} height={size} ref={ref} aria-hidden />
 }
 
 function drawBag(ctx: CanvasRenderingContext2D) {
@@ -71,10 +74,14 @@ export default function PackGift({ job, letter, onPack }: Props) {
   const skipClick = useRef(false)
   const follow = useRef({ look: 1, walkingUntil: 0 })
 
+  const sets = useSets()
   useLayoutEffect(() => {
-    drawPlaydateRoom(room.current!.getContext("2d")!)
-    drawBag(bag.current!.getContext("2d")!)
-  }, [])
+    ;(sets?.friends ?? drawPlaydateRoom)(room.current!.getContext("2d")!)
+    const ctx = bag.current!.getContext("2d")!
+    const k = sets ? 2 : 1
+    ctx.setTransform(k, 0, 0, k, 0, 0)
+    if (!drawProp(ctx, "bag", 64, 64)) drawBag(ctx)
+  }, [sets])
 
   function grab(e: Gesture) {
     if (drag.current || !e.isPrimary || e.button !== 0) return
@@ -129,13 +136,13 @@ export default function PackGift({ job, letter, onPack }: Props) {
     <>
       <div className="pack-gift">
         <div className="pack-stage">
-          <canvas ref={room} width={240} height={120} aria-hidden />
-          <CatImage coat={coatOf(g.cat!)} animated follow={follow} />
+          <canvas ref={room} width={sets ? 720 : 240} height={sets ? 360 : 120} aria-hidden />
+          <CatImage coat={coatOf(g.cat!)} accessory={g.cat?.house?.look} animated follow={follow} />
           <canvas
             className="pack-bag"
             ref={bag}
-            width={64}
-            height={64}
+            width={sets ? 128 : 64}
+            height={sets ? 128 : 64}
             role="img"
             aria-label="Túi quà"
           />

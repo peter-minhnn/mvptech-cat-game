@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react"
 import { ink, paper, pixels, type Point } from "./pixels"
 import type { Flower, Pot } from "./garden"
 import type { Plot, Stage } from "./gardenGame"
+import { useSets } from "./shared"
 
 const ceramic = {
   peach: ["#a8444e", "#ed776a", "#ffb68b"],
@@ -221,9 +222,18 @@ export default function GardenPlant({
   const ref = useRef<HTMLCanvasElement>(null)
   const { flower, stage, plant } = plot
   const id = plant?.pot ?? preview
+  const sets = useSets()
   useLayoutEffect(
-    () => paintPlant(ref.current!.getContext("2d")!, stage, flower, id, small),
-    [stage, flower, id, small],
+    () => (sets?.gardenPlant ?? paintPlant)(ref.current!.getContext("2d")!, stage, flower, id, small),
+    [stage, flower, id, small, sets],
   )
-  return <canvas aria-hidden ref={ref} width={80} height={104} />
+  return (
+    <canvas
+      className="garden-pot"
+      aria-hidden
+      ref={ref}
+      width={sets ? 240 : 80}
+      height={sets ? 312 : 104}
+    />
+  )
 }

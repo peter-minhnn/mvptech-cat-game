@@ -1,4 +1,4 @@
-import { paper, pixels, drawHeart } from "./pixels"
+import { paper, pixels, drawHeart, modelSprite } from "./pixels"
 import { kitten } from "./picture"
 import { drawPackGift } from "./packGiftArt"
 import type { Gift, GuestBook, GroupShot } from "./guestBook"
@@ -147,14 +147,26 @@ export function ornament(ctx: Surface, gift: Gift) {
   r(gold, 16, 0, 1, 9)
   ctx.save()
   ctx.translate(0, 7)
-  drawPackGift(ctx, gift)
+  const item = modelSprite?.(gift)
+  if (item) ctx.drawImage(item, 0, 0, 32, 32)
+  else drawPackGift(ctx, gift)
   ctx.restore()
 }
 
-export function groupPortrait(ctx: Surface, book: GuestBook, photo: GroupShot) {
-  ctx.imageSmoothingEnabled = false
-  square(ctx)
-  flags(ctx)
+export function groupPortrait(
+  ctx: Surface,
+  book: GuestBook,
+  photo: GroupShot,
+  sets?: typeof import("./model/sets"),
+) {
+  ctx.imageSmoothingEnabled = !!sets
+  if (sets) {
+    sets.festival(ctx)
+    sets.bunting(ctx)
+  } else {
+    square(ctx)
+    flags(ctx)
+  }
   const brush = pixels(ctx)
   const { ellipse: e, rect: r } = brush
   photo.guests.forEach((job, i) => {
@@ -164,7 +176,7 @@ export function groupPortrait(ctx: Surface, book: GuestBook, photo: GroupShot) {
     ctx.translate(x - 16, 27)
     ornament(ctx, gift)
     ctx.restore()
-    e("#254769", i ? 222 : 66, 148, 30, 5)
+    if (!sets) e("#254769", i ? 222 : 66, 148, 30, 5)
     ctx.save()
     if (!i) {
       ctx.translate(288, 0)
@@ -173,7 +185,7 @@ export function groupPortrait(ctx: Surface, book: GuestBook, photo: GroupShot) {
     kitten(ctx, patrons[job].coat, photo.wave === job ? "bat" : "happy", 177, 63, 90, -1)
     ctx.restore()
   })
-  e("#254769", 144, 157, 34, 5)
+  if (!sets) e("#254769", 144, 157, 34, 5)
   kitten(ctx, photo.coat, photo.wave === -1 ? "bat" : "happy", 95, 64, 98)
   drawHeart(brush, 144, 60, "#ff7078")
   for (let i = 0; i < 26; i++) {

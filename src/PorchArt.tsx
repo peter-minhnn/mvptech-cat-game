@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 import { coatOf } from "./coats"
 import type { Cat } from "./game"
-import { ink, paper, pixels, drawHeart } from "./pixels"
+import { ink, paper, pixels, modelSprite, drawHeart } from "./pixels"
 import { kitten } from "./picture"
 import { plant } from "./scenes"
 import { neighbors, visits, finale } from "./neighbors"
@@ -250,7 +250,7 @@ function drawPorch(ctx: CanvasRenderingContext2D, c: Cat, page: number) {
   }
   if (group) {
     const coats = [neighbors[0].coat, coatOf(c), neighbors[1].coat, neighbors[2].coat]
-    ctx.imageSmoothingEnabled = false
+    ctx.imageSmoothingEnabled = !!modelSprite
     for (const [i, coat] of coats.entries()) {
       const x = 39 + i * 54,
         size = i === 1 ? 64 : 55
@@ -279,7 +279,7 @@ function drawPorch(ctx: CanvasRenderingContext2D, c: Cat, page: number) {
 export function Porch({ cat, page }: { cat: Cat; page: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
   // Keep the four faces at the native sprite resolution in the shared photo.
-  const scale = page === finale ? 2 : 1
+  const scale = modelSprite ? 3 : page === finale ? 2 : 1
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
@@ -296,7 +296,7 @@ export default function FestivalPrint({ cat }: { cat: Cat }) {
     canvas.width = 1440
     canvas.height = 816
     const ctx = canvas.getContext("2d")!
-    ctx.imageSmoothingEnabled = false
+    ctx.imageSmoothingEnabled = !!modelSprite
     ctx.drawImage(photo.current!.querySelector("canvas")!, 0, 0, canvas.width, canvas.height)
     const link = document.createElement("a")
     link.href = canvas.toDataURL()

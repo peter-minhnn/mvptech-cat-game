@@ -1,13 +1,35 @@
 import { useLayoutEffect, useRef } from "react"
-import { ink, paper, pixels } from "./pixels"
+import { ink, paper, pixels, modelSprite } from "./pixels"
 
 export default function NightLight({ fish, star }: { fish: boolean; star?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => drawLamp(ref.current!.getContext("2d")!, fish, star), [fish, star])
-  return <canvas className="night-light" aria-hidden ref={ref} width={40} height={48} />
+  const scale = modelSprite ? 3 : 1
+  useLayoutEffect(() => {
+    const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    drawLamp(ctx, fish, star)
+  }, [fish, star, scale])
+  return <canvas className="night-light" aria-hidden ref={ref} width={40 * scale} height={48 * scale} />
 }
 
 export function drawLamp(ctx: CanvasRenderingContext2D, fish: boolean, star?: boolean) {
+  const lamp = modelSprite?.(fish ? "fishspotred" : "moon")
+  if (lamp) {
+    ctx.clearRect(0, 0, 40, 48)
+    ctx.fillStyle = "#974e36"
+    ctx.fillRect(18.5, 26, 3, 16)
+    ctx.beginPath()
+    ctx.ellipse(20, 42, 14, 3, 0, 0, 2 * Math.PI)
+    ctx.fill()
+    ctx.fillStyle = "#ffbe70"
+    ctx.beginPath()
+    ctx.ellipse(20, 40, 13, 2, 0, 0, 2 * Math.PI)
+    ctx.fill()
+    ctx.drawImage(lamp, 1, 4, 38, 38)
+    const charm = star && modelSprite?.("star")
+    if (charm) ctx.drawImage(charm, 24, 0, 16, 16)
+    return
+  }
   const { rect: r, ellipse: e, poly: p } = pixels(ctx)
   ctx.clearRect(0, 0, 40, 48)
   const red = "#c9463b",

@@ -3,6 +3,7 @@ import { coats, type Coat } from "./coats.ts"
 
 export const rooms = ["hall", "kitchen", "bed", "bath", "balcony", "garden"] as const
 export type RoomId = (typeof rooms)[number]
+export const seasonForDay = (day: number) => Math.floor((day - 1) / 7) % 4
 const everydayPages = ["daily", "pair", "layout", "key", "shop"] as const
 const porchPages = ["porch", "groom", "street", "celebrate", "workshop", "chime"] as const
 export const pages = [

@@ -50,6 +50,9 @@ export type Match = ReturnType<typeof newMatch> & {
   // Saved only between release and return, in field units so rotation is safe.
   roll?: { x: number; y: number; speed: number; ready: number }
   fishPhase?: number
+  streak?: number
+  bestStreak?: number
+  leapMs?: number
 }
 export function inProgress(c: Cat) {
   return !!(c.match && c.match.elapsed > 0 && c.match.elapsed < duration)
@@ -87,8 +90,8 @@ export function shoal(m: Match, still: boolean) {
 export function firefly(m: Match, still: boolean): Point {
   const t = still ? 0 : m.elapsed / 430
   return [
-    Math.round((m.round % 2 ? 153 : 47) + pick(m, 41) + 17 * Math.sin(t)),
-    Math.round(38 + pick(m, 44, 1) + 14 * Math.cos(t * 1.4)),
+    (m.round % 2 ? 153 : 47) + pick(m, 41) + 17 * Math.sin(t),
+    38 + pick(m, 44, 1) + 14 * Math.cos(t * 1.4),
   ]
 }
 
@@ -141,6 +144,8 @@ const transition = (m: Match, phase: Match["phase"]) => {
 }
 function reveal(m: Match, hit: boolean) {
   m.hit = hit
+  m.streak = hit ? (m.streak ?? 0) + 1 : 0
+  m.bestStreak = Math.max(m.bestStreak ?? 0, m.streak)
   if (hit) m.score++
   transition(m, "reveal")
 }
@@ -153,7 +158,7 @@ export function aim(m: Match, point: Point | null, still: boolean) {
   const [x, y] = point
   if (m.phase === "flight") {
     // The feather follows the drag until the paws leave the ground.
-    if (m.mode === "wand" && phaseTime(m) < flightTime(m) - 260) {
+    if (m.mode === "wand" && phaseTime(m) < Math.min(0.38 * flightTime(m), flightTime(m) - 260)) {
       ;[m.x, m.y] = wandTarget(point)
     }
     return
@@ -161,7 +166,11 @@ export function aim(m: Match, point: Point | null, still: boolean) {
   switch (m.mode) {
     case "wand":
       ;[m.x, m.y] = wandTarget(point)
-      if (Math.abs(m.x - m.cat) > 30) transition(m, "flight")
+      if (Math.abs(m.x - m.cat) > 30) {
+        // Redirect the leap without changing its clock under a moving finger.
+        m.leapMs = 280 + Math.abs(m.x - m.cat) * 3
+        transition(m, "flight")
+      }
       break
     case "ball":
       m.x = clamp(x, 12, 228)
@@ -203,6 +212,7 @@ export function aim(m: Match, point: Point | null, still: boolean) {
   }
 }
 export function flightTime(m: Match) {
+  if (m.mode === "wand" && m.leapMs) return m.leapMs
   if (m.mode === "fish") return 350 + Math.abs(m.x - m.cat)
   return m.mode === "ball" ? 460 : m.mode === "lights" ? 320 : 280 + Math.abs(m.x - m.cat) * 3
 }
@@ -217,6 +227,7 @@ export function tick(m: Match, ms: number) {
     m.round++
     delete m.roll
     delete m.fishPhase
+    delete m.leapMs
     m.hit = false
     transition(m, "ready")
   }

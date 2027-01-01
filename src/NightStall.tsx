@@ -3,7 +3,8 @@ import { useCarry } from "./useCarry"
 import { coatOf } from "./coats"
 import { Pause, PawPrint } from "./icons"
 import { patrons } from "./regulars"
-import { Actions, CatImage, Sheet, useGame } from "./shared"
+import { Actions, CatImage, Sheet, useGame, useSets } from "./shared"
+import { drawProp } from "./pixels"
 import {
   bake,
   cakes,
@@ -26,8 +27,12 @@ import "./stall.css"
 
 function Cake({ shape, finish = "golden" }: { shape: number; finish?: Finish }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => drawCake(ref.current!.getContext("2d")!, shape, finish), [shape, finish])
-  return <canvas aria-hidden width={48} height={40} ref={ref} />
+  const sets = useSets()
+  useLayoutEffect(
+    () => (sets?.pastry ?? drawCake)(ref.current!.getContext("2d")!, shape, finish),
+    [shape, finish, sets],
+  )
+  return <canvas aria-hidden width={sets ? 144 : 48} height={sets ? 120 : 40} ref={ref} />
 }
 
 // Only save at changes of colour and when leaving the stove. The browser animates the gauge.
@@ -75,6 +80,8 @@ function useStove({ step, heat, served }: Stall) {
 }
 
 export default function NightStall() {
+  const sets = useSets()
+  const scale = sets ? 2 : 1
   const { g, update, meow, notify, close } = useGame()
   const s = g.stall!,
     cat = g.cat!
@@ -94,14 +101,22 @@ export default function NightStall() {
     stove = useRef<HTMLCanvasElement>(null),
     jug = useRef<HTMLCanvasElement>(null)
   useLayoutEffect(() => {
-    market(background.current!.getContext("2d")!)
+    const scene = background.current!.getContext("2d")!
     const ctx = stove.current!.getContext("2d")!
-    ctx.save()
-    ctx.translate(24, 1)
-    drawStove(ctx)
-    ctx.restore()
-    drawJug(jug.current!.getContext("2d")!)
-  }, [])
+    if (sets) {
+      sets.festival(scene, true)
+      sets.stove(ctx)
+    } else {
+      market(scene)
+      ctx.save()
+      ctx.translate(24, 1)
+      drawStove(ctx)
+      ctx.restore()
+    }
+    const pitcher = jug.current!.getContext("2d")!
+    pitcher.setTransform(scale, 0, 0, scale, 0, 0)
+    if (!drawProp(pitcher, "batter", 48, 48)) drawJug(pitcher)
+  }, [scale, sets])
   useEffect(() => {
     if (!sent) return
     const timer = window.setTimeout(() => send(undefined), 950)
@@ -179,7 +194,7 @@ export default function NightStall() {
     <Sheet title="Quầy bánh chợ đêm">
       <div className="stall" data-step={step}>
         <div className="stall-stage">
-          <canvas ref={background} aria-hidden width={288} height={180} />
+          <canvas ref={background} aria-hidden width={288 * scale} height={180 * scale} />
           {guests.map((guest, i) => (
             <button
               key={guest.name}
@@ -219,7 +234,13 @@ export default function NightStall() {
             />
             {sent && <Cake shape={shape} />}
           </div>
-          <canvas ref={stove} className="stall-stove" aria-hidden width={124} height={55} />
+          <canvas
+            ref={stove}
+            className="stall-stove"
+            aria-hidden
+            width={124 * scale}
+            height={55 * scale}
+          />
           <button
             className={"stall-pan " + finish}
             disabled={!baking && !serving}
@@ -241,7 +262,7 @@ export default function NightStall() {
               if (!e.detail || !moved.current) act(pour)
             }}
           >
-            <canvas aria-hidden ref={jug} width={48} height={48} />
+            <canvas aria-hidden ref={jug} width={48 * scale} height={48 * scale} />
           </button>
           {pouring && !paused && <span className="stall-stream" />}
         </div>

@@ -13,6 +13,42 @@ npm run dev
 
 Mở địa chỉ Vite in ra. Chạy `npm run build` để tạo bản web tĩnh trong `dist/`, rồi `npm run preview` để xem tại máy. Game vẽ mèo và khung cảnh bằng Canvas. Âm thanh và phông chữ được phục vụ tại chỗ.
 
+## Phòng 3D
+
+[Xem bé đi dạo rồi quay về thảm](artwork/dang-di-v175.mp4) · Clip 6,6 giây dựng bằng mô hình trong game. Khi bé đứng lên, vai đỡ lấy đầu, chuông đung đưa theo bước chân. Bé bước ngắn khi đi thong thả và sải dài hơn lúc chạy.
+
+Khi [bé ngủ trên thảm](artwork/ngu-v174.png), hai chân trước đỡ cằm, hai chân sau nép sát bụng và đuôi cuộn theo hông. Nhìn phần lưng nhô nhẹ để thấy nhịp thở. Vào **Chơi → Trò chơi → Rạp bóng** để kéo con rối theo bóng trên màn vải. Ảnh rạp bóng giữ lại phông sân khấu và chiếc đèn bạn đã chọn.
+
+Khi bé ngủ, chạm **Gọi bé dậy** để tiếp tục chơi trong ngày. Khi bé đi lại, các chân đổi nhịp theo quãng đường và thân nghiêng theo hướng rẽ. Trong **Dạy bé**, thử **Đập tay**, **Nằm xuống** và **Giả vờ ngủ**. Giả vờ ngủ chỉ là động tác trong bài học.
+
+Ở bản thử, sáu ca làm, quầy bánh, vườn, ao thuyền, góc nghỉ và ngày hội đã có thêm cảnh và đạo cụ theo phong cách phòng 3D. Ảnh nhóm dùng lại phông ngày hội và giữ đúng màu lông của từng bé. Một số phông được vẽ sẵn, vật dụng 3D được dựng khi cần và dùng lại để giảm tải lúc kéo thả.
+
+Chọn **Cài đặt → Thử 3D** hoặc mở `/?3d=1` trên máy đang chạy game. Xem [dáng đi mới](artwork/dang-di-v169.png), [clip gọi bé và đi qua sáu phòng](artwork/nha-v169.mp4), [clip thả len và đá bóng](artwork/len-3d-v168.mp4) và [clip gọi bé rồi vuốt lông](artwork/bon-chan-3d.mp4). Nút **2D** đưa bạn về bản chính.
+
+Khi rảnh, bé tự đi dạo rồi quay về thảm. Rê chuột qua phòng sẽ để bé tiếp tục việc đang làm. Nhấc cuộn len rồi thả để bóng rơi, nảy và lăn chậm dần. Bóng nằm yên ở chỗ dừng trong phòng. Khi bàn chân bé chạm vào, bóng sẽ văng đi. Có thể nắm lại giữa đường, đổi hướng hoặc dùng phím ← và →. Hủy kéo sẽ trả bóng về chỗ vừa nhấc. Chạm nhanh để mở trò **Bóng len**. Bốn chân bước theo quãng đường, đầu và đuôi xoay theo đà. Khi ngồi yên, bé có thể giơ chân, ngáp, rửa mặt hoặc duỗi mình.
+
+**Bé rình cuộn len** · Trong `/?3d=1`, bật chuyển động, chọn bóng len và để bé nghỉ trên thảm sau khi chăm xong. Khi bóng nằm yên ở một bên, có lúc bé hạ người, ve đuôi rồi bước tới vờn bóng. Chờ bé dừng lại và chạm bé khi thấy **Lăn bóng với bé nhé?** để cùng chơi. Bạn vẫn có thể vỗ tay gọi bé về giữa chừng. Bé tự chơi không tính vào lượt chăm. Khi ghé cửa sổ, bé giơ chân và nhìn theo hạt mưa. Đến gần chậu cây hay món đồ vừa đặt, bé cúi xuống ngửi.
+
+- **Vuốt lông** hoặc giữ và vuốt trực tiếp trên bé. Bé dừng lại, lim dim, dụi má theo tay và kêu rừ rừ. Chạm nhanh vẫn thực hiện hành động của bé như trước.
+- **Vỗ tay** để gọi bé về thảm. Bé nghiêng đầu và kêu đáp. Game phát tiếng vỗ tay khi bật loa, không dùng micro.
+- Có thể chọn hai nút ở chân màn hình bằng Tab, rồi nhấn Enter hoặc phím cách. Cả hai thao tác đều miễn phí và không tiêu lượt chơi.
+
+**Chơi → Dạy bé → Xoay vòng**. Vẽ một vòng quanh bé bằng ngón tay hoặc chuột. Lần đầu bé bước tới, lần hai bé quay lưng, lần ba bé xoay trọn vòng theo chiều bạn vẽ. Có thể dùng nút **Ra hiệu xoay** hoặc **Diễn lại**. Nhấn Esc khi đang vẽ để bỏ nét. [Xem bé xoay hai chiều](artwork/xoay-v170.mp4).
+
+Trong **Nhà của bé**, thử đổi giữa cá và thịt gà rồi kéo nguyên liệu vào nồi. Tô ăn, khăn, vòi sen, máy sấy và bình tưới cũng đã có hình 3D. Khi bạn dừng ở một phòng, game tranh thủ dựng trước phông phòng tiếp theo theo hướng vừa vuốt.
+
+Chạm [Bóng len](artwork/ball-v171.png) để lăn bóng qua lại với bé. Tìm túi cá trong [Tủ gỗ](artwork/snack-v171.png) hoặc nhặt sao khi đến [Giờ ngủ](artwork/dream-v171.png). Mỗi cảnh có ba lượt. Chạm **Xem ảnh** sau lượt cuối để xem lại khoảnh khắc hoặc đổi ảnh treo tường.
+
+Lần đầu mở trong một thẻ, game sao chép bé đã nhận nuôi từ bản chính. Nếu chưa có bé hoặc đang chơi thử nhiều ngày, bạn sẽ gặp Bắp. Phòng 3D dùng `sessionStorage` riêng. Có thể tải lại trong cùng thẻ. Tiến độ thử sẽ mất khi đóng thẻ và không ghi vào bản chính.
+
+Phòng chính dùng Three.js và WebGL 2. Bé trong các bảng chăm sóc, trò nhỏ và ảnh kỷ niệm dùng chung mô hình. Các dụng cụ chăm sóc, cá, hộp, chùm lông, bóng và đom đóm dùng hình dựng từ mô hình 3D. Mở **Nhà của bé** rồi vuốt hoặc dùng hai phím mũi tên để ghé sáu phòng. Phông phòng và cảnh dã ngoại được dựng một lần từ mô hình 3D. Bé vẫn chuyển động theo thời gian thực. Mỗi bé có thể nhìn, nghiêng đầu và giơ chân riêng dù hai bé cùng màu lông. Giao diện, một số tranh truyện và đạo cụ vẫn theo nét pixel. Thiết bị thiếu WebGL 2 hoặc mất ngữ cảnh đồ họa sẽ chuyển về pixel. Chế độ giảm chuyển động của thiết bị và tùy chọn trong game đều được áp dụng.
+
+Khi bạn chọn 3D, game tải phòng, mèo và phần nhận thao tác vuốt lông, kéo len cùng lúc. Khi có thể vào **Nhà của bé**, game tranh thủ lúc rảnh để chuẩn bị phòng đang chọn và phòng kế tiếp. Trong Nhà, game chuẩn bị trước theo hướng bạn vừa đi và giữ tối đa sáu phông. Sau một giây ở màn hình chính, game giữ tối đa hai phông và giải phóng mô hình của các bảng đã đóng. Album giữ tối đa 12 ảnh mèo nền trong suốt để mở lại nhanh. Khi bạn chuyển sang thẻ khác hoặc ở màn hình chính 30 giây, game chỉ giữ tối đa một phông và xóa ảnh tạm. Ảnh kỷ niệm đã lưu vẫn còn nguyên. Nếu đường truyền bị ngắt khi tải gói 3D, chọn **Về bản chính** để mở lại game pixel.
+
+Để so sánh hai lượt chơi trên điện thoại, vào **Cài đặt → Đo độ mượt** trong bản 3D. Thử mở **Nhà của bé**, bấm các mũi tên đổi phòng, rồi vào **Nhật ký → Album**. Mở lại **Cài đặt** để kết thúc và xem kết quả. Bấm **Đo lại** rồi lặp lại các thao tác trong cùng điều kiện. Game chỉ giữ hai lượt gần nhất trong thẻ đến khi tải lại. Mỗi lượt tự dừng sau 10 phút.
+
+Thời gian chơi hiển thị theo phút và giây, bỏ qua lúc thẻ bị ẩn. P95 là khoảng thời gian mà 95% các lần chuyển khung hình không vượt quá. Dòng kế tiếp cho biết bao nhiêu khoảng dài hơn 50 ms trên tổng số đã đo. Nếu có thao tác tương ứng, game hiện thời gian từ khi bấm đến khung hình trình duyệt nhận ra bảng hoặc phông mới. **Vào nhà** tính lần đầu, **Đổi phòng** và **Album** lấy trung vị. Các số này không đo thời điểm màn hình thực sự hiển thị hình ảnh, nhiệt độ hay dung lượng bộ nhớ GPU.
+
 ## Kiểm tra trước khi phát hành
 
 Sau `npm ci`, cài hai trình duyệt khi chạy lần đầu hoặc sau khi nâng cấp Playwright.
@@ -35,7 +71,27 @@ Khi có lỗi, xem ảnh chụp và `trace.zip` trong `test-results/` trước k
 
 Các bài này kiểm tra thao tác cảm ứng, bàn phím, tải lại giữa lượt, tách bản thử, xuất PNG, điều khiển âm thanh và một số điều kiện SEO. Đo thời gian tải bằng [quy trình Lighthouse](PROGRESS.md#kiểm-tra-cho-mỗi-thay-đổi) riêng. Cần nghe thử loa và kiểm tra độ mượt trên điện thoại thật.
 
+### Đo hai lượt chơi liên tiếp trên máy tính
+
+Chạy một trình duyệt mỗi lần từ thư mục dự án. Lệnh đầu kiểm tra nhanh đường đi trong game. Lệnh sau chơi hai lượt, mỗi lượt 10 phút theo đồng hồ thực.
+
+```sh
+npm run test:e2e -- --config tests/preview.config.ts soak --project=chromium -g "· 1 phút"
+npm run test:e2e -- --config tests/preview.config.ts soak --project=webkit -g "· 10 phút"
+```
+
+Đổi `--project` để đo trình duyệt còn lại. Cấu hình này dùng lại bản preview cục bộ ở cổng 4183 nếu đã mở. Dừng bản preview cũ trước khi đo mã vừa sửa để Playwright tự build và mở lại. Mỗi phút, kịch bản đi qua sáu phòng, đổi ảnh bạn và bưu thiếp trong Album, về phòng chính rồi vỗ tay gọi bé. Kiểm tra loa đang bật và có mưa. Kết quả lấy từ **Đo độ mượt** trong game. Các bài dài nằm ngoài `npm run check`.
+
+Khi so sánh, dùng cùng máy và cùng trình dựng hình, đóng các tác vụ nặng khác. Chromium dùng kênh `chromium` để có thể sử dụng GPU. Nếu thấy SwiftShader trong kết quả, trình duyệt đang dùng phần mềm để dựng hình. Phép đo này không cho biết nhiệt độ hay mức tiêu thụ bộ nhớ của điện thoại.
+
 ## Thử trên điện thoại
+
+Để thử riêng phòng 3D, mở `/?3d=1` trên Safari iOS hoặc Chrome Android. Giữ nguyên thẻ khi chuyển ứng dụng.
+
+1. Khi khay còn bẩn, mở **Dọn cát**, kéo nhanh xẻng ngang khay nhiều lần rồi giữ ở mép trái. Kiểm tra vùng vừa đi qua có sạch vệt không. Đổi ứng dụng giữa lúc giữ xẻng, quay lại và kiểm tra số xu cùng số cục cát.
+2. Trên thảm, thử hất bóng len nhanh rồi thử giữ yên trước khi buông. Khi thả chậm, bóng lăn gần chỗ thả hơn. Đổi ứng dụng giữa lúc kéo, trở lại rồi nhấc bóng lần nữa.
+3. Khi bé đã được chăm đủ, chọn **Đi ngủ → Tắt đèn đi ngủ**. Chuyển ứng dụng rồi quay lại và chạm **Gọi bé dậy** một lần. Bé cần thức ngay trong ngày cũ.
+4. Nếu đã có ảnh, mở **Nhật ký → Album**, đổi bạn và cảnh rạp bóng, đóng rồi mở lại. Kiểm tra ảnh, tên và nút lưu vẫn khớp sau khi xoay ngang.
 
 Các cảnh đều dùng tính năng của game chính. Khi chơi ở `/`, bạn mở từng hoạt động theo tiến độ của bé. Để đến **Theo dấu chân Mực**, gặp các bạn bên cửa sổ từ ngày 7, hoàn thành đêm hội rồi hồi âm bưu thiếp. Sau khi tìm quà, bạn có thể mơ cùng bé, trồng hoa và đón khách. **Kết quả** là nút riêng của trang đo.
 
@@ -45,6 +101,7 @@ Mỗi cảnh tạo dữ liệu mẫu trong `sessionStorage` của thẻ hiện t
 
 | Cảnh | Cách thử |
 | --- | --- |
+| Bé tìm chỗ nghỉ | Đợi bé giẫm khăn rồi cuộn mình. Chạm bé hoặc giỏ, đặt gối rồi tải lại để kiểm tra chỗ nghỉ và ngày hiện tại. |
 | Bé dẫn đường | Đợi bé đặt chân bên tô đỏ, chạm tô và cho ăn. Đóng bảng khi chưa thay nước để xem bé tìm tô xanh. |
 | Bé chuyền bóng | Chờ bé đẩy bóng, bắt giữa đường rồi hất lại. Thử chạm, phím mũi tên và hủy kéo. |
 | Nhìn bé, đoán ý | Nhìn chân, tai và mắt bé. Dọn cát, cho hạt, thay nước rồi chăm sức khỏe. |
@@ -141,6 +198,8 @@ Trong [Giờ ăn của bé](artwork/care.png), kéo túi hạt tới tô đỏ v
 
 Mỗi thước nước có tên, số điểm và hình riêng. Chạm vào thước hoặc dùng Tab và Enter để mở đúng việc cần làm. Khi tắt chuyển động trong game hoặc bật giảm chuyển động trên máy, bạn vẫn thấy mực nước, dáng bé và các dấu hiệu trên lông.
 
+Mực **Bụng** theo thời gian chờ bữa tới. Sau khi được chăm, **Sạch** vơi một điểm mỗi 20 phút, **Khỏe** mỗi 90 phút và **Vui** mỗi 10 phút. Các thước này giảm tối đa 18, 6 và 30 điểm. Mực nước thay đổi không hủy nhiệm vụ đã xong, không gây bệnh hay thu thêm xu. Sau khi ăn uống đủ bữa thứ ba, các việc đã hoàn thành giữ mức đầy đến ngày mới.
+
 | Bé đang làm gì? | Bạn có thể làm gì? |
 | --- | --- |
 | Nhìn xuống, chìa chân về phía bát, nghĩ đến cá | Chạm **Bụng** để cho ăn. Bé còn nấp trong thùng cũng có thể nghĩ đến cá. |
@@ -216,9 +275,11 @@ Khi đã có ảnh [Một chỗ trên thảm](#một-chỗ-trên-thảm), chọn
 
 ### Bưu thiếp sau buổi diễn
 
-Sau khi chọn đèn, bấm **Làm bưu thiếp**. Dùng hai mũi tên để chọn cảnh thỏ, cá hoặc thuyền. Khi Vá đã tặng sao, bạn có thêm cảnh hai bé cùng diễn. Bấm **Lưu vào Album** rồi **Tải bưu thiếp** nếu muốn giữ ảnh PNG 1440 × 1056.
+Sau khi chọn đèn, bấm **Làm bưu thiếp**. Vuốt bưu thiếp, dùng phím trái/phải hoặc bấm hai nút mũi tên để chọn cảnh thỏ, cá hoặc thuyền. Khi Vá đã tặng sao, bạn có thêm cảnh hai bé cùng diễn. Bấm **Lưu vào Album** rồi **Tải bưu thiếp** nếu muốn giữ ảnh PNG 1440 × 1056.
 
 Vào **Nhật ký → Album** để xem hoặc tải lại. Mỗi bé giữ một bưu thiếp cho mỗi cảnh. Ảnh giữ ngày chụp, màu lông, phụ kiện, đèn và khách mời kể cả sau khi bé chuyển nhà. Chọn **Đổi ảnh** để thay riêng ảnh của cảnh đang xem.
+
+Trong **Album tình bạn**, vuốt ngang ảnh hoặc chọn tên bạn để đổi bé. Khi đang xem **Ghé thăm**, bạn sẽ tiếp tục thấy ảnh chuyến đi nếu bé kế tiếp cũng có ảnh này. Nếu chưa có, game hiện ảnh **Ở nhà**. Vuốt dọc để cuộn trang. Thả khi chưa đủ xa hoặc xoay máy giữa chừng sẽ giữ nguyên ảnh.
 
 ### Một chỗ trên thảm
 
@@ -346,6 +407,10 @@ Mỗi ngày có tối đa một sự cố. Bước đang dọn được lưu ri�
 Chọn **Khám sức khỏe**. Kéo ống nghe lên trái tim, chạm vào một trong hai hình hoặc dùng Tab và Enter. Nghe tim bao nhiêu lần cũng miễn phí. Khi tắt loa, bé vẫn phản ứng và có lời nhắn. Chỉ bấm **Khám** mới ghi nhận việc chăm sóc và viện phí nếu có.
 
 Sau khi đưa bé ốm đi khám, chọn **Mang bữa tới**. Nếu bé có đủ hạt và nước trong ngày, sáng hôm sau Nhật ký sẽ kể chuyện bé tự ra bếp. Nếu đã chọn khăn hoặc gối, câu chuyện sẽ nhắc lại món đó.
+
+### Bé tìm chỗ nghỉ
+
+Từ ngày thứ hai, khi mệt, bé có thể tự đến giỏ, giẫm khăn bằng hai chân trước rồi cuộn mình. Chạm bé khi bé ở giỏ hoặc chọn giỏ trực tiếp khi tắt chuyển động. Trong **Góc nghỉ**, bạn có thể kéo khăn vào giỏ hoặc đặt gối lên thảm. Giấc nghỉ ngắn giữ nguyên ngày, xu và lịch khám. Nếu bé cần khám, bạn vẫn cần đưa bé đi khám.
 
 ### Góc nghỉ của bé
 
@@ -525,11 +590,13 @@ Game lưu cảnh đang chơi trong ngày. Chọn **Để sau** rồi mở lại 
 
 ## Chơi cùng bé
 
-Khi đã ăn hoặc từ ngày thứ hai, bé chào theo mức gắn bó lúc bạn mở lại phòng. Ban đầu bé chỉ vểnh tai, sau đó nhận ra mùi quen, nghiêng má và từ mức Người nhà sẽ chạy ra đón. Thử di chuột ngang thảm hoặc kéo ngón tay từ chỗ bé đang ngồi. Bé tinh nghịch đuổi xa hơn bé nhút nhát. Lúc rảnh, bé có thể khều chân, hất đồ khỏi tủ hoặc tha cần câu về. Chạm bé đang ngậm cần câu để mở trò chơi. Tắt chuyển động vẫn chơi được bằng nút **Chơi**.
+Khi đã ăn hoặc từ ngày thứ hai, bé chào theo mức gắn bó lúc bạn mở lại phòng. Ban đầu bé chỉ vểnh tai, sau đó nhận ra mùi quen, nghiêng má và từ mức Người nhà sẽ chạy ra đón. Kéo bóng len trên thảm để bé vờn theo. Lúc rảnh, bé có thể khều chân, hất đồ khỏi tủ hoặc tha cần câu về. Chạm bé đang ngậm cần câu để mở trò chơi. Tắt chuyển động vẫn chơi được bằng nút **Chơi**.
 
 Chạm **Chơi** rồi vuốt đầu để bé chớp mắt chào. Từ mức **Người quen** (10 điểm gắn bó), thử chạm má trái rồi má phải, bé sẽ dụi đầu theo tay bạn. Chạm **Rung chuông** để bé nghiêng tai. Khi tắt loa vẫn thấy bé phản ứng. Nếu giảm chuyển động, bé giữ tư thế tĩnh. Giữ ở bụng hơn ba giây để thấy bé cắn yêu.
 
 Vào **Chơi → Trò chơi**, chọn một trò rồi bấm **Bắt đầu**. Bé đang nuôi sẽ chơi ngay trong phòng khách. Thanh điểm và đồng hồ thay cho các chỉ số chăm sóc trong 20 giây mỗi lượt.
+
+Thử [vồ lông vũ ở hai phía](artwork/can-cau-v172.mp4). Từ hai lần trúng liên tiếp, bé sẽ khoe chuỗi của mình. Khi hụt, chuỗi bắt đầu lại. Lúc hết giờ, bạn có thể xem chuỗi dài nhất trong ván nếu đạt ít nhất hai lần. Mỗi lần trúng vẫn tính một điểm.
 
 | Trò chơi | Cách chơi |
 | --- | --- |
@@ -610,6 +677,10 @@ Game lưu từng dấu đúng và cả hộp chưa mở. Nếu phải đi giữa
 
 ## Mơ cùng bé
 
+**Gọi bé dậy** ở chân màn hình để chơi tiếp trong ngày. Nếu bé không ôm quà, bạn cũng có thể chạm trực tiếp vào bé. Khi bé có quà, chạm vào bé vẫn mở giấc mơ. Bạn có thể đánh thức bé từ bảng **Đi ngủ**. Ngày, số xu, ca làm và các việc đã chăm đều giữ nguyên.
+
+Nếu đang mơ dở, hãy cho bé ngủ lại trong cùng ngày rồi chọn **Mơ tiếp**. Giấc mơ đã hoàn thành vẫn được ghi vào nhật ký sáng hôm sau dù bạn gọi bé dậy trước đó.
+
 Sau khi mở quà của Mực và chăm bé đủ trong ngày, chọn **Đi ngủ → Tắt đèn đi ngủ**. Khi bé ngủ ôm quà, chạm vào bé hoặc bấm **Mơ cùng bé**. Trong bản chơi thử nhiều ngày, nút ở chân màn hình vẫn là **Sang ngày mới**. Bạn có thể vào giấc mơ bằng cách chạm vào bé.
 
 | Món quà | Chuyện đêm nay |
@@ -677,7 +748,8 @@ Các tình huống làm quen và chơi cùng mèo tham khảo Cats Protection v�
 Sau khi chọn gia đình mới, đợi đủ 7 ngày trong game để xem [tấm ảnh đầu tiên](artwork/new-home.png). Mỗi tuần có thêm một ảnh. Bé nhút nhát ló tai khỏi hộp, bé tinh nghịch rủ chuyền len, bé ham ăn canh tô, còn bé quấn người thì ngủ trên khăn. Tám cảnh luân phiên với lời nhắn của từng gia đình.
 
 - Mở **Album kỷ niệm** ở màn hình đón mèo. Khi đã đón bé khác, vào **Nhật ký → Album** hoặc chọn **Tin từ nhà mới → Ảnh mới nhất** trong Nhật ký.
-- Chọn tên bé rồi nhấn **Trước** hoặc **Sau** để xem từng tuần. Nếu hai bé trùng tên, ngày chuyển nhà giúp phân biệt các bé. Khi mở lại trong ngày, Album nhớ tuần đang xem.
+- Chọn tên bé rồi vuốt ảnh sang phải để xem tuần trước, sang trái để xem tuần sau. Bạn cũng có thể dùng nút **Trước**, **Sau** hoặc phím ← → khi đang chọn ảnh. Vuốt ngắn rồi thả để giữ nguyên tuần.
+- Nếu hai bé trùng tên, ngày chuyển nhà giúp phân biệt các bé. Khi mở lại trong ngày, Album nhớ tuần đang xem.
 - **Lật ảnh** để đọc về kỷ vật bé mang theo. Thử tìm chiếc nơ, món quà bé từng tha về hoặc tấm ảnh bạn treo trong phòng cũ. **Lưu ảnh** tải tệp PNG 1024 × 880 có cả lời nhắn.
 - Mở **Những ngày bên…** để đọc nhật ký, xem giấy hứa và ảnh cũ. Chỉ ảnh của bé đang sống cùng bạn mới có thể treo trong phòng hiện tại.
 

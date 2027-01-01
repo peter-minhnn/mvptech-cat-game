@@ -51,6 +51,60 @@ test("Kéo đúng tô mới tính bữa ăn, nhấc bình nước và đổi hư
   expect((await saved(page))?.cat?.tasks).toEqual(["food", "water"])
 })
 
+test("Kéo nhanh xẻng 3D không để lại vệt, hủy khi rời trang và xúc lại đúng một lần", async ({
+  page,
+  start,
+}) => {
+  const g = family()
+  g.motion = true
+  g.cat!.scooped = [1, 2]
+  await page.setViewportSize({ width: 790, height: 702 })
+  await start(g)
+  await page.goto("/?3d=1")
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
+  await button(page, "Dọn cát").tap()
+  const tool = button(page, "Xẻng xúc cát")
+  const tray = page.locator(".clean-tray")
+  const target = button(page, "Xúc cát 1")
+  await expect(tool.locator("image")).toHaveCount(1)
+  await expect(tray).toBeVisible()
+  await tray.evaluate(async (el) => {
+    await Promise.all(
+      el
+        .closest("dialog")!
+        .getAnimations()
+        .map((a) => a.finished),
+    )
+  })
+  const from = await center(tool)
+  const to = await center(target)
+  const box = (await tray.boundingBox())!
+  // Compare the empty middle of the tray before release, while still holding
+  // the scoop at the far end. A full repaint on drop could hide the bug.
+  const clip = {
+    x: box.x + box.width * 0.28,
+    y: box.y + 16,
+    width: box.width * 0.44,
+    height: box.height - 32,
+  }
+  const before = await page.screenshot({ clip })
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  for (let i = 0; i < 7; i++) await page.mouse.move(i % 2 ? from.x : to.x, from.y - 9, { steps: 5 })
+  await expect(tool).toHaveAttribute("data-grab", "")
+  const art = await tool.locator(".tool-art").boundingBox()
+  expect(Math.abs(art!.x + art!.width / 2 - to.x)).toBeLessThan(2)
+  expect((await page.screenshot({ clip })).equals(before)).toBe(true)
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")))
+  await page.mouse.up()
+  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")))
+  await expect(tool).not.toHaveAttribute("data-grab", "")
+  await expect(target).toBeEnabled()
+  await drag(page, tool, target)
+  await expect(tray).toContainText("Sạch bong!")
+  await expect(page.locator("dialog .money")).toContainText(String(g.coins - 10))
+})
+
 test("Kéo xẻng, dùng bàn phím, chạm và vuốt lược trên màn hình nhỏ", async ({ page, start }) => {
   const g = family()
   await page.setViewportSize({ width: 320, height: 568 })

@@ -14,25 +14,34 @@ import FairPhoto from "./FairPhoto"
 import type { Gift } from "./guestBook"
 import { Camera, ChevronRight, Heart, PawPrint } from "./icons"
 import { patrons } from "./regulars"
-import { Actions, CatImage, Sheet, useGame } from "./shared"
+import { Actions, CatImage, Sheet, useGame, useSets } from "./shared"
 import "./fair.css"
 
 type Press = PointerEvent<HTMLButtonElement>
 function Ornament({ gift }: { gift: Gift }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const scale = useSets() ? 3 : 1
   useLayoutEffect(() => {
     const ctx = ref.current!.getContext("2d")!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
     ctx.clearRect(0, 0, 32, 40)
     ornament(ctx, gift)
-  }, [gift])
-  return <canvas ref={ref} width={32} height={40} aria-hidden />
+  }, [gift, scale])
+  return <canvas ref={ref} width={32 * scale} height={40 * scale} aria-hidden />
 }
 
 function Garland({ tied, tie }: { tied: boolean; tie: () => void }) {
   const flagsRef = useRef<HTMLCanvasElement>(null)
   const pull = useRef<{ pointer: number; left: number; width: number; start: number }>(null)
   const moved = useRef(false)
-  useLayoutEffect(() => flags(flagsRef.current!.getContext("2d")!), [])
+  const sets = useSets()
+  const scale = sets ? 2 : 1
+  useLayoutEffect(() => {
+    const ctx = flagsRef.current!.getContext("2d")!
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    const draw = sets?.bunting ?? flags
+    draw(ctx)
+  }, [scale, sets])
   function grab(e: Press) {
     if (!e.isPrimary || e.button !== 0) return
     const el = e.currentTarget
@@ -75,7 +84,7 @@ function Garland({ tied, tie }: { tied: boolean; tie: () => void }) {
         if (!moved.current || !e.detail) tie()
       }}
     >
-      <canvas ref={flagsRef} width={288} height={54} aria-hidden />
+      <canvas ref={flagsRef} width={288 * scale} height={54 * scale} aria-hidden />
       {!tied && (
         <span>
           <ChevronRight size={20} />
@@ -181,8 +190,9 @@ function Present({
 
 function Backdrop() {
   const canvas = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => square(canvas.current!.getContext("2d")!), [])
-  return <canvas ref={canvas} width={288} height={180} aria-hidden />
+  const sets = useSets()
+  useLayoutEffect(() => (sets?.festival ?? square)(canvas.current!.getContext("2d")!), [sets])
+  return <canvas ref={canvas} width={sets ? 576 : 288} height={sets ? 360 : 180} aria-hidden />
 }
 
 export default function Fair() {

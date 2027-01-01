@@ -1,6 +1,45 @@
 import { storageKey } from "../../src/save"
 import { button, expect, saved, test, withGift } from "./game"
 
+test("Gọi dậy trong phòng 3D rồi ngủ tiếp vẫn giữ sao đã nhặt", async ({ page, start }) => {
+  const g = withGift()
+  g.cat!.asleep = true
+  await start(g)
+  await page.goto("/?3d=1")
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
+  const dialog = page.getByRole("dialog")
+  await button(page, "Mơ cùng bé").tap()
+  await expect(button(dialog, "Trên trời · Mây hồng").locator("canvas")).toHaveAttribute("width", "112")
+  await button(dialog, "Trên trời · Mây hồng").tap()
+  await button(dialog, "Đóng").tap()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await button(page, "Gọi bé dậy").tap()
+  await expect(button(page, "Cho ăn")).toBeEnabled()
+  await page.reload()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(button(page, "Cho ăn")).toBeEnabled()
+  const copy = await page.evaluate((k) => JSON.parse(sessionStorage.getItem("3d:" + k)!), storageKey)
+  expect(copy.day).toBe(g.day)
+  expect(copy.coins).toBe(g.coins)
+  expect(copy.cat.asleep).toBe(false)
+  expect(copy.cat.tasks).toEqual(g.cat!.tasks)
+  await button(page, "Đi ngủ").tap()
+  await button(dialog, "Tắt đèn đi ngủ").tap()
+  await button(page, "Mơ tiếp").tap()
+  await expect(dialog).toHaveAttribute("data-step", "1")
+  expect((await saved(page))?.cat?.dream).toBeUndefined()
+})
+
+test("Bé không có quà vẫn có thể thức dậy bằng bàn phím", async ({ page, start }) => {
+  const g = withGift()
+  delete g.cat!.postcard!.trail
+  g.cat!.asleep = true
+  await start(g)
+  await page.locator(".pet").press("Enter")
+  await expect(button(page, "Cho ăn")).toBeEnabled()
+  expect((await saved(page))?.cat?.asleep).toBe(false)
+})
+
 test("Từ tắt đèn đến sáng hôm sau, chỉ tải giấc mơ khi mở, lưu và đọc lại đúng chuyện", async ({
   page,
   start,

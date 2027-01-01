@@ -1,6 +1,32 @@
 import type { Locator, Page } from "@playwright/test"
 import { test, button, expect, expectPng, friends, saved } from "./game"
 
+test("Hội 3D giữ dây cờ, quà, ảnh nhóm và quầy bánh ở đúng kích thước", async ({ page, start }) => {
+  await start(friends())
+  await page.goto("/?3d=1")
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
+  const d = page.getByRole("dialog")
+  await button(page, "Nhật ký").tap()
+  await button(d, "Vào hội").tap()
+  await expect(d.locator(".fair-stage > canvas")).toHaveAttribute("width", "576")
+  await button(d, "Kéo dây cờ").tap()
+  await button(d, "Móc bên trái").tap()
+  await button(d, "Móc bên phải").tap()
+  await button(d, "Chụp ảnh").tap()
+  await expect(d.locator(".fair-photo canvas")).toHaveAttribute("width", "1152")
+  await expectPng(page, "Lưu ảnh nhóm", "meo-oi-ngay-hoi-3-1-3.png", 1216, 896)
+  await button(d, "Về phòng").tap()
+  await button(page, /làm thêm/i).tap()
+  await button(d, /Quầy bánh chợ đêm/).tap()
+  await expect(d.locator(".stall-stove")).toHaveAttribute("width", "248")
+  await expect(d.locator(".stall-jug canvas")).toHaveAttribute("width", "96")
+  await expect(
+    button(d, /Khuôn /)
+      .first()
+      .locator("canvas"),
+  ).toHaveAttribute("width", "144")
+})
+
 async function point(el: Locator, f = 0.5) {
   const r = (await el.boundingBox())!
   return { x: r.x + r.width * f, y: r.y + r.height / 2 }

@@ -9,7 +9,7 @@ import GardenPlant from "./GardenPlant"
 import SillCharm from "./SillCharm"
 import { Camera, Download } from "./icons"
 import { Scene } from "./scenes"
-import { CatImage, useGame } from "./shared"
+import { CatImage, useGame, useSets } from "./shared"
 import "./guest.css"
 
 const listening = { gesture: "bell" } as const
@@ -26,15 +26,17 @@ export default function GardenGuest({ plot, sill }: { plot: Plot; sill?: Sill })
   const perch = choosing ? undefined : visit?.perch
   const [pat, pet] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const sets = useSets()
   useLayoutEffect(() => {
     const brush = canvas.current!.getContext("2d")!
+    if (sets) return sets.gardenVisitor(brush, guest.kind === "butterfly")
     brush.clearRect(0, 0, 96, 40)
     drawGuest(brush, flower)
     brush.save()
     brush.translate(48, 0)
     drawGuest(brush, flower, true)
     brush.restore()
-  }, [flower])
+  }, [flower, guest.kind, sets])
   useEffect(() => {
     if (!pat) return
     const timer = window.setTimeout(() => pet(false), 950)
@@ -60,7 +62,7 @@ export default function GardenGuest({ plot, sill }: { plot: Plot; sill?: Sill })
   async function download() {
     try {
       const { downloadGardenPhoto } = await import("./GardenPhoto")
-      downloadGardenPhoto(plot, g.cat!.name)
+      downloadGardenPhoto(plot, g.cat!.name, sets)
     } catch {
       notify("Chưa lưu được ảnh. Bạn thử lại nhé.")
     }
@@ -110,7 +112,7 @@ export default function GardenGuest({ plot, sill }: { plot: Plot; sill?: Sill })
         <button className={"garden-guest " + guest.kind} aria-label={guest.name} onClick={interact}>
           <span className="guest-flight">
             <span>
-              <canvas aria-hidden ref={canvas} width="96" height="40" />
+              <canvas aria-hidden ref={canvas} width={sets ? 144 : 96} height={sets ? 120 : 40} />
             </span>
           </span>
         </button>

@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { paintModel } from "./pixels"
 import { fishName } from "./boatState"
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from "react"
 import { Actions, Sheet, useGame } from "./shared"
@@ -14,7 +15,6 @@ import {
   duration,
   games,
   newMatch,
-  phaseTime,
   tick,
   wandTarget,
   type Activity,
@@ -55,9 +55,18 @@ function point(e: PointerEvent<HTMLButtonElement>, roomWidth: number, rect: DOMR
 }
 
 function prompt(m: Match, still: boolean) {
+  const streak = m.streak ?? 0
+  if (m.phase === "reveal" && m.hit && streak >= 2)
+    return streak + " lần liên tiếp! " + (streak >= 4 ? "Bé nhanh như chớp!" : "Thêm lần nữa nhé!")
   if (m.mode === "fish" && m.phase === "reveal")
     return m.hit ? "Bắt được cá sọc rồi!" : "Cá chấm bi đấy! Tìm hai vạch trắng nhé."
-  if (m.phase === "reveal") return m.hit ? "Trúng rồi!" : "Hụt rồi, thử lại nhé!"
+  if (m.phase === "reveal") {
+    if (!m.hit) return m.mode === "boxes" ? "Bé nấp ở đây cơ!" : "Hụt rồi, thử lại nhé!"
+    if (m.mode === "hide") return "Ú òa! Tìm thấy bé rồi!"
+    if (m.mode === "ball") return "Đỡ bóng nè!"
+    if (m.mode === "lights") return "Đốm sáng đậu lên chân bé!"
+    return m.mode === "wand" ? "Tóm được lông vũ rồi!" : "Đúng hộp rồi!"
+  }
   if (m.mode === "boxes") {
     const row = boxes(m, still)
     return row.ready
@@ -82,10 +91,11 @@ function Round({
   const still = useStill()
   const coat = coatOf(c)
   const grown = c.stamps >= 14
-  const layout = playLayout(roomWidth, grown)
+  const layout = playLayout(roomWidth, grown, !!paintModel)
   const live = useRef({ ...saved })
   const field = useRef<HTMLButtonElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const timeBar = useRef<HTMLElement>(null)
   const draw = useRef<ReturnType<typeof makeBoard>>(undefined)
   const drag = useRef<number>(undefined)
   const area = useRef<DOMRect>(undefined)
@@ -116,7 +126,7 @@ function Round({
       canvas.current!.getContext("2d")!,
       pet,
       coat,
-      playLayout(roomWidth, grown),
+      playLayout(roomWidth, grown, !!paintModel),
       c.house?.look,
     )
     draw.current(live.current, still)
@@ -130,6 +140,14 @@ function Round({
   useEffect(() => {
     if (playing || elapsed || still) return
     const start = performance.now()
+    let animation = 0
+    if (paintModel) {
+      animation = requestAnimationFrame(function loop(now) {
+        if (!document.hidden) draw.current!(live.current, false, { idleTime: now - start })
+        animation = requestAnimationFrame(loop)
+      })
+      return () => cancelAnimationFrame(animation)
+    }
     const id = window.setInterval(() => {
       if (!document.hidden) draw.current!(live.current, false, { idleTime: performance.now() - start })
     }, 100)
@@ -149,11 +167,14 @@ function Round({
       lastSecond = Math.floor(m.elapsed / 1000)
     const save = () => update((s) => checkpoint(s, m))
     let stopped = false
-    function frame() {
+    function frame(now = performance.now()) {
       if (stopped) return
-      const now = performance.now()
+      now = Math.max(now, last)
       tick(m, now - last)
       last = now
+      if (grip.current?.cancel && m.elapsed - grip.current.cancel.time >= 225) grip.current = undefined
+      if (!still && timeBar.current)
+        timeBar.current.style.transform = "scaleX(" + (1 - m.elapsed / duration) + ")"
       // Finish the current leap, then chase the latest drag without losing it.
       if (nextWand.current && m.phase === "ready") {
         aim(m, nextWand.current, still)
@@ -193,18 +214,15 @@ function Round({
     const hidden = () => {
       if (document.hidden) pause()
     }
-    // Sync moving toys and shuffles to the display, up to 60 fps.
-    const smooth = !still && m.mode !== "hide"
+    // Use the display clock. Comparing successive performance.now() readings
+    // dropped frames whenever input or rendering delayed one callback.
+    const smooth = !still
     let id: number
-    const animate = () => {
+    const animate = (now: number) => {
       if (stopped) return
-      const active =
-        m.mode === "fish" ||
-        m.mode === "lights" ||
-        drag.current !== undefined ||
-        m.phase !== "ready" ||
-        (m.mode === "boxes" && phaseTime(m) < 2500)
-      if (performance.now() - last >= (active ? 15 : 32)) frame()
+      // Keep 90 Hz displays at native cadence (11.1 ms). Skip duplicate
+      // half-frames at 120 Hz, leaving simulation time independent of refresh.
+      if (now - last >= 9.5) frame(now)
       id = requestAnimationFrame(animate)
     }
     id = smooth ? requestAnimationFrame(animate) : window.setInterval(frame, 40)
@@ -230,12 +248,23 @@ function Round({
     if (mode === "wand" && target) {
       const [x, y] = wandTarget(target)
       nextWand.current = x === m.x && y === m.y ? undefined : [x, y]
-      if (ready && m.phase === "flight")
+      if (ready && m.phase === "flight" && still)
         draw.current?.(m, still, { cursor: cursor.current, held: drag.current !== undefined })
     }
   }
   const release = (e: PointerEvent<HTMLButtonElement>) => {
     if (drag.current === e.pointerId) area.current = drag.current = grip.current = undefined
+  }
+  const cancel = (e: PointerEvent<HTMLButtonElement>) => {
+    if (drag.current !== e.pointerId) return
+    nextWand.current = undefined
+    const ball = grip.current
+    release(e)
+    if (ball && !still) {
+      ball.cancel = { time: live.current.elapsed, x: ball.x, y: ball.y }
+      ball.target = undefined
+      grip.current = ball
+    }
   }
   const named = mode === "fish" ? fishName(c) : undefined
   const locked = mode === "lights" && !elapsed && !available(mode, new Date().getHours())
@@ -268,7 +297,7 @@ function Round({
           <span className={duration - elapsed <= 5000 ? "accent" : ""}>
             <Timer size={21} /> {Math.ceil((duration - elapsed) / 1000)}s
           </span>
-          <span className="points">
+          <span className="points" key={score} data-hit={score || undefined}>
             <PawPrint size={21} />
             {score} điểm
           </span>
@@ -279,7 +308,7 @@ function Round({
           </span>
         </div>
         <i aria-hidden>
-          <i style={{ transform: "scaleX(" + (1 - elapsed / duration) + ")" }} />
+          <i ref={timeBar} style={{ transform: "scaleX(" + (1 - elapsed / duration) + ")" }} />
         </i>
       </div>
       <button
@@ -314,8 +343,8 @@ function Round({
           }
           release(e)
         }}
-        onPointerCancel={release}
-        onLostPointerCapture={release}
+        onPointerCancel={cancel}
+        onLostPointerCapture={cancel}
         onKeyDown={(e) => {
           const [x, y] = cursor.current ?? [layout.centre, mode === "ball" ? serveY : 143]
           if (e.key.startsWith("Arrow")) {
@@ -350,6 +379,9 @@ function Round({
             {named && !playing && !paused && !ended
               ? "Tìm " + named + " có hai sọc trắng nhé!"
               : caption}
+            {ended && (saved.bestStreak ?? 0) >= 2 && (
+              <small>Chuỗi dài nhất · {saved.bestStreak} lần</small>
+            )}
             {ended && saved.prize && <small>{saved.prize}</small>}
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react"
-import { appetiteStep, canExplore, needs, serving } from "./game"
+import { appetiteStep, canExplore, careReserves, needs, serving } from "./game"
 import { useGame } from "./shared"
 
 const meters = [
@@ -16,17 +16,32 @@ const meters = [
 export function CareMeters() {
   const { g, open, panel } = useGame()
   const c = g.cat!
-  const until = canExplore(c) ? c.nextMealAt : undefined
-  // At most one tick every 4½ minutes. The independent wave is CSS only.
+  const live = canExplore(c)
+  const until = live ? c.nextMealAt : undefined
+  const meal = serving(c)
+  const times = live && !(meal.round === 3 && meal.food && meal.water) ? c.caredAt : undefined
+  // Schedule only value changes. The two surface waves run independently in CSS.
   const [, refresh] = useReducer((n) => n + 1, 0)
   useEffect(() => {
-    if (!until) return
+    if (!until && !times) return
     let timer: number | undefined
     function schedule() {
       clearTimeout(timer)
       if (document.hidden) return
-      const ms = until! - Date.now()
-      if (ms > 0) timer = window.setTimeout(tick, ((ms - 1) % appetiteStep) + 1)
+      const now = Date.now()
+      const ms = (until ?? 0) - now
+      let delay = ms > 0 ? ((ms - 1) % appetiteStep) + 1 : Infinity
+      function next(task: keyof typeof careReserves) {
+        const at = times?.[task]
+        if (!at) return
+        const { interval: period, limit } = careReserves[task]
+        const elapsed = Math.max(0, now - at)
+        if (elapsed < limit * period) delay = Math.min(delay, period - (elapsed % period))
+      }
+      next("play")
+      next("litter")
+      next("health")
+      if (Number.isFinite(delay)) timer = window.setTimeout(tick, delay)
     }
     function tick() {
       refresh()
@@ -40,9 +55,9 @@ export function CareMeters() {
       document.removeEventListener("visibilitychange", tick)
       window.removeEventListener("pageshow", tick)
     }
-  }, [until])
+  }, [until, times?.play, times?.litter, times?.health])
   const bars = needs(g)
-  const { food, water } = serving(c)
+  const { food, water } = meal
   const hints = [
     food && water ? "Bé đã ăn uống" : food ? "Bé đang khát" : water ? "Bé đang đói" : "Bé đói và khát",
     "Dọn cát",
