@@ -134,6 +134,7 @@ export function restore(raw: string, now = today(), trial = false) {
       m?.cat?.house?.parties !== undefined ||
       m?.cat?.house?.va !== undefined ||
       m?.cat?.house?.theatre !== undefined ||
+      m?.cat?.house?.cuddles !== undefined ||
       m?.cat?.house?.knocks !== undefined
     )
       restoreHouse(m.cat, m.left - m.cat.arrival + 1)

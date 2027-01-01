@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { reactions, type ContactKind } from "./cuddles"
 import { canSail } from "./boatState"
 import { prankIndex, isPorch, isEveryday, type Page } from "./houseState"
 import { lazy, Suspense, useContext, useDeferredValue, useRef, useEffect, useState, useTransition } from "react"
@@ -242,7 +243,7 @@ export function Home() {
   const weather = useWeather(active ? age(g) : g.day)
   const [onMat, setMat] = useState(false)
   const petButton = useRef<HTMLButtonElement>(null)
-  const [engaged, engage] = useState<"stroke" | "call">()
+  const [engaged, engage] = useState<ContactKind>()
   const roam = useRoaming(cleaning || onMat ? null : c, weather, !!engaged, petButton)
   const Contact = useContext(RoomPainter)?.Contact
   const canContact = !!Contact && active && canExplore(c) && !cleaning
@@ -452,7 +453,7 @@ export function Home() {
               >
                 {engaged ? (
                   <span role="status">
-                    {engaged === "call" ? c.name + " ơi!" : "Rừ rừ… Bé dụi má vào tay bạn."}
+                    {engaged === "call" ? c.name + " ơi!" : reactions[engaged]}
                   </span>
                 ) : (
                   <>

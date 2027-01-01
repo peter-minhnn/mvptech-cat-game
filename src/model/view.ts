@@ -186,6 +186,7 @@ export function mountRoom(
     ballShadow.scale.set(radius * 3, radius * 0.55, 1)
     const waiting = pet.matches(".to-bowl.stay")
     const touch = pet.dataset.caress
+    const rub = pet.dataset.rub
     const free =
       state.active &&
       !quiet &&
@@ -209,7 +210,7 @@ export function mountRoom(
           : curiosity.gaze
     const down = tracking ? clamp((by - r.top - r.height * 0.35) / r.height) : curiosity.down
     animate(
-      state.pose,
+      rub === "knead" ? "knead" : state.pose,
       quiet ? 0 : clock,
       step,
       state.tray ? -0.8 : gaze,
@@ -225,6 +226,7 @@ export function mountRoom(
       state.trick === "turn" ? spin.sample(3, cueMs) : undefined,
       state.trick && state.trick !== "turn" ? lesson.sample(state.trick, 3, cueMs) : undefined,
       curiosity,
+      rub,
     )
     visits.pose(state.visit, !!state.activity, curiosity.paw, curiosity.down)
     renderer.render(live, camera)

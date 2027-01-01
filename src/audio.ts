@@ -26,13 +26,11 @@ let bellRequest = 0
 let rustling: AudioBufferSourceNode | undefined
 let touchRequest = 0
 
-// Short, non-tonal contact sounds. Use the existing context, mute and visibility lifecycle.
-export async function contactSound(kind: "crunch" | "lap" | "purr" | "shake" | "clap") {
-  if (document.hidden) return
-  const request = ++touchRequest
-  const ctx = await resumeAudio()
-  if (!ctx || document.hidden || request !== touchRequest) return
-  rustling?.disconnect()
+type TouchSound = "crunch" | "lap" | "purr" | "shake" | "clap"
+let purr: AudioBuffer | undefined
+
+function touchBuffer(ctx: AudioContext, kind: TouchSound) {
+  if (kind === "purr" && purr?.sampleRate === ctx.sampleRate) return purr
   const [length, gap, gain, filter] = {
     crunch: [0.44, 0.126, 0.068, 0.89],
     lap: [0.46, 0.139, 0.046, 0.24],
@@ -57,10 +55,23 @@ export async function contactSound(kind: "crunch" | "lap" | "purr" | "shake" | "
       (noise + (kind === "purr" ? Math.sin(2 * Math.PI * 3 * u) : 0)) *
       Math.min(1, (length - t) * 30)
   }
+  if (kind === "purr") purr = data
+  return data
+}
+
+// Short, non-tonal contact sounds. Use the existing context, mute and visibility lifecycle.
+export async function contactSound(kind: TouchSound, kneading = false) {
+  if (document.hidden) return
+  const request = ++touchRequest
+  const ctx = await resumeAudio()
+  if (!ctx || document.hidden || request !== touchRequest) return
+  rustling?.disconnect()
+  const data = touchBuffer(ctx, kind)
   const node = (rustling = ctx.createBufferSource())
   node.buffer = data
   node.connect(ctx.destination)
-  node.start()
+  node.loop = kind === "purr" && kneading
+  node.start(0, 0, data.duration * (node.loop ? 3 : 1))
   node.onended = () => {
     node.disconnect()
     if (rustling === node) rustling = undefined

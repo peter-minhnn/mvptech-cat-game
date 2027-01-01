@@ -27,6 +27,12 @@ Chọn **Cài đặt → Thử 3D** hoặc mở `/?3d=1` trên máy đang chạy
 
 Khi rảnh, bé tự đi dạo rồi quay về thảm. Rê chuột qua phòng sẽ để bé tiếp tục việc đang làm. Nhấc cuộn len rồi thả để bóng rơi, nảy và lăn chậm dần. Bóng nằm yên ở chỗ dừng trong phòng. Khi bàn chân bé chạm vào, bóng sẽ văng đi. Có thể nắm lại giữa đường, đổi hướng hoặc dùng phím ← và →. Hủy kéo sẽ trả bóng về chỗ vừa nhấc. Chạm nhanh để mở trò **Bóng len**. Bốn chân bước theo quãng đường, đầu và đuôi xoay theo đà. Khi ngồi yên, bé có thể giơ chân, ngáp, rửa mặt hoặc duỗi mình.
 
+**Bé đạp sữa · v1.94–1.96**
+
+Khi bé thức và sẵn sàng chơi, vào **Chơi** ở bản pixel hoặc bản 3D. Thử vuốt tai, má rồi cằm trên hình bé, hoặc chọn **Gãi tai**, **Xoa má**, **Gãi cằm** theo thứ tự bạn thích. Mỗi lần chỉ tính chỗ bạn nhấc tay. Dấu chân đổi màu cho biết chỗ nào đã được vuốt trong ngày.
+
+Đủ ba chỗ trong cùng ngày, bé sẽ nhắm mắt, đạp sữa và rừ rừ. Xem tiến độ trong **Nhật ký → Những điều bé thích**. Ngày thứ 1, 3 và 7 bé đạp sữa đều có một dòng nhật ký riêng. Nghỉ vài hôm vẫn giữ số ngày đã tích lũy.
+
 **Mật hiệu cửa sổ · v1.91–1.93**
 
 Đọc hết **Nhật ký → Chiếc chuông cuối hẻm**, rồi chọn **Mật hiệu cửa sổ**. Những lần sau có thể chạm thẳng vào chuông ở góc phải cửa sổ phòng chính, hoặc vào **Nhật ký → Gặp Sỏi**. Nếu bé đang ngủ, gọi bé dậy trước.
@@ -39,13 +45,13 @@ Khi rảnh, bé tự đi dạo rồi quay về thảm. Rê chuột qua phòng s�
 **Thử các thay đổi v1.83–1.90 trong một lượt**
 
 1. Khi bé thức và có thể chơi, mở **Nhật ký → Chiếc chuông cuối hẻm → Hé cửa**. Chọn một hướng tìm quả lắc, tải lại ngay trong truyện rồi giúp Sỏi về nhà. Lựa chọn cuối quyết định món quà trên cửa sổ phòng 3D. **Xem lại** kể lại đúng những gì bạn đã chọn.
-2. Vuốt cùng một bên má ba lần, xem **Những điều bé thích** trong Nhật ký. Chọn **Vuốt lông** trong phòng 3D để xem bé nghiêng về bên quen. Thử cho ăn, uống nước, quan sát lượng hạt và nước trong tô, chờ bé liếm mép. Khi bé ngủ, chờ khoảng 6 giây để xem bé trở mình.
+2. Vuốt cùng một bên má ba lần, xem **Những điều bé thích** trong Nhật ký. Chọn **Xoa má** trong bảng Chơi để xem bé nghiêng về bên quen. Thử cho ăn, uống nước, quan sát lượng hạt và nước trong tô, chờ bé liếm mép. Khi bé ngủ, chờ khoảng 6 giây để xem bé trở mình.
 3. Bật chuyển động, để bé đi dạo sau khi ăn. Bé có thể núp trong thùng, nằm trên ghế hoặc vờn dây treo nếu nhà có trụ cào. Thử kéo nhanh qua bọt trong ca tắm mèo, kéo xe sang làn khác, thả hụt một món và thử lại bằng cách chạm. Buổi tối, chơi **Bắt đom đóm** đến 6 điểm để xem đường bay đổi dần.
 4. Để thử hồi phục, dùng **Cài đặt → Chơi thử nhiều ngày** trên bản sao. Bỏ qua ba ngày chăm khi bé đang khỏe, đưa bé đi khám, cho ăn uống, dọn khay và chuẩn bị chỗ nghỉ. Nghe giọng và quan sát dáng đầu của bé sau từng việc.
 
 **Bé rình cuộn len** · Trong `/?3d=1`, bật chuyển động, chọn bóng len và để bé nghỉ trên thảm sau khi chăm xong. Khi bóng nằm yên ở một bên, có lúc bé hạ người, ve đuôi rồi bước tới vờn bóng. Chờ bé dừng lại và chạm bé khi thấy **Lăn bóng với bé nhé?** để cùng chơi. Bạn vẫn có thể vỗ tay gọi bé về giữa chừng. Bé tự chơi không tính vào lượt chăm. Khi ghé cửa sổ, bé giơ chân và nhìn theo hạt mưa. Đến gần chậu cây hay món đồ vừa đặt, bé cúi xuống ngửi.
 
-- **Vuốt lông** hoặc giữ và vuốt trực tiếp trên bé. Bé dừng lại, lim dim, dụi má theo tay và kêu rừ rừ. Chạm nhanh vẫn thực hiện hành động của bé như trước.
+- **Vuốt lông** lần lượt chọn các chỗ còn thiếu. Bạn cũng có thể vuốt trực tiếp tai, má hoặc cằm trên bé trong phòng 3D. Cách này không dùng lượt chăm sóc. Chạm nhanh vẫn thực hiện hành động của bé như trước.
 - **Vỗ tay** để gọi bé về thảm. Bé nghiêng đầu và kêu đáp. Game phát tiếng vỗ tay khi bật loa, không dùng micro.
 - Có thể chọn hai nút ở chân màn hình bằng Tab, rồi nhấn Enter hoặc phím cách. Cả hai thao tác đều miễn phí và không tiêu lượt chơi.
 

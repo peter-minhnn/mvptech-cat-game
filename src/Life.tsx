@@ -77,6 +77,8 @@ function Journal() {
   const { g, open } = game,
     c = g.cat!
   const cheek = favoriteCheek(c)
+  const cuddles = c.house?.cuddles
+  const spots = cuddles?.day === age(g) ? cuddles.zones.length : 0
   const bellStep = c.house?.bellTrail?.path.length ?? 0
   const news = g.album.find((m) => weeksAway(m, g.day) > 0)
   const trip = canSail(g) && boatPage(c)
@@ -209,11 +211,13 @@ function Journal() {
           </button>
         </Line>
       )}
-      {(!!cheek || !!c.house?.toys?.length) && (
+      {(!!cheek || !!c.house?.toys?.length || !!cuddles?.days || !!spots) && (
         <Line
           title="Những điều bé thích"
           note={[
             cheek ? "Vuốt má bên " + (cheek < 0 ? "trái" : "phải") : "",
+            cuddles?.days ? "Đạp sữa " + cuddles.days + " ngày" : "",
+            spots && spots < 3 ? "Đã nựng " + spots + "/3 chỗ hôm nay" : "",
             c.house?.toys?.length ? toys[keeps(c.house)] : "",
             c.taste?.found ? flavors[c.taste.favorite] : "",
           ]

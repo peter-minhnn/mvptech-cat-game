@@ -335,7 +335,14 @@ function paint(
   }
   pet.position.y += (5 - f.duck - pet.position.y) * blend
   pet.rotation.z += ((f.sneeze ? -0.08 : 0) - pet.rotation.z) * blend
-  const stroke = f.gesture === "stroke" || f.gesture === "left" || f.gesture === "right"
+  const ear = f.gesture === "earLeft" || f.gesture === "earRight"
+  const stroke =
+    ear ||
+    f.gesture === "chin" ||
+    f.gesture === "knead" ||
+    f.gesture === "stroke" ||
+    f.gesture === "left" ||
+    f.gesture === "right"
   const activity = f.washing ? "wash" : f.stretch ? "stretch" : undefined
   animate(
     pose,
@@ -353,6 +360,8 @@ function paint(
     f,
     spin,
     f.lesson && model.lesson.sample(f.lesson.trick, f.lesson.rank, f.lesson.ms),
+    undefined,
+    ear ? "ear" : f.gesture,
   )
   r.render(scene, camera)
   ctx.clearRect(0, 0, 112, 112)

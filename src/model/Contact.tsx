@@ -1,18 +1,19 @@
 import { useEffect, useRef, type RefObject } from "react"
 import { contactSound } from "../audio"
-import { favoriteCheek, rubCheek } from "../houseState"
+import { favoriteCheek, type PetZone } from "../houseState"
+import { finishStroke, nextStroke, zoneAt, type ContactKind } from "../cuddles"
 import { useGame } from "../shared"
 import { Heart, PawPrint } from "../icons"
 
 type Props = {
   pet: RefObject<HTMLButtonElement | null>
-  engage: (kind: "stroke" | "call" | undefined) => void
+  engage: (kind: ContactKind | undefined) => void
   busy: boolean
 }
 
 export default function Contact({ pet, engage, busy }: Props) {
   const { g, panel, meow, update } = useGame()
-  const preferred = useRef(0)
+  const current = useRef(g)
   const act = useRef<(kind: "stroke" | "call") => void>(undefined)
   const active = panel === "intro" && !busy
   const muted = g.mute
@@ -20,8 +21,8 @@ export default function Contact({ pet, engage, busy }: Props) {
   const voice = useRef(meow)
   useEffect(() => {
     voice.current = meow
-    preferred.current = g.cat ? favoriteCheek(g.cat) : 0
-  }, [meow, g.cat])
+    current.current = g
+  }, [meow, g])
   useEffect(() => {
     const el = pet.current
     if (!el || !active) return
@@ -33,13 +34,21 @@ export default function Contact({ pet, engage, busy }: Props) {
       timer = 0,
       reply = 0
     let travel: Animation | undefined
+    let bounds: DOMRect | undefined
+    let zone: PetZone | undefined
+    const clearTouch = () => {
+      zone = undefined
+      delete el.dataset.caress
+      delete el.dataset.rub
+    }
     const reset = () => {
       clearTimeout(timer)
       clearTimeout(reply)
       travel?.cancel()
       travel = undefined
       grip = undefined
-      delete el.dataset.caress
+      bounds = undefined
+      clearTouch()
       delete el.dataset.called
       delete el.dataset.returning
       engage(undefined)
@@ -82,73 +91,107 @@ export default function Contact({ pet, engage, busy }: Props) {
       clearTimeout(timer)
       grip = undefined
       if (travel) {
-        delete el.dataset.caress
+        clearTouch()
         settle(true)
         timer = window.setTimeout(reset, 1450)
       } else reset()
     }
-    const finish = (long = false) => {
+    const finish = (ms = 1150) => {
       clearTimeout(timer)
-      timer = window.setTimeout(release, long ? 2350 : 1150)
+      timer = window.setTimeout(release, ms)
     }
-    const begin = (kind: "stroke" | "call") => {
+    const touch = (next: PetZone, x: number) => {
+      if (next !== zone) {
+        zone = next
+        el.dataset.rub = next
+        engage(next)
+      }
+      el.dataset.caress = String(x)
+    }
+    const complete = (side = 0) => {
+      if (!zone) return
+      const spot = zone
+      let knead = false
+      update((s) => {
+        knead = finishStroke(s, spot, side)
+      })
+      if (knead) {
+        el.dataset.rub = "knead"
+        el.dataset.caress = "0"
+        engage("knead")
+        if (!muted) void contactSound("purr", true)
+      }
+      finish(knead ? 3100 : 1150)
+    }
+    const begin = (call: boolean) => {
       clearTimeout(timer)
       clearTimeout(reply)
-      delete el.dataset.caress
+      clearTouch()
       delete el.dataset.called
       delete el.dataset.returning
-      settle(kind === "call")
-      engage(kind)
-      if (kind === "call") {
+      settle(call)
+      if (call) {
+        engage("call")
         el.dataset.called = ""
         if (!muted) void contactSound("clap")
         reply = window.setTimeout(() => voice.current("happy"), 540)
-      } else {
-        el.dataset.caress = "0"
-        if (!muted) void contactSound("purr")
-      }
+      } else if (!muted) void contactSound("purr")
     }
     act.current = (kind) => {
       if (grip !== undefined) return
-      begin(kind)
-      if (kind === "stroke" && preferred.current)
-        el.dataset.caress = String(preferred.current * 0.85)
-      finish(kind === "call")
+      begin(kind === "call")
+      if (kind === "call") return finish(2350)
+      const next = nextStroke(current.current)
+      const cat = current.current.cat
+      const side = cat ? favoriteCheek(cat) : 0
+      touch(next, next === "chin" ? 0 : side * 0.85)
+      complete()
     }
     const down = (e: PointerEvent) => {
-      if (!e.isPrimary || e.button !== 0) return
+      if (!e.isPrimary || e.button !== 0 || grip !== undefined) return
       delete el.dataset.stroked
       grip = e.pointerId
       startX = e.clientX
       startY = e.clientY
       el.setPointerCapture(grip)
     }
+    const sample = (e: PointerEvent) => {
+      if (!bounds?.width || !bounds.height) return
+      const x = (e.clientX - bounds.left) / bounds.width
+      const next = zoneAt(x, (e.clientY - bounds.top) / bounds.height, zone)
+      if (next) {
+        const amount = Math.max(-1, Math.min(1, (x - 0.44) * 3))
+        touch(next, next === "chin" ? amount * 0.32 : amount)
+        return Math.abs(amount) > 0.24 ? Math.sign(amount) : 0
+      }
+    }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== grip) return
       if (!el.dataset.stroked) {
         if (Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return
         el.dataset.stroked = "1"
-        begin("stroke")
+        // The pose freezes here. Use this one measurement for the entire gesture.
+        bounds = el.getBoundingClientRect()
+        begin(false)
+        if (sample(e) === undefined) touch("cheek", 0)
+        return
       }
-      const rect = el.getBoundingClientRect()
-      const x = (e.clientX - rect.left) / rect.width
-      el.dataset.caress = String(Math.max(-1, Math.min(1, (x - 0.44) * 3)))
+      sample(e)
     }
     const end = (e: PointerEvent) => {
       if (grip !== e.pointerId) return
       grip = undefined
       if (el.dataset.stroked) {
-        const x = Number(el.dataset.caress)
-        if (e.type === "pointerup" && Math.abs(x) > 0.24)
-          update((s) => {
-            if (s.cat) rubCheek(s.cat, Math.sign(x))
-          })
-        finish()
+        const side = e.type === "pointerup" ? sample(e) : undefined
+        if (side === undefined) release()
+        else complete(side)
       }
+      bounds = undefined
     }
+    // Pointer capture can deliver a click after rotation. Keep it suppressed until the next down.
     const cancel = () => {
+      if (grip !== undefined) el.dataset.stroked = "1"
       reset()
-      delete el.dataset.stroked
     }
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape") release()
@@ -156,7 +199,7 @@ export default function Contact({ pet, engage, busy }: Props) {
     el.addEventListener("pointerdown", down)
     el.addEventListener("pointermove", move)
     el.addEventListener("pointerup", end)
-    el.addEventListener("pointercancel", release)
+    el.addEventListener("pointercancel", end)
     window.addEventListener("keydown", escape)
     el.addEventListener("lostpointercapture", end)
     document.addEventListener("visibilitychange", cancel)
@@ -164,11 +207,12 @@ export default function Contact({ pet, engage, busy }: Props) {
     reduce.addEventListener("change", cancel)
     return () => {
       act.current = undefined
-      cancel()
+      reset()
+      delete el.dataset.stroked
       el.removeEventListener("pointerdown", down)
       el.removeEventListener("pointermove", move)
       el.removeEventListener("pointerup", end)
-      el.removeEventListener("pointercancel", release)
+      el.removeEventListener("pointercancel", end)
       window.removeEventListener("keydown", escape)
       el.removeEventListener("lostpointercapture", end)
       document.removeEventListener("visibilitychange", cancel)

@@ -57,7 +57,10 @@ export type Visitor = {
   photo?: RugPhoto
 }
 export type SoiPhoto = Snapshot & { coat: Coat }
+export const petZones = ["cheek", "ear", "chin"] as const
+export type PetZone = (typeof petZones)[number]
 export type House = {
+  cuddles?: { day: number; zones: PetZone[]; days: number }
   theatre?: Theatre
   va?: Visitor
   mend?: Sewing
@@ -184,6 +187,21 @@ export function restoreHouse(c: Cat, day: number) {
   }
   if (Array.isArray(h.cheeks)) h.cheeks = h.cheeks.slice(-5).filter((v) => v === -1 || v === 1)
   else delete h.cheeks
+  const cuddles = h.cuddles
+  if (
+    !cuddles ||
+    !index(cuddles.day, day) ||
+    !cuddles.day ||
+    !Array.isArray(cuddles.zones) ||
+    !index(cuddles.days, cuddles.day)
+  )
+    delete h.cuddles
+  else {
+    cuddles.zones = petZones.filter((zone) => cuddles.zones.includes(zone))
+    const done = cuddles.zones.length === petZones.length
+    if (!cuddles.zones.length || (done ? !cuddles.days : cuddles.days === cuddles.day))
+      delete h.cuddles
+  }
   const bell = h.bellTrail
   if (
     !bell ||

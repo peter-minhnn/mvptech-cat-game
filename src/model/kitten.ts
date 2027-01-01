@@ -247,6 +247,9 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     droop = 0,
     rub = 0,
     cheek = 0,
+    ear = 0,
+    chin = 0,
+    knead = 0,
     listen = 0,
     wash = 0,
     yawn = 0,
@@ -268,6 +271,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     spin?: Turn,
     lesson?: Lesson,
     curiosity?: Curiosity,
+    touchZone?: string,
   ) => {
     const snooze = pose === "sleeping"
     const { phase, weight } = spin ?? stride
@@ -289,6 +293,11 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     const alpha = dt === 0 ? 1 : 1 - Math.exp(-dt * 10)
     rub += (caress - rub) * alpha
     cheek += (touchX * caress - cheek) * alpha
+    ear += ((touchZone === "ear" ? (touchX < 0 ? -1 : 1) : 0) - ear) * alpha
+    chin += (Number(touchZone === "chin") - chin) * alpha
+    knead += (Number(pose === "knead") - knead) * alpha
+    // Shift weight onto the planted paw as the other one lifts.
+    const pressure = knead * Math.sin(time * 8)
     listen += ((called ? 1 : 0) - listen) * alpha
     droop += ((weakness || Number(sad)) - droop) * alpha
     wash += ((activity === "wash" ? 1 : 0) - wash) * alpha
@@ -320,7 +329,9 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
         bounce * 0.014,
       yaw + 0.03 * idle * quiet - turn * 0.59 + (spin?.lead ?? 0) + tuck * 0.12,
       (nod + (lesson?.tilt ?? 0) + 0.055 * Math.sin(time * 1.6) * quiet) * (1 - stand * 0.8) +
-        cheek * 0.21 +
+        cheek * 0.21 -
+        ear * 0.12 +
+        pressure * 0.044 +
         sideSleep * 0.25 -
         listen * 0.23 -
         beat * weight * 0.017,
@@ -335,9 +346,9 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     const lips = expression?.lickLips ?? 0
     bite += ((tasting ? (expression.mouth ? 1 : 0.45) * (1 - lips) : 0) - bite) * alpha
     const drop = lean * 48 + stretch * 9 + lick * 6 + bite * 12 + crouch * 14
-    head.rotation.x += bite * 0.51 + droop * 0.13
+    head.rotation.x += bite * 0.51 + droop * 0.13 - chin * 0.23
     if (tasting) head.rotation.y += Math.sign(expression.lean) * bite * 0.18
-    const shoulder = 36 + stand * 4 + bob + breath - drop * 0.42
+    const shoulder = 36 + stand * 4 + bob + breath - drop * 0.42 + chin * 1.6 - pressure * pressure
     const forward = stand * 20
     torso.position.set(15 * tuck, 23 + stand * 8 + bob - drop * 0.28, -stand * 3)
     torso.rotation.y = roll * 0.042 - sideSleep * 0.18
@@ -357,7 +368,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     const reach = drop * 0.42 + rub * 1.3
     const neckY = shoulder - 3
     const neckZ = forward - stand * 2 + reach * 0.35
-    neck.position.set(roll * 0.68, neckY, neckZ)
+    neck.position.set(roll * 0.68 - pressure * 1.2, neckY, neckZ)
     neck.scale.set(17 - stand, 22 + 5 * stand, 16.5 - 0.5 * stand)
     neck.rotation.x = incline
     // Keep the band perpendicular to the neck even in the middle of a turn.
@@ -373,7 +384,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     bell.rotation.z = -roll * 0.12
     head.scale.setScalar(0.96 - 0.085 * stand - tuck * 0.065)
     head.position.set(
-      -10 * tuck + cheek * 4 + Math.sin(time * 1.2) * quiet + sideSleep * 3.5,
+      -10 * tuck + cheek * 4 + Math.sin(time * 1.2) * quiet + sideSleep * 3.5 - pressure * 1.8,
       shoulder +
         32 -
         8 * stand -
@@ -427,6 +438,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
         -side *
         (0.34 +
           droop * 0.47 +
+          Math.max(0, side * ear) * (0.28 + 0.11 * Math.sin(time * 13)) +
           earFlick(time + i * 0.19) * (0.36 - 0.17 * tuck) +
           0.14 * tuck +
           0.17 * Math.max(0, Math.sin(time * 3 + i) - 0.83) * 5 * quiet)
@@ -446,7 +458,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
             ? wash * 0.88 + lap * 0.32
             : 0.96
           : pose === "knead"
-            ? Math.max(0, side * Math.sin(time * 8)) * 0.46
+            ? Math.max(0, side * pressure) * 0.52
             : air > 0
               ? air * (side === (expression?.play?.direction ?? 1) ? 1.25 : 0.72)
               : pose === "pounce" && side === 1

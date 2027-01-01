@@ -3,7 +3,8 @@ import { pendingFloor } from "./floor"
 import { dreamFor, dreamLabel } from "./dream"
 import { ringBell, contactSound } from "./audio"
 import { nature } from "./room"
-import { learn, favoriteCheek, rubCheek } from "./houseState"
+import { learn, favoriteCheek, petZones, type PetZone } from "./houseState"
+import { finishStroke, nextStroke, reactions, strokedToday, strokes, zoneAt } from "./cuddles"
 import type { Gesture } from "./pixels"
 import { lazy, useEffect, useRef, useState, useTransition } from "react"
 import { Bell, Cat, CircleDot, Dices, Bone, Fish, Hospital, MoonStar, PawPrint } from "./icons"
@@ -50,42 +51,99 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
   const [bite, setBite] = useState(false)
   const [belly, showBelly] = useState(false)
   const [reaction, setReaction] = useState<{ gesture: Gesture }>()
+  const grip = useRef<{ id: number; bounds: DOMRect; belly: boolean } | undefined>(undefined)
+  const spot = useRef<PetZone | undefined>(undefined)
   const side = useRef(0)
   const preferred = favoriteCheek(c)
   const familiar = level(c) >= 2 || !!preferred
-  const stroke = (left = false) => {
+  const stroke = (zone: PetZone, direction: number) => {
     if (!canExplore(c)) return
-    side.current = left ? -1 : 1
+    const changed = spot.current !== zone || side.current !== direction
+    spot.current = zone
+    side.current = direction
+    if (!changed) return
+    const left = direction < 0
+    if (zone !== "cheek") {
+      setReaction({ gesture: zone === "chin" ? "chin" : left ? "earLeft" : "earRight" })
+      setMood(reactions[zone])
+      return
+    }
+    if (!familiar || !direction) {
+      setReaction({ gesture: "stroke" })
+      setMood(familiar ? reactions.cheek : "Bé chớp mắt chào bạn.")
+      return
+    }
     const favorite = preferred
-      ? preferred === side.current
+      ? preferred === direction
       : left === (nature(c) === "cuddle" || nature(c) === "picky")
-    if (favorite && !g.mute) void contactSound("purr")
-    setReaction({ gesture: familiar ? (left ? "left" : "right") : "stroke" })
-    setMood(
-      favorite && familiar
-        ? "Rừ rừ… Đúng bên má bé thích rồi!"
-        : familiar
-          ? "Bé dụi má vào tay bạn."
-          : "Bé chớp mắt chào bạn.",
-    )
+    setReaction({ gesture: left ? "left" : "right" })
+    setMood(favorite ? "Rừ rừ… Đúng bên má bé thích rồi!" : "Bé dụi má vào tay bạn.")
   }
-  useEffect(() => () => clearTimeout(timer.current), [])
+  const cancel = () => {
+    if (!grip.current) return
+    grip.current = undefined
+    clearTimeout(timer.current)
+    showBelly(false)
+    setBite(false)
+    setReaction(undefined)
+    setMood("")
+  }
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && grip.current) {
+        e.preventDefault()
+        cancel()
+      }
+    }
+    window.addEventListener("keydown", escape)
+    window.addEventListener("resize", cancel)
+    document.addEventListener("visibilitychange", cancel)
+    return () => {
+      clearTimeout(timer.current)
+      window.removeEventListener("keydown", escape)
+      window.removeEventListener("resize", cancel)
+      document.removeEventListener("visibilitychange", cancel)
+    }
+  }, [])
   const game = favouriteGame(c)
   const finish = (bitten = bite) => {
     clearTimeout(timer.current)
     showBelly(false)
     if (!bitten && !refused.current) {
-      if (canExplore(c))
+      let knead = false
+      const zone = spot.current
+      if (canExplore(c)) {
         update((s) => {
           learn(s.cat!, "stroke")
-          if (side.current) rubCheek(s.cat!, side.current)
+          if (zone) knead = finishStroke(s, zone, side.current)
+          if (c.tasks.includes("play") && c.habits?.at(-1) !== "close") remember(s.cat!, "close")
         })
+        if (knead) {
+          setMood(reactions.knead)
+          setReaction({ gesture: "knead" })
+          timer.current = window.setTimeout(() => setReaction(undefined), 3200)
+        }
+        if (zone && !g.mute) void contactSound("purr", knead)
+      }
       if (c.tasks.includes("play")) {
-        if (canExplore(c) && c.habits?.at(-1) !== "close") update((s) => remember(s.cat!, "close"))
-        meow()
-        if (belly) setMood("Rừ rừ… Thích quá!")
+        if (!knead) meow()
+        if (belly && !knead) setMood("Rừ rừ… Thích quá!")
       } else act("play")
     }
+  }
+  const tap = (zone: PetZone) => {
+    if (grip.current) return
+    refused.current = false
+    setBite(false)
+    spot.current = undefined
+    stroke(zone, zone === "cheek" ? preferred : 0)
+    finish(false)
+  }
+  const sample = (bounds: DOMRect, x: number, y: number) => {
+    const u = (x - bounds.left) / bounds.width
+    const zone = zoneAt(u, (y - bounds.top) / bounds.height, spot.current)
+    if (zone) stroke(zone, zone === "chin" ? 0 : u < 0.44 ? -1 : 1)
+    return zone
   }
   return (
     <>
@@ -96,6 +154,8 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
             <button
               className="soft"
               onClick={() => {
+                if (grip.current) return
+                clearTimeout(timer.current)
                 if (!g.mute) ringBell()
                 setBite(false)
                 setReaction({ gesture: "bell" })
@@ -107,20 +167,24 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
           )}
         </div>
         <p role="status" className={"pet-hint center" + (mood ? " accent" : "")}>
-          {mood || "Vuốt đầu bé thử nhé. Giữ ở bụng 3 giây, bé sẽ cắn yêu đấy!"}
+          {mood || "Thử vuốt tai, má và cằm. Giữ ở bụng 3 giây, bé sẽ cắn yêu đấy!"}
         </p>
         <button
           className="stroke"
           aria-label="Vuốt ve"
           onPointerDown={(e) => {
-            if (!e.isPrimary || e.button !== 0) return
+            if (!e.isPrimary || e.button !== 0 || grip.current) return
+            clearTimeout(timer.current)
+            spot.current = undefined
             e.currentTarget.setPointerCapture(e.pointerId)
             refused.current = false
             setBite(false)
             side.current = 0
             setMood("♥")
             const bounds = e.currentTarget.getBoundingClientRect()
-            if (canExplore(c) && (e.clientY - bounds.top) / bounds.height > 0.52) {
+            const onBelly = canExplore(c) && (e.clientY - bounds.top) / bounds.height > 0.56
+            grip.current = { id: e.pointerId, bounds, belly: onBelly }
+            if (onBelly) {
               setReaction(undefined)
               showBelly(true)
               timer.current = window.setTimeout(() => {
@@ -129,7 +193,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
                 setMood("Á! Bé cắn yêu rồi. Cho bé nghỉ nhé.")
               }, 3000)
             } else {
-              stroke(e.clientX < bounds.left + bounds.width / 2)
+              sample(bounds, e.clientX, e.clientY)
               if (canExplore(c))
                 timer.current = window.setTimeout(() => {
                   refused.current = true
@@ -139,22 +203,36 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
                 }, 3400)
             }
           }}
-          onPointerUp={(e) => {
-            if (e.isPrimary && e.button === 0) finish()
+          onPointerMove={(e) => {
+            const held = grip.current
+            if (held?.id === e.pointerId && !held.belly && !refused.current)
+              sample(held.bounds, e.clientX, e.clientY)
           }}
-          onPointerCancel={() => {
-            clearTimeout(timer.current)
-            showBelly(false)
-            setReaction(undefined)
-            setMood("")
+          onPointerUp={(e) => {
+            const held = grip.current
+            if (!held || held.id !== e.pointerId) return
+            if (held.belly) {
+              const r = held.bounds
+              if (
+                e.clientX < r.left ||
+                e.clientX > r.right ||
+                e.clientY < r.top ||
+                e.clientY > r.bottom
+              )
+                return cancel()
+            } else if (!refused.current && !sample(held.bounds, e.clientX, e.clientY))
+              return cancel()
+            grip.current = undefined
+            finish()
+          }}
+          onPointerCancel={(e) => {
+            if (grip.current?.id === e.pointerId) cancel()
+          }}
+          onLostPointerCapture={(e) => {
+            if (grip.current?.id === e.pointerId) cancel()
           }}
           onClick={(e) => {
-            if (e.detail === 0) {
-              refused.current = false
-              setBite(false)
-              stroke(preferred === -1)
-              finish(false)
-            }
+            if (e.detail === 0) tap(nextStroke(g))
           }}
           onContextMenu={(e) => e.preventDefault()}
         >
@@ -170,12 +248,32 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
                 ? "nibble"
                 : belly
                   ? "belly"
-                  : reaction
-                    ? "content"
-                    : catPose(g, !!mood || c.tasks.includes("play"))
+                  : reaction?.gesture === "knead"
+                    ? "knead"
+                    : reaction
+                      ? "content"
+                      : catPose(g, !!mood || c.tasks.includes("play"))
             }
           />
         </button>
+        {canExplore(c) && (
+          <div className="pet-zones" role="group" aria-label="Nựng bé">
+            {petZones.map((zone) => {
+              const done = strokedToday(g, zone)
+              return (
+                <button
+                  key={zone}
+                  className={done ? "accent" : ""}
+                  aria-description={done ? "Đã vuốt hôm nay" : undefined}
+                  onClick={() => tap(zone)}
+                >
+                  <PawPrint size={18} fill={done ? "currentColor" : "#b49d83"} />
+                  {strokes[zone]}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
       <Actions>
         {canExplore(c) && (
