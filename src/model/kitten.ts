@@ -1,4 +1,5 @@
 import { leg } from "./legs.ts"
+import { sideRest, earFlick, grooming } from "./restMotion.ts"
 import { DampedMotion } from "./damped.ts"
 import { SphereGeometry, TubeGeometry, CatmullRomCurve3, Vector3, type Object3D } from "three"
 import type { Trip } from "../room"
@@ -279,30 +280,33 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     // The play board already positions a shadow on the floor below each leap.
     shadow.visible = contact.visible = !expression?.play
     const crouch = expression?.play?.crouch ?? curiosity?.crouch ?? 0
-    const sad = tired || pose === "sick" || pose === "shy"
+    const sad = tired || pose === "shy"
+    const weakness = pose === "sick" ? 1 : (curiosity?.weakness ?? 0)
     const idle = Math.sin(time * 2.45)
     const beat = Math.sin(phase)
     const stand = weight
-    const bounce = weight * (1 - Math.cos(2 * phase))
+    const bounce = weight * (1 - Math.cos(2 * phase)) * (1 - weakness * 0.65)
     const alpha = dt === 0 ? 1 : 1 - Math.exp(-dt * 10)
     rub += (caress - rub) * alpha
     cheek += (touchX * caress - cheek) * alpha
     listen += ((called ? 1 : 0) - listen) * alpha
-    droop += ((sad ? 1 : 0) - droop) * alpha
+    droop += ((weakness || Number(sad)) - droop) * alpha
     wash += ((activity === "wash" ? 1 : 0) - wash) * alpha
     yawn += ((activity === "yawn" ? 1 : 0) - yawn) * alpha
     stretch += ((activity === "stretch" ? 1 : 0) - stretch) * alpha
-    const lick = wash * (0.75 + 0.25 * Math.sin(time * 8))
+    const lap = wash * grooming(time)
+    const lick = wash * 0.56 + lap * 0.44
     yaw += (gaze * 0.24 + cheek * 0.22 - yaw - lick * 0.23) * alpha
     tilt +=
       ((snooze ? 0.12 : pose === "hungry" || pose === "thirsty" ? 0.2 : down * 0.2) - tilt) * alpha
     // Eyes open before the shoulders rise. Unfold the paws last.
     sleepy += ((lesson?.shut ?? Number(snooze)) - sleepy) * (dt ? 1 - Math.exp(-dt * 17) : 1)
-    lean += (Math.max(rest * 0.26 + sleepy * 0.1, sad ? 0.14 : 0) - lean) * alpha
+    lean += (Math.max(rest * 0.26 + sleepy * 0.1, droop * 0.14) - lean) * alpha
     // Ease the weight down onto the forepaws. Preserve velocity if called
     // mid-nap, but settle a still portrait immediately.
     const curl = settling.follow(rest, rest > settling.value ? 9 : 13, dt)
     const tuck = curl * curl * (3 - 2 * curl)
+    const sideSleep = tuck * sleepy * sideRest(time)
     const quiet = 1 - tuck * 0.9
     const inhale = Math.sin(time * 1.85)
     nod += ((snooze ? 0.105 : sad ? -0.1 : 0.09 - yaw * 0.2) - nod) * alpha
@@ -316,7 +320,8 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
         bounce * 0.014,
       yaw + 0.03 * idle * quiet - turn * 0.59 + (spin?.lead ?? 0) + tuck * 0.12,
       (nod + (lesson?.tilt ?? 0) + 0.055 * Math.sin(time * 1.6) * quiet) * (1 - stand * 0.8) +
-        cheek * 0.21 -
+        cheek * 0.21 +
+        sideSleep * 0.25 -
         listen * 0.23 -
         beat * weight * 0.017,
     )
@@ -324,15 +329,20 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     // The collar and head share a moving neck anchor, not the belly scale.
     const bob = bounce * 0.48
     const roll = Math.sin(phase - 0.45) * stand
-    const breath = idle * 0.54 * (1 - tuck) + inhale * 0.72 * tuck
+    const breath =
+      idle * 0.54 * (1 - tuck) + inhale * 0.72 * tuck + weakness * Math.sin(time * 3.7) * 0.48
     const tasting = expression?.gesture === "eat" || expression?.gesture === "sip"
-    bite += ((tasting ? (expression.mouth ? 1 : 0.45) : 0) - bite) * alpha
+    const lips = expression?.lickLips ?? 0
+    bite += ((tasting ? (expression.mouth ? 1 : 0.45) * (1 - lips) : 0) - bite) * alpha
     const drop = lean * 48 + stretch * 9 + lick * 6 + bite * 12 + crouch * 14
-    head.rotation.x += bite * 0.42
+    head.rotation.x += bite * 0.51 + droop * 0.13
+    if (tasting) head.rotation.y += Math.sign(expression.lean) * bite * 0.18
     const shoulder = 36 + stand * 4 + bob + breath - drop * 0.42
     const forward = stand * 20
     torso.position.set(15 * tuck, 23 + stand * 8 + bob - drop * 0.28, -stand * 3)
-    torso.rotation.y = roll * 0.042
+    torso.rotation.y = roll * 0.042 - sideSleep * 0.18
+    torso.rotation.z = sideSleep * 0.17
+    torso.position.y += stretch * 3
     torso.scale.set(
       21 - stand * 5 + 7 * tuck,
       22 - stand * 6 + breath - drop * 0.34 + tuck * 1.4,
@@ -363,7 +373,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     bell.rotation.z = -roll * 0.12
     head.scale.setScalar(0.96 - 0.085 * stand - tuck * 0.065)
     head.position.set(
-      -10 * tuck + cheek * 4 + Math.sin(time * 1.2) * quiet,
+      -10 * tuck + cheek * 4 + Math.sin(time * 1.2) * quiet + sideSleep * 3.5,
       shoulder +
         32 -
         8 * stand -
@@ -391,13 +401,25 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     const sway =
       Math.sin(2.15 * time) * 0.15 * quiet + stand * (0.22 + Math.sin(phase - 0.7) * 0.13) - air * 0.32
     const sweep = 0.26 * Math.sin(2 * time) * (1 - stand) * quiet + stand * 1.8 - (spin?.lead ?? 0)
-    tail.rotation.set(1.44 * tuck, sweep - 0.72 * tuck, sway + (curiosity?.flick ?? 0), "YXZ")
+    tail.rotation.set(
+      1.44 * tuck - sideSleep * 0.34,
+      sweep - 0.72 * tuck,
+      sway + (curiosity?.flick ?? 0),
+      "YXZ",
+    )
     tongue.visible =
-      pose === "thirsty" || pose === "happy" || lick > 0.28 || yawn > 0.08 || !!expression?.mouth
-    tongue.scale.y = 2.8 + 2.5 * yawn
+      lips > 0.05 ||
+      pose === "thirsty" ||
+      pose === "happy" ||
+      lap > 0.15 ||
+      yawn > 0.08 ||
+      !!expression?.mouth
+    tongue.scale.y = 2.8 + 2.5 * yawn + 1.6 * lap
     tongue.position.y = -12 - 2 * yawn - 2 * lick - bite * 1.25
-    tongue.position.x = tasting && expression.mouth ? expression.lean * 0.28 : 0
-    const blink = Math.max(0.055, Math.min(1, Math.abs((time % 4.6) - 3.6) * 8))
+    tongue.position.x = lips ? 5 * lips : tasting && expression.mouth ? expression.lean * 0.28 : 0
+    tongue.position.y += lips * 2.3
+    tongue.rotation.z = lips * 0.92
+    const blink = Math.max(0.055, Math.min(1, Math.abs((time % 4.6) - 3.6) * (8 - 5 * weakness)))
     for (let i = 0; i < 2; i++) {
       const side = i * 2 - 1
       dirt[i].visible = dusty
@@ -405,6 +427,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
         -side *
         (0.34 +
           droop * 0.47 +
+          earFlick(time + i * 0.19) * (0.36 - 0.17 * tuck) +
           0.14 * tuck +
           0.17 * Math.max(0, Math.sin(time * 3 + i) - 0.83) * 5 * quiet)
       const shut = Math.max(sleepy, yawn, rub * 0.96)
@@ -420,7 +443,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
           : 0
         : !i && (wash > 0.01 || activity === "paw" || (activity === "show" && !spin))
           ? wash > 0.01
-            ? lick * 1.14
+            ? wash * 0.88 + lap * 0.32
             : 0.96
           : pose === "knead"
             ? Math.max(0, side * Math.sin(time * 8)) * 0.46

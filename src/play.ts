@@ -88,10 +88,12 @@ export function shoal(m: Match, still: boolean) {
   })
 }
 export function firefly(m: Match, still: boolean): Point {
-  const t = still ? 0 : m.elapsed / 430
+  const level = still ? 0 : Math.min(1, m.score / 6)
+  // Accelerate from the current round, never from the beginning of the match.
+  const t = still ? 0 : (m.elapsed + 0.65 * level * phaseTime(m)) / 430
   return [
-    (m.round % 2 ? 153 : 47) + pick(m, 41) + 17 * Math.sin(t),
-    38 + pick(m, 44, 1) + 14 * Math.cos(t * 1.4),
+    (m.round % 2 ? 153 : 47) + pick(m, 41) + (17 + level * 6) * Math.sin(t),
+    38 + pick(m, 44, 1) + 14 * ((1 - level) * Math.cos(t * 1.4) + level * Math.sin(2 * t)),
   ]
 }
 

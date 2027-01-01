@@ -52,6 +52,9 @@
 .floor-spot[data-place="tray"] ~ .pet:has(.sulking) {
   animation: avoid-tray 4s steps(12) forwards;
 }
+.preview-room .floor-spot[data-place="tray"] ~ .pet:is(:has(.sick), :has(.sulking)) {
+  animation-timing-function: ease-in-out;
+}
 @keyframes check-tray {
   to {
     transform: translateX(-7%);

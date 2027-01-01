@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react"
 import { contactSound } from "../audio"
+import { favoriteCheek, rubCheek } from "../houseState"
 import { useGame } from "../shared"
 import { Heart, PawPrint } from "../icons"
 
@@ -10,7 +11,8 @@ type Props = {
 }
 
 export default function Contact({ pet, engage, busy }: Props) {
-  const { g, panel, meow } = useGame()
+  const { g, panel, meow, update } = useGame()
+  const preferred = useRef(0)
   const act = useRef<(kind: "stroke" | "call") => void>(undefined)
   const active = panel === "intro" && !busy
   const muted = g.mute
@@ -18,7 +20,8 @@ export default function Contact({ pet, engage, busy }: Props) {
   const voice = useRef(meow)
   useEffect(() => {
     voice.current = meow
-  }, [meow])
+    preferred.current = g.cat ? favoriteCheek(g.cat) : 0
+  }, [meow, g.cat])
   useEffect(() => {
     const el = pet.current
     if (!el || !active) return
@@ -108,6 +111,8 @@ export default function Contact({ pet, engage, busy }: Props) {
     act.current = (kind) => {
       if (grip !== undefined) return
       begin(kind)
+      if (kind === "stroke" && preferred.current)
+        el.dataset.caress = String(preferred.current * 0.85)
       finish(kind === "call")
     }
     const down = (e: PointerEvent) => {
@@ -132,7 +137,14 @@ export default function Contact({ pet, engage, busy }: Props) {
     const end = (e: PointerEvent) => {
       if (grip !== e.pointerId) return
       grip = undefined
-      if (el.dataset.stroked) finish()
+      if (el.dataset.stroked) {
+        const x = Number(el.dataset.caress)
+        if (e.type === "pointerup" && Math.abs(x) > 0.24)
+          update((s) => {
+            if (s.cat) rubCheek(s.cat, Math.sign(x))
+          })
+        finish()
+      }
     }
     const cancel = () => {
       reset()
@@ -163,7 +175,7 @@ export default function Contact({ pet, engage, busy }: Props) {
       window.removeEventListener("resize", cancel)
       reduce.removeEventListener("change", cancel)
     }
-  }, [active, pet, motion, muted, engage])
+  }, [active, pet, motion, muted, engage, update])
   return (
     <>
       <button

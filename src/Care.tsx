@@ -1,8 +1,9 @@
 import { coatOf } from "./coats"
+import { pendingFloor } from "./floor"
 import { dreamFor, dreamLabel } from "./dream"
 import { ringBell, contactSound } from "./audio"
 import { nature } from "./room"
-import { learn } from "./houseState"
+import { learn, favoriteCheek, rubCheek } from "./houseState"
 import type { Gesture } from "./pixels"
 import { lazy, useEffect, useRef, useState, useTransition } from "react"
 import { Bell, Cat, CircleDot, Dices, Bone, Fish, Hospital, MoonStar, PawPrint } from "./icons"
@@ -49,10 +50,15 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
   const [bite, setBite] = useState(false)
   const [belly, showBelly] = useState(false)
   const [reaction, setReaction] = useState<{ gesture: Gesture }>()
-  const familiar = level(c) >= 2
+  const side = useRef(0)
+  const preferred = favoriteCheek(c)
+  const familiar = level(c) >= 2 || !!preferred
   const stroke = (left = false) => {
     if (!canExplore(c)) return
-    const favorite = left === (nature(c) === "cuddle" || nature(c) === "picky")
+    side.current = left ? -1 : 1
+    const favorite = preferred
+      ? preferred === side.current
+      : left === (nature(c) === "cuddle" || nature(c) === "picky")
     if (favorite && !g.mute) void contactSound("purr")
     setReaction({ gesture: familiar ? (left ? "left" : "right") : "stroke" })
     setMood(
@@ -69,7 +75,11 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
     clearTimeout(timer.current)
     showBelly(false)
     if (!bitten && !refused.current) {
-      if (canExplore(c)) update((s) => learn(s.cat!, "stroke"))
+      if (canExplore(c))
+        update((s) => {
+          learn(s.cat!, "stroke")
+          if (side.current) rubCheek(s.cat!, side.current)
+        })
       if (c.tasks.includes("play")) {
         if (canExplore(c) && c.habits?.at(-1) !== "close") update((s) => remember(s.cat!, "close"))
         meow()
@@ -107,6 +117,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
             e.currentTarget.setPointerCapture(e.pointerId)
             refused.current = false
             setBite(false)
+            side.current = 0
             setMood("♥")
             const bounds = e.currentTarget.getBoundingClientRect()
             if (canExplore(c) && (e.clientY - bounds.top) / bounds.height > 0.52) {
@@ -141,7 +152,7 @@ function Petting({ act }: { act: (t: Task, gameWithToy?: boolean) => void }) {
             if (e.detail === 0) {
               refused.current = false
               setBite(false)
-              stroke()
+              stroke(preferred === -1)
               finish(false)
             }
           }}
@@ -343,6 +354,31 @@ export function CarePanels() {
           {panel === "vet" && (
             <>
               <Checkup key={String(done)} done={done} price={price} />
+              {c.recovering && (
+                <Line
+                  title="Ngày đầu về nhà"
+                  note={
+                    bringMeal
+                      ? "Bé khẽ gọi bên tô. Mang thức ăn và nước lại gần nhé."
+                      : pendingFloor(c)
+                        ? "Bé đang tránh chỗ ướt. Mình dọn sàn nhé."
+                        : !c.tasks.includes("litter")
+                          ? "Bé ăn xong rồi, mình dọn khay cho bé nhé."
+                          : c.rest === "ready"
+                            ? "Bé đi tìm chỗ êm để chợp mắt."
+                            : "Bé đã chịu nằm nghỉ. Tiếng rừ rừ cũng rõ hơn rồi."
+                  }
+                >
+                  {!bringMeal && (pendingFloor(c) || !c.tasks.includes("litter")) && (
+                    <button
+                      className="soft"
+                      onClick={() => open(pendingFloor(c) ? "floor" : "clean")}
+                    >
+                      {pendingFloor(c) ? "Dọn sàn" : "Dọn khay"}
+                    </button>
+                  )}
+                </Line>
+              )}
               <Line
                 title={"Viện phí còn lại • " + c.vetDue + " xu"}
                 note={
@@ -420,13 +456,14 @@ export function CarePanels() {
           {panel === "sitter" &&
             (c.sitterUntil > g.day ? (
               <p>
-                Đã có người chăm bé trong {c.sitterUntil - g.day} ngày tới. Bạn có thể yên tâm đi vắng.
+                Đã có người chăm bé trong {c.sitterUntil - g.day} ngày tới. Bạn có thể yên tâm đi
+                vắng.
               </p>
             ) : (
               <>
                 <p>
-                  Người trông sẽ chăm bé từ ngày mai. Mỗi ngày 40 xu đã gồm thức ăn và cát. Tối đa 14
-                  ngày.
+                  Người trông sẽ chăm bé từ ngày mai. Mỗi ngày 40 xu đã gồm thức ăn và cát. Tối đa
+                  14 ngày.
                 </p>
                 <label className="center">
                   {days} ngày · {days * 40} xu
@@ -498,10 +535,17 @@ export function CarePanels() {
               {feedback}
             </p>
           )}
-          {(rest || bringMeal || canExamine || needsMoney || (panel === "shop" && canExplore(c))) && (
+          {(rest ||
+            bringMeal ||
+            canExamine ||
+            needsMoney ||
+            (panel === "shop" && canExplore(c))) && (
             <Actions>
               {rest && (
-                <button className={c.rest === "ready" ? "gold" : "soft"} onClick={() => open("rest")}>
+                <button
+                  className={c.rest === "ready" ? "gold" : "soft"}
+                  onClick={() => open("rest")}
+                >
                   Góc nghỉ
                 </button>
               )}

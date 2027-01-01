@@ -173,6 +173,21 @@
     repeating-linear-gradient(90deg, #ffe0cc33 0 19px, transparent 19px 40px),
     linear-gradient(125deg, #fcceac, #eea194 80%);
 }
+.supper .portion {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .supper .portion {
+    animation: portion-down 180ms 940ms ease-out both;
+  }
+  .game:not(.still) .supper .portion.full {
+    animation-delay: 550ms;
+  }
+}
+@keyframes portion-down {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
 .preview-room .supper .cat-art {
   bottom: 23%;
 }
@@ -183,7 +198,7 @@
   .preview-room
     .game:not(.still)
     .supper
-    .snack-cat:is([data-reaction="sip"], [data-reaction="eat"])
+    .snack-cat:is([data-reaction="sip"], [data-reaction="eat"], [data-reaction="love"]:has(~ [data-drop="food"]:disabled))
     > .cat-art,
   .preview-room .game:not(.still) .supper[data-meal] > .cat-art {
     animation: taste-bowl 1.35s ease-in-out;
@@ -261,6 +276,17 @@
 .preview-room .modeled ~ .pet.roam:is(.out, .back, .to-paw.stay) {
   animation-timing-function: cubic-bezier(0.36, 0, 0.54, 1);
 }
+.preview-room .modeled ~ :is(.jump-seat.bench, .bench-pad, .ambush-edge) {
+  display: none;
+}
+.preview-room .modeled ~ .pet.to-ambush.stay {
+  animation-name: carton-peek;
+}
+@keyframes carton-peek {
+  0%, 100% { transform: var(--rest); }
+  35%, 65% { transform: var(--rest) translateY(6%); }
+  80% { transform: var(--rest) translateY(-8%); }
+}
 .preview-room .modeled ~ .pet.roam.out[data-hunt] {
   animation-name: stalk-yarn;
 }
@@ -293,7 +319,14 @@
   }
 }
 .home.night .model-layer canvas {
-  filter: brightness(0.72) hue-rotate(6deg);
+  filter: brightness(0.84);
+}
+.preview-room .sheet {
+  scrollbar-width: thin;
+  scrollbar-color: #a76a5a transparent;
+}
+.preview-room .sheet .paper > footer.actions:last-child {
+  padding-bottom: max(0.88rem, env(safe-area-inset-bottom));
 }
 .framed-moment {
   position: absolute;

@@ -10,6 +10,27 @@ async function openMap(page: Page) {
   await expect(page.getByRole("dialog")).toHaveAccessibleName(title)
 }
 
+test("Gặp Sỏi, tải lại giữa truyện và xem lại kết thúc đã chọn", async ({ page, start }) => {
+  await start(family(1))
+  await button(page, "Nhật ký").tap()
+  const d = page.getByRole("dialog")
+  await button(d, "Hé cửa").tap()
+  await expect(d).toHaveAccessibleName("Chiếc chuông cuối hẻm")
+  await button(d, "Ngó lên mái hiên").press("Enter")
+  await expect.poll(async () => (await saved(page))?.cat?.house?.bellTrail?.path).toBe("0")
+  await page.reload()
+  await button(d, "Hứng bằng khăn").tap()
+  await button(d, "Buộc nơ tiễn bạn").tap()
+  await expect(d).toContainText("chuông buộc nơ")
+  await button(d, "Xem lại").tap()
+  for (let i = 0; i < 3; i++) await button(d, "Tiếp theo").tap()
+  await button(d, "Nhật ký").tap()
+  await expect(button(d, "Gặp Sỏi")).toBeVisible()
+  const cat = (await saved(page))?.cat
+  expect(cat?.house?.bellTrail?.path).toBe("001")
+  expect(cat?.log.filter((entry) => entry.text.includes("chuông buộc nơ"))).toHaveLength(1)
+})
+
 test("Nhật ký dài, xem mốc khóa và mở lại đúng dấu chân trong game chính", async ({ page, start }) => {
   const g = withGift()
   g.cat!.postcard!.trail = { step: 1 }

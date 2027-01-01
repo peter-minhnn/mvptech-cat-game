@@ -56,10 +56,14 @@ export type Visitor = {
   cloth?: Sewing
   photo?: RugPhoto
 }
+export type SoiPhoto = Snapshot & { coat: Coat }
 export type House = {
   theatre?: Theatre
   va?: Visitor
   mend?: Sewing
+  bellTrail?: { path: string; day: number }
+  knocks?: { day: number; round: number; photos: SoiPhoto[] }
+  cheeks?: number[]
   toy?: number
   toys?: number[]
   playedOn?: number
@@ -145,6 +149,19 @@ export function prankIndex(c: Cat, day: number) {
   }
   return -1
 }
+export function rubCheek(c: Cat, side: number) {
+  if ((side !== 1 && side !== -1) || !c.signed || c.asleep || c.deadline || c.missed >= 2) return
+  const house = (c.house ??= {})
+  house.cheeks = [...(house.cheeks ?? []).slice(-4), side]
+}
+
+export function favoriteCheek(c: Cat) {
+  const touches = c.house?.cheeks ?? []
+  if (touches.length < 3) return 0
+  const sum = touches.reduce((a, b) => a + b, 0)
+  return Math.abs(sum) + touches.length >= 6 ? Math.sign(sum) : 0
+}
+
 export function learn(c: Cat, action: Habit) {
   if (action !== "clinic")
     imprint(c, action === "treat" ? "food" : action === "stroke" ? "cuddle" : "curious")
@@ -164,6 +181,42 @@ export function restoreHouse(c: Cat, day: number) {
   if (!h || !record(h)) {
     delete c.house
     return
+  }
+  if (Array.isArray(h.cheeks)) h.cheeks = h.cheeks.slice(-5).filter((v) => v === -1 || v === 1)
+  else delete h.cheeks
+  const bell = h.bellTrail
+  if (
+    !bell ||
+    typeof bell.path !== "string" ||
+    !/^[01]{1,3}$/.test(bell.path) ||
+    !index(bell.day, day) ||
+    bell.day < 1
+  )
+    delete h.bellTrail
+  const knocks = h.knocks
+  if (
+    h.bellTrail?.path.length !== 3 ||
+    !knocks ||
+    !index(knocks.day, day) ||
+    knocks.day < h.bellTrail.day ||
+    !index(knocks.round, 3) ||
+    !knocks.round
+  ) {
+    delete h.knocks
+  } else {
+    const saved: SoiPhoto[] = []
+    if (Array.isArray(knocks.photos)) {
+      for (const pic of knocks.photos) {
+        if (saved.length === 3) break
+        if (
+          !pic || !index(pic.day, knocks.day) ||
+          pic.day < h.bellTrail.day || pic.day <= (saved.at(-1)?.day ?? 0) ||
+          !coats.includes(pic.coat)
+        ) continue
+        saved.push({ day: pic.day, coat: pic.coat, look: looks.includes(pic.look!) ? pic.look : undefined })
+      }
+    }
+    knocks.photos = saved
   }
   if (!rooms.includes(h.room!)) delete h.room
   if (!pages.includes(h.page!)) delete h.page

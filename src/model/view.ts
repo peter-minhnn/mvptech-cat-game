@@ -3,10 +3,11 @@ import type { Pose } from "../pixels"
 import type { Coat } from "../coats"
 import type { Look } from "../houseState"
 import type { Sky, Trip } from "../room"
-import { Art, studio } from "./art"
+import { Art, roomLight, studio } from "./art"
 import { backdrop } from "./backdrop"
 import { kitten } from "./kitten"
 import { Stride } from "./stride"
+import { visitProps } from "./visits"
 import { Curiosity, touchesYarn } from "./curiosity"
 import { Turn } from "./turn"
 import { Lesson } from "./lesson"
@@ -18,6 +19,11 @@ import { dish, mat, room, yarn } from "./room"
 export type ModelState = {
   stage: boolean
   cleaning: boolean
+  tray: boolean
+  visit?: Trip
+  bell?: string
+  post: boolean
+  weakness: number
   hasDish: boolean
   active: boolean
   motion: boolean
@@ -59,6 +65,7 @@ export function mountRoom(
   const live = studio()
   const art = new Art()
   const cat = art.group(live)
+  const visits = visitProps(art, live)
   const feet: T.Object3D[] = []
   const animate = kitten(art, cat, coat, look, feet)
   let touching = false
@@ -75,8 +82,8 @@ export function mountRoom(
     height = 0,
     size = 0,
     ground = 0
-  // Draw furniture once into a second canvas. Only the rig and moving yarn
-  // are submitted on subsequent frames. The same camera aligns both layers.
+  // Cache the furniture in a second canvas. Only the rig and interactive
+  // props need to move. The same camera aligns both layers.
   function furnish() {
     const scene = studio(),
       parts = new Art()
@@ -84,8 +91,12 @@ export function mountRoom(
       const set = parts.group(scene)
       const unit = height / 270
       set.scale.setScalar(unit)
-      room(parts, set, Math.round(width / unit), state.weather)
-      if (!state.stage && !home.querySelector(".rug.woven")) mat(parts, scene, width / 2, -ground, size)
+      roomLight(scene, state.weather)
+      roomLight(live, state.weather)
+      room(parts, set, Math.round(width / unit), state.weather, state.bell)
+      visits.furnish(parts, set)
+      if (!state.stage && !home.querySelector(".rug.woven"))
+        mat(parts, scene, width / 2, -ground, size)
       const el = state.hasDish && home.querySelector(".dish-hit, .modeled ~ div.dish")
       if (el) {
         const rect = el.getBoundingClientRect()
@@ -104,7 +115,9 @@ export function mountRoom(
   }
   function scaleBuffer() {
     const { ratio } = resolution
-    renderer.setSize(Math.round(width * ratio), Math.round(height * ratio), false)
+    const w = Math.max(1, Math.round(width * ratio))
+    const h = Math.max(1, Math.round(height * ratio))
+    if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false)
   }
   function resize() {
     stride.size = 0
@@ -114,6 +127,7 @@ export function mountRoom(
     const rect = home.querySelector<HTMLElement>(".rug")?.getBoundingClientRect()
     size = parseFloat(getComputedStyle(pet).width) / (pet.classList.contains("grown") ? 1.035 : 1)
     ground = rect?.bottom ?? pet.getBoundingClientRect().bottom
+    visits.layout(width, height, state.post)
     resolution.reset(width, height, devicePixelRatio)
     scaleBuffer()
     camera.right = width
@@ -143,7 +157,7 @@ export function mountRoom(
     clock += step
     const cueMs = quiet ? 1500 : (clock - cueStart) * 1000
     const r = pet.getBoundingClientRect()
-    const walk = state.pose === "walking" || pet.hasAttribute("data-returning")
+    const walk = state.pose === "walking" || pet.hasAttribute("data-returning") || state.tray
     const facing = pet.hasAttribute("data-returning")
       ? r.left + r.width * 0.44 > width / 2
         ? -1
@@ -163,7 +177,8 @@ export function mountRoom(
     const by = ballBox.bottom - radius
     const moving = toy.hasAttribute("data-air") || toy.hasAttribute("data-nudge")
     ball.visible = ballShadow.visible =
-      !!toy.firstElementChild?.matches("span") && (kickYarn.has(toy) || !pet.matches(".to-toy.back"))
+      !!toy.firstElementChild?.matches("span") &&
+      (kickYarn.has(toy) || !pet.matches(".to-toy.back"))
     ball.position.set(bx, -by, 300)
     ball.scale.setScalar(radius * (toy.dataset.air === "held" ? 1.12 : 1))
     ball.rotation.z = (width * 0.5 + size * 0.45 - bx) / Math.max(radius, 1)
@@ -183,6 +198,7 @@ export function mountRoom(
     // doesn't trigger another crouch during the same visit.
     const subject = hunting ? "yarn" : free && !moving ? state.activity : undefined
     curiosity.sample(subject, step, state.weather.rain)
+    curiosity.weakness = state.weakness
     const tracking = moving || hunting
     const gaze = tracking
       ? clamp((bx - x) / (r.width * 0.4))
@@ -196,8 +212,8 @@ export function mountRoom(
       state.pose,
       quiet ? 0 : clock,
       step,
-      gaze,
-      down,
+      state.tray ? -0.8 : gaze,
+      state.tray ? 0.84 : down,
       state.tired,
       state.dusty,
       stride,
@@ -210,6 +226,7 @@ export function mountRoom(
       state.trick && state.trick !== "turn" ? lesson.sample(state.trick, 3, cueMs) : undefined,
       curiosity,
     )
+    visits.pose(state.visit, !!state.activity, curiosity.paw, curiosity.down)
     renderer.render(live, camera)
     const contact =
       walk &&
@@ -305,9 +322,11 @@ export function mountRoom(
   return {
     dispose,
     update(next: ModelState) {
-      const relayout = state.stage !== next.stage || state.cleaning !== next.cleaning
+      const relayout =
+        state.stage !== next.stage || state.cleaning !== next.cleaning || state.post !== next.post
       const redraw =
         state.hasDish !== next.hasDish ||
+        state.bell !== next.bell ||
         state.fed !== next.fed ||
         state.water !== next.water ||
         state.weather.light !== next.weather.light ||

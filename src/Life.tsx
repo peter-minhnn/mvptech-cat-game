@@ -7,6 +7,7 @@ import { isPair, photos } from "./room"
 import { lazy, Suspense, useState, useTransition } from "react"
 import { Notes } from "./Notes"
 import { canInviteMuc, flavors } from "./flavor"
+import { favoriteCheek, keeps, toys } from "./houseState"
 import { LunchInvite } from "./LunchInvite"
 import { canSail, boatPage } from "./boatState"
 import { inProgress, offerGame } from "./play"
@@ -50,6 +51,7 @@ function prepareAlbum(g: Game) {
   const cat = memory ? (total ? undefined : memory.cat) : g.cat
   void Promise.allSettled([
     loadAlbum(),
+    cat?.house?.knocks?.photos.length && import("./SoiPhotos"),
     cat?.house?.theatre?.cards?.length && import("./TheatrePrint"),
     cat?.regulars?.visits.some((v) => v.photo) && import("./FriendPhoto"),
   ])
@@ -74,6 +76,8 @@ function Journal() {
   const [openingRecipes, startRecipes] = useTransition()
   const { g, open } = game,
     c = g.cat!
+  const cheek = favoriteCheek(c)
+  const bellStep = c.house?.bellTrail?.path.length ?? 0
   const news = g.album.find((m) => weeksAway(m, g.day) > 0)
   const trip = canSail(g) && boatPage(c)
   const customers = c.regulars?.visits ?? []
@@ -100,6 +104,22 @@ function Journal() {
         {traveling ? "Đang mở…" : "Hành trình của bé"}
         <ChevronRight />
       </button>
+      {canExplore(c) && (
+        <Line
+          title="Chiếc chuông cuối hẻm"
+          note={
+            bellStep === 3
+              ? "Chạm chuông ở cửa sổ để chơi cùng Sỏi."
+              : bellStep
+                ? "Chuyện của Sỏi • Phần " + (bellStep + 1) + "/3"
+                : "Ai vừa gõ ba tiếng lên cửa kính?"
+          }
+        >
+          <button className="soft" onClick={() => game.open("bellTrail")}>
+            {bellStep === 3 ? "Gặp Sỏi" : bellStep ? "Đọc tiếp" : "Hé cửa"}
+          </button>
+        </Line>
+      )}
       <h3>Thẻ điểm danh • {c.stamps} ngày chăm tốt</h3>
       <div className="stamps">
         {rewards.map((item, i) => (
@@ -133,7 +153,8 @@ function Journal() {
             onClick={() => {
               game.update((s) => {
                 const h = (s.cat!.house ??= {})
-                h.page = h.key?.days.length === 4 ? "chime" : h.camp?.days.length === 8 ? "key" : "tent"
+                h.page =
+                  h.key?.days.length === 4 ? "chime" : h.camp?.days.length === 8 ? "key" : "tent"
               })
               open("house")
             }}
@@ -188,6 +209,24 @@ function Journal() {
           </button>
         </Line>
       )}
+      {(!!cheek || !!c.house?.toys?.length) && (
+        <Line
+          title="Những điều bé thích"
+          note={[
+            cheek ? "Vuốt má bên " + (cheek < 0 ? "trái" : "phải") : "",
+            c.house?.toys?.length ? toys[keeps(c.house)] : "",
+            c.taste?.found ? flavors[c.taste.favorite] : "",
+          ]
+            .filter(Boolean)
+            .join(" • ")}
+        >
+          {canExplore(c) && (
+            <button className="soft" onClick={() => open("play")}>
+              Vuốt ve
+            </button>
+          )}
+        </Line>
+      )}
       {c.taste && (
         <Line
           title={
@@ -226,7 +265,11 @@ function Journal() {
           }
         >
           <div style={{ display: "grid", gap: 10, flexShrink: 0 }}>
-            <button className="gold" disabled={opening} onClick={() => startOpening(() => open(trip))}>
+            <button
+              className="gold"
+              disabled={opening}
+              onClick={() => startOpening(() => open(trip))}
+            >
               {trip === "regatta"
                 ? "Đua thuyền"
                 : c.boat?.photo
@@ -458,7 +501,9 @@ function Journal() {
           </>
         }
         note={
-          c.gifts.length ? [...new Set(c.gifts)].join(", ") : "Gom đủ bộ để mở dây cờ trang trí phòng."
+          c.gifts.length
+            ? [...new Set(c.gifts)].join(", ")
+            : "Gom đủ bộ để mở dây cờ trang trí phòng."
         }
       />
       {c.gifts.length >= treasures.length && <p className="accent">Đã treo dây cờ trong phòng!</p>}
@@ -502,7 +547,10 @@ function Journal() {
           </button>
         </Line>
       )}
-      <Line title="Báo cáo 30 ngày" note={!c.reports.length ? "Có sau 30 ngày ở cùng nhau." : undefined}>
+      <Line
+        title="Báo cáo 30 ngày"
+        note={!c.reports.length ? "Có sau 30 ngày ở cùng nhau." : undefined}
+      >
         <button className="soft" disabled={!c.reports.length} onClick={() => open("report")}>
           Xem thẻ
         </button>

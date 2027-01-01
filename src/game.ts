@@ -469,6 +469,13 @@ export function scheduleMeal(c: Cat) {
 
 // A dirty coat can coexist with hunger or fatigue. Keep these cues separate
 // from poses such as the first-day box, petting and the cold compress.
+// Derived on demand, including when resuming an older save after a clinic visit.
+export function convalescence(c: Cat) {
+  if (!c.recovering) return 0
+  const meal = Number(c.tasks.includes("food")) + Number(c.tasks.includes("water"))
+  return (2 - meal) * 0.25 + (c.rest === "ready" ? 0.35 : 0) + (c.tasks.includes("litter") ? 0 : 0.15)
+}
+
 export function careSigns(g: Game) {
   const c = g.cat
   if (!c?.signed || c.asleep || c.deadline) return

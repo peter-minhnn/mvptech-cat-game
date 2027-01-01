@@ -38,6 +38,7 @@ function ease(t: number) {
 
 // Pose offsets for the existing rig. The room clock pauses with the renderer.
 export class Curiosity {
+  weakness = 0
   crouch = 0
   flick = 0
   paw = 0
@@ -65,6 +66,19 @@ export class Curiosity {
       this.gaze = Math.sin(t * 2.6) * (rain ? 0.38 : 0.94)
       this.down = rain ? -Math.cos(t * 3.4) * 0.86 : -0.62
       this.paw = ease((t - 0.72) / 0.35) * (1 - ease((t - 1.22) / 0.46))
+    } else if (subject === "scratch") {
+      const reach = Math.sin(t * 10)
+      this.gaze = -0.9
+      this.down = 0.45 * reach
+      this.paw = 0.62 + reach * 0.48
+      low = 0.22 - 0.18 * reach
+    } else if (subject === "knock" || subject === "drawer") {
+      this.paw = ease(t / 0.32) * (1 - ease((t - 0.5) / 0.22))
+      this.gaze = -0.68
+      this.down = ease((t - 0.5) / 0.56)
+    } else if (subject === "ambush") {
+      low = ease(t / 0.72) * (1 - ease((t - 2.4) / 0.57))
+      this.gaze = 0.83 * Math.sin(t * 4)
     } else if (subject === "plant" || subject === "sniff") {
       const sniff = Math.sin(t * 8)
       this.gaze = 0.6 * Math.sin(t * 2)

@@ -46,6 +46,7 @@ export function measurePhone(mode: "check" | "3d" = "check") {
   const doors: number[] = []
   const switches: number[] = []
   const albums: number[] = []
+  const knocks: number[] = []
   const decorations: number[] = []
   let group: number | null = null
   let gift: number | null = null
@@ -56,7 +57,17 @@ export function measurePhone(mode: "check" | "3d" = "check") {
   let pending:
     | {
         start: number
-        kind: "door" | "wand" | "album" | "gift" | "clue" | "decorate" | "group" | "room" | "photos"
+        kind:
+          | "door"
+          | "wand"
+          | "album"
+          | "gift"
+          | "clue"
+          | "decorate"
+          | "group"
+          | "room"
+          | "photos"
+          | "knocks"
         changed: () => boolean
       }
     | undefined
@@ -69,6 +80,7 @@ export function measurePhone(mode: "check" | "3d" = "check") {
         if (pending.kind === "door") doors.push(Math.round(ms * 10) / 10)
         else if (pending.kind === "room") switches.push(Math.round(ms))
         else if (pending.kind === "photos") albums.push(Math.round(ms))
+        else if (pending.kind === "knocks") knocks.push(Math.round(ms))
         else if (pending.kind === "album") album = Math.round(ms)
         else if (pending.kind === "gift") gift = Math.round(ms)
         else if (pending.kind === "clue") clues.push(Math.round(ms))
@@ -76,7 +88,8 @@ export function measurePhone(mode: "check" | "3d" = "check") {
         else if (pending.kind === "group") group = Math.round(ms)
         else touches.push(Math.round(ms))
         pending = undefined
-      } else if (pending.kind !== "album" && ms > 1000) pending = undefined
+      } else if (pending.kind !== "album" && ms > (pending.kind === "knocks" ? 10000 : 1000))
+        pending = undefined
     }
     raf = requestAnimationFrame(tick)
   }
@@ -92,13 +105,17 @@ export function measurePhone(mode: "check" | "3d" = "check") {
           start: performance.now(),
           changed: () => !before?.isConnected && !!document.querySelector(".dayhouse .house-bg"),
         }
-      } else if (target.closest(".house-door, [data-open-album]")) {
-        const door = !!target.closest(".house-door")
-        const selector = door ? "dialog[open][data-panel=house]" : "dialog[open][data-panel=album]"
+      } else if (target.closest(".house-door, [data-open-album], [data-open-knocks]")) {
+        const kind = target.closest(".house-door")
+          ? "door"
+          : target.closest("[data-open-knocks]")
+            ? "knocks"
+            : "photos"
+        const panel = kind === "door" ? "house" : kind === "photos" ? "album" : "knocks"
         pending = {
-          kind: door ? "door" : "photos",
+          kind,
           start: performance.now(),
-          changed: () => !!document.querySelector(selector),
+          changed: () => !!document.querySelector("dialog[open][data-panel=" + panel + "]"),
         }
       }
       return
@@ -201,6 +218,8 @@ export function measurePhone(mode: "check" | "3d" = "check") {
         elapsed: frames.elapsed(),
         roomSwitch: median(switches),
         photos: median(albums),
+        firstKnocks: knocks[0] ?? null,
+        reopenKnocks: median(knocks.slice(1)),
         house: doors[0] ?? null,
         reopens: Math.max(0, doors.length - 1),
         reopen: median(doors.slice(1)),

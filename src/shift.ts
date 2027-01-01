@@ -43,6 +43,19 @@ export function nextSeed(seed: number, random = Math.random()) {
   return (seed + 1 + (group % 2) + 3 * Math.floor(group / 2)) % 12
 }
 
+// A sponge can cross a bubble between two pointer samples.
+export function brushes(x0: number, y0: number, x: number, y: number, cx: number, cy: number, radius: number) {
+  const dx = x - x0, dy = y - y0
+  const t = Math.min(1, Math.max(0, ((cx - x0) * dx + (cy - y0) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(cx - x0 - dx * t, cy - y0 - dy * t) <= radius
+}
+
+export function workPace(job: number, round: number, score: number) {
+  const level = Math.min(4, Math.max(0, score))
+  if (job === 3) return round % 2 === 0 ? 850 : 1450 - 105 * level
+  return 2550 - 200 * level
+}
+
 export function laneAt(x: number, width: number) {
   if (!(width > 0) || x < 0 || x > width) return
   return Math.min(2, Math.floor((3 * x) / width))

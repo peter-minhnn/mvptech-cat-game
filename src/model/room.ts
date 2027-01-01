@@ -26,7 +26,7 @@ export function plant(a: Art, parent: Object3D, x: number, y: number, z: number)
   }
 }
 
-export function room(a: Art, parent: Object3D, w: number, weather: Sky) {
+export function room(a: Art, parent: Object3D, w: number, weather: Sky, bell?: string) {
   const { win, windowY, drawer, scale, basket, shelf, frameX, frameY, compact } = furniture(w)
   const night = weather.light === "night"
   const glass = a.group(parent, win + 24, -windowY - 27, -25)
@@ -53,6 +53,19 @@ export function room(a: Art, parent: Object3D, w: number, weather: Sky) {
   a.box(glass, cream, 0, 1, 2, 47, 2.4, 5)
   a.box(glass, "#ffe0ac", 0, -29, 4, 53, 4, 8)
   plant(a, glass, -9, -28, 9)
+  if (bell?.length === 3) {
+    a.box(glass, "#9b453e", 14, 20, 5, 0.8, 12, 1)
+    a.pot(glass, "#ffc94d", 14, 12, 6, 2, 4, 5)
+    a.oval(glass, "#c54947", 14, 9, 6, 1.25, 1.25, 1.25)
+    if (bell[2] === "1") {
+      for (const s of sides)
+        a.oval(glass, "#d85462", 14 + 2 * s, 15, 7, 2.45, 1.6, 1).rotation.z = s * 0.45
+    } else {
+      a.box(glass, "#9b453e", 8, 21, 5, 0.8, 10, 1)
+      a.pot(glass, "#f69a44", 8, 14, 5, 1.6, 3, 4)
+      a.oval(glass, "#c54947", 8, 11.5, 6, 1, 1, 1)
+    }
+  }
   const chest = a.group(parent, drawer + 25 * scale, -173, 0)
   chest.scale.setScalar(scale * 1.08)
   chest.rotation.set(0.095, 0.2, 0)
@@ -130,18 +143,23 @@ export function mat(a: Art, parent: Object3D, x: number, y: number, size: number
     a.oval(rug, c, 0, 7 + z * 0.8, z * 2, r, r * 0.29, 1, 40)
 }
 
-export function dish(a: Art, parent: Object3D, water: boolean, fed: boolean) {
+export function dish(a: Art, parent: Object3D, water: boolean, fed: boolean, amount = 1) {
   const bowl = a.group(parent)
   a.shadow(bowl, 0, 1, -18, 36, 7)
   const cup = a.group(bowl, 0, 6, 0)
   cup.rotation.x = 0.34
   a.pot(cup, water ? "#3986ca" : "#db473b", 0, 0, 0, 9, 12, 9)
   a.pot(cup, water ? "#9fdafa" : "#ff7663", 0, 4.4, 0, 9.4, 9.6, 1.2)
-  a.pot(cup, water ? "#72cef5" : "#842f26", 0, 5, 0, 8, 8, 0.3)
+  a.pot(cup, water ? "#28558c" : "#842f26", 0, 5, 0, 8, 8, 0.3)
+  if (water && amount > 0) {
+    const radius = 5.2 + 2.8 * amount
+    a.pot(cup, "#72cef5", 0, 5.2, 0, radius, radius, 0.25)
+    a.oval(cup, "#defaff", -radius * 0.45, 5.36, 1, 1.4, 0.08, 0.55)
+  }
   for (const s of [-1, 1])
     a.oval(cup, cream, s * 0.94, 1, 10.6, 1.4, 2.5, 0.55).rotation.z = -s * 0.61
   if (fed && !water)
-    for (let i = 0; i < 17; i++)
+    for (let i = 0; i < Math.round(17 * amount); i++)
       a.oval(
         cup,
         i % 2 ? wood : edge,

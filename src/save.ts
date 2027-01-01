@@ -31,6 +31,8 @@ const home = [
   "shop",
   "decor",
   "book",
+  "bellTrail",
+  "knocks",
   "journey",
   "regulars",
   "recipes",
@@ -131,7 +133,8 @@ export function restore(raw: string, now = today(), trial = false) {
     if (
       m?.cat?.house?.parties !== undefined ||
       m?.cat?.house?.va !== undefined ||
-      m?.cat?.house?.theatre !== undefined
+      m?.cat?.house?.theatre !== undefined ||
+      m?.cat?.house?.knocks !== undefined
     )
       restoreHouse(m.cat, m.left - m.cat.arrival + 1)
     if (m?.cat?.boat !== undefined) restoreBoat(m.cat, m.left - m.cat.arrival + 1)
@@ -303,7 +306,12 @@ export function restore(raw: string, now = today(), trial = false) {
   if (!allowed.has("theatre") || ![6, 8].includes(g.cat?.house?.theatre?.cue ?? 0))
     allowed.delete("theatrePrint")
   if (!g.cat?.lessons?.rain) allowed.delete("rainPaw")
-  if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) allowed.delete("story")
+  if (g.cat?.asleep || (g.cat?.missed ?? 0) >= 2) {
+    allowed.delete("story")
+    allowed.delete("bellTrail")
+  }
+  if (!allowed.has("bellTrail") || g.cat?.house?.bellTrail?.path.length !== 3)
+    allowed.delete("knocks")
   if (!canMeet(g)) {
     allowed.delete("friend")
     allowed.delete("neighbors")

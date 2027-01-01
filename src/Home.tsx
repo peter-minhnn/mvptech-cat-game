@@ -47,6 +47,8 @@ const loadHouse = () => import("./DayHouse")
 const House = lazy(loadHouse)
 const Weave = lazy(() => import("./WeaveRoom"))
 const Theatre = lazy(() => import("./ShadowStage"))
+const BellTrail = lazy(() => import("./BellTrail"))
+const Knocks = lazy(() => import("./WindowKnocks"))
 const TheatrePrint = lazy(() => import("./TheatrePrint"))
 // Fetch only the current room and its saved activity, in parallel with the press.
 // Navigation still requires a click, so cancelling a press never opens the panel.
@@ -587,6 +589,9 @@ export function Panels() {
   const showReading = useDeferredValue(reading)
   if (reading && !showReading) return null
   if (panel === "intro") return null
+  if (panel === "bellTrail" && g.cat && canExplore(g.cat)) return <BellTrail />
+  if (panel === "knocks" && g.cat?.house?.bellTrail?.path.length === 3 && canExplore(g.cat))
+    return <Knocks key={age(g)} />
   if (panel === "tailor" && g.cat?.house?.mend && canExplore(g.cat)) return <Weave paid />
   if (panel === "theatre" && g.cat && canExplore(g.cat)) return <Theatre />
   if (panel === "theatrePrint" && g.cat && canExplore(g.cat)) return <TheatrePrint />

@@ -137,6 +137,15 @@
   min-height: 38px;
   z-index: 1;
 }
+.soi-bell {
+  min-width: 44px;
+  min-height: 44px;
+}
+.soi-bell svg {
+  width: 62%;
+  height: 62%;
+  color: #71363a;
+}
 .neighbor-letter svg {
   width: 100%;
   filter: drop-shadow(0 3px #73354680);

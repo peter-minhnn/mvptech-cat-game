@@ -17,8 +17,8 @@ import {
 import { festival, invitation } from "./neighbors"
 import { mailFor, type PawInk } from "./postcard"
 import { currentPlot, plotsFor, sillFor } from "./gardenGame"
-import { PawPrint } from "./icons"
-import { age, canRest, careSigns, level, serving, type Cat } from "./game"
+import { Bell, PawPrint } from "./icons"
+import { age, canRest, careSigns, convalescence, level, serving, type Cat } from "./game"
 import { greeting } from "./trust"
 import { learned, names, showOff, type Trick } from "./skills"
 import { TrickCat } from "./TrickCat"
@@ -231,6 +231,7 @@ export function useRoaming(
       if (!i && rain && friends) return "huddle"
       if (!i && age(g) % 4 === 2 && !cared) return "sneeze"
       if (!i && cat!.house?.toys?.length) return "fetch"
+      if (preview && fed && post && !storm && i % 12 === 5) return "scratch"
       if (i % 6 === 3)
         return growth(age(g)) === 2
           ? "bench"
@@ -274,6 +275,7 @@ export function useRoaming(
         !storm &&
         !careSigns(g)?.tired &&
         turn.current % 3 === 0 &&
+        turn.current % 12 !== 3 &&
         (turn.current > 0 ||
           (!cat?.house?.mess && (!cat?.house?.toys?.length || keeps(cat.house) === 0)))
       )
@@ -720,6 +722,11 @@ export function Room({
             active: panel === "intro",
             stage: !!(round || tracking),
             cleaning: !!(warning || dirty),
+            tray: warning,
+            visit: roam?.trip,
+            bell: cat.house?.bellTrail?.path.length === 3 ? cat.house.bellTrail.path : undefined,
+            post,
+            weakness: convalescence(cat),
             hasDish:
               !round &&
               !tracking &&
@@ -776,6 +783,19 @@ export function Room({
         </Suspense>
       )}
       {spot("window", [win + 24, windowY + 26, 48, 32])}
+      {cat.house?.bellTrail?.path.length === 3 && !round && !tracking && (
+        <button
+          className="room-spot soi-bell"
+          style={area(w, [win + 38, windowY + 13, 19, 22])}
+          disabled={!reach}
+          aria-label="Mật hiệu cửa sổ với Sỏi"
+          title="Mật hiệu cửa sổ với Sỏi"
+          data-open-knocks
+          onClick={() => open("knocks")}
+        >
+          {!modeled && <Bell fill="#ffc353" />}
+        </button>
+      )}
       {spot("plant", [win + 16, windowY + 47, 24, 24])}
       {!compact && spot("plant", [drawer + 12, 122, 34, 40], "plant-two")}
       {spot("drawer", [drawer + 25 * scale, 173 - 16 * scale, 50 * scale, 32 * scale])}

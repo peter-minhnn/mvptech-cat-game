@@ -4,7 +4,7 @@ import type { Shift } from "./game"
 import { Heart } from "./icons"
 import { drawProp, modelSprite } from "./pixels"
 import { CatImage, useGame, useSets } from "./shared"
-import { laneAt } from "./shift"
+import { brushes, laneAt, workPace } from "./shift"
 import { orderNames as menu, patrons } from "./regulars"
 import { paintTool, tools, workplace, type Tool } from "./workArt"
 
@@ -23,7 +23,14 @@ export const hints = [
   "Nhìn dụng cụ trong tay. Kéo tới đúng chuồng, hoặc chạm vào bé cần giúp.",
 ]
 const cheers = ["Ngon quá!", "Đúng ý bé!", "Sạch bong!", "Đẹp quá!", "Giao kịp rồi!", "Bé cảm ơn!"]
-const missed = ["Nhầm món rồi", "Bé lắc đầu", "", "Bé nhắm mắt rồi", "Ướt chân rồi", "Nhầm chuồng rồi"]
+const missed = [
+  "Nhầm món rồi",
+  "Bé lắc đầu",
+  "",
+  "Bé nhắm mắt rồi",
+  "Ướt chân rồi",
+  "Nhầm chuồng rồi",
+]
 const chores = ["Dọn cát", "Cho ăn", "Thêm nước"]
 
 function Prop({ tool }: { tool: Tool }) {
@@ -36,7 +43,14 @@ function Prop({ tool }: { tool: Tool }) {
     if (!drawProp(ctx, name, 32, 32)) paintTool(ctx, tool)
   }, [tool, size])
   return (
-    <canvas aria-hidden ref={ref} width={size} height={size} className="work-prop" data-tool={tool} />
+    <canvas
+      aria-hidden
+      ref={ref}
+      width={size}
+      height={size}
+      className="work-prop"
+      data-tool={tool}
+    />
   )
 }
 
@@ -73,6 +87,8 @@ type Move = {
   y: number
   moved: boolean
   round: number
+  startX: number
+  startY: number
   bounds: DOMRect
   spot?: DOMRect
 }
@@ -96,7 +112,22 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
   const stage = useRef<HTMLDivElement>(null)
   const motion = useRef<Move>(undefined)
   const [held, hold] = useState<number>()
+  const [landing, land] = useState<{ tool: Tool; delivered: boolean }>()
   const skipClick = useRef(false)
+  const score = shift?.score ?? 0
+  const reduce = !g.motion || matchMedia("(prefers-reduced-motion: reduce)").matches
+  useLayoutEffect(() => {
+    if (!running) return
+    const cancel = () => {
+      land(undefined)
+      if (!motion.current) return
+      motion.current = undefined
+      skipClick.current = true
+      hold(undefined)
+    }
+    window.addEventListener("resize", cancel)
+    return () => window.removeEventListener("resize", cancel)
+  }, [running])
   const spa = job === 2,
     road = job === 4,
     shelter = job === 5
@@ -129,10 +160,13 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
   function press(e: PointerEvent<HTMLElement>, slot: number) {
     if (!running || motion.current || !e.isPrimary || e.button !== 0) return
     skipClick.current = false
+    land(undefined)
     e.currentTarget.setPointerCapture(e.pointerId)
     motion.current = {
       id: e.pointerId,
       slot,
+      startX: e.clientX,
+      startY: e.clientY,
       x: e.clientX,
       y: e.clientY,
       moved: false,
@@ -158,19 +192,36 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
       y = e.clientY - rect.top
     field.style.setProperty("--grab-x", x + "px")
     field.style.setProperty("--grab-y", y + "px")
-    if (road)
-      field.style.setProperty("--bike-x", Math.max(0.17, Math.min(0.83, x / rect.width)) * 100 + "%")
+    if (road) {
+      field.style.setProperty(
+        "--bike-x",
+        ((Math.max(0.17, Math.min(0.83, x / rect.width)) - 0.5) * 100) / 0.21 + "%",
+      )
+      field.style.setProperty(
+        "--lean",
+        Math.max(-12, Math.min(12, (e.clientX - move.x) * 0.65)) + "deg",
+      )
+    }
     if (move.spot) {
       const spot = move.spot
       if (
-        Math.hypot(e.clientX - spot.x - spot.width / 2, e.clientY - spot.y - spot.height / 2) <
-        spot.width * 0.55
+        brushes(
+          move.x,
+          move.y,
+          e.clientX,
+          e.clientY,
+          spot.x + spot.width / 2,
+          spot.y + spot.height / 2,
+          spot.width * 0.55,
+        )
       ) {
         move.spot = undefined
         move.round++
         choose(0)
       }
     }
+    move.x = e.clientX
+    move.y = e.clientY
   }
   function release(e: PointerEvent<HTMLElement>) {
     const move = motion.current,
@@ -178,16 +229,26 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
     if (!move || move.id !== e.pointerId || !field) return
     motion.current = undefined
     hold(undefined)
-    field.style.removeProperty("--bike-x")
     skipClick.current = move.moved
-    if (!move.moved || spa || e.type !== "pointerup" || move.round !== round) return
+    if (!move.moved) return
     const rect = move.bounds
     const slot = laneAt(e.clientX - rect.left, rect.width)
-    if (slot === undefined || e.clientY < rect.top || e.clientY > rect.bottom) return
-    if (road || shelter) return choose(slot)
     const x = (e.clientX - rect.left) / rect.width,
       y = (e.clientY - rect.top) / rect.height
-    if (Math.abs(x - 0.5) <= 0.26 && (job === 0 ? y > 0.59 : y < 0.91)) choose(move.slot)
+    const delivered =
+      e.type === "pointerup" &&
+      move.round === round &&
+      !spa &&
+      slot !== undefined &&
+      y >= 0 &&
+      y <= 1 &&
+      (road || shelter || (Math.abs(x - 0.5) <= 0.26 && (job === 0 ? y > 0.59 : y < 0.91)))
+    if (!road && !reduce) {
+      field.style.setProperty("--start-x", move.startX - rect.left + "px")
+      field.style.setProperty("--start-y", move.startY - rect.top + "px")
+      land({ tool: heldTool, delivered })
+    }
+    if (delivered) choose(road || shelter ? slot : move.slot)
   }
   const handlers = {
     onPointerMove: drag,
@@ -224,11 +285,25 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
           <div className="courier">
             <div className="road-stripes" />
             {[0, 1, 2].map((i) => (
-              <div key={i} className="lane-object" style={{ left: position(i) }}>
+              <div
+                key={round + ":" + i}
+                className="lane-object"
+                style={{
+                  left: position(i),
+                  animationDuration: workPace(job, round, score) + "ms",
+                }}
+              >
                 <Prop tool={target === i ? "fish" : "puddle"} />
               </div>
             ))}
-            <div className="scooter" style={{ left: moving ? "var(--bike-x)" : position(place) }}>
+            <div
+              className="scooter"
+              style={{
+                transform: moving
+                  ? "translateX(var(--bike-x))" + (reduce ? "" : " rotate(var(--lean))")
+                  : "translateX(" + ((place - 1) * 31.25) / 0.21 + "%)",
+              }}
+            >
               <CatImage coat={g.cat ? coatOf(g.cat) : "calico"} pose="portrait" />
               <Prop tool="bike" />
             </div>
@@ -330,7 +405,9 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
             key={round}
             aria-hidden
             className={"work-hit " + (good ? "right" : "wrong")}
-            style={spa ? bubble(result.seed) : road || shelter ? { left: position(result.slot) } : {}}
+            style={
+              spa ? bubble(result.seed) : road || shelter ? { left: position(result.slot) } : {}
+            }
           >
             {good ? (
               <>
@@ -341,9 +418,15 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
             )}
           </div>
         )}
-        {underWay && !road && (
-          <div className="work-ghost">
-            <Prop tool={heldTool} />
+        {running && !road && (underWay || landing) && (
+          <div
+            className="work-ghost"
+            data-drop={landing && (landing.delivered ? "place" : "return")}
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget) land(undefined)
+            }}
+          >
+            <Prop tool={landing?.tool ?? heldTool} />
           </div>
         )}
       </div>
@@ -376,18 +459,22 @@ export function WorkScene({ job, shift, running = false, feedback, hit, previewG
           </div>
           <footer className="actions work-actions">
             {job <= 1 ? (
-              choice.map((label, i) => (
-                <button
-                  key={label}
-                  className="soft work-item"
-                  onPointerDown={(e) => press(e, i)}
-                  {...handlers}
-                  onClick={(e) => tap(e, i)}
-                >
-                  <Prop tool={toolFor(i)} />
-                  {label}
-                </button>
-              ))
+              choice.map((_, index) => {
+                const i = (index + (reduce ? 0 : Math.floor(score / 2))) % choice.length
+                const label = choice[i]
+                return (
+                  <button
+                    key={label}
+                    className="soft work-item"
+                    onPointerDown={(e) => press(e, i)}
+                    {...handlers}
+                    onClick={(e) => tap(e, i)}
+                  >
+                    <Prop tool={toolFor(i)} />
+                    {label}
+                  </button>
+                )
+              })
             ) : spa || shelter ? (
               <button
                 className="gold work-item single"

@@ -6,6 +6,8 @@ import type { Sky } from "../room"
 export function backdrop(ctx: CanvasRenderingContext2D, w: number, sky: Sky) {
   const { win, windowY, shelf } = furniture(w)
   const daylight = sky.light === "day" && !sky.rain
+  const sunset = sky.light === "sunset" && !sky.rain
+  const night = sky.light === "night"
   const horizon = 160,
     center = w * 0.51
   const linear = (top: number, bottom: number, from: string, to: string) => {
@@ -17,7 +19,11 @@ export function backdrop(ctx: CanvasRenderingContext2D, w: number, sky: Sky) {
   ctx.save()
   const unit = ctx.canvas.height / 270
   ctx.scale(unit, unit)
-  ctx.fillStyle = linear(0, 160, "#f49990", "#e9827e")
+  ctx.fillStyle = night
+    ? linear(0, 160, "#675878", "#a97180")
+    : sky.rain
+      ? linear(0, 160, "#c7949b", "#d58185")
+      : linear(0, 160, "#f49990", "#e9827e")
   ctx.fillRect(0, 0, w + 1, 270)
   for (let x = -8; x < w; x += 15) {
     ctx.fillStyle = "#ffcdb74a"
@@ -41,7 +47,9 @@ export function backdrop(ctx: CanvasRenderingContext2D, w: number, sky: Sky) {
   const project = (x: number, y: number) => center + (x - center) * (1 + y / 104)
   ctx.save()
   ctx.translate(0, horizon)
-  ctx.fillStyle = linear(0, 110, "#e59b68", "#ffc485")
+  ctx.fillStyle = night
+    ? linear(0, 110, "#995c58", "#c98769")
+    : linear(0, 110, "#e59b68", "#ffc485")
   ctx.fillRect(0, 0, w + 1, 111)
   for (let i = 0; i <= w / 18 + 1; i++) {
     const x = i * 18
@@ -68,8 +76,8 @@ export function backdrop(ctx: CanvasRenderingContext2D, w: number, sky: Sky) {
   }
   ctx.fillStyle = linear(0, 15, "#8636276b", "#8b3d2700")
   ctx.fillRect(0, 0, w + 1, 16)
-  if (daylight) {
-    ctx.transform(1, -0.09, 0.83, 1, win - 8, 9)
+  if (daylight || sunset) {
+    ctx.transform(1, -0.09, sunset ? 1.15 : 0.83, sunset ? 1.8 : 1, win - 8, 9)
     ctx.fillStyle = "#fff1bc99"
     for (let i = 0; i < 2; i++)
       for (let j = 0; j < 2; j++) {
@@ -88,9 +96,11 @@ export function backdrop(ctx: CanvasRenderingContext2D, w: number, sky: Sky) {
   ctx.shadowColor = "transparent"
   ctx.fillStyle = sky.rain
     ? linear(60, 120, "#586f9e", "#c0cfe3")
-    : sky.light === "night"
+    : night
       ? linear(60, 120, "#39416f", "#958eb9")
-      : linear(60, 120, "#65bfff", "#e3f7ff")
+      : sunset
+        ? linear(60, 120, "#b18aba", "#ffc277")
+        : linear(60, 120, "#65bfff", "#e3f7ff")
   ctx.fillRect(win, windowY, 48, 56)
   ctx.restore()
 }

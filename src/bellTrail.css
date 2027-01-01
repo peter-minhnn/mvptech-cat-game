@@ -1,0 +1,53 @@
+.bell-alley {
+  position: relative;
+  border: var(--px) solid var(--ink);
+  overflow: hidden;
+}
+.bell-alley > svg:first-child {
+  display: block;
+}
+.bell-alley .cat-art {
+  position: absolute;
+  bottom: 10%;
+  left: 9%;
+  width: 37%;
+}
+.bell-alley .cat-art + .cat-art {
+  left: 57%;
+  width: 33%;
+}
+.bell-treasure {
+  position: absolute;
+  width: 10%;
+  left: 45%;
+  top: 44%;
+  transform-origin: top center;
+}
+.bell-text {
+  line-height: 1.32;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .bell-treasure[data-ring="true"] {
+    animation: bell-swing 1.8s ease-out both;
+  }
+}
+@keyframes bell-swing {
+  0% {
+    transform: rotate(-29deg);
+  }
+  21% {
+    transform: rotate(23deg);
+  }
+  43% {
+    transform: rotate(-16deg);
+  }
+  63% {
+    transform: rotate(10deg);
+  }
+  83% {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}

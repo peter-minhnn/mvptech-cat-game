@@ -25,6 +25,7 @@ import { personalities, photos } from "./room"
 import { Friend, Picture } from "./RoomPanels"
 import { Actions, CatImage, Sheet, useGame } from "./shared"
 import "./album.css"
+const SoiPhotos = lazy(() => import("./SoiPhotos"))
 const FestivalPrint = lazy(() => import("./PorchArt"))
 const GardenPlant = lazy(() => import("./GardenPlant"))
 const GardenPhoto = lazy(() => import("./GardenPhoto"))
@@ -248,6 +249,7 @@ function Archive({ memory }: { memory: Memory }) {
         </div>
       )}
       <Suspense fallback={<small>Đang lấy ảnh…</small>}>
+        {!!c.house?.knocks?.photos.length && <SoiPhotos key={"soi-" + memory.left} cat={c} />}
         {!!c.house?.theatre?.cards?.length && <StagePictures key={memory.left} cat={c} />}
         {c.house?.va?.photo && <RugPicture cat={c} />}
         {!!c.house?.parties?.length && <KeepsakePhotos key={memory.left} cat={c} />}
@@ -352,6 +354,7 @@ export default function Album() {
       {!m &&
         (current ? (
           <>
+            {!!g.cat!.house?.knocks?.photos.length && <SoiPhotos cat={g.cat!} />}
             {!!g.cat!.house?.theatre?.cards?.length && <StagePictures cat={g.cat!} />}
             {g.cat!.house?.va?.photo && <RugPicture cat={g.cat!} />}
             {!!g.cat!.house?.parties?.length && <KeepsakePhotos cat={g.cat!} />}

@@ -29,13 +29,14 @@ import {
 } from "./audio"
 import "./style.css"
 import "./home.css"
-import { afterExercise, mealDue, today, sync, advance, age, type Game } from "./game"
+import { afterExercise, mealDue, today, sync, advance, age, convalescence, type Game } from "./game"
 import { growth } from "./houseState"
 import { loadGame, saveGame, switchTrial, type GameStore } from "./save"
 import { AppContext, RoomPainter, type Panel } from "./shared"
 import { Opening } from "./Intro"
 
-const voicePitch = (game: Game) => (game.cat?.signed ? [1.07, 1, 0.89][growth(age(game))] : 1)
+const voicePitch = (game: Game) =>
+  game.cat?.signed ? [1.07, 1, 0.89][growth(age(game))] * (1 - 0.12 * convalescence(game.cat)) : 1
 const Onboarding = lazy(() => import("./Onboarding"))
 
 // The opening only needs the street and adoption flow. Load the room and
@@ -75,6 +76,8 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
         "games",
         "theatre",
         "theatrePrint",
+        "bellTrail",
+        "knocks",
         "house",
         "tailor",
         "food",

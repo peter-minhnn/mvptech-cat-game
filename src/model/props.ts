@@ -9,10 +9,16 @@ export function prop(a: Art, parent: Object3D, name: string) {
   if (name === "fish") name = "fishstripered"
   if (name.startsWith("bowl")) {
     const water = name.includes("blue")
-    const bowl = dish(a, parent, water, name.endsWith("full"))
+    const amount = name.endsWith("full")
+      ? 1
+      : name.endsWith("half")
+        ? 0.48
+        : name.endsWith("low")
+          ? 0.18
+          : 0
+    const bowl = dish(a, parent, water, amount > 0, amount)
     bowl.scale.setScalar(4.2)
     bowl.position.set(56, 28, 0)
-    if (water && name.endsWith("empty")) a.oval(bowl, "#28558c", 0, 11, 1.8, 8.4, 2.9, 1.1)
     return
   }
   if (name === "ball") {

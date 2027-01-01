@@ -1,0 +1,27 @@
+.soi-roof {
+  position: relative;
+  border: var(--px) solid var(--ink);
+}
+.soi-roof svg {
+  display: block;
+}
+.soi-roof .cat-art {
+  position: absolute;
+  width: 37%;
+  bottom: 10%;
+  left: 16%;
+}
+.soi-roof .cat-art + .cat-art {
+  left: 49%;
+  width: 34%;
+}
+.soi-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.soi-caption button {
+  min-width: 44px;
+  min-height: 44px;
+}

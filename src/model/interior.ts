@@ -274,6 +274,11 @@ export function interior(
 }
 
 export function scratchPost(a: Art, p: Object3D) {
+  postBase(a, p)
+  postToy(a, p)
+}
+
+export function postBase(a: Art, p: Object3D) {
   a.shadow(p, 0, 0, -25, 107, 18)
   a.oval(p, wood, 0, 4, 0, 42, 9, 26)
   a.oval(p, honey, 0, 7, 0, 41, 7, 26)
@@ -281,6 +286,11 @@ export function scratchPost(a: Art, p: Object3D) {
   for (let i = 0; i < 14; i++) a.pot(p, "#ffe4a3", 0, 14 + i * 5.6, 0, 14, 14, 4.5)
   a.oval(p, wood, 0, 95, 0, 18, 7, 16)
   a.oval(p, honey, 0, 98, 0, 18, 6, 16)
-  a.box(p, cream, -15, 81, 2, 1.2, 27, 1)
-  a.oval(p, coral, -16, 67, 4, 7, 7, 7)
+}
+
+export function postToy(a: Art, p: Object3D, side = -1) {
+  const toy = a.group(p, 15 * side, 94.5, 2)
+  a.box(toy, cream, 0, -13.5, 0, 1.2, 27, 1)
+  a.oval(toy, coral, side, -27.5, 2, 7, 7, 7)
+  return toy
 }

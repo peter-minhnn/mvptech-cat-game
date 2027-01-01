@@ -441,7 +441,8 @@
   bottom: 12%;
   aspect-ratio: 1;
   translate: -50% 0;
-  transition: left 0.2s steps(7);
+  left: 50%;
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.35, 1.14);
 }
 .held .scooter {
   transition: none;
@@ -522,15 +523,50 @@
   position: absolute;
   width: 18%;
   aspect-ratio: 1;
-  left: var(--grab-x);
-  top: var(--grab-y);
+  left: 0;
+  top: 0;
+  transform: translate3d(var(--grab-x), var(--grab-y), 0) rotate(-10deg);
   translate: -50% -65%;
-  rotate: -10deg;
+  z-index: 5;
   filter: drop-shadow(0 4px #44284350);
   pointer-events: none;
 }
+.work-ghost[data-drop="return"] {
+  animation: tool-return 190ms ease-out forwards;
+}
+.work-ghost[data-drop="place"] {
+  animation: tool-place 150ms ease-out forwards;
+}
+@keyframes tool-return {
+  to { transform: translate3d(var(--start-x), var(--start-y), 0) scale(0.72); opacity: 0; }
+}
+@keyframes tool-place {
+  to { transform: translate3d(var(--grab-x), var(--grab-y), 0) scale(0.68); opacity: 0; }
+}
 .work-ghost canvas {
   inset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .live .lane-object {
+    animation-name: road-approach;
+    animation-timing-function: ease-in;
+    animation-fill-mode: both;
+  }
+  .preview-room .live .road-stripes::before,
+  .preview-room .live .road-stripes::after {
+    animation-timing-function: linear;
+  }
+  .preview-room .live .scooter .cat-art {
+    animation-timing-function: ease-in-out;
+  }
+}
+@keyframes road-approach {
+  from { transform: translateY(-32%) scale(0.74); }
+  to { transform: translateY(125%) scale(1.12); }
+}
+.still .scooter { transition: none; rotate: none; }
+@media (prefers-reduced-motion: reduce) {
+  .work-scene .scooter { transition: none; rotate: none; }
 }
 @keyframes score-up {
   from {

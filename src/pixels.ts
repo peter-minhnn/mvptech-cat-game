@@ -153,6 +153,7 @@ export function catFrame(
     stretch,
     sneeze,
     sip: bite && gesture === "sip",
+    lickLips: meal && ms >= 1060 && ms < 1320 ? Math.sin(((ms - 1060) / 260) * Math.PI) : 0,
     breath: sniff ? breath + [0, 1, 3, 1, 0, 1, 3, 1, 0, 0][tick] : breath,
     approach: tray && tick < (pose === "sick" ? 18 : 12),
     stride: tray ? Math.floor(tick / 2) % 6 : pose === "walking" ? tick % 6 : 0,
@@ -171,7 +172,11 @@ export function catFrame(
               : stroking && lean
                 ? lean * [1, 3, 5, 6, 6, 6, 5, 4, 2, 1][tick]
                 : 0,
-    ear: listening ? [2, 5, 6, 4, 5, 6, 5, 4, 3, 1][tick] : Math.floor(tick / 49) % 2 ? -flick : flick,
+    ear: listening
+      ? [2, 5, 6, 4, 5, 6, 5, 4, 3, 1][tick]
+      : Math.floor(tick / 49) % 2
+        ? -flick
+        : flick,
     blink:
       sneeze ||
       yawn > 1 ||

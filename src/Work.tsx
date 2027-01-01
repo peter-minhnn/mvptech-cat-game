@@ -13,6 +13,7 @@ import {
   shiftMs,
   startShift,
   streak,
+  workPace,
 } from "./shift"
 import { nextGuest, patrons, stamps } from "./regulars"
 import { canExplore, personality } from "./room"
@@ -82,7 +83,7 @@ function Shift() {
   }, [until, running, left, remaining, update])
   useEffect(() => {
     if (!running || (job !== 3 && job !== 4)) return
-    const time = job === 3 ? (round % 2 === 0 ? 850 : 1450) : Math.max(1500, 2550 - score * 200)
+    const time = workPace(job, round, score)
     const timer = setTimeout(
       () =>
         update((s) => {

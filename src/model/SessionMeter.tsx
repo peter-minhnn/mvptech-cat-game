@@ -28,6 +28,8 @@ function result(r: Reading, label: string) {
     r.house !== null && "Vào nhà " + ms(r.house),
     r.roomSwitch !== null && "Đổi phòng " + ms(r.roomSwitch),
     r.photos !== null && "Album " + ms(r.photos),
+    r.firstKnocks !== null && "Mật hiệu " + ms(r.firstKnocks),
+    r.reopenKnocks !== null && "Mở lại mật hiệu " + ms(r.reopenKnocks),
   ].filter(Boolean)
   return (
     <>

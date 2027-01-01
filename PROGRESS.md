@@ -1,12 +1,12 @@
 # Mèo Ơi! — Tiến trình phát triển
 
-**Cập nhật ngày 01/01/2027** · [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ) đã có trong game chính. Trong [Phòng 3D](README.md#phòng-3d), bé đã có thể cùng bạn ghé [sáu phòng](artwork/nha-v169.mp4), [xoay theo tay](artwork/xoay-v170.mp4) và [khám phá mười cảnh](#mười-cảnh-khám-phá--v171). Có 73 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 187 tình huống trên mỗi trình duyệt Chromium và WebKit.
+**Cập nhật ngày 01/01/2027** · [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ) đã có trong game chính. Trong [Phòng 3D](README.md#phòng-3d), bé đã có thể cùng bạn ghé [sáu phòng](artwork/nha-v169.mp4), [xoay theo tay](artwork/xoay-v170.mp4) và [khám phá mười cảnh](#mười-cảnh-khám-phá--v171). Có 73 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 190 tình huống trên mỗi trình duyệt Chromium và WebKit.
 
 ## Bắt đầu phiên tiếp theo
 
 **Việc tiếp theo** — Thử phòng 3D và Bé tìm chỗ nghỉ trên Safari iOS và Chrome Android thật. Xem thời gian vào phòng, nhiệt máy khi chơi lâu, xoay ngang, vuốt khi bé đang đi, vỗ tay, kéo bóng lúc có mưa, chuyển ứng dụng rồi trở lại. Kiểm tra lại [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền khi phát hành.
 
-**Tiếp theo sau v1.82** — Thử bé rình bóng hai bên thảm, chạm bé để vào Bóng len, vuốt và gọi về giữa bước. Lặp lại [hai lượt mở Nhà và Album](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính) trên Safari iOS và Chrome Android thật. Kiểm tra cảm ứng khi vuốt nhanh, thời gian mở lại Album, P95, khoảng trên 50 ms, nhiệt máy và bộ nhớ GPU. Trước khi bật mặc định, so tốc độ tải đầu và tải 3D, FCP, LCP, TBT, CLS, SEO và Best Practices trên tên miền phát hành.
+**Tiếp theo sau v1.93** — [Thử một lượt](README.md#phòng-3d) trên Safari iOS và Chrome Android thật. Kiểm tra bước chuyển từ ngủ sang thức, vuốt má, bữa ăn, hồi phục, ca làm, tải lại giữa truyện Sỏi và gõ mật hiệu, đổi hướng lúc kéo và vuốt bộ ảnh Sỏi. Lặp lại [hai lượt mở Nhà và Album](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính). Đo P95, số khoảng trên 50 ms, nhiệt máy, bộ nhớ GPU, thời gian mở lại Album. Trước khi bật mặc định, so tốc độ tải đầu và tải 3D, FCP, LCP, TBT, CLS, SEO và Best Practices trên tên miền phát hành.
 
 1. Xem trạng thái Git để biết những thay đổi chưa commit. Đọc [README.md](README.md) nếu cần hướng dẫn cài đặt.
 2. Dùng Node.js 22.13 trở lên. Nếu chưa cài thư viện, chạy `npm ci`. Chạy `npm run dev` và mở địa chỉ Vite in ra.
@@ -28,6 +28,8 @@ Chạy `npm run check` để kiểm thử và build. Sau khi Playwright đóng m
 
 | Trạng thái | Tính năng | Tệp cần mở |
 | --- | --- | --- |
+| [x] | v1.91–1.93 · [Mật hiệu cửa sổ và bộ ảnh Sỏi](#mật-hiệu-cửa-sổ-và-bộ-ảnh-sỏi) | [Luật chơi](src/knocks.ts), [ô cửa](src/WindowKnocks.tsx), [ảnh](src/SoiPhotos.tsx), [phép đo](src/phoneMeter.ts), [kiểm thử](tests/knocks.test.ts) |
+| [x] | v1.83–1.90 · [Nếp sinh hoạt và Chiếc chuông cuối hẻm](#nếp-sinh-hoạt-và-chiếc-chuông-cuối-hẻm) | [Cử động](src/model/restMotion.ts), [nội thất](src/model/visits.ts), [truyện Sỏi](src/bellStory.ts), [kiểm thử](tests/roomLife.test.ts) |
 | [x] | v1.82 · [Bé rình cuộn len](#bé-rình-cuộn-len--v182) | [Chuyển động](src/model/curiosity.ts), [phòng 3D](src/model/view.ts), [kiểm tra chân chạm bóng](tests/curiosity.test.ts) |
 | [x] | v1.81 · [Vuốt ảnh bạn, bưu thiếp và đo hai lượt liên tiếp](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính) | [Vuốt](src/usePageTurn.ts), [ảnh](src/PhotoTurn.tsx), [kịch bản dài](tests/soak/album.spec.ts) |
 | [x] | v1.80 · [So sánh hai lượt chơi, chuẩn bị lần chuyển phòng đầu](README.md#phòng-3d) | [Phòng](src/model/ModelLayer.tsx), [bộ đo](src/phoneMeter.ts), [kết quả](src/model/SessionMeter.tsx) |
@@ -297,6 +299,46 @@ Chưa đo trên điện thoại thật hay tên miền phát hành vì đợt n�
 - [ ] **Kiểm tra lại tên miền khi phát hành.** Đo đủ bốn mục ở trên, kiểm tra phản hồi `/robots.txt` và chính sách lập chỉ mục trên Vercel. Bản cục bộ đã có [robots.txt](public/robots.txt) dạng văn bản.
 
 ## Kiểm tra gần nhất · 01/01/2027
+
+### Mật hiệu cửa sổ và bộ ảnh Sỏi
+
+- **v1.91** · Mở trò từ phần kết Chiếc chuông cuối hẻm hoặc chuông trên cửa sổ. Mật hiệu phụ thuộc vào lựa chọn của người chơi, ngày và vòng. Ghi tiến độ sau mỗi vòng đúng. Cho phép nhắc lại, kéo thả, chạm và dùng phím.
+- **v1.92** · Ba ngày chiến thắng bất kỳ sẽ mở lần lượt Nắng trên mái ngói, Hai giọt mưa đua nhau và Đêm treo đèn. Chỉ giữ ngày, màu lông và phụ kiện để dựng lại từng ảnh, kể cả sau khi bé chuyển nhà.
+- **v1.93** · Đo từ lúc bấm mở Mật hiệu tới khung hình phát hiện hộp thoại. Hiện riêng lần đầu và trung vị các lần mở lại. Chỉ đo khi bật trong Cài đặt 3D. Bố cục ngang tách vùng chơi và cụm điều khiển để tránh che cửa khi kéo.
+
+| Kiểm tra | Kết quả cả đợt so với v1.90 |
+| --- | --- |
+| Hiệu năng | Kéo bằng transform, chỉ đọc kích thước sân lúc bắt đầu kéo. Dừng lượt gợi ý khi ẩn trang. Node kiểm tra 2.880 chuỗi của 8 nhánh, 120 ngày và 3 vòng. Chưa đo P95 và khoảng trên 50 ms, mốc Chromium/WebKit v1.81 là 18/17 ms và 0/0. |
+| Tốc độ tải | JavaScript gzip theo Vite, tải đầu 101,60 → 101,76 kB, Home 37,34 → 37,52 kB. Preview 34,80 kB, CSS Preview 4,86 kB và Three.js 123,23 kB giữ nguyên. Mật hiệu 3,75 kB JS và 1,22 kB CSS, bộ ảnh 1,62 kB JS và 0,21 kB CSS, tải khi mở tính năng tương ứng. Chưa đo thời gian hiện canvas 3D (mốc 48/60 ms) và độ trễ mở trò. |
+| SEO | Bản build giữ tiêu đề, mô tả, lang vi, robots.txt cho thu thập và noindex trong PhoneCheck, Preview. Trang chính không có noindex, không tải trước phòng 3D, trò mới hay bộ ảnh. |
+| Best Practices | TypeScript và build đạt. Node 289/289 → 294/294. Kiểm tra tải lại, lưu trữ ảnh, trùng thưởng và dữ liệu lỗi. Playwright liệt kê 380 tình huống ở hai trình duyệt, gồm [hai kịch bản mới](tests/e2e/knocks.spec.ts) cho mỗi trình duyệt. Chưa chạy trình duyệt. |
+
+Theo yêu cầu không chạy localhost, chưa đo lại Lighthouse, FCP, LCP, TBT, CLS, lỗi console và mạng. Mốc Performance, SEO, Best Practices trước đó là 100. Trên iOS và Android thật, làm theo [hướng dẫn thử Mật hiệu](README.md#phòng-3d), đo khi bật loa, mưa và chuyển động, thử kéo đúng, hụt, hủy, xoay máy, tải lại và đổi ứng dụng giữa lượt gõ. Lặp lại khi tắt tiếng và giảm chuyển động. Trước khi phát hành, làm lại [bốn mục kiểm tra](#kiểm-tra-cho-mỗi-thay-đổi).
+
+### Nếp sinh hoạt và Chiếc chuông cuối hẻm
+
+Các mốc v1.83–1.90 dùng chung luật chăm và định dạng lưu. Phòng 3D vẫn là tùy chọn. Các cột dưới là kB JavaScript gzip của từng bản build Vite, tải đầu gồm index, game, pixels và stallState. Home và Preview được ghi riêng. Mốc cuối gồm cả phần chỉnh sau khi ghép các thay đổi.
+
+| Mốc | Thay đổi | Tải đầu | Home | Preview |
+| --- | --- | ---: | ---: | ---: |
+| 1.82 | Mốc trước | 101,26 | 36,95 | 33,15 |
+| 1.83 | Trở mình, giật tai, liếm chân, vươn vai | 101,26 | 36,95 | 33,32 |
+| 1.84 | Nhớ bên má được vuốt ít nhất 3 trong 5 lần gần nhất. Nhật ký tổng hợp sở thích | 101,39 | 37,02 | 33,43 |
+| 1.85 | Tô 3D vơi theo bữa và bé liếm mép | 101,43 | 37,01 | 33,56 |
+| 1.86 | Giọng và tư thế thay đổi theo tiến độ chăm sau khám, hướng dẫn dọn khay và nghỉ | 101,51 | 37,21 | 33,63 |
+| 1.87 | Bé ghé rèm cửa, thùng, ghế và trụ cào trong phòng 3D | 101,52 | 37,24 | 34,27 |
+| 1.88 | Đường bay đom đóm, nhịp chụp ảnh, giao hàng, chà bọt và đổi vị trí món theo điểm | 101,51 | 37,24 | 34,27 |
+| 1.89 | Nhật ký có truyện Sỏi, 3 lựa chọn liên tiếp, 8 đường đi, 2 món quà, xem lại đúng nhánh đã lưu | 101,60 | 37,29 | 34,27 |
+| 1.90 | Ánh sáng theo buổi và mưa, chuông cửa sổ, trụ cào vẽ sẵn, trả dụng cụ khi thả hụt | 101,60 | 37,34 | 34,80 |
+
+| Kiểm tra | Kết quả so với v1.82 |
+| --- | --- |
+| Hiệu năng | Mô phỏng cử động ở 30, 60 và 120 Hz. Tái sử dụng đèn, để đế và vòng dây trụ cào ở phông tĩnh. Trong lúc kéo, cập nhật vị trí trực tiếp. Chưa đo lại P95 và số khoảng trên 50 ms. Mốc v1.81 trên Chromium và WebKit là 18/17 ms và 0/0. |
+| Tốc độ tải | Tải đầu +0,34 kB, Home +0,39 kB, Preview +1,65 kB. CSS Preview 4,62 → 4,86 kB, JS Work 9,44 → 9,78 kB. Three.js giữ 123,23 kB. Mã truyện tải khi mở, khoảng 2,24 kB JS gzip. HTML khởi đầu không tải trước Three.js, Preview hoặc BellTrail. Chưa đo lại thời gian hiện canvas 3D, mốc v1.81 là 48/60 ms. |
+| SEO | Kiểm tra tĩnh dist có tiếng Việt, tiêu đề, mô tả và robots.txt cho thu thập. HTML chính không có noindex. Các gói Preview và PhoneCheck vẫn có noindex. |
+| Best Practices | TypeScript và build đạt. Node 280/280 → 289/289, gồm 8 đường đi của truyện, tải lại từng bước, lọc dữ liệu hỏng, chống ghi lặp, thả hụt và cử động. Playwright liệt kê 376 tình huống trên hai trình duyệt, gồm [kịch bản Sỏi](tests/e2e/journey.spec.ts). Chưa chạy giao diện. |
+
+Theo yêu cầu không chạy localhost, chưa đo lại Lighthouse (điểm Performance, SEO và Best Practices trước đó đều 100), FCP, LCP, CLS, TBT, console, mạng hay GPU. Thử [một lượt trong game](README.md#phòng-3d), đo khi bật loa, mưa và chuyển động. Thử kéo đúng, kéo hụt, hủy, xoay máy, tải lại, chạm và dùng bàn phím. Lặp lại khi giảm chuyển động và tắt tiếng. Khi có bản phát hành, đo lại theo [bốn mục kiểm tra](#kiểm-tra-cho-mỗi-thay-đổi).
 
 ### Bé rình cuộn len · v1.82
 
@@ -1121,3 +1163,5 @@ Sửa ngày cập nhật và việc nên làm trước ở đầu tệp. Đánh 
 | 01/01/2027 | v1.80 · [Lần đổi phòng đầu và hai lượt đo](#lần-đổi-phòng-đầu-và-hai-lượt-đo--v180) | Node 276/276, Playwright 80/80 lượt chọn. Chờ phông đầu sau khi mở Nhà 20/4 → 4/1 ms. Tải đầu +7 byte. Performance, Accessibility, SEO và Best Practices giữ 100 trên bản build cục bộ. Còn đo nhiệt và GPU trên máy thật. |
 | 01/01/2027 | v1.81 · [Album và hai lượt chơi dài](#album-và-hai-lượt-chơi-dài--v181) | Node 276/276, Playwright 372/374 rồi 8/8 lượt kiểm tra lại. P95 hai lượt WebKit 10 phút đều 18 ms. Tải đầu +4 byte. Performance, Accessibility, SEO và Best Practices giữ 100 tại `/`. Cần đo trên điện thoại thật. |
 | 01/01/2027 | v1.82 · [Bé rình cuộn len](#bé-rình-cuộn-len--v182) | Node 280/280, build đạt. JS tải đầu −0,01 kB, Preview +0,59 kB gzip. SEO kiểm tra tĩnh. Chưa chạy trình duyệt theo yêu cầu. |
+| 01/01/2027 | v1.83–1.90 · [Nếp sinh hoạt và Chiếc chuông cuối hẻm](#nếp-sinh-hoạt-và-chiếc-chuông-cuối-hẻm) | Node 289/289, build và SEO tĩnh đạt. JS tải đầu +0,34 kB, Preview +1,65 kB gzip so với v1.82. Chưa đo trình duyệt theo yêu cầu. |
+| 01/01/2027 | v1.91–1.93 · [Mật hiệu cửa sổ và bộ ảnh Sỏi](#mật-hiệu-cửa-sổ-và-bộ-ảnh-sỏi) | Node 294/294, build và SEO tĩnh đạt. Tải đầu +0,16 kB JS gzip. Preview giữ nguyên. Chưa chạy trình duyệt theo yêu cầu. |

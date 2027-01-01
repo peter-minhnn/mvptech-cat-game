@@ -1,4 +1,5 @@
 import * as T from "three"
+import type { Sky } from "../room"
 
 // Units are local to each model. Share primitive buffers, pigment and shadows
 // within a scene, and release them together when that scene is replaced.
@@ -149,6 +150,25 @@ export class Art {
   dispose() {
     for (const group of [this.shapes, this.paints, this.textures])
       for (const entry of group.values()) entry.dispose()
+  }
+}
+
+// Keep the same lights and shader layout for weather and time changes.
+export function roomLight(scene: T.Scene, sky: Sky) {
+  const night = sky.light === "night"
+  const amber = sky.light === "sunset" && !sky.rain
+  for (const light of scene.children) {
+    if (light instanceof T.HemisphereLight) {
+      light.color.setHex(night ? 0xe0ddff : sky.rain ? 0xe6efff : 0xfff9f4)
+      light.groundColor.setHex(night ? 0xd1adbd : 0xffded8)
+    } else if (light instanceof T.DirectionalLight) {
+      const window = light.position.x < 0
+      if (window) {
+        light.color.setHex(night ? 0xb7ccff : sky.rain ? 0xdceafa : amber ? 0xffce9d : 0xffefd9)
+        light.intensity = night ? 1.32 : sky.rain ? 1.74 : 2.18
+        light.position.y = amber ? 3.5 : 7
+      } else light.intensity = night ? 1.65 : 1.45
+    }
   }
 }
 

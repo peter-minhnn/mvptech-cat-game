@@ -228,20 +228,37 @@ function Prop({ type }: { type: Tool }) {
   )
 }
 
+function Portion({ blue }: { blue: boolean }) {
+  const image = useProp(blue ? "bowl-blue-full" : "bowl-red-full")
+  const half = useProp(blue ? "bowl-blue-half" : "bowl-red-half")
+  return (
+    <>
+      {half && <image className="portion half" href={half} width="100" height="100" />}
+      {image && <image className="portion full" href={image} width="100" height="100" />}
+    </>
+  )
+}
+
 export function Bowl({
   water = false,
   full,
   blue = water,
+  served = false,
+  eating = false,
 }: {
   water?: boolean
   full: boolean
   blue?: boolean
+  served?: boolean
+  eating?: boolean
 }) {
-  const image = useProp("bowl-" + (blue ? "blue" : "red") + (full ? "full" : "empty"))
+  const fill = served && full ? (water ? "low" : "empty") : full ? "full" : "empty"
+  const image = useProp("bowl-" + (blue ? "blue" : "red") + fill)
   if (image)
     return (
       <svg viewBox="0 20 100 65" aria-hidden>
         <image href={image} width="100" height="100" />
+        {eating && <Portion blue={blue} />}
       </svg>
     )
   return (
@@ -256,7 +273,10 @@ export function Bowl({
         ) : (
           <>
             <path fill="#804032" d="M7 6h2V4h3V3h2V1h4v2h3v1h3v3h1v2H7z" />
-            <path fill="var(--crumb, #e0984e)" d="M9 6h3v2H9zm6-3h2v2h-2zm1 4h3v2h-3zm4-2h2v2h-2z" />
+            <path
+              fill="var(--crumb, #e0984e)"
+              d="M9 6h3v2H9zm6-3h2v2h-2zm1 4h3v2h-3zm4-2h2v2h-2z"
+            />
           </>
         ))}
     </svg>
@@ -347,7 +367,11 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
                     ? "Kéo hạt và nước đến tô cùng màu, hoặc chạm từng món."
                     : "Bé đói và khát rồi. Thêm hạt và nước nhé!")}
       </p>
-      <div className="care-scene supper" data-flavor={tasting?.flavor} data-meal={reaction?.gesture}>
+      <div
+        className="care-scene supper"
+        data-flavor={tasting?.flavor}
+        data-meal={reaction?.gesture}
+      >
         {reaction?.gesture === "eat" && sneaky && (
           <span aria-hidden className="sneak-bite">
             <CatImage
@@ -373,7 +397,7 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
         <button data-drop="food" disabled={fed} onClick={(e) => food.tap(e.currentTarget)}>
           <span>
             {Array.from({ length: meal === 1 ? 2 : 1 }, (_, i) => (
-              <Bowl key={i} full={fed} />
+              <Bowl key={i} full={fed} served eating={reaction?.gesture === "eat"} />
             ))}
             {reaction?.gesture === "eat" && (
               <i aria-hidden className={"kibble-bounce" + (scatter ? " scattered" : "")} />
@@ -383,7 +407,7 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
         </button>
         <button data-drop="water" disabled={fresh} onClick={(e) => water.tap(e.currentTarget)}>
           <span>
-            <Bowl water full={fresh} />
+            <Bowl water full={fresh} served eating={reaction?.gesture === "sip"} />
           </span>
           {fresh ? "Nước mới" : "Tô nước"}
         </button>
