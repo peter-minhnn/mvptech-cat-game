@@ -15,6 +15,10 @@ Mở địa chỉ Vite in ra. Chạy `npm run build` để tạo bản web tĩnh
 
 ## Phòng 3D
 
+Lần đầu gặp bé dưới mưa, chạm vào bong bóng **Meo...** ba lần để thấy bé vểnh tai, chớp mắt rồi đưa chân về phía bạn. Bạn cũng có thể dùng phím Enter. Khi tắt loa, lời kể và nét mặt vẫn thay đổi. Chọn **Lại gần** bất cứ lúc nào để đón bé.
+
+Phố mưa dùng chung bộ dựng hình 3D với phòng. Game tải phần điều khiển trong nhà khi vào phòng hoặc mở Cài đặt. Nếu kết nối bị ngắt lúc tải phòng, chọn **Thử lại** để mở lại bản lưu trên trình duyệt hiện tại.
+
 [Xem bé đi dạo rồi quay về thảm](artwork/dang-di-v175.mp4) · Clip 6,6 giây dựng bằng mô hình trong game. Khi bé đứng lên, vai đỡ lấy đầu, chuông đung đưa theo bước chân. Bé bước ngắn khi đi thong thả và sải dài hơn lúc chạy.
 
 Khi [bé ngủ trên thảm](artwork/ngu-v174.png), hai chân trước đỡ cằm, hai chân sau nép sát bụng và đuôi cuộn theo hông. Nhìn phần lưng nhô nhẹ để thấy nhịp thở. Vào **Chơi → Trò chơi → Rạp bóng** để kéo con rối theo bóng trên màn vải. Ảnh rạp bóng giữ lại phông sân khấu và chiếc đèn bạn đã chọn.

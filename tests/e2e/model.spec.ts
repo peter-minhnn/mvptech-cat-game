@@ -259,6 +259,22 @@ test("Mất gói 3D có thể tải lại để đón mèo", async ({ page }) =>
   expect((await saved(page))?.cat).toBeNull()
 })
 
+test("Mất gói Home vẫn tải lại đúng bé và ngày chơi", async ({ page, baseURL }) => {
+  const bundle = "**/assets/Home-*.js"
+  const g = family(4)
+  await page.context().setStorageState({
+    cookies: [],
+    origins: [{ origin: baseURL!, localStorage: [{ name: storageKey, value: JSON.stringify(g) }] }],
+  })
+  await page.route(bundle, (route) => route.abort())
+  await page.goto("/")
+  await expect(page.getByRole("alert")).toContainText("Chưa tải được phòng 3D")
+  await page.unroute(bundle)
+  await button(page, "Thử lại").tap()
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
+  expect(await saved(page)).toMatchObject({ day: 4, cat: { coat: "calico", name: "Bắp" } })
+})
+
 test("Nhà 3D vẽ liên tục khi mở bảng và đứng yên khi giảm chuyển động", async ({ page, start }) => {
   const g = family(3)
   g.motion = true

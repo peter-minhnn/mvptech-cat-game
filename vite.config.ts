@@ -13,7 +13,7 @@ export default defineConfig({
           // Start the required renderer with the shell, while keeping retry
           // handling in the entry point and the rest of the game lazy.
           return Object.keys(bundle ?? {})
-            .filter((file) => /^assets\/(three|Game3D)-[^/]+\.js$/.test(file))
+            .filter((file) => /^assets\/(three|Game3D|Backdrop3D)-[^/]+\.js$/.test(file))
             .map((file) => ({
               tag: "link",
               attrs: { rel: "modulepreload", crossorigin: true, href: "./" + file },

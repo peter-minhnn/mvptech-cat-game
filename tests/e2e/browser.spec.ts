@@ -27,6 +27,35 @@ test("Trang mở đầu có thông tin tìm kiếm và hoãn tải các màn ch�
   expect(lazy()).toEqual([expect.stringContaining("/Onboarding-")])
 })
 
+test("Gọi bé ngoài mưa bằng tay và bàn phím trước khi đón về", async ({ page, start }) => {
+  const rooms: string[] = []
+  page.on("request", (r) => {
+    if (/\/Home-.*\.js$/.test(r.url())) rooms.push(r.url())
+  })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await start()
+  const call = button(page, "Nghe bé mèo kêu")
+  const story = page.locator(".speech p")
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  const target = await call.boundingBox()
+  expect(target!.height).toBeGreaterThanOrEqual(44)
+  await call.tap()
+  await expect(story).toContainText("tai bé")
+  await call.press("Enter")
+  await expect(story).toContainText("chớp mắt theo")
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await call.tap()
+  await expect(story).toContainText("bàn chân")
+  expect(await call.boundingBox()).toEqual(target)
+  await expect(button(page, "Lại gần")).toBeInViewport({ ratio: 1 })
+  await call.tap()
+  await expect(call).toHaveText("Meo?")
+  await button(page, "Lại gần").tap()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  expect(rooms).toEqual([])
+  expect((await saved(page))?.cat).toBeNull()
+})
+
 test("Mưa phủ màn hình, chạm để phát tiếng và nhớ lựa chọn tắt loa", async ({ page, start }) => {
   const sounds = new Set<string>()
   page.on("request", (r) => {

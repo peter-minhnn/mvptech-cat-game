@@ -74,6 +74,8 @@ export const palettes: Record<Coat, [string, string, string, string, string, str
 
 export type Gesture =
   | "bell"
+  | "slowBlink"
+  | "reachOut"
   | "stroke"
   | "earLeft"
   | "earRight"
@@ -148,6 +150,10 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture, s
   const breath = Math.round(1 - Math.cos((ms * 2 * Math.PI) / (nap ? 3900 : 2600)))
   const flick = earFlick[(tick % 49) - 12] ?? 0
   const listening = gesture === "bell" && tick < 10
+  const greeting = pose === "wet" && (
+    (gesture === "slowBlink" && ms >= 200 && ms < 760) ||
+    (gesture === "reachOut" && ms >= 120 && ms < 920)
+  )
   const sniff = gesture === "sniff" && tick < 10
   const tray = gesture === "tray"
   const meal = gesture === "sip" || gesture === "eat"
@@ -183,7 +189,7 @@ export function catFrame(pose: Pose, ms: number, meow = -1, gesture?: Gesture, s
   else if (pose === "hungry") look = -2 + glance(gaze - 16)
   else if (pose === "thirsty") look = 2 - glance(gaze - 16)
   return {
-    gesture: tasting || stroking || listening || gesture === "knead" ? gesture : undefined,
+    gesture: tasting || stroking || listening || greeting || gesture === "knead" ? gesture : undefined,
     asking,
     face,
     askFromBox: !!signs && pose === "shy" && (!face || face === "hungry"),

@@ -29,16 +29,8 @@ export const useGame = () => useContext(AppContext)
 export const PropPainter = createContext<((name: string) => string | undefined) | undefined>(
   undefined,
 )
-type Painter = typeof import("./model/portraits").roomPainter & {
-  Backdrop: typeof import("./model/Backdrop3D").default
-  ModelLayer: typeof import("./model/ModelLayer").default
-  Contact: typeof import("./model/Contact").default
-  FloorYarn: typeof import("./model/FloorYarn").default
-  yarnRoute: typeof import("./model/curiosity").yarnRoute
-  sets: typeof import("./model/sets")
-  MomentStage: typeof import("./model/MomentStage").default
-}
-export const RoomPainter = createContext<Painter>(null!)
+export const StreetBackdrop = createContext<typeof import("./model/Backdrop3D").default>(null!)
+export const RoomPainter = createContext<typeof import("./model/homePainter").homePainter>(null!)
 export function useSets() {
   const painter = useContext(RoomPainter)
   return painter.sets

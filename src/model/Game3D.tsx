@@ -1,31 +1,13 @@
 import { useLayoutEffect, useState, type ReactNode } from "react"
-import { PropPainter, RoomPainter } from "../shared"
+import { PropPainter, StreetBackdrop } from "../shared"
 import Backdrop from "./Backdrop3D"
-import ModelLayer from "./ModelLayer"
-import Contact from "./Contact"
-import FloorYarn from "./FloorYarn"
 import {
   releaseIdleImages,
   disposePortraits,
   installPortraits,
   propImage,
-  roomPainter,
 } from "./portraits"
 import "./model.css"
-import MomentStage from "./MomentStage"
-import * as sets from "./sets"
-import { yarnRoute } from "./curiosity"
-
-const painter = {
-  ...roomPainter,
-  Backdrop,
-  ModelLayer,
-  Contact,
-  FloorYarn,
-  yarnRoute,
-  MomentStage,
-  sets,
-}
 
 type Props = { children: ReactNode; onFailure: () => void }
 
@@ -51,7 +33,7 @@ export default function Game3D({ children, onFailure }: Props) {
   return (
     <div className="room-3d">
       <PropPainter.Provider value={propImage}>
-        <RoomPainter.Provider value={painter}>{children}</RoomPainter.Provider>
+        <StreetBackdrop.Provider value={Backdrop}>{children}</StreetBackdrop.Provider>
       </PropPainter.Provider>
     </div>
   )

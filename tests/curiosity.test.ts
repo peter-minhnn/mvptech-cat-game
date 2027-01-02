@@ -117,6 +117,43 @@ test("Bé ngoài mưa còn ướt, sau khi được đón về mới đeo vòng 
   art.dispose()
 })
 
+test("Bé ngoài mưa ngẩng lên, chớp mắt và đưa một chân rồi trở lại tư thế cũ", () => {
+  const art = new Unpainted()
+  const root = new Group()
+  const feet: Object3D[] = []
+  const animate = kitten(art, root, "ginger", undefined, feet)
+  const stride = new Stride()
+  const eyes = (root.getObjectsByProperty("isMesh", true) as Mesh[]).find(
+    (m) => m.material instanceof MeshLambertMaterial && m.material.color.getHex() === 0x30181a,
+  )!.parent!
+  const sample = (gesture?: "bell" | "slowBlink" | "reachOut", ms = 0, dt = 0) => {
+    const f = catFrame("wet", ms, -1, gesture)
+    animate("wet", 0, dt, 0, 0, true, false, stride, undefined, 0, 0, f.gesture === "bell", f)
+    root.updateMatrixWorld()
+    return { eye: eyes.scale.y, paws: feet.map((foot) => foot.matrixWorld.elements[13]) }
+  }
+  for (const hz of [30, 60, 120]) {
+    const idle = sample()
+    const answer = sample("bell", 400)
+    assert.ok(answer.eye > idle.eye)
+    for (const gesture of ["slowBlink", "reachOut"] as const) {
+      sample()
+      for (let i = 1; i <= hz * 2; i++) {
+        const { eye, paws } = sample(gesture, (1000 * i) / hz, 1 / hz)
+        if (i === hz / 2) {
+          if (gesture === "slowBlink") assert.ok(eye < idle.eye / 3)
+          else assert.equal(paws.filter((y, j) => y > idle.paws[j] + 2).length, 1)
+        }
+        if (i === hz * 2) {
+          assert.ok(Math.abs(eye - idle.eye) < 0.001)
+          assert.ok(paws.every((y, j) => Math.abs(y - idle.paws[j]) < 0.01))
+        }
+      }
+    }
+  }
+  art.dispose()
+})
+
 test("Bụi 3D trên cả hai má và ngực theo bé đi hai chiều, nằm xuống rồi sạch khi chải", () => {
   const art = new Unpainted()
   const root = new Group()

@@ -281,6 +281,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     chin = 0,
     knead = 0,
     listen = 0,
+    slowBlink = 0,
     wash = 0,
     yawn = 0,
     stretch = 0
@@ -339,7 +340,12 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     // Shift weight onto the planted paw as the other one lifts.
     const pressure = knead * Math.sin(time * 8)
     listen += ((called ? 1 : 0) - listen) * alpha
-    droop += ((weakness || Number(sad)) - droop) * alpha
+    const wet = pose === "wet"
+    const reaching = wet && expression?.gesture === "reachOut"
+    const blinking = wet && expression?.gesture === "slowBlink"
+    slowBlink = wet ? slowBlink + (Number(blinking) - slowBlink) * alpha : 0
+    const alert = wet && (called || reaching)
+    droop += ((weakness || Number(sad && !alert)) - droop) * alpha
     wash += ((activity === "wash" ? 1 : 0) - wash) * alpha
     yawn += ((activity === "yawn" ? 1 : 0) - yawn) * alpha
     stretch += ((activity === "stretch" ? 1 : 0) - stretch) * alpha
@@ -482,14 +488,14 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     tongue.rotation.z = lips * 0.92
     const blink = Math.max(0.055, Math.min(1, Math.abs((time % 4.6) - 3.6) * (8 - 5 * weakness)))
     const liftAlpha = dt ? 1 - Math.exp(-dt * 19) : 1
-    const shut = Math.max(sleepy, yawn, rub * 0.96)
+    const shut = Math.max(sleepy, yawn, rub * 0.96, slowBlink)
     const openEye = 1 - droop * 0.48 * (1 - begging) + begging * 0.1
     smudge.visible = fleck.visible = stain.visible = dusty
     for (let i = 0; i < 2; i++) {
       const side = i * 2 - 1
       ears[i].rotation.z =
         -side *
-        (0.34 +
+        (0.34 - (wet && i ? 0.19 * listen : 0) +
           Math.max(droop * 0.47, worry * 0.42, squeeze * 0.37, begging * 0.21) +
           Math.max(0, side * ear) * (0.28 + 0.11 * Math.sin(time * 13)) +
           earFlick(time + i * 0.19) * (0.36 - 0.17 * tuck) +
@@ -502,7 +508,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
       if (brow.visible && brow.rotation.z !== arch) brow.rotation.z = arch
       lid.scale.y = sleepy > 0.65 ? -1 : 1
       lid.position.y = sleepy > 0.65 ? 5 : 0
-      lid.visible = rub > 0.8 || !!expression?.blink || sleepy > 0.65
+      lid.visible = rub > 0.8 || !!expression?.blink || sleepy > 0.65 || slowBlink > 0.88
       eye.visible = !lid.visible
       const squint = face === "dust" && side > 0 ? 0.4 : 0.78
       eye.scale.y = 0.08 * shut + (1 - shut) * blink * openEye * (1 - squint * squeeze)
@@ -532,7 +538,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
                   : pose === "hungry" && !i
                     ? 0.55
                     : 0
-      const liftTarget = i ? action : Math.max(action, curiosity?.paw ?? 0)
+      const liftTarget = i ? action : Math.max(action, curiosity?.paw ?? 0, reaching ? 0.78 : 0)
       lifts[i] += (liftTarget - lifts[i]) * liftAlpha
       const lift = lifts[i]
       paws[i](phase, stand, bob - 13 * curl - 4 * crouch, lift, stretch, spin?.pivot, tuck, stride.span)

@@ -116,16 +116,22 @@
   position: absolute;
   top: 25%;
   left: calc(50% + min(13dvh, 14vw));
-  padding: 0.24em 0.55em 0.32em;
-  background: var(--paper);
+  min-height: 44px;
   font-size: clamp(24px, 3.9dvh, 45px);
   line-height: 1;
+}
+/* Let the bubble float while the tap target stays put. */
+.call span {
+  position: relative;
+  min-width: 3.5em;
+  padding: 0.24em 0.55em 0.32em;
+  background: var(--paper);
   box-shadow:
     0 0 0 var(--px) var(--ink),
     0 var(--px) 0 var(--px) var(--ink);
-  animation: float 2.8s steps(2) infinite;
+  animation: float 2.8s ease-in-out infinite;
 }
-.call:after {
+.call span::after {
   content: "";
   position: absolute;
   top: 100%;

@@ -1,3 +1,4 @@
+import { homePainter } from "./model/homePainter"
 import { coatOf } from "./coats"
 import { woolStyle } from "./wool"
 import { LitterTray } from "./LitterTray"
@@ -236,7 +237,18 @@ function thought(
   return [greeting, check ? "vet" : "heart"]
 }
 
-export function Home() {
+export default function Home({ showRoom }: { showRoom: boolean }) {
+  return (
+    <RoomPainter.Provider value={homePainter}>
+      {showRoom && <LivingRoom />}
+      <Suspense fallback={null}>
+        <Panels />
+      </Suspense>
+    </RoomPainter.Provider>
+  )
+}
+
+function LivingRoom() {
   const wake = useWakeCat()
   const deadline = useSpillTimer()
   const { g, open, meow, step, panel, update } = useGame(),
@@ -631,7 +643,7 @@ export function Home() {
   )
 }
 const carePanels: Panel[] = ["brush", "food", "clean", "vet", "play", "sitter", "sleep"]
-export function Panels() {
+function Panels() {
   const { panel, g } = useGame()
   // Save the route on the tap, but let React stream in the journal without waiting on a fallback.
   const reading = panel === "book" || panel === "story"

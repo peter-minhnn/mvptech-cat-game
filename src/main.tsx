@@ -38,9 +38,13 @@ const voicePitch = (game: Game) =>
   game.cat?.signed ? [1.07, 1, 0.89][growth(age(game))] * (1 - 0.12 * convalescence(game.cat)) : 1
 const Onboarding = lazy(() => import("./Onboarding"))
 
-// Load the room only after adoption. The street uses the same 3D painter.
-const Home = lazy(() => import("./Home").then((room) => ({ default: room.Home })))
-const Panels = lazy(() => import("./Home").then((room) => ({ default: room.Panels })))
+// The street needs the renderer, but not the room controls or settings.
+const Home = lazy(() =>
+  import("./Home").catch(() => {
+    unavailable()
+    return { default: () => <></> }
+  }),
+)
 const PhoneCheck = lazy(() => import("./PhoneCheck"))
 
 function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
@@ -243,6 +247,7 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
   }, [soundOn, g.mute, opening, g.cat?.asleep, g.cat?.deadline])
   const signing = !!g.cat && !g.cat.signed && age(g) > 0
   const active = signing && panel === "intro" ? "sign" : panel
+  const onboarding = ["choose", "name", "sign", "coat"].includes(active)
   const checkAction =
     (active === "explore" ||
       active === "house" ||
@@ -289,9 +294,8 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
       }}
     >
       <div className={"game " + (g.motion ? "" : "still")}>
-        {opening ? (
-          <Opening />
-        ) : (
+        {opening && <Opening />}
+        {(!opening || (active !== "intro" && !onboarding)) && (
           <Suspense
             fallback={
               <div className="notice" role="status">
@@ -299,7 +303,7 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
               </div>
             }
           >
-            <Home />
+            <Home showRoom={!opening} />
           </Suspense>
         )}
         <header className="tools">
@@ -324,7 +328,7 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
           </button>
           {!checkAction && children}
         </header>
-        {["choose", "name", "sign", "coat"].includes(active) && (
+        {onboarding && (
           <Suspense
             fallback={
               <div className="notice" role="status">
@@ -333,12 +337,6 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
             }
           >
             <Onboarding key={g.cat?.arrival ?? "new"} />
-          </Suspense>
-        )}
-        {/* Resolve both exports from the same room chunk before the first tap on the shop. */}
-        {(!opening || !["intro", "choose", "name", "sign", "coat"].includes(active)) && (
-          <Suspense fallback={null}>
-            <Panels />
           </Suspense>
         )}
         {(message || preparing) && (
@@ -364,7 +362,7 @@ if (url.searchParams.has("3d")) {
   history.replaceState(history.state, "", url)
 }
 
-function unavailable(message: string) {
+function unavailable(message = "Chưa tải được phòng 3D. Kiểm tra kết nối mạng rồi thử lại nhé.") {
   root.render(
     <main className="graphics-error">
       <section className="box">
@@ -387,5 +385,5 @@ import("./model/Game3D").then(
       ) : <App />}
     </Game3D>,
   ),
-  () => unavailable("Chưa tải được phòng 3D. Kiểm tra kết nối mạng rồi thử lại nhé."),
+  () => unavailable(),
 )
