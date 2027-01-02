@@ -1,20 +1,20 @@
 import { useEffect, useRef, type RefObject } from "react"
 import { contactSound } from "../audio"
 import { favoriteCheek, type PetZone } from "../houseState"
-import { finishStroke, nextStroke, zoneAt, type ContactKind } from "../cuddles"
+import { finishStroke, nextStroke, zoneAt, type ContactAction, type ContactKind } from "../cuddles"
 import { useGame } from "../shared"
 import { Heart, PawPrint } from "../icons"
 
 type Props = {
   pet: RefObject<HTMLButtonElement | null>
+  act: RefObject<ContactAction | undefined>
   engage: (kind: ContactKind | undefined) => void
   busy: boolean
 }
 
-export default function Contact({ pet, engage, busy }: Props) {
+export default function Contact({ pet, act, engage, busy }: Props) {
   const { g, panel, meow, update } = useGame()
   const current = useRef(g)
-  const act = useRef<(kind: "stroke" | "call") => void>(undefined)
   const active = panel === "intro" && !busy
   const muted = g.mute
   const motion = g.motion
@@ -141,7 +141,7 @@ export default function Contact({ pet, engage, busy }: Props) {
       if (grip !== undefined) return
       begin(kind === "call")
       if (kind === "call") return finish(2350)
-      const next = nextStroke(current.current)
+      const next = kind === "stroke" ? nextStroke(current.current) : kind
       const cat = current.current.cat
       const side = cat ? favoriteCheek(cat) : 0
       touch(next, next === "chin" ? 0 : side * 0.85)
@@ -219,7 +219,7 @@ export default function Contact({ pet, engage, busy }: Props) {
       window.removeEventListener("resize", cancel)
       reduce.removeEventListener("change", cancel)
     }
-  }, [active, pet, motion, muted, engage, update])
+  }, [active, pet, act, motion, muted, engage, update])
   return (
     <>
       <button

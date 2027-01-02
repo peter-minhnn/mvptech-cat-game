@@ -488,7 +488,8 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     tongue.rotation.z = lips * 0.92
     const blink = Math.max(0.055, Math.min(1, Math.abs((time % 4.6) - 3.6) * (8 - 5 * weakness)))
     const liftAlpha = dt ? 1 - Math.exp(-dt * 19) : 1
-    const shut = Math.max(sleepy, yawn, rub * 0.96, slowBlink)
+    const bask = curiosity?.bask ?? 0
+    const shut = Math.max(sleepy, yawn, rub * 0.96, slowBlink, bask * 0.87)
     const openEye = 1 - droop * 0.48 * (1 - begging) + begging * 0.1
     smudge.visible = fleck.visible = stain.visible = dusty
     for (let i = 0; i < 2; i++) {
@@ -508,7 +509,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
       if (brow.visible && brow.rotation.z !== arch) brow.rotation.z = arch
       lid.scale.y = sleepy > 0.65 ? -1 : 1
       lid.position.y = sleepy > 0.65 ? 5 : 0
-      lid.visible = rub > 0.8 || !!expression?.blink || sleepy > 0.65 || slowBlink > 0.88
+      lid.visible = rub > 0.8 || !!expression?.blink || sleepy > 0.65 || slowBlink > 0.88 || bask > 0.91
       eye.visible = !lid.visible
       const squint = face === "dust" && side > 0 ? 0.4 : 0.78
       eye.scale.y = 0.08 * shut + (1 - shut) * blink * openEye * (1 - squint * squeeze)

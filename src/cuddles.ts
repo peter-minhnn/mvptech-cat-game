@@ -2,6 +2,7 @@ import { age, canExplore, log, type Game } from "./game.ts"
 import { petZones, rubCheek, type PetZone } from "./houseState.ts"
 
 export type ContactKind = PetZone | "call" | "knead"
+export type ContactAction = (kind: "stroke" | "call" | "cheek" | "chin") => void
 export const strokes = {
   ear: "Gãi tai",
   cheek: "Xoa má",

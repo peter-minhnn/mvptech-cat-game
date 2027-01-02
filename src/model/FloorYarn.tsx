@@ -71,7 +71,10 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
       ball.radius = b.width * 0.41
       ball.width = innerWidth
       ball.ceiling = Math.max(1, floor - ball.radius)
+      const dish = el.parentElement?.querySelector(".dish-hit, .tray-hit")?.getBoundingClientRect()
+      if (dish) ball.reserve(dish.left, dish.right, b.width / 2 + 2)
       ball.move(parked.current === undefined ? origin : parked.current * innerWidth, 0)
+      ball.move(ball.clearSpot(), 0)
       ball.angle = (ball.x - origin) / ball.radius
       rest = ball.x
       paint()
@@ -85,7 +88,7 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
     }
     function launch() {
       if (quiet()) {
-        ball.move(ball.x, 0)
+        ball.move(ball.clearSpot(), 0)
         paint()
         land()
         return
@@ -189,7 +192,7 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
     function off() {
       if (grip >= 0 || restoring) measure()
       else if (frame) {
-        ball.move(ball.x, 0)
+        ball.move(ball.clearSpot(), 0)
         paint()
         land()
       }

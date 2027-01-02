@@ -45,10 +45,12 @@ export class Curiosity {
   paw = 0
   gaze = 0
   down = 0
+  nuzzle = 0
+  bask = 0
   private elapsed = 0
   private subject?: Trip | "yarn"
 
-  sample(subject: Trip | "yarn" | undefined, dt: number, rain: boolean) {
+  sample(subject: Trip | "yarn" | undefined, dt: number, rain: boolean, close = false) {
     if (this.subject !== subject) {
       this.subject = subject
       this.elapsed = 0
@@ -56,12 +58,26 @@ export class Curiosity {
     this.elapsed += dt
     const t = this.elapsed
     this.gaze = this.down = this.paw = 0
+    this.nuzzle = this.bask = 0
     let low = 0
     let tail = 0
     if (subject === "yarn") {
       // Sink into the rug, twitch twice, then release into the first step.
       low = 0.78 * ease(t / 0.32) * (1 - ease((t - 0.52) / 0.38))
       tail = low * Math.sin(t * 18) * 0.48
+    } else if (subject === "nuzzle") {
+      // Press a cheek against the hand, pull back, then lean in once more.
+      const first = ease(t / 0.62) * (1 - ease((t - 0.94) / 0.64))
+      const second = close ? ease((t - 1.55) / 0.55) * (1 - ease((t - 2.5) / 0.65)) : 0
+      this.nuzzle = first + second
+      this.down = -0.64 * this.nuzzle
+      tail = this.nuzzle * 0.28
+    } else if (subject === "sunbath" && !rain) {
+      // Let the paws settle first. Look up again before the return walk.
+      this.bask = ease((t - 0.42) / 0.85) * (1 - ease((t - 4.75) / 0.95))
+      this.down = -0.82 * this.bask
+      this.gaze = -0.55 * this.bask
+      tail = this.bask * (0.11 + 0.09 * Math.sin(t * 2.6))
     } else if (subject === "tray" && dt > 0) {
       const look = trayLook(t)
       this.paw = 0.86 * trayPaw(t)

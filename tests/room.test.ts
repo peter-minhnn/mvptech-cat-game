@@ -8,6 +8,7 @@ import {
   followClue,
   hangPhoto,
   invitation,
+  idleVisit,
   leadTo,
   momentAt,
   outing,
@@ -26,6 +27,47 @@ function home(origin = 0) {
   adopt(g, origin, "Mít")
   return g
 }
+
+test("Bé chọn nắng, đồ chơi và hơi tay theo thời tiết, thói quen và độ thân", () => {
+  const g = home()
+  const c = g.cat!
+  c.tasks = ["food", "water", "health", "litter"]
+  const plan = (weather = sky(1, 11)) => [1, 4, 8].map((turn) => idleVisit(g, weather, turn))
+  c.bond = 9
+  assert.deepEqual(plan(), ["sunbath", "seek", undefined])
+  assert.deepEqual(plan(sky(1, 22)), [undefined, "seek", undefined])
+  c.bond = 10
+  assert.deepEqual(plan(), ["nuzzle", "seek", "sunbath"])
+  assert.deepEqual(plan(sky(3, 11)), ["nuzzle", "seek", undefined])
+  c.habits = ["playful", "playful"]
+  assert.deepEqual(plan(sky(1, 17)), ["seek", "sunbath", "nuzzle"])
+  assert.deepEqual(plan(sky(6, 11)), [undefined, undefined, undefined])
+  assert.equal(idleVisit(g, sky(1, 11), 0), undefined)
+  assert.equal(idleVisit(g, sky(1, 11), 13), "seek")
+})
+
+test("Bé dừng làm nũng khi còn việc cần chăm, không tự tính lượt chơi", () => {
+  const g = home()
+  const c = g.cat!
+  c.bond = 30
+  const ready = () => idleVisit(g, sky(1, 10), 1)
+  c.tasks = ["food", "health"]
+  assert.equal(ready(), undefined)
+  c.tasks.push("water")
+  assert.equal(ready(), undefined)
+  c.tasks.push("litter")
+  const before = JSON.stringify(g)
+  assert.equal(ready(), "nuzzle")
+  assert.equal(JSON.stringify(g), before)
+  c.asleep = true
+  assert.equal(ready(), undefined)
+  c.asleep = false
+  c.rest = "ready"
+  assert.equal(ready(), undefined)
+  delete c.rest
+  c.refill = { round: 2, food: false, water: true }
+  assert.equal(ready(), undefined)
+})
 
 test("Bé ưu tiên bữa ăn, chỉ rủ chơi khi khỏe và còn muốn chơi", () => {
   const g = home()

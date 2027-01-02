@@ -2,7 +2,7 @@ import { homePainter } from "./model/homePainter"
 import { coatOf } from "./coats"
 import { woolStyle } from "./wool"
 import { LitterTray } from "./LitterTray"
-import { reactions, type ContactKind } from "./cuddles"
+import { reactions, type ContactAction, type ContactKind } from "./cuddles"
 import { canSail } from "./boatState"
 import { prankIndex, isPorch, isEveryday, type Page } from "./houseState"
 import { lazy, Suspense, useContext, useDeferredValue, useRef, useEffect, useState, useTransition } from "react"
@@ -273,6 +273,7 @@ function LivingRoom() {
   const weather = useWeather(active ? age(g) : g.day)
   const [onMat, setMat] = useState(false)
   const petButton = useRef<HTMLButtonElement>(null)
+  const contact = useRef<ContactAction>(undefined)
   const [engaged, engage] = useState<ContactKind>()
   const roam = useRoaming(
     (cleaning && !lastCall) || onMat ? null : c,
@@ -297,6 +298,8 @@ function LivingRoom() {
     open("explore")
   }
   const invite = (trip: Trip) => {
+    if (trip === "sunbath") return contact.current?.("chin")
+    if (trip === "nuzzle") return contact.current?.("cheek")
     if (trip === "nest") return open("rest")
     if (trip === "fetch" || trip === "sprawl") {
       update((s) => {
@@ -616,7 +619,7 @@ function LivingRoom() {
                   {label}
                 </button>
               ))}
-            {canContact && <Contact pet={petButton} engage={engage} busy={onMat} />}
+            {canContact && <Contact pet={petButton} act={contact} engage={engage} busy={onMat} />}
             {c.asleep ? (
               <>
                 <button className="gold job wake-cat" data-wake="" onClick={wake}>

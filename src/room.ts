@@ -3,6 +3,7 @@ import {
   age,
   canExplore,
   isTired,
+  level,
   catPose,
   log,
   remember,
@@ -11,7 +12,7 @@ import {
   type Game,
   type Trait,
 } from "./game.ts"
-import { clumps, needsTray } from "./careFace.ts"
+import { clumps, needsTray, pendingFloor } from "./careFace.ts"
 export { canExplore }
 import { learn, type Nature } from "./houseState.ts"
 export function nature(c: Cat): Nature {
@@ -252,6 +253,8 @@ export function hangPhoto(c: Cat, photo: WallPhoto) {
 
 export type Trip =
   | Place
+  | "sunbath"
+  | "nuzzle"
   | "hide"
   | "bowl"
   | "tray"
@@ -288,6 +291,28 @@ export function leadTo(g: Game, storm: boolean) {
   if (isTired(g)) return
   if (needsTray(c, clumps(c), water)) return "tray"
   if (!storm && !c.tasks.includes("play") && c.house?.playedOn !== age(g)) return "nudge"
+}
+
+// Leave the first walk and the usual visits in between these moments intact.
+// The rain, meal and tray can change while the player is away.
+export function idleVisit(g: Game, weather: Sky, turn: number) {
+  const slot = turn % 12
+  if (slot !== 1 && slot !== 4 && slot !== 8) return
+  const c = g.cat
+  if (!c || !canExplore(c) || weather.storm || isTired(g) || pendingFloor(c) || c.house?.mess) return
+  const { food, water } = serving(c)
+  if (!food || !water || needsTray(c, clumps(c), water)) return
+  const sunny = !weather.rain && weather.light !== "night"
+  const familiar = level(c) >= 2
+  const trait = personality(c)
+  if (slot === (trait === "playful" ? 1 : 4)) return "seek"
+  // A close cat comes to you first. Save the other visit for later in the cycle.
+  if (slot === 8) {
+    if (sunny && familiar) return trait === "close" ? "sunbath" : "nuzzle"
+    return
+  }
+  if (familiar && (trait === "close" || !sunny)) return "nuzzle"
+  if (sunny) return "sunbath"
 }
 
 const requests = {

@@ -1,5 +1,5 @@
 import { coatOf } from "./coats"
-import { prankIndex, growth, keeps } from "./houseState"
+import { favoriteCheek, prankIndex, growth, keeps, toys } from "./houseState"
 import MatToy from "./MatToy"
 import { clumps, dirtyCoat, floorWarning, needsTray, pendingFloor } from "./careFace"
 import { RoomTray } from "./LitterTray"
@@ -32,6 +32,7 @@ import { WindowCharm } from "./WindowCharm"
 import {
   canExplore,
   isPair,
+  idleVisit,
   leadTo,
   nextTrip,
   personality,
@@ -84,6 +85,8 @@ function travelTime(trip: Trip, day: number) {
   return slow ? 1750 : trip === "dash" ? 600 : 1400
 }
 const invitations: Record<Trip, string> = {
+  sunbath: "Bé nằm sưởi nắng. Gãi cằm nhé?",
+  nuzzle: "Bé dụi đầu vào tay bạn. Xoa má nhé?",
   fetch: "Bé tha đồ tới. Kéo thử nhé!",
   ambush: "Suỵt… Bé sắp vồ kìa!",
   bench: "Chừa cho bạn nửa ghế nè!",
@@ -129,6 +132,11 @@ export const tripPlace: Partial<Record<Trip, Place>> = {
   knock: "drawer",
 }
 export function invitationText(place: Trip, weather: Sky, cat: Cat, trick?: Trick) {
+  if (place === "nuzzle" && level(cat) >= 3) return "Bé dụi má thêm lần nữa. Xoa nhé?"
+  if (place === "nudge") {
+    const toy = favoriteToy(cat)
+    if (toy) return "Bé đẩy " + toys[toy].toLowerCase() + " cho bạn!"
+  }
   if (place === "bowl" && serving(cat).food && !serving(cat).water) return "Bé đang tìm nước uống!"
   if (place === "bowl" && serving(cat).food)
     return cat.tasks.includes("treat") ? "Bé liếm sạch đĩa rồi!" : "Bé ngó nghiêng tìm pate…"
@@ -137,6 +145,10 @@ export function invitationText(place: Trip, weather: Sky, cat: Cat, trick?: Tric
   if (weather.storm && place === "hide") return "Sấm rồi! Ngồi gần bé nhé?"
   if (weather.rain && place === "window") return "Cùng bé ngắm mưa nhé?"
   return invitations[place]
+}
+
+function favoriteToy(cat: Cat) {
+  return cat.house?.toys?.length ? keeps(cat.house) : (cat.house?.toy ?? 0)
 }
 
 export function useWeather(day: number) {
@@ -195,7 +207,8 @@ export function useRoaming(
   const watered = meal?.water
   const waitingForSand = !!(cat && meal?.food && needsTray(cat, clumps(cat), meal.water))
   const wander = useRef(0)
-  const runsToYou = !!cat && level(cat) >= 3
+  const trust = cat ? level(cat) : 0
+  const favorite = cat && favoriteToy(cat)
   useEffect(() => {
     turn.current = 0
   }, [known, g.day])
@@ -256,6 +269,9 @@ export function useRoaming(
     let id: number
     function start() {
       const guide = !placed && !inspect && !welcome.current && waiting()
+      const visit = !placed && !inspect && !welcome.current && !guide
+        ? idleVisit(g, weather, turn.current)
+        : undefined
       const trick =
         !guide &&
         !placed &&
@@ -266,10 +282,16 @@ export function useRoaming(
           ? showOff(cat!, turn.current)
           : undefined
       let trip: Trip
+      let hunt: number | undefined
       if (placed) trip = placed
       else if (inspect && !returning.current) trip = activity()
       else if (welcome.current) trip = "welcome"
       else if (guide) trip = guide
+      else if (visit === "seek") {
+        // A loose ball stays where it landed. Other toys can be pushed across the rug.
+        if (favorite === 0) hunt = painter.yarnRoute(pet.current)
+        trip = hunt !== undefined ? "stroll" : favorite ? "nudge" : activity()
+      } else if (visit) trip = visit
       else if (
         !storm &&
         !isTired(g) &&
@@ -286,12 +308,11 @@ export function useRoaming(
       if (waitingForSand && (trip === "drink" || trip === "bowl")) trip = "wash"
       // Alternate with ordinary walks. Keep a single destination for the
       // whole trip, even after contact sends the yarn somewhere else.
-      const hunt =
-        trip === "stroll" && turn.current % 6 === 0 ? painter.yarnRoute(pet.current) : undefined
+      if (trip === "stroll" && turn.current % 6 === 0) hunt = painter.yarnRoute(pet.current)
       if (!guide && !placed && !welcome.current) turn.current++
       placed = undefined
       welcome.current = false
-      const run = returning.current || runsToYou
+      const run = returning.current || trust >= 3
       returning.current = false
       if (trip === "stroll")
         wander.current =
@@ -306,6 +327,7 @@ export function useRoaming(
       }
       if (
         trip === "show" ||
+        trip === "nuzzle" ||
         trip === "rug" ||
         ["wash", "yawn", "stretch", "doze", "huddle", "sneeze", "fetch"].includes(trip) ||
         (trip === "welcome" && !run)
@@ -331,7 +353,7 @@ export function useRoaming(
             move({ ...route, phase: "stay", curled: true })
             id = window.setTimeout(back, 3800)
           }, 1400)
-        } else id = window.setTimeout(back, trip === "dash" ? 300 : 4200)
+        } else id = window.setTimeout(back, trip === "dash" ? 300 : trip === "sunbath" ? 6200 : 4200)
       }, duration)
     }
     const reset = () => {
@@ -389,7 +411,8 @@ export function useRoaming(
     rain,
     g.day,
     g.shifts,
-    runsToYou,
+    trust,
+    favorite,
     known,
     friends,
     placement,
@@ -410,9 +433,11 @@ function area(w: number, [x, y, width, height]: Spot): CSSProperties {
   }
 }
 
-function destination(w: number, trip: Trip): [number, number, number, Pose] {
+function destination(w: number, trip: Trip, sunset: boolean): [number, number, number, Pose] {
   const { win, basket, drawer, scale, windowY, compact } = furniture(w)
   switch (trip) {
+    case "sunbath":
+      return [win + (sunset ? 26 : 22), sunset ? 190 : 182, 0.56, "lying"]
     case "stroll":
       return [w / 2, 185, 0.65, "normal"]
     case "ambush":
@@ -424,6 +449,7 @@ function destination(w: number, trip: Trip): [number, number, number, Pose] {
     case "sprawl":
       return [w / 2 + Math.min(w * 0.25, 42), 204, 0.66, "lying"]
     case "fetch":
+    case "nuzzle":
     case "welcome":
     case "wash":
     case "yawn":
@@ -556,7 +582,7 @@ export function Room({
   const atBowl = roam?.trip === "bowl"
   const byDish = atBowl || roam?.trip === "tray"
   const nudging = roam?.trip === "nudge"
-  const favorite = cat.house?.toys?.length ? keeps(cat.house) : toy
+  const favorite = favoriteToy(cat)
   const meal = serving(cat)
   const thirsty = meal.food && !meal.water
   const leftInTray = clumps(cat)
@@ -611,7 +637,7 @@ export function Room({
   const found = roam?.trip === "sniff" && layout?.sniff && layout.pieces[layout.sniff]
   const [x, y, k, rest] = found
     ? [(w * found[0]) / 100, 164 + (found[1] - 64) * 1.3, 0.5, "normal" as const]
-    : destination(w, roam?.trip ?? "window")
+    : destination(w, roam?.trip ?? "window", weather.light === "sunset")
   const left = roam?.trip === "stroll" ? (roam.wander ?? 1) < 0 : byDish || x < w / 2
   const staying = roam?.phase === "stay"
   const nest = staying && roam.trip === "nest"
@@ -709,6 +735,8 @@ export function Room({
             !(cat.asleep && cat.house?.theatre?.lamp !== undefined),
           pose: shownPose,
           activity: staying ? roam.trip : undefined,
+          cheek: favoriteCheek(cat) || (age(g) % 2 ? 1 : -1),
+          close: level(cat) >= 3,
           hunting: roam?.hunt !== undefined && roam.phase !== "back",
           trick: staying ? roam.trick : undefined,
           motion: g.motion,

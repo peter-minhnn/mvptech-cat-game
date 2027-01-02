@@ -10,6 +10,21 @@ export class Roll {
   radius = 1
   width = 1
   ceiling = 1
+  private left = 0
+  private right = 0
+
+  // Cache the footprint of the dish or tray at layout time, in screen pixels.
+  reserve(left: number, right: number, margin: number) {
+    this.left = left - margin
+    this.right = right + margin
+  }
+
+  clearSpot() {
+    if (this.x <= this.left || this.x >= this.right) return this.x
+    if (this.left < this.radius) return this.right
+    if (this.right > this.width - this.radius) return this.left
+    return this.x - this.left < this.right - this.x ? this.left : this.right
+  }
 
   move(x: number, height: number) {
     const next = Math.max(this.radius, Math.min(this.width - this.radius, x))
@@ -59,15 +74,25 @@ export class Roll {
     for (let left = Math.min(seconds, 0.08); left > 0;) {
       const dt = Math.min(left, 1 / 120)
       left -= dt
-      const x = this.x + this.vx * dt
+      let x = this.x + this.vx * dt
       this.vy -= 2350 * dt
       const h = this.height + this.vy * dt
+      if (h < this.radius && x > this.left && x < this.right) {
+        if (this.x <= this.left || this.x >= this.right) {
+          // A rolling ball bounces off the rim. A drop from above slides off it.
+          x = this.x <= this.left ? this.left : this.right
+          this.vx *= -0.38
+        } else {
+          const gap = this.clearSpot() - this.x
+          this.vx += (Math.sign(gap) * 42 + gap * 7 - this.vx) * dt * 14
+        }
+      }
       this.move(x, h)
       if (x !== this.x) this.vx *= -0.54
       if (h >= this.ceiling) this.vy = -Math.abs(this.vy) * 0.35
       if (h <= 0) this.vy = this.vy < -115 ? -this.vy * 0.36 : 0
       this.vx *= Math.exp(-(this.height ? 0.95 : floorDrag) * dt)
-      if (!this.height && Math.abs(this.vx) < 9) this.vx = 0
+      if (!this.height && Math.abs(this.vx) < 9 && this.clearSpot() === this.x) this.vx = 0
     }
     return !!(this.vx || this.vy || this.height)
   }

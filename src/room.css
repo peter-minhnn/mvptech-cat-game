@@ -710,6 +710,7 @@
 }
 .pet.roam:is(
     .to-welcome,
+    .to-nuzzle,
     .to-wand,
     .to-paw,
     .to-show,

@@ -15,6 +15,18 @@ Mở địa chỉ Vite in ra. Chạy `npm run build` để tạo bản web tĩnh
 
 ## Phòng 3D
 
+### Khi bé rảnh
+
+Sau bữa ăn, cho bé uống nước, dọn khay và chăm bé khỏe rồi ở lại phòng một lúc với **Chuyển động** bật. Khi bé đã chào bạn và đi dạo, thử quan sát những thói quen sau.
+
+- **Tìm đồ chơi** · Bé tinh nghịch thường tìm đồ chơi trước. Bé rình bóng len ở chỗ bóng đã lăn tới nếu còn trong tầm chân, hoặc đẩy tay áo hay lá mà bạn hay chơi cùng bé. Bóng lăn chạm tô hoặc khay sẽ nảy nhẹ. Thả bóng từ trên xuống, bóng trượt ra chỗ trống.
+- **Sưởi nắng** · Hôm trời quang, bé tìm vệt nắng hắt qua cửa sổ, nằm xuống rồi lim dim. Vệt nắng dài hơn lúc chiều tà. Chạm bé để gãi cằm.
+- **Dụi má** · Từ mức **Người quen**, bé nghiêng đầu về bên má bạn hay vuốt. Từ **Người nhà**, bé dụi thêm một lần. Bé quấn người thường tìm tay bạn trước khi ra nắng. Chạm bé để xoa má.
+
+Cũng có thể chọn bé bằng Tab rồi nhấn Enter. Gãi cằm và xoa má được tính vào các vùng đã vuốt trong ngày. Bé tự chơi không tiêu lượt hoặc hoàn thành việc chăm hộ bạn. Khi giảm chuyển động, dùng **Vuốt lông** và **Vỗ tay** ở chân màn hình.
+
+### Từ phố mưa vào nhà
+
 Lần đầu gặp bé dưới mưa, chạm vào bong bóng **Meo...** ba lần để thấy bé vểnh tai, chớp mắt rồi đưa chân về phía bạn. Bạn cũng có thể dùng phím Enter. Khi tắt loa, lời kể và nét mặt vẫn thay đổi. Chọn **Lại gần** bất cứ lúc nào để đón bé.
 
 Phố mưa dùng chung bộ dựng hình 3D với phòng. Game tải phần điều khiển trong nhà khi vào phòng hoặc mở Cài đặt. Nếu kết nối bị ngắt lúc tải phòng, chọn **Thử lại** để mở lại bản lưu trên trình duyệt hiện tại.

@@ -34,6 +34,31 @@ test("Bé rình một lần, thả lỏng khi bị gọi và ngừng hẳn khi g
   }
 })
 
+test("Bé dụi má một hoặc hai nhịp, lim dim dưới nắng và mở mắt trước khi về", () => {
+  for (const fps of [30, 60, 120]) {
+    for (const close of [false, true]) {
+      const pose = new Curiosity()
+      let presses = 0
+      for (let i = 0; i < 3.4 * fps; i++) {
+        const last = pose.nuzzle
+        pose.sample("nuzzle", 1 / fps, false, close)
+        if (pose.nuzzle > 0.9 && last <= 0.9) presses++
+        assert.ok(Math.abs(pose.nuzzle - last) < 0.1)
+      }
+      assert.equal(presses, close ? 2 : 1)
+      assert.equal(pose.nuzzle, 0)
+      for (let i = 0; i < 2 * fps; i++) pose.sample("sunbath", 1 / fps, false)
+      assert.equal(pose.bask, 1)
+      assert.ok(pose.down < 0 && pose.gaze < 0)
+      for (let i = 0; i < 4 * fps; i++) pose.sample("sunbath", 1 / fps, false)
+      assert.equal(pose.bask, 0)
+      pose.sample("nuzzle", 1 / fps, true)
+      pose.sample(undefined, 0, false)
+      assert.equal(pose.nuzzle + pose.bask + pose.flick, 0)
+    }
+  }
+})
+
 test("Ở cửa sổ bé giơ chân, nhìn theo mưa rồi hạ chân", () => {
   const pose = new Curiosity()
   for (let i = 0; i < 66; i++) pose.sample("window", 1 / 60, true)

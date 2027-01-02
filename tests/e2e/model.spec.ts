@@ -581,6 +581,49 @@ test("Bé đi tới giỏ, bật giảm chuyển động khi đang bước và c
   await expect(page.getByRole("dialog")).toBeVisible()
   expect((await saved(page))?.cat?.tasks).toEqual(before?.cat?.tasks)
 })
+for (const [trait, trip, zone] of [
+  ["timid", "sunbath", "chin"],
+  ["close", "nuzzle", "cheek"],
+  ["playful", "nudge", undefined],
+] as const) {
+  test("Bé tự chọn lúc rảnh trên thảm · " + trip, async ({ page, start }) => {
+    const g = family(4)
+    const cat = g.cat!
+    cat.eventDone = g.day
+    cat.bond = 30
+    cat.habits = [trait, trait, trait]
+    cat.house = { cheeks: [-1, -1, -1], toys: zone ? [] : [2, 1, 2] }
+    g.motion = true
+    delete cat.nextMealAt
+    await page.clock.install({ time: new Date().setHours(12, 0, 0, 0) })
+    await start(g)
+    await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
+    const before = (await saved(page))!.cat!
+    const pet = page.locator(".pet.to-" + trip + ".stay")
+    for (let i = 0; i < 30 && !(await pet.count()); i++) await page.clock.fastForward(1100)
+    await expect(pet).toBeVisible()
+    expect((await saved(page))?.cat?.house?.cuddles).toBeUndefined()
+    if (zone) {
+      await expect(pet).toHaveAccessibleName(zone === "chin" ? /sưởi nắng/ : /dụi má/)
+      await pet.press("Enter")
+      await expect(page.locator(".pet")).toHaveAttribute("data-rub", zone)
+      await expect(page.getByRole("dialog")).toHaveCount(0)
+      await page.reload()
+      await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
+      expect((await saved(page))?.cat?.house?.cuddles?.zones).toEqual([zone])
+    } else {
+      await expect(page.locator(".yarn[data-nudge]")).toHaveAccessibleName("Lá bay")
+      await page.setViewportSize({ width: 844, height: 390 })
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await expect(page.locator(".pet")).not.toHaveClass(/roam/)
+    }
+    const after = (await saved(page))!.cat!
+    expect(after.tasks).toEqual(before.tasks)
+    expect(after.bond).toBe(before.bond)
+    expect(after.house?.playedOn).toBe(before.house?.playedOn)
+  })
+}
+
 test("Bé dạo tự do, không đuổi con trỏ, vỗ tay gọi bé về thảm", async ({ page, start }) => {
   const g = family(4)
   g.cat!.eventDone = g.day

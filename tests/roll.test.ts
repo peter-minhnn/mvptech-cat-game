@@ -17,6 +17,25 @@ test("Bé chuyền len đủ gần để bắt, không đẩy bóng đã nằm n
   }
 })
 
+test("Len nảy khỏi mép tô và trượt ra chỗ trống khi thả trên khay", () => {
+  for (const fps of [30, 60, 120]) {
+    for (const x of [20, 75, 136]) {
+      const ball = new Roll()
+      ball.width = 390
+      ball.radius = 20
+      ball.ceiling = 600
+      ball.reserve(35, 105, 25)
+      ball.move(x, x === 136 ? 0 : 145)
+      assert.equal(ball.x, x)
+      ball.vx = -80
+      for (let i = 0; i < 3 * fps; i++) ball.step(1 / fps)
+      assert.ok(ball.x >= 130 && ball.x < 195)
+      assert.equal(ball.step(1 / fps), false)
+      assert.ok(Math.abs(ball.angle - ball.x / ball.radius) < 1e-6)
+    }
+  }
+})
+
 function drop(fps: number, vx: number) {
   const ball = new Roll()
   ball.radius = 24

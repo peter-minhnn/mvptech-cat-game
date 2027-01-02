@@ -34,6 +34,8 @@ export type ModelState = {
   pose: Pose
   activity?: Trip
   hunting: boolean
+  cheek: number
+  close: boolean
   trick?: Trick
   tired: boolean
   dusty: boolean
@@ -222,7 +224,7 @@ export function mountRoom(
     // Keep the same clock through impact and landing, so a settling ball
     // doesn't trigger another crouch during the same visit.
     const subject = hunting ? "yarn" : free && !moving ? state.activity : undefined
-    curiosity.sample(subject, step, state.weather.rain)
+    curiosity.sample(subject, step, state.weather.rain, state.close)
     curiosity.weakness = state.weakness
     const tracking = moving || hunting
     const gaze = tracking
@@ -243,8 +245,8 @@ export function mountRoom(
       state.dusty,
       stride,
       state.activity,
-      touch === undefined ? 0 : 1,
-      Number(touch ?? 0),
+      touch === undefined ? curiosity.nuzzle : 1,
+      touch === undefined ? state.cheek : Number(touch),
       pet.hasAttribute("data-called"),
       undefined,
       state.trick === "turn" ? spin.sample(3, cueMs) : undefined,
