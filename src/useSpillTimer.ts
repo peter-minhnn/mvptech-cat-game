@@ -5,11 +5,11 @@ import { useGame } from "./shared"
 
 // One timeout for the visible room. Healthy cats keep their remaining wait across
 // panels. For the shorter sick/sulking warning, always allow a fresh 15 seconds.
-export function useSpillTimer() {
+export function useSpillTimer(paused = false) {
   const { g, panel, preparing, update } = useGame()
   const { day, quick } = g
   const delay = spillDelay(g)
-  const watching = panel === "intro" && !preparing
+  const watching = !paused && panel === "intro" && !preparing
   const clock = useRef({ day, quick, delay, remaining: delay })
   const [deadline, setDeadline] = useState(0)
 

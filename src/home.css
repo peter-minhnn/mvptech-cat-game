@@ -55,12 +55,17 @@
 .home-row .thought {
   min-width: 0;
 }
+.house-doors {
+  display: grid;
+  flex: none;
+  margin-left: auto;
+}
 .house-door.box {
   pointer-events: auto;
   flex: none;
   align-self: flex-start;
-  margin: var(--gap) 0 0 auto;
-  background: var(--paper);
+  margin-top: var(--gap);
+  background: var(--face);
   min-height: 40px;
   padding: 4px 9px;
   gap: 5px;
@@ -881,6 +886,11 @@
   }
   .house-door.box {
     margin-top: 6px;
+  }
+  .house-doors {
+    position: absolute;
+    top: 48px;
+    right: calc(50% - 50vw + var(--edge));
   }
   .stat {
     font-size: clamp(15px, 2.8vw, 17px);

@@ -15,6 +15,68 @@ Mở địa chỉ Vite in ra. Chạy `npm run build` để tạo bản web tĩnh
 
 ## Phòng 3D
 
+### Chuyến tàu giấy
+
+Chọn **Vào nhà → Hoạt động → Chuyến tàu giấy** hoặc nhấn **J** trong nhà. Chọn **Tìm vé** khi bé đã được nhận nuôi, đang thức và có thể chơi. Câu chuyện bắt đầu trên tấm thảm phòng khách.
+
+- Mở lại vé để đọc manh mối hoặc chọn đường đi. Bạn có thể tự đi, đổi hướng giữa đường, chạm vào vật trên điện thoại hoặc ngắm và nhấn **E**. Khi khóa chuột, nhấp trái cũng dùng được.
+- Hai huy hiệu trên chăn dẫn tới **Vịnh Cá Bay** và **Đồi Sao Rơi**. Chạm vào huy hiệu để chốt nơi đến. Chọn đường đi chỉ giúp bạn tìm món đồ.
+- Chạm vào đầu máy trên thảm, rồi vuốt bé để đóng dấu. Mở lại vé để đọc đoạn kết. Chọn **Đi chuyến nữa** để lấy huy hiệu còn lại. Bé giữ dấu trong nhật ký và đặt huy hiệu ở cửa sổ phòng khách.
+- Từng chặng được lưu theo bé. Mở lại game, vào nhà và nhấn **J** để tiếp tục. Nếu thoát lúc tàu đang chạy, bạn có thể cho chạy lại hoặc vuốt bé để đóng dấu ngay. Giảm chuyển động vẫn cho phép hoàn thành cả hai tuyến.
+
+### Dạo nhà bằng góc nhìn thứ nhất
+
+Sau khi nhận nuôi, chọn **Vào nhà** bên dưới bảng trạng thái. Bạn bắt đầu ở cửa, trước mặt là bé trên thảm. **Các phòng** vẫn mở những hoạt động riêng của từng phòng.
+
+- **Trên điện thoại**, kéo cần tròn bên trái để đi, vuốt vùng trống để nhìn quanh. Có thể dùng hai ngón cùng lúc.
+- **Trên máy tính**, nhấp vào khung cảnh hoặc nhấn **F** để vào FPP. Cú nhấp đầu tiên dùng để khóa chuột. Rê chuột xoay góc nhìn kể cả khi đang cầm đồ. Đi bằng **WASD** hoặc giữ chuột phải. Nếu trình duyệt từ chối khóa chuột, vẫn dùng được tâm ngắm trong phạm vi cửa sổ.
+- **Tâm ngắm** chuyển thành vòng vàng khi có thể tương tác. Nhấn chuột trái hoặc **E** để làm theo lời nhắc. Dùng **1** cầm túi hạt, **2** cầm xẻng, **3** cầm lược, **4** cầm bóng, **5** cầm bình nước. Tự đi đến gần hoặc nhấn **G** hay nhấn con lăn để tới vị trí dùng dụng cụ. Ngắm đúng tô, khay hoặc bé rồi mới dùng. Nhấn **Q** để cất.
+- Nhấn **Tab** để mở Hoạt động hoặc **Esc** để thả chuột và dùng các nút. Nhấp vào cảnh hoặc nhấn **F** để tiếp tục.
+- **Trạng thái của bé** luôn hiện ở phía trên. Chạm **Bụng**, **Sạch**, **Khỏe** hoặc **Vui** để xem cách chăm tương ứng. Chạm tên bé để xem mức gắn bó, chạm số xu để đi làm.
+- Mở **Hoạt động** để xem lời nhắn hôm nay, nhật ký, cửa hàng, khám bệnh, việc làm, giờ ngủ, các phòng và trò chơi đã mở khóa. Bạn có thể vỗ tay, gãi tai, xoa má hay gãi cằm. Khi bé ở xa, bạn sẽ đến gần trước khi vuốt. Nhấn **Esc** để đóng bảng. Các trò cần bàn chơi riêng như **Theo dấu chân Mực** sẽ đưa bạn trở về vị trí cũ sau khi đóng.
+- **Trên màn hình cảm ứng**, chạm sàn để đi thẳng tới đó. Bạn sẽ dừng trước vật cản và giữ nguyên tầm mắt. Muốn đi qua các cửa, chọn tên phòng. Khi giảm chuyển động, chạm sàn và chọn phòng sẽ đến ngay.
+- **Phòng khách** có bóng len. Chạm bé hoặc chọn **Đến bên bé** để lại gần, rồi vuốt má hoặc gọi bé dậy. Chạm bóng để chơi chuyền bóng. Chạm tủ gỗ, cây hoặc cửa sổ để khám phá, chạm sách để đọc nhật ký, chạm tranh gần lối vào để mở khung ảnh. Nhấn kéo trên đồ vật để quay đi mà không mở hoạt động.
+- **Nhà bếp** ở bên trái. Chạm tô để cho ăn, thay nước. **Phòng ngủ** ở bên phải. Chạm khay cát để dọn hoặc chạm giường để xem bé đã sẵn sàng ngủ chưa.
+- Các nút chăm sóc ở chân màn hình dùng cùng bản lưu với góc chung. Sau khi thả chuột và cất đồ, chọn **Góc chung** hoặc nhấn **Esc** để trở về. Tải lại trang sẽ về góc chung và giữ tiến độ chăm bé.
+
+### Đập tay và vồ bướm giấy
+
+Trong nhà, mở **Hoạt động → Chơi cùng bé** để chọn trò. Trên máy tính, nhấn **4** để cầm bóng, **R** để đổi lần lượt sang **Đập tay**, **Vồ bướm** rồi về **Chuyền bóng**. Nhấn **G** nếu đang đứng xa bé.
+
+- **Đập tay** — Nhìn bên chân bé giơ lên theo hướng bạn nhìn. Ngắm bên ấy rồi nhấn chuột trái hoặc **E**, hoặc dùng **Z** cho trái và **X** cho phải. Trên điện thoại, chạm chân bé hoặc chọn **Trái** hay **Phải**.
+- **Vồ bướm** — Khi bướm giấy sà thấp và hiện **Vồ ngay!**, ngắm bé hoặc bướm rồi bấm chuột trái hoặc **E**. Bạn cũng có thể chạm bướm hoặc nút **Vồ bướm**. Bướm bay nhanh hơn sau mỗi lần bé bắt trúng. Khi giảm chuyển động, bướm đợi sẵn trong tầm chân bé.
+
+Đủ ba lần đúng trong một trò sẽ hoàn thành việc **Chơi** hôm nay. Bấm hụt không mất lượt đã ghi. Hai trò mới lưu riêng số lần đúng theo từng bé. Nhấn **Q** hoặc **Cất** để nghỉ và quay lại sau.
+
+### Chăm đủ một ngày trong nhà
+
+Chọn **Thêm** trên thanh dưới hoặc nhấn **C** để đổi nhóm dụng cụ. Các phím số dùng được ở cả hai nhóm. Khi cầm đồ, nhấn **G** để đến gần, rồi nhấp trái hoặc nhấn **E**. Trên màn hình cảm ứng, chạm hoặc kéo dụng cụ đến nơi cần chăm, hoặc dùng nút vàng ở dưới.
+
+| Phím | Dụng cụ | Cách dùng |
+| --- | --- | --- |
+| 6 | Khám | Áp ống nghe lên bé. Phí khám ghi vào viện phí, có thể trả dần qua Hoạt động → Khám sức khỏe. |
+| 7 | Pate | Đưa thìa cho bé đang dỗi. Dùng phần có sẵn trước, hết mới mua với giá 25 xu. |
+| 8 | Lau sàn | Hốt và bỏ túi hoặc thấm nước, lau khô rồi lau ba dấu chân. Nhấn G để ngắm dấu còn lại. Từng bước được lưu riêng với việc dọn khay. |
+| 9 | Chỗ nghỉ | Khi bé mệt hoặc vừa hồi phục, chọn chăn hoặc đổi sang gối bằng R. Đặt cạnh bé. |
+| 0 | Ngủ | Sau khi đủ việc, tới giường và tắt đèn. Nhấn L hoặc chạm bé để gọi dậy trong cùng ngày. |
+
+Khi cầm túi hạt cho bữa phụ, nhấn **R** hoặc chạm tên vị để đổi giữa cá ngừ và thịt gà. Bé chỉ ghi nhớ vị đã ăn khi đổ hạt thành công. Khi bé bệnh, khám trước. Khi bé dỗi, dùng pate. Bảng **Hoạt động** vẫn có các trò chơi, lịch trông bé, cửa hàng và quản lý viện phí.
+
+### Chăm bé bằng đôi tay
+
+Xem ảnh trong game [khi đến gần bé](artwork/gang-chan-meo-v221.png) và [khi đổ hạt](artwork/do-hat-v221.png).
+
+Trong FPP, tay và dụng cụ giữ vị trí theo camera. Tay vươn ra khi vuốt bé hoặc dùng đồ. Nếu quay xa đến mức mục tiêu ra khỏi tầm nhìn trong lúc đổ hạt, rót nước hay chải lông, thao tác đang dở sẽ bị hủy.
+
+Khi dùng cảm ứng, chọn dụng cụ ở chân màn hình hoặc chạm vào tô, khay hay bóng len. Nếu bạn ở xa, game đưa bạn tới gần. Kéo dụng cụ đến chỗ muốn chăm hoặc chọn nút vàng. Khi đi quá xa, chọn **Lại gần** để quay về. Các nút này cũng dùng được sau khi thả chuột bằng **Esc**.
+
+- **Cho ăn** chạm hoặc giữ trên tô đỏ để nghiêng túi. Tô sẽ đầy dần. Sau khi đổ hạt, bạn tự cầm bình nếu bé còn khát. Với **Nước**, chạm hoặc giữ trên tô xanh để rót.
+- **Chải lông** cho phép bạn vuốt lược dọc lông bé. Bạn có thể chải thêm sau khi đã hoàn thành lượt trong ngày.
+- **Dọn cát** cho phép chạm hoặc quét xẻng qua cục muốn xúc trước. Bạn có thể cất xẻng và tiếp tục ở góc chung. Phí thay cát tính ở lượt cuối.
+- **Chơi** cho bạn chuyền bóng ba lần. Vuốt sang trái hoặc phải để chọn bên, vuốt lên để bóng bay cao hơn. Bé giơ chân đỡ rồi chuyền lại. **Trò khác** mở danh sách trò chơi. Cất bóng sẽ kết thúc lượt chuyền hiện tại.
+
+Rời tô khi đang giữ, xoay máy hoặc chọn **Cất** giữa động tác sẽ hủy động tác đó. Trong FPP, dùng **Q** để cất đồ. Khi chuột đã được thả, **Esc** cất dụng cụ trước khi rời góc nhìn thứ nhất.
+
 ### Khi bé rảnh
 
 Sau bữa ăn, cho bé uống nước, dọn khay và chăm bé khỏe rồi ở lại phòng một lúc với **Chuyển động** bật. Khi bé đã chào bạn và đi dạo, thử quan sát những thói quen sau.

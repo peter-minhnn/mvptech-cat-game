@@ -127,6 +127,8 @@ export type Cat = {
   regulars?: GuestBook
   mailPhoto?: Trait | null
   room?: RoomMemories
+  pawPlay?: { five?: number; flutter?: number }
+  railway?: import("./railway.ts").Railway
   match?: Match
   records?: Partial<Record<Activity, number>>
   gifts: string[]
@@ -553,7 +555,7 @@ export function remember(c: Cat, trait: Trait) {
   c.habits = [...(c.habits ?? []).slice(-11), trait]
 }
 
-const prices = { food: 20, litter: 10 }
+export const prices = { food: 20, litter: 10 } as const
 export function remainingCare(g: Game) {
   const c = g.cat
   if (!c?.signed || c.deadline || c.sitterUntil >= g.day) return 0

@@ -10,6 +10,7 @@ import { dreamFor, dreamLabel } from "./dream"
 import { clumps, floorWarning, needsTray, pendingFloor } from "./careFace"
 import {
   BookHeart,
+  Camera,
   Bell,
   Heart,
   BriefcaseBusiness,
@@ -50,6 +51,11 @@ import { rainyInvitation, startRain, selectTrick } from "./skills"
 const LifePanels = lazy(() => import("./Life").then(({ LifePanels }) => ({ default: LifePanels })))
 const loadHouse = () => import("./DayHouse")
 const House = lazy(loadHouse)
+const Visit = lazy(() => import("./model/Visit").catch(() => ({
+  default: ({ exit }: { exit: () => void }) => (
+    <button className="notice" onClick={exit}>Chưa tải được nhà. Về góc chung</button>
+  ),
+})))
 const Weave = lazy(() => import("./WeaveRoom"))
 const Theatre = lazy(() => import("./ShadowStage"))
 const BellTrail = lazy(() => import("./BellTrail"))
@@ -250,7 +256,8 @@ export default function Home({ showRoom }: { showRoom: boolean }) {
 
 function LivingRoom() {
   const wake = useWakeCat()
-  const deadline = useSpillTimer()
+  const [menu, setMenu] = useState(false)
+  const deadline = useSpillTimer(menu)
   const { g, open, meow, step, panel, update } = useGame(),
     c = g.cat
   const active = c?.signed && !c.deadline
@@ -272,11 +279,13 @@ function LivingRoom() {
   const gift = done && c.stamps % 7 === 0 ? c.gifts.at(-1) : undefined
   const weather = useWeather(active ? age(g) : g.day)
   const [onMat, setMat] = useState(false)
+  const camera = useRef<import("./model/walk").Viewpoint | undefined>(undefined)
+  const [walking, setWalking] = useState(false)
   const petButton = useRef<HTMLButtonElement>(null)
   const contact = useRef<ContactAction>(undefined)
   const [engaged, engage] = useState<ContactKind>()
   const roam = useRoaming(
-    (cleaning && !lastCall) || onMat ? null : c,
+    (cleaning && !lastCall) || onMat || walking ? null : c,
     weather,
     !!engaged,
     petButton,
@@ -390,6 +399,135 @@ function LivingRoom() {
       <Money amount={g.coins} />
     </button>
   )
+  const status = active && (
+    <div className="status-panel box">
+      <div className="summary">
+        <button className="pet-name" onClick={() => open("heart")}>
+          {c.name}
+        </button>
+        {day}
+        <span>·</span>
+        <button className="bond" aria-label="Gắn bó" onClick={() => open("heart")}>
+          {unlocked && <Heart size={15} fill="#f46b62" />}
+          {levels[level(c)][1]}
+        </button>
+        {coins}
+      </div>
+      <CareMeters deadline={deadline} />
+    </div>
+  )
+
+  const prompt = active && (
+    <button
+      className={
+        "thought box" +
+        (cleaning || story || clue || suggest || request || moment || surprise
+          ? " letter"
+          : "")
+      }
+      onClick={() => {
+        if (dream) return enterDream()
+        if (lastCall) return open("clean")
+        if (clue) {
+          update((s) => {
+            s.cat!.house!.page = "va"
+          })
+          return open("house")
+        }
+        if (moment) {
+          update((s) => beginEncounter(s.cat!, moment))
+          open("trust")
+        } else if (surprise) {
+          update(startRain)
+          open("rainPaw")
+        } else if (request) invite(request)
+        else if (suggest) explore(suggest)
+        else open(target)
+      }}
+    >
+      {lastCall ? (
+        g.day % 2 ? (
+          "Bé sắp đi ngoài! Xúc cát nhé ›"
+        ) : (
+          "Bé sắp tè! Xúc cát nhé ›"
+        )
+      ) : engaged ? (
+        <span role="status">
+          {engaged === "call" ? c.name + " ơi!" : reactions[engaged]}
+        </span>
+      ) : (
+        <>
+          {story && <BookHeart size={19} />}
+          {(moment || surprise) && <Heart size={19} fill="#ff9284" />}
+          {(suggest || request) && <PawPrint size={18} />}
+          {dream
+            ? openingDream
+              ? "Đang vào giấc mơ…"
+              : g.quick
+                ? dreamLabel(dream) + " ›"
+                : dream.step === 3
+                  ? "Sáng mai xem Nhật ký nhé!"
+                  : dream.ink === "blue"
+                    ? "Đuôi cá vừa động đậy… ›"
+                    : "Có sao trên gối kìa! ›"
+            : clue
+              ? "Ai vừa đẩy bóng nữa thế? ›"
+              : surprise
+                ? "Bí mật ngày mưa ›"
+                : moment
+                  ? titles[moment] + " ›"
+                  : pet && pose === "happy"
+                    ? "Rừ rừ…"
+                    : request || suggest
+                      ? invitationText(request || suggest!, weather, c, roam?.trick)
+                      : message}
+        </>
+      )}
+    </button>
+  )
+
+  const job = active && (c.asleep ? (
+    <>
+      <button className="gold job wake-cat" data-wake="" onClick={wake}>
+        <Bell /> Gọi bé dậy
+      </button>
+      <button
+        className="soft job sleep-options"
+        onClick={() => (g.quick ? step() : dream ? enterDream() : open("sleep"))}
+      >
+        <MoonStar />
+        {g.quick ? "Sang ngày mới" : dream ? dreamLabel(dream) : "Bé đang ngủ"}
+      </button>
+    </>
+  ) : (
+    <button className="gold job" onClick={() => open("work")}>
+      <BriefcaseBusiness /> {canContact ? "Làm thêm · " : "Đi làm thêm · còn "}
+      {g.limit - g.shifts} ca
+    </button>
+  ))
+
+  if (walking && active && panel !== "games" && panel !== "trail")
+    return (
+      <Suspense fallback={<div className="notice" role="status">Đang mở cửa…</div>}>
+        <Visit
+          weather={weather}
+          exit={() => {
+            setMenu(false)
+            setWalking(false)
+          }}
+          menu={menu}
+          setMenu={setMenu}
+          wake={wake}
+          deadline={deadline}
+          status={status}
+          prompt={prompt}
+          job={job}
+          explore={explore}
+          camera={camera}
+        />
+      </Suspense>
+    )
+
   return (
     <main
       style={c?.wool === "coat" ? woolStyle(coatOf(c)) : undefined}
@@ -453,111 +591,45 @@ function LivingRoom() {
             <PawPrint />
           </button>
           <section className="hud">
-            <div className="status-panel box">
-              <div className="summary">
-                <button className="pet-name" onClick={() => open("heart")}>
-                  {c.name}
-                </button>
-                {day}
-                <span>·</span>
-                <button className="bond" aria-label="Gắn bó" onClick={() => open("heart")}>
-                  {unlocked && <Heart size={15} fill="#f46b62" />}
-                  {levels[level(c)][1]}
-                </button>
-                {coins}
-              </div>
-              <CareMeters deadline={deadline} />
-            </div>
+            {status}
             <div className="home-row">
-              <button
-                className={
-                  "thought box" +
-                  (cleaning || story || clue || suggest || request || moment || surprise
-                    ? " letter"
-                    : "")
-                }
-                onClick={() => {
-                  if (dream) return enterDream()
-                  if (lastCall) return open("clean")
-                  if (clue) {
-                    update((s) => {
-                      s.cat!.house!.page = "va"
-                    })
-                    return open("house")
-                  }
-                  if (moment) {
-                    update((s) => beginEncounter(s.cat!, moment))
-                    open("trust")
-                  } else if (surprise) {
-                    update(startRain)
-                    open("rainPaw")
-                  } else if (request) invite(request)
-                  else if (suggest) explore(suggest)
-                  else open(target)
-                }}
-              >
-                {lastCall ? (
-                  g.day % 2 ? (
-                    "Bé sắp đi ngoài! Xúc cát nhé ›"
-                  ) : (
-                    "Bé sắp tè! Xúc cát nhé ›"
-                  )
-                ) : engaged ? (
-                  <span role="status">
-                    {engaged === "call" ? c.name + " ơi!" : reactions[engaged]}
-                  </span>
-                ) : (
-                  <>
-                    {story && <BookHeart size={19} />}
-                    {(moment || surprise) && <Heart size={19} fill="#ff9284" />}
-                    {(suggest || request) && <PawPrint size={18} />}
-                    {dream
-                      ? openingDream
-                        ? "Đang vào giấc mơ…"
-                        : g.quick
-                          ? dreamLabel(dream) + " ›"
-                          : dream.step === 3
-                            ? "Sáng mai xem Nhật ký nhé!"
-                            : dream.ink === "blue"
-                              ? "Đuôi cá vừa động đậy… ›"
-                              : "Có sao trên gối kìa! ›"
-                      : clue
-                        ? "Ai vừa đẩy bóng nữa thế? ›"
-                        : surprise
-                          ? "Bí mật ngày mưa ›"
-                          : moment
-                            ? titles[moment] + " ›"
-                            : pet && pose === "happy"
-                              ? "Rừ rừ…"
-                              : request || suggest
-                                ? invitationText(request || suggest!, weather, c, roam?.trick)
-                                : message}
-                  </>
-                )}
-              </button>
-              {canExplore(c) && (
-                <button
-                  aria-label="Nhà của bé"
-                  className="house-door box"
-                  onPointerDown={(event) => {
-                    if (event.isPrimary && event.button === 0) warmHouse(c.house?.page)
-                  }}
-                  onClick={() => open("house")}
-                >
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 18 18"
-                    aria-hidden
-                    shapeRendering="crispEdges"
+              {prompt}
+              <div className="house-doors">
+                {canExplore(c) && (
+                  <button
+                    aria-label="Nhà của bé"
+                    className="house-door box"
+                    onPointerDown={(event) => {
+                      if (event.isPrimary && event.button === 0) warmHouse(c.house?.page)
+                    }}
+                    onClick={() => open("house")}
                   >
-                    <path fill="currentColor" d="M1 8h2V6h2V4h2V2h4v2h2v2h2v2h2v3h-2v6H3v-6H1z" />
-                    <path fill="#ffe6a0" d="M4 9h2V7h2V5h2v2h2v2h2v7H4z" />
-                    <path fill="#aa473a" d="M7 10h4v6H7z" />
-                  </svg>
-                  Nhà
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 18 18"
+                      aria-hidden
+                      shapeRendering="crispEdges"
+                    >
+                      <path fill="currentColor" d="M1 8h2V6h2V4h2V2h4v2h2v2h2v2h2v3h-2v6H3v-6H1z" />
+                      <path fill="#ffe6a0" d="M4 9h2V7h2V5h2v2h2v2h2v7H4z" />
+                      <path fill="#aa473a" d="M7 10h4v6H7z" />
+                    </svg>
+                    Các phòng
+                  </button>
+                )}
+                <button
+                  className="house-door box ready"
+                  aria-label="Vào nhà góc nhìn thứ nhất"
+                  disabled={onMat}
+                  onClick={() => {
+                    camera.current = undefined
+                    setWalking(true)
+                  }}
+                >
+                  <Camera /> Vào nhà
                 </button>
-              )}
+              </div>
             </div>
           </section>
           <nav className="extras" aria-label="Tiện ích">
@@ -620,25 +692,7 @@ function LivingRoom() {
                 </button>
               ))}
             {canContact && <Contact pet={petButton} act={contact} engage={engage} busy={onMat} />}
-            {c.asleep ? (
-              <>
-                <button className="gold job wake-cat" data-wake="" onClick={wake}>
-                  <Bell /> Gọi bé dậy
-                </button>
-                <button
-                  className="soft job sleep-options"
-                  onClick={() => (g.quick ? step() : dream ? enterDream() : open("sleep"))}
-                >
-                  <MoonStar />
-                  {g.quick ? "Sang ngày mới" : dream ? dreamLabel(dream) : "Bé đang ngủ"}
-                </button>
-              </>
-            ) : (
-              <button className="gold job" onClick={() => open("work")}>
-                <BriefcaseBusiness /> {canContact ? "Làm thêm · " : "Đi làm thêm · còn "}
-                {g.limit - g.shifts} ca
-              </button>
-            )}
+            {job}
           </nav>
         </>
       )}

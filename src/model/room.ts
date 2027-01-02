@@ -24,6 +24,7 @@ export function plant(a: Art, parent: Object3D, x: number, y: number, z: number)
     )
     leaf.rotation.z = -i * 0.47
   }
+  return p
 }
 
 export function dresser(a: Art, chest: Object3D, compact = false) {
@@ -147,33 +148,35 @@ export function mat(a: Art, parent: Object3D, x: number, y: number, size: number
     a.oval(rug, c, 0, 7 + z * 0.8, z * 2, r, r * 0.29, 1, 40)
 }
 
-export function dish(a: Art, parent: Object3D, water: boolean, fed: boolean, amount = 1) {
+export function dish(a: Art, parent: Object3D, water: boolean, fed: boolean, amount = 1, floor = false) {
   const bowl = a.group(parent)
-  a.shadow(bowl, 0, 1, -18, 36, 7)
+  if (!floor) a.shadow(bowl, 0, 1, -18, 36, 7)
   const cup = a.group(bowl, 0, 6, 0)
-  cup.rotation.x = 0.34
+  cup.rotation.x = floor ? 0 : 0.34
   a.pot(cup, water ? "#3986ca" : "#db473b", 0, 0, 0, 9, 12, 9)
   a.pot(cup, water ? "#9fdafa" : "#ff7663", 0, 4.4, 0, 9.4, 9.6, 1.2)
   a.pot(cup, water ? "#28558c" : "#842f26", 0, 5, 0, 8, 8, 0.3)
+  const contents = floor ? a.group(cup, 0, 5, 0) : cup
+  const base = floor ? 5 : 0
   if (water && amount > 0) {
     const radius = 5.2 + 2.8 * amount
-    a.pot(cup, "#72cef5", 0, 5.2, 0, radius, radius, 0.25)
-    a.oval(cup, "#defaff", -radius * 0.45, 5.36, 1, 1.4, 0.08, 0.55)
+    a.pot(contents, "#72cef5", 0, 5.2 - base, 0, radius, radius, 0.25)
+    a.oval(contents, "#defaff", -radius * 0.45, 5.36 - base, 1, 1.4, 0.08, 0.55)
   }
   for (const s of [-1, 1])
     a.oval(cup, cream, s * 0.94, 1, 10.6, 1.4, 2.5, 0.55).rotation.z = -s * 0.61
   if (fed && !water)
     for (let i = 0; i < Math.round(17 * amount); i++)
       a.oval(
-        cup,
+        contents,
         i % 2 ? wood : edge,
         Math.sin(i * 2.4) * Math.sqrt(i) * 1.46,
-        6 - i * 0.05,
+        6 - base - i * 0.05,
         Math.cos(i * 2.4) * Math.sqrt(i) * 1.46,
         1.65,
         1.42,
         1.65,
         10,
       )
-  return bowl
+  return Object.assign(bowl, { contents })
 }

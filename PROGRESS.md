@@ -1,12 +1,19 @@
 # Mèo Ơi! — Tiến trình phát triển
 
-**Cập nhật ngày 02/01/2027** · [Khi bé rảnh](#khi-bé-rảnh), [Tiếng gọi dưới mưa](#tiếng-gọi-dưới-mưa), [Game 3D](#game-3d), [Bé đỡ bóng](#bé-đỡ-bóng), [Bóng len đôi](#bóng-len-đôi), [Dấu chân về thảm](#dấu-chân-về-thảm), [Mười lăm giây cuối](#mười-lăm-giây-cuối), [Bụi trên lông và khay đầy](#bụi-trên-lông-và-khay-đầy), [Bé dẫn tới khay](#bé-dẫn-tới-khay), [Nét mặt khi cần chăm](#nét-mặt-khi-cần-chăm), [Nhảy đệm](README.md#nhảy-đệm), [Tập thử và Hội chân mèo](README.md#tập-thử-và-hội-chân-mèo), [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ), [Bé đạp sữa](#bé-đạp-sữa) và [Nối bong bóng](README.md#nối-bong-bóng) đã có trong game chính. [Phòng 3D](README.md#phòng-3d) đã có [chế độ nhẹ tự động](#phòng-3d-tự-giảm-tải). Bé đã có thể cùng bạn ghé [sáu phòng](artwork/nha-v169.mp4), [xoay theo tay](artwork/xoay-v170.mp4) và [khám phá mười cảnh](#mười-cảnh-khám-phá--v171). Có 76 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 219 tình huống trên mỗi trình duyệt Chromium và WebKit.
+**Cập nhật ngày 02/01/2027** · [Đập tay và vồ bướm giấy](#đập-tay-và-vồ-bướm-giấy), [Chăm trực tiếp trong nhà](#chăm-trực-tiếp-trong-nhà), [Chuyến tàu giấy](#chuyến-tàu-giấy), [Điều khiển FPP](#điều-khiển-fpp), [Rê chuột và găng chân mèo](#rê-chuột-và-găng-chân-mèo), [Chạm sàn và cầm đồ](#chạm-sàn-và-cầm-đồ), [Chăm bé bằng đôi tay](#chăm-bé-bằng-đôi-tay), [Dạo nhà](#dạo-nhà-bằng-góc-nhìn-thứ-nhất), [Khi bé rảnh](#khi-bé-rảnh), [Tiếng gọi dưới mưa](#tiếng-gọi-dưới-mưa), [Game 3D](#game-3d), [Bé đỡ bóng](#bé-đỡ-bóng), [Bóng len đôi](#bóng-len-đôi), [Dấu chân về thảm](#dấu-chân-về-thảm), [Mười lăm giây cuối](#mười-lăm-giây-cuối), [Bụi trên lông và khay đầy](#bụi-trên-lông-và-khay-đầy), [Bé dẫn tới khay](#bé-dẫn-tới-khay), [Nét mặt khi cần chăm](#nét-mặt-khi-cần-chăm), [Nhảy đệm](README.md#nhảy-đệm), [Tập thử và Hội chân mèo](README.md#tập-thử-và-hội-chân-mèo), [Bé tìm chỗ nghỉ](README.md#bé-tìm-chỗ-nghỉ), [Bé đạp sữa](#bé-đạp-sữa) và [Nối bong bóng](README.md#nối-bong-bóng) đã có trong game chính. [Phòng 3D](README.md#phòng-3d) đã có [chế độ nhẹ tự động](#phòng-3d-tự-giảm-tải). Bé đã có thể cùng bạn ghé [sáu phòng](artwork/nha-v169.mp4), [xoay theo tay](artwork/xoay-v170.mp4) và [khám phá mười cảnh](#mười-cảnh-khám-phá--v171). Có 76 [cảnh thử trên điện thoại](README.md#thử-trên-điện-thoại) ở `/?kiemtra=1` dùng dữ liệu riêng. Bộ [kiểm thử trước khi phát hành](README.md#kiểm-tra-trước-khi-phát-hành) có 235 tình huống trên mỗi trình duyệt Chromium và WebKit.
 
 ## Bắt đầu phiên tiếp theo
 
+**Hướng phát triển đã chốt** — Giữ FPP theo [quy ước điều khiển](AGENTS.md#hướng-chơi-đã-chốt). Từ v2.24, mỗi chương cần có hành động ngay trong nhà, lựa chọn của người chơi, phản hồi của bé, kết thúc và kỷ vật theo bản lưu. Các mục dưới đây là kế hoạch sau Chuyến tàu giấy, chưa phát hành.
+
+1. **Phòng có ký ức** — Cho bé tự đến ngắm huy hiệu đã tìm được. Chạm kỷ vật để xem lại chuyến đi, đổi đầu tàu và đọc nhật ký theo từng bé.
+2. **Lá thư gửi Mực** — Từ tấm vé thứ hai, chọn lời nhắn và tự mang thư tới cửa. Lời đáp phụ thuộc chuyến đi và quan hệ đã có với Mực. Giữ thư nếu bé đang ngủ hoặc cần khám.
+3. **Ngày hội ở nhà** — Dùng đồ kiếm được từ ca làm, chuẩn bị bữa và đón bạn. Lưu từng việc, mở ảnh kỷ niệm theo lựa chọn, kiểm tra chống nhận quà trùng.
+4. **Điều kiện hoàn thành mỗi chặng** — Áp dụng [bốn mục kiểm tra](#kiểm-tra-cho-mỗi-thay-đổi), đo P95 và số khoảng trên 50 ms khi mưa, loa, chuyển động bật, so tải đầu và tải 3D. Thử chuột, chạm, bàn phím, xoay máy, thu nhỏ, hủy, tải lại, tắt hiệu ứng, bản lưu cũ và bản thử. So tốc độ tải, SEO và Best Practices trên bản phát hành.
+
 **Việc tiếp theo** — Thử mở `/` lần đầu, tiếp tục bản lưu cũ và kiểm tra Bé tìm chỗ nghỉ trên Safari iOS và Chrome Android thật. Xem thời gian vào phòng, nhiệt máy khi chơi lâu, xoay ngang, vuốt khi bé đang đi, vỗ tay, kéo bóng lúc có mưa, chuyển ứng dụng rồi trở lại. Kiểm tra lại [hiệu năng, tốc độ tải, SEO và Best Practices](#kiểm-tra-cho-mỗi-thay-đổi) trên tên miền khi phát hành.
 
-**Tiếp theo sau v2.17** — Thử [Khi bé rảnh](README.md#khi-bé-rảnh) khi trời nắng, mưa và ban đêm. So một và hai lần dụi má. Thử thả len gần tô, xoay máy và kiểm tra vùng bấm. Gọi bé dưới mưa ba lần, xoay ngang, thử khi tắt loa và giảm chuyển động. Đối chiếu thời gian tải phố mưa và vào phòng từ bản lưu. [Thử một lượt](README.md#phòng-3d) trên Safari iOS và Chrome Android thật. Thử cuộn len dở, chuyển ứng dụng, tải lại, cuộn tiếp và đổi màu trên thảm. Chạm bóng trên thảm, kéo qua lại ba lần, xem ảnh và treo lên tường. Bật loa và chuyển động khi trời mưa, kéo bóng, đổi hướng rồi mở bảng ăn. Thử xoay máy và tải lại. Ghi P95, số khoảng trên 50 ms, thời gian hiện phòng và nhiệt máy. Lau một dấu chân, thử hủy, xoay máy rồi tải lại và lau tiếp ở thanh Sạch. Quan sát hai má khi bé đổi hướng. Thử chạm bé khi thanh Sạch đếm ngược. Kiểm tra đường đi từ hai phía và khi đang chơi. Chờ hết giờ rồi kiểm tra vết ướt, xẻng và góc dọn sàn 3D. Thử chạm bé lúc khều khay, xúc một phần rồi tải lại, kiểm tra giọng gọi và vị trí khay sau khi xoay. So nét mặt ở hai cảnh **Bé tìm khay cát** và **Bé cần đi gấp** với bản chơi thật, cả khi giảm chuyển động. Thử Nhảy đệm, xem lại giữa chuỗi, kéo ra ngoài và xoay máy. Thử tập, tạm dừng, tải lại, thi cả hai trò Hội và vuốt ba lá cờ. So nhịp khung hình từng trò ở Cài đặt. Kiểm tra bước chuyển từ ngủ sang thức, vuốt ba chỗ, đạp sữa, nối bóng khi xoay máy, bữa ăn, hồi phục, ca làm, tải lại giữa truyện Sỏi và gõ mật hiệu, đổi hướng lúc kéo và vuốt bộ ảnh Sỏi. Lặp lại [hai lượt mở Nhà và Album](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính). Đo P95, số khoảng trên 50 ms, nhiệt máy, bộ nhớ GPU, thời gian mở lại Album. Đo tốc độ tải đầu, thời gian hiện phòng 3D, FCP, LCP, TBT, CLS, SEO và Best Practices trên tên miền phát hành.
+**Tiếp theo sau v2.21** — Thử rê chuột bằng bàn di, giữ chuột phải để đi và thả ngoài khung chơi. Kiểm tra tầm nhìn khi cầm đồ trên điện thoại thật. Thử chạm sàn, cầm đồ qua cửa, rời tầm với, quay lại, hủy rót và chải hai má trên thiết bị thật. Kiểm tra hiệu năng, tốc độ tải, SEO và Best Practices khi phát hành. Thử [Chăm bé bằng đôi tay](README.md#chăm-bé-bằng-đôi-tay) với chuột và cảm ứng. Đối chiếu P95 khi rót nước, đổi hướng khi cầm lược, xoay máy giữa lượt và kiểm tra tiến độ sau khi tải lại. Thử [Dạo nhà](README.md#dạo-nhà-bằng-góc-nhìn-thứ-nhất) trên điện thoại thật. Vừa kéo cần vừa đổi hướng, đi sát cửa, xoay màn hình và kiểm tra bữa ăn sau khi trở về. So độ mượt, tải đầu và tải khi vào nhà. Chạy Lighthouse để đối chiếu hiệu năng, SEO và Best Practices trên bản phát hành. Thử [Khi bé rảnh](README.md#khi-bé-rảnh) khi trời nắng, mưa và ban đêm. So một và hai lần dụi má. Thử thả len gần tô, xoay máy và kiểm tra vùng bấm. Gọi bé dưới mưa ba lần, xoay ngang, thử khi tắt loa và giảm chuyển động. Đối chiếu thời gian tải phố mưa và vào phòng từ bản lưu. [Thử một lượt](README.md#phòng-3d) trên Safari iOS và Chrome Android thật. Thử cuộn len dở, chuyển ứng dụng, tải lại, cuộn tiếp và đổi màu trên thảm. Chạm bóng trên thảm, kéo qua lại ba lần, xem ảnh và treo lên tường. Bật loa và chuyển động khi trời mưa, kéo bóng, đổi hướng rồi mở bảng ăn. Thử xoay máy và tải lại. Ghi P95, số khoảng trên 50 ms, thời gian hiện phòng và nhiệt máy. Lau một dấu chân, thử hủy, xoay máy rồi tải lại và lau tiếp ở thanh Sạch. Quan sát hai má khi bé đổi hướng. Thử chạm bé khi thanh Sạch đếm ngược. Kiểm tra đường đi từ hai phía và khi đang chơi. Chờ hết giờ rồi kiểm tra vết ướt, xẻng và góc dọn sàn 3D. Thử chạm bé lúc khều khay, xúc một phần rồi tải lại, kiểm tra giọng gọi và vị trí khay sau khi xoay. So nét mặt ở hai cảnh **Bé tìm khay cát** và **Bé cần đi gấp** với bản chơi thật, cả khi giảm chuyển động. Thử Nhảy đệm, xem lại giữa chuỗi, kéo ra ngoài và xoay máy. Thử tập, tạm dừng, tải lại, thi cả hai trò Hội và vuốt ba lá cờ. So nhịp khung hình từng trò ở Cài đặt. Kiểm tra bước chuyển từ ngủ sang thức, vuốt ba chỗ, đạp sữa, nối bóng khi xoay máy, bữa ăn, hồi phục, ca làm, tải lại giữa truyện Sỏi và gõ mật hiệu, đổi hướng lúc kéo và vuốt bộ ảnh Sỏi. Lặp lại [hai lượt mở Nhà và Album](README.md#đo-hai-lượt-chơi-liên-tiếp-trên-máy-tính). Đo P95, số khoảng trên 50 ms, nhiệt máy, bộ nhớ GPU, thời gian mở lại Album. Đo tốc độ tải đầu, thời gian hiện phòng 3D, FCP, LCP, TBT, CLS, SEO và Best Practices trên tên miền phát hành.
 
 1. Xem trạng thái Git để biết những thay đổi chưa commit. Đọc [README.md](README.md) nếu cần hướng dẫn cài đặt.
 2. Dùng Node.js 22.13 trở lên. Nếu chưa cài thư viện, chạy `npm ci`. Chạy `npm run dev` và mở địa chỉ Vite in ra.
@@ -28,6 +35,15 @@ Chạy `npm run check` để kiểm thử và build. Sau khi Playwright đóng m
 
 | Trạng thái | Tính năng | Tệp cần mở |
 | --- | --- | --- |
+| [x] | v2.24.2 · [Đập tay và vồ bướm giấy](#đập-tay-và-vồ-bướm-giấy) | [Chuyển động](src/model/pawPlay.ts), [thao tác](src/model/walkView.ts), [lưu lượt](src/model/directCare.ts) |
+| [x] | v2.24.1 · [Chăm trực tiếp trong nhà](#chăm-trực-tiếp-trong-nhà) | [Luật chăm sóc](src/model/directCare.ts), [đồ dùng](src/model/careProps.ts), [kiểm thử FPP](tests/e2e/fpp.spec.ts) |
+| [x] | v2.24 · [Chuyến tàu giấy](#chuyến-tàu-giấy) | [Kịch bản](src/railway.ts), [vật trong nhà](src/model/paperTrain.ts), [vé](src/model/RailChapter.tsx), [kiểm thử](tests/railway.test.ts) |
+| [x] | v2.23 · [Điều khiển FPP](#điều-khiển-fpp) | [Khóa chuột](src/model/firstPerson.ts), [camera và tương tác](src/model/walkView.ts), [kiểm thử](tests/e2e/fpp.spec.ts) |
+| [x] | v2.22 · [Trạng thái và thao tác trong nhà](#trạng-thái-và-thao-tác-trong-nhà) | [Giao diện](src/model/Visit.tsx), [góc nhìn](src/model/walkView.ts), [kiểm thử](tests/e2e/model.spec.ts) |
+| [x] | v2.21 · [Rê chuột và găng chân mèo](#rê-chuột-và-găng-chân-mèo) | [Tay và dụng cụ](src/model/hands.ts), [điều khiển](src/model/walkView.ts), [kiểm thử](tests/e2e/model.spec.ts) |
+| [x] | v2.20 · [Chạm sàn và cầm đồ](#chạm-sàn-và-cầm-đồ) | [Di chuyển](src/model/walk.ts), [bàn tay](src/model/hands.ts), [điều khiển](src/model/walkView.ts), [kiểm thử](tests/e2e/model.spec.ts) |
+| [x] | v2.19 · [Chăm bé bằng đôi tay](#chăm-bé-bằng-đôi-tay) | [Tay và dụng cụ](src/model/hands.ts), [tiến độ](src/model/directCare.ts), [điều khiển](src/model/walkView.ts), [kiểm thử](tests/directCare.test.ts) |
+| [x] | v2.18 · [Dạo nhà](#dạo-nhà-bằng-góc-nhìn-thứ-nhất) | [Căn nhà](src/model/cottage.ts), [đường đi](src/model/walk.ts), [camera](src/model/walkView.ts), [điều khiển](src/model/Visit.tsx), [kiểm thử](tests/walk.test.ts) |
 | [x] | v2.17 · [Khi bé rảnh](#khi-bé-rảnh) | [Chọn hành vi](src/room.ts), [chuyển động](src/model/curiosity.ts), [bóng len](src/model/roll.ts), [kiểm thử](tests/e2e/model.spec.ts) |
 | [x] | v2.16 · [Tiếng gọi dưới mưa](#tiếng-gọi-dưới-mưa) | [Phố mưa](src/Intro.tsx), [mèo](src/model/kitten.ts), [phòng](src/model/homePainter.ts), [kiểm thử](tests/e2e/browser.spec.ts) |
 | [x] | v2.15 · [Game 3D](#game-3d) | [Khởi động](src/main.tsx), [phòng chính](src/model/Game3D.tsx), [phố mưa](src/model/Backdrop3D.tsx), [kiểm thử](tests/e2e/model.spec.ts) |
@@ -314,6 +330,128 @@ Chưa đo trên điện thoại thật hay tên miền phát hành vì đợt n�
 - [ ] **Kiểm tra lại tên miền khi phát hành.** Đo đủ bốn mục ở trên, kiểm tra phản hồi `/robots.txt` và chính sách lập chỉ mục trên Vercel. Bản cục bộ đã có [robots.txt](public/robots.txt) dạng văn bản.
 
 ## Kiểm tra gần nhất · 02/01/2027
+
+### Đập tay và vồ bướm giấy
+
+- **v2.24.2** · [Cách chơi](README.md#đập-tay-và-vồ-bướm-giấy). Nhấn 4 rồi R trong FPP hoặc chọn trò trong Hoạt động. Đáp đúng bên bé giơ chân hoặc ra hiệu khi bướm xuống thấp. Bé nhìn theo bướm, vươn chân và đáp lại bạn. Ba lần đúng tính một việc Chơi. Hai trò lưu lượt dở riêng trên từng bé, chơi lại không cộng trùng. Giảm chuyển động cho phép bắt bướm đứng yên.
+- Dùng lại vòng vẽ và vật liệu của căn nhà. Chỉ tạo bướm khi cần. Đồ nội thất cố định giữ nguyên ma trận, tâm ngắm dùng lại kết quả khi đứng yên, mỗi lần dùng vẫn kiểm tra tia mới. Khi máy chậm, giảm chi tiết khối tròn dùng chung trên bé theo mức giảm độ phân giải. Không đổi hình học mặt và chân. Giữ nguyên vị trí bộ đếm khi lời nhắc thay đổi. Hủy lần thả nếu kích thước canvas vừa đổi.
+
+| Kiểm tra | So với v2.24.1 |
+| --- | --- |
+| Hiệu năng | Chromium Metal/WebKit ngoại tuyến, 1000 × 620, ngày 3 mưa, loa và chuyển động bật. Mẫu cuối 6,5 giây, 391 khoảng mỗi cảnh. P95 góc chung 16,7/18 → 16,8/18 ms. Vồ bướm đủ ba lượt 16,7/18 ms so với 16,8/18 ms của dọn sàn trước đây. Không có khoảng trên 50 ms. Hai thao tác khác nhau nên chưa kết luận máy chạy nhanh hơn. CLS Chromium giữ 0 sau khi cố định bộ đếm, WebKit không có layout-shift. |
+| Tốc độ tải | JS gzip đầu 241,59 → 241,64 kB, góc chung 305,92 → 305,98 kB, vào nhà 330,03 → 330,89 kB. Visit theo Vite 22,72 → 24,64 kB JS và 2,23 → 2,33 kB CSS. Three.js giữ 124,04 kB. FCP 100/189 → 52/113 ms, LCP 188/221 → 116/135 ms. Từ sự kiện nhấp trong trang đến hai nhịp vẽ sau khi hiện canvas 338/376 ms, mốc cũ 395/409 ms. Toàn bộ lệnh Playwright gồm chờ nút và kiểm tra canvas mất 856/876 ms. Số liệu từng lượt có dao động. |
+| SEO | Cả hai trình duyệt tiếp tục đạt kiểm tra tiêu đề, mô tả, ngôn ngữ, lập chỉ mục và robots.txt tại trang đầu. |
+| Best Practices | Node 366 → 368 ca đạt. TypeScript, build, git diff --check đạt. Playwright liệt kê 470 → 476 ca. Kiểm thử chọn lọc trên bản build 44/44 → 50/50 lượt đạt, không lỗi console hay yêu cầu thất bại. Gồm sai bên, bấm sớm, hủy, tạm dừng, đổi trò, xoay màn hình, kéo trúng và hụt, chơi lại sau tải trang, giảm chuyển động và chăm trọn ngày. |
+
+Chưa chạy đủ 476 ca hoặc đo điểm Lighthouse, TBT và nhiệt máy vì lần này dùng tệp build ngoại tuyến, không chạy localhost. Cần thử lại trên điện thoại thật và đo Lighthouse trên tên miền phát hành.
+
+### Chăm trực tiếp trong nhà
+
+- **v2.24.1** · [Phím và thao tác](README.md#chăm-đủ-một-ngày-trong-nhà). C hoặc Thêm đổi thanh dụng cụ. G hoặc nhấn con lăn dẫn tới vật cần dùng. Chăm đủ bảy việc trong FPP, kể cả khám bệnh và dỗ bằng pate. Có thể tự dọn sự cố và dấu chân, trải chăn, đặt gối, đổi vị bữa phụ, tắt đèn và gọi dậy. Bảng Hoạt động giữ các lựa chọn mở rộng như trả viện phí, thuê người trông và trò chơi riêng.
+- Chạy trên tệp build ngoại tuyến. Trước khi phát hành cần chạy đủ E2E, thử cảm ứng, khóa chuột, xoay màn hình, nhiệt máy trên thiết bị thật và đo lại Lighthouse trên tên miền công khai.
+
+| Kiểm tra | So với v2.24 |
+| --- | --- |
+| Hiệu năng | Chromium Metal/WebKit 1000 × 620, ngày 3 mưa, loa và chuyển động bật. Mỗi mẫu 6,5 giây, 391–392 khoảng. P95 góc chung 16,8/18 → 16,7/18 ms. Dọn sàn bằng chuột trái 16,8/18 ms, mốc cũ khi chạy tàu 16,8/18 ms. Không có khoảng trên 50 ms. Đã xác nhận bốn lần dùng liên tiếp khi giữ nguyên hướng ngắm đều được ghi vào bản lưu. |
+| Tốc độ tải | JS gzip trang đầu 241,55 → 241,59 kB, góc chung 305,89 → 305,92 kB, vào nhà 325,12 → 330,03 kB. Visit theo Vite 19,59 → 22,72 kB JS và 2,27 → 2,23 kB CSS. Three.js 124,03 → 124,04 kB. Nhấp đến hai nhịp vẽ sau khi hiện canvas 830/825 → 395/409 ms. FCP đầu 60/140 → 100/189 ms, LCP 124/161 → 188/221 ms. Hai lượt mới dao động nhiều, lượt đầu FCP 60/67 ms và LCP 140/232 ms, cần đo lặp trên thiết bị thật. |
+| SEO | Hai trình duyệt đạt kiểm tra tiêu đề, mô tả, ngôn ngữ vi, lập chỉ mục và robots.txt. Không thêm tuyến URL. |
+| Best Practices | Node 361 → 366 ca đều đạt. TypeScript, build và git diff --check đạt. Playwright liệt kê 466 → 470 ca. Chạy 40/40 → 44/44 lượt chọn lọc đạt, gồm chơi đủ ngày, dỗ bé, kéo đúng, hụt, hủy, xoay, tải lại và tắt hiệu ứng. Không có lỗi console hay yêu cầu mạng thất bại trong các ca này. CLS Chromium giữ 0, WebKit thiếu layout-shift. Chưa đo điểm Lighthouse. |
+
+### Chuyến tàu giấy
+
+- **v2.24** · [Cách chơi](README.md#chuyến-tàu-giấy). Mở vé bằng J hoặc Hoạt động. Tìm vé và hộp sữa, gắn huy hiệu, cho tàu chạy rồi vuốt bé. Mỗi tuyến có hoạt ảnh, đoạn kết và dấu nhật ký riêng. Vật phẩm chỉ dựng khi cần, dùng lại huy hiệu làm kỷ vật. Khôi phục từng chặng, bỏ riêng vé không hợp lệ. Đã sửa vùng chạm của giường che huy hiệu và lá cây xuyên tường.
+- **Trước khi phát hành** — Chạy đủ bộ E2E, thử màn hình nhỏ, rê chuột và cầm đồ trên thiết bị thật. So P95 và thời gian vào nhà trên iOS và Android, kiểm tra lại Lighthouse trên tên miền phát hành. Lần này dùng tệp build qua Playwright ngoại tuyến, không mở localhost hay cập nhật bản công khai.
+
+| Kiểm tra | So với v2.23 |
+| --- | --- |
+| Hiệu năng | Chromium Metal/WebKit, 1000 × 620, ngày 3 mưa, bật loa và chuyển động. Mỗi mẫu 6,5 giây, 391 khoảng. P95 góc chung 16,7/18 → 16,8/18 ms. Khi tàu chạy 16,8/18 ms, bằng mốc xoay cầm lược trước đây nhưng khác thao tác. Cả 4 mẫu đều không có khoảng trên 50 ms. |
+| Tốc độ tải | JS gzip đầu 241,39 → 241,55 kB, góc chung 305,72 → 305,89 kB, vào nhà 321,12 → 325,12 kB. Visit theo Vite 15,64 → 19,59 kB JS và 2,06 → 2,16 kB CSS. Three.js giữ 124,03 kB. Nhấp tới hai nhịp sau khi hiện canvas 913/873 → 830/825 ms. Một lượt riêng đo FCP 104/64 → 60/140 ms và LCP 184/161 → 124/161 ms. Mẫu đơn có dao động, cần đo lặp lại. |
+| SEO | Cả hai trình duyệt đạt kiểm tra tiêu đề, mô tả, ngôn ngữ vi, quyền lập chỉ mục và robots.txt. Giữ URL hiện tại. |
+| Best Practices | Node 357 → 361 ca đều đạt. TypeScript, build và git diff --check đạt. Playwright liệt kê 462 → 466 ca. Chạy chọn lọc 36/36 → 40/40 đạt, gồm hai tuyến, tải lại, trả chuột, kéo hụt, hủy, xoay màn hình, giảm chuyển động và chơi lại. Không có lỗi console hay yêu cầu thất bại trong các ca này. CLS trang đầu Chromium 0, WebKit không hỗ trợ chỉ báo layout-shift trong phép đo. Chưa có điểm Lighthouse hay số đo máy thật. |
+
+### Điều khiển FPP
+
+- **v2.23** · [Cách thử](README.md#dạo-nhà-bằng-góc-nhìn-thứ-nhất). Nhấp vào cảnh hoặc nhấn F để khóa chuột. Tay giữ vị trí theo camera khi nhìn quanh. Tia từ tâm camera chọn mục tiêu, chuột trái hoặc E tương tác, 1–5 đổi dụng cụ, Q cất, Tab mở Hoạt động, Esc thả chuột. Giữ thao tác kéo riêng cho cảm ứng. Khi trình duyệt từ chối khóa, dùng tâm ngắm và quãng rê trong cửa sổ.
+
+| Kiểm tra | So với v2.22 |
+| --- | --- |
+| Hiệu năng | Bản dựng ngoại tuyến, ngày 3 mưa, loa và chuyển động bật, 6,5 giây mỗi mẫu. Lần này dùng màn hình máy tính 1000 × 620 thay cho điện thoại mô phỏng 320 × 568 để đo chuột. P95 góc chung và chải lông 16,7/18 ms trên Chromium Metal/WebKit, bằng số đo trước ở kích thước khác. Xoay khi cầm lược 16,8/18 ms, chưa có mốc FPP. Cả 6 mẫu có 390–391 khoảng mỗi mẫu, không có khoảng trên 50 ms. CLS ghi nhận 0. Chromium khóa chuột thật, WebKit dùng chế độ giới hạn trong cửa sổ. |
+| Tốc độ tải | JS gzip trang đầu giữ 241,39 kB, góc chung 305,74 → 305,72 kB, sau khi vào nhà 319,71 → 321,12 kB. Three.js giữ 124,03 kB. Visit theo Vite 14,17 → 15,64 kB JS và 1,82 → 2,06 kB CSS. Từ nhấp tới hai nhịp vẽ sau khi hiện canvas 910/877 → 913/873 ms. FCP đầu trang 56/97 → 104/64 ms, LCP 112/112 → 184/161 ms. Mỗi trình duyệt đo một lượt, khác kích thước màn hình nên chưa thể kết luận xu hướng. |
+| SEO | Giữ tiêu đề, mô tả, ngôn ngữ vi, robots.txt và quyền lập chỉ mục trang chính. Không thêm URL mới. |
+| Best Practices | Node giữ 357/357. TypeScript, build, git diff --check đạt. Playwright liệt kê 458 → 462 ca. Chạy chọn lọc 32/32 → 36/36 đạt trên hai trình duyệt, gồm kiểm tra ảnh vùng lược trước và sau khi xoay, nhấp hụt, thao tác theo tâm, mất tiêu điểm, đóng mở menu, thả chuột, xoay màn hình và tải lại. Không ghi nhận lỗi console hay yêu cầu tải thất bại trong các ca đạt. |
+
+Thử ngoại tuyến theo yêu cầu. Cần đo Lighthouse Performance, TBT, SEO và Best Practices trên bản phát hành, kiểm tra khóa chuột với chuột thật, bàn di và trình duyệt nhúng, thử cảm ứng trên điện thoại thật.
+
+### Trạng thái và thao tác trong nhà
+
+- **v2.22** · [Cách thử](README.md#dạo-nhà-bằng-góc-nhìn-thứ-nhất). Gộp quãng rê và vuốt trước mỗi khung hình. Dùng cùng tọa độ cho găng, vật đang cầm và điểm chạm. Khi nhả bóng nhanh, lấy vị trí lúc thả. Chạm đồ vật để khám phá, kéo để xoay. Giữ chuột phải để đi, nhấn M để đổi chế độ.
+- Dùng chung bảng chỉ số, lời nhắn và ca làm với góc chung. Bảng Hoạt động tạm dừng cảnh và đồng hồ cảnh báo khay cát. Nhớ vị trí và góc nhìn khi trò chơi hoặc thử thách của Mực cần dùng bàn riêng. Tải lại vẫn vào góc chung theo thiết kế cũ.
+
+| Kiểm tra | So với v2.21 |
+| --- | --- |
+| Hiệu năng | Bản dựng ngoại tuyến 320 × 568, ngày 3 mưa, loa và chuyển động bật. Góc chung, đi xuyên nhà và chải lông đều giữ P95 16,7 ms trên Chromium Metal và 18 ms trên WebKit. Mỗi mẫu 6,5 giây có 390–394 khoảng, vẫn không có khoảng trên 50 ms. CLS trang đầu và góc chung vẫn 0 trong phép đo Chromium. |
+| Tốc độ tải | JS gzip trang đầu 241,36 → 241,39 kB, góc chung 305,56 → 305,74 kB, sau khi vào nhà 317,85 → 319,71 kB. Three.js giữ 124,03 kB. Visit theo Vite 12,46 → 14,17 kB JS và 1,39 → 1,82 kB CSS. Từ thao tác vào nhà đến hai nhịp vẽ sau khi hiện canvas, Chromium/WebKit 882/849 → 910/877 ms. FCP đầu trang 56/97 ms, LCP 112/112 ms trong một lượt, chưa đủ so xu hướng với trung vị ba lượt 88/46 và 172/129 ms. |
+| SEO | Vẫn có tiêu đề, mô tả, ngôn ngữ vi, robots.txt và trang chủ cho phép lập chỉ mục. Không thêm đường dẫn cho POV. |
+| Best Practices | Node 356/356 → 357/357, TypeScript, build và git diff --check đạt. Playwright liệt kê 450 → 458 ca. Chạy ngoại tuyến các ca chọn lọc trên Chromium và WebKit, 24/24 → 32/32 đạt. Thử cả khi tắt loa và chuyển động, kéo hụt, hủy, xoay máy, tải lại, mở tủ, kiểm tra con trỏ, chỉ số, gãi tai và trở về từ dấu chân Mực. Không ghi nhận lỗi console hay tải thất bại trong các ca đạt. |
+
+Chưa đo Lighthouse Performance, TBT, SEO và Best Practices vì chỉ thử bản dựng ngoại tuyến. Đo lại ba lượt Mobile và Desktop trên bản phát hành, kiểm tra chuột, bàn di, Safari iOS và Chrome Android trên máy thật.
+
+### Rê chuột và găng chân mèo
+
+- **v2.21** · [Cách thử](README.md#dạo-nhà-bằng-góc-nhìn-thứ-nhất). Quay ngang dọc theo quãng rê chuột ở giữa khung cảnh. Bỏ tự xoay sát mép. Giữ chuột phải để bước theo hướng nhìn, thả để dừng. M chuyển sang nhấn kéo. Khi cầm dụng cụ, rê chuột tự do để chọn chỗ chăm. Giữ chuột phải vẫn vừa đi vừa nhìn được.
+- Găng kem có đệm hồng, ngón cái và đầu găng co quanh cán. Thu gọn tay áo và thay đổi tư thế theo kích thước khung nhìn. Đưa thông báo lên cao khi cầm đồ để nhìn thấy bình và dòng nước. Tái sử dụng kích thước canvas giữa hai lần đổi cỡ, bỏ cập nhật bóng nằm yên và nội dung tô, khay khi không thay đổi.
+
+| Kiểm tra | So với v2.20 |
+| --- | --- |
+| Hiệu năng | Bản dựng ngoại tuyến 320 × 568, ngày 3 có mưa, bật loa và chuyển động, 6,5 giây mỗi cảnh. Theo thứ tự Chromium Metal và WebKit, P95 góc chung, đi xuyên nhà, chuyền bóng và chải lông từ 16,8/18 thành 16,7/18 ms. Đổ hạt và rót nước từ 16,7/18 thành 16,8/18 ms. Giữ chuột phải đi và rê chuột đạt 16,7/19 ms, chưa có mốc so sánh. Cả năm mẫu mỗi trình duyệt đều không có khoảng trên 50 ms, mỗi mẫu có 390–398 khoảng. CLS trang đầu và góc chung giữ ở 0. |
+| Tốc độ tải | JS gzip trang đầu giữ 241,36 kB, khi mở nhận nuôi 244,94 kB. Three.js giữ 124,03 kB. Góc chung 305,57 → 305,56 kB, trong nhà 317,73 → 317,85 kB. Gói Visit theo Vite 12,34 → 12,46 kB JS, 1,31 → 1,39 kB CSS. Từ chạm tới hai nhịp vẽ sau khi canvas hiện 884/874 → 882/849 ms. Trung vị ba lượt mở trang đầu FCP 76/88 → 88/46 ms và LCP 188/220 → 172/129 ms. FCP Chromium tăng trong mẫu dao động 56–192 ms. |
+| SEO | Giữ tiêu đề, mô tả, ngôn ngữ vi, robots.txt và khả năng lập chỉ mục trang chính. Bàn thử riêng giữ noindex. |
+| Best Practices | Node giữ 356/356 đạt. TypeScript, build và git diff --check đạt. Playwright liệt kê 448 → 450 ca. Chạy 12 tình huống trên mỗi trình duyệt, 24/24 đạt so với 22/22. Bổ sung giữ chuột phải, dừng hẳn sau khi thả, rê dọc và ngang ở giữa màn hình, đổi chế độ bằng M. Không ghi nhận lỗi console hay yêu cầu tải thất bại trong các lượt đạt. |
+
+Kiểm thử ngoại tuyến, chưa đo Lighthouse Performance, TBT, SEO và Best Practices trên tên miền phát hành. Cần đo lại khi phát hành và thử máy thật với chuột, bàn di, Safari iOS và Chrome Android.
+
+### Chạm sàn và cầm đồ
+
+- **v2.20** · [Cách thử](README.md#dạo-nhà-bằng-góc-nhìn-thứ-nhất). Giữ tầm mắt ở 1,25 m khi đi ngang qua bé. Chạm sàn đi thẳng, dừng trước vật cản. Cần có vùng nghỉ ở giữa, vận tốc tăng dần. Chuột quay khi rê sát mép và dừng khi trở về giữa. Có thể đi khi đang cầm dụng cụ, tự chọn góc trong tầm với hoặc bấm **Lại gần**.
+- Bỏ chấm giữa màn hình và vòng đích. Tay có cổ tay, ngón co theo cán và tay áo. Tô đầy dần, chọn được thứ tự xúc cát, vuốt lược qua lông, vuốt hướng nào bé đỡ bóng bên ấy. Quả bóng chuyển từ tay vào phòng 3D rồi về tay. Nút hành động vẫn hỗ trợ chạm và bàn phím. Xoay máy hoặc hủy trước khi hoàn tất sẽ giữ nguyên bản lưu.
+- Đã xem màn hình dọc 320 × 568 và 390 × 844, ngang 568 × 320 và 920 × 550. Đã chỉnh tay đỡ túi để thấy dòng hạt rơi, nhấc cát theo xẻng và chừa chỗ cho cần điều khiển ở màn ngang nhỏ.
+
+| Kiểm tra | So với v2.19 |
+| --- | --- |
+| Hiệu năng | Đo bản dựng ngoại tuyến ở 320 × 568, ngày 3 có mưa, bật loa và chuyển động, 6,5 giây mỗi cảnh. Theo thứ tự Chromium Metal và WebKit, P95 góc chung, đi xuyên nhà, chuyền bóng và chải lông từ 16,8/19 xuống 16,8/18 ms. Đổ hạt và rót nước đạt 16,7/18 ms. Số khoảng trên 50 ms ở lượt cuối là 0/391 và 0/390 ở góc chung, 0/391 và 0/392 khi đi, 0/391 và 0/398 khi chơi và chải, 0/391 ở cả hai khi rót. Lượt trước khi thêm đi lại lúc cầm đồ ghi nhận 1/391 trên WebKit khi chơi và chải. CLS trang đầu và góc chung bằng 0. |
+| Tốc độ tải | JS gzip trang đầu 241,31 → 241,36 kB, sau khi chạm Lại gần 244,94 kB. Three.js giữ 124,03 kB. Góc chung 305,50 → 305,57 kB, sau khi vào nhà 316,12 → 317,73 kB. Riêng gói Visit theo Vite 10,62 → 12,34 kB JS và 1,43 → 1,31 kB CSS. Từ chạm tới hai nhịp vẽ sau khi canvas hiện 900/871 → 884/874 ms. Trung vị ba lượt mở trang đầu FCP 176/138 → 76/88 ms, LCP 176/158 → 188/220 ms. LCP tăng trong mẫu này, cần đo lại trên thiết bị thật. |
+| SEO | Trang chính giữ tiêu đề, mô tả, ngôn ngữ vi, robots.txt và cho phép lập chỉ mục. Bàn thử riêng vẫn có noindex. |
+| Best Practices | Node 354 → 356 ca đạt. TypeScript, build và git diff --check đạt. Playwright liệt kê 446 → 448 ca. Chạy ngoại tuyến 11 tình huống trên mỗi trình duyệt, tổng 22/22 đạt so với 20/20, gồm chạm sàn, cầm đồ đi xa rồi quay lại, hủy rót, vuốt lược, xúc đúng cục, đổi hướng, giảm chuyển động, xoay máy, tải lại và mất WebGL. Không ghi nhận lỗi console hay yêu cầu tải thất bại trong các lượt đạt. |
+
+Chưa đo điểm Lighthouse Performance, TBT, SEO hay Best Practices vì kiểm tra ngoại tuyến, không chạy localhost. Cần đo lại trên tên miền phát hành và kiểm tra độ mượt, tầm với, cảm ứng, nhiệt máy trên Safari iOS và Chrome Android thật.
+
+### Chăm bé bằng đôi tay
+
+- **v2.19** · [Cách thử](README.md#chăm-bé-bằng-đôi-tay). Trong nhà, rê chuột để nhìn quanh, nhấn M để chuyển sang nắm kéo. Điện thoại vẫn dùng cần và vuốt. Khi cầm dụng cụ, camera giữ yên. Có thể kéo, chạm vòng hoặc dùng nút hành động. Tay, dụng cụ và hạt rơi dùng chung bộ dựng hình của căn nhà. Vòng tương tác chiếu từ vị trí vật thật trong phòng.
+- Đổ hạt, rót nước, chải lông, xúc cát và chuyền len trực tiếp. Dùng chung luật chăm sóc và bản lưu. Chỉ tính khi kết thúc động tác. Xúc dở có thể tiếp tục, lượt bóng đang chơi kết thúc khi cất bóng. Khám và các trò khác vẫn dùng bảng riêng.
+
+| Kiểm tra | So với v2.18 |
+| --- | --- |
+| Hiệu năng | Đo ngoại tuyến ở 320 × 568, ngày 3 có mưa, bật loa và chuyển động, mỗi lượt 6,5 giây. Trên Chromium Metal và WebKit, P95 góc chung và đi xuyên nhà lần lượt từ 16,7/18 lên 16,8/19 ms. Số khoảng trên 50 ms ở góc chung là 0/391 và 0/391, trong nhà 0/391 và 0/392. Chuyền bóng và chải lông đạt 16,8/19 ms, 0/391 và 0/398 khoảng trên 50 ms. CLS Chromium trang đầu giữ 0, góc chung từ 0 lên 0,00061. |
+| Tốc độ tải | JS gzip trang đầu 241,29 → 241,31 kB, Three.js giữ 124,03 kB. Góc chung 305,52 → 305,50 kB. Vào nhà mới tải thêm 10,62 kB JS và 1,43 kB CSS, tổng JS 312,57 → 316,12 kB. Thời gian chạm tới hai nhịp vẽ sau khi canvas hiện từ 881/880 thành 900/871 ms. Trung vị FCP ba lượt mở trang đầu là 176/138 ms và LCP 176/158 ms, mốc cũ một lượt là 84/79 và 144/212 ms. LCP dao động 120–536 và 135–387 ms. Cần đo lại cùng điều kiện trên máy thật. |
+| SEO | Giữ tiêu đề, mô tả, tiếng Việt, robots.txt và khả năng lập chỉ mục trang chính. Bàn thử riêng vẫn có noindex. |
+| Best Practices | 351 → 354 kiểm thử Node đạt. TypeScript, build và git diff --check đạt. Playwright liệt kê 442 → 446 ca. Đã chạy ngoại tuyến 10 tình huống trên mỗi trình duyệt Chromium và WebKit, so với 18 ở lượt trước với phạm vi khác. Cả 20 lượt đều đạt, gồm rê chuột, kéo đúng và hụt, hủy, xoay, tải lại, giảm chuyển động, dùng phím, kiểm tra tải chậm và mất WebGL. Không ghi nhận lỗi console hoặc yêu cầu tải thất bại trong các lượt đạt. |
+
+Chưa đo Lighthouse Performance, TBT, SEO hay Best Practices vì dùng bản dựng ngoại tuyến. Cần đo trên tên miền phát hành và thử cảm ứng, độ mượt, nhiệt máy trên Safari iOS và Chrome Android thật.
+
+### Dạo nhà bằng góc nhìn thứ nhất
+
+- **v2.18** · [Cách thử](README.md#dạo-nhà-bằng-góc-nhìn-thứ-nhất). Từ sảnh, tự đi qua cửa hoặc chọn phòng để đến thảm của bé, bếp và phòng ngủ. Camera hạ thấp khi đến gần bé. Vuốt má, gọi bé dậy, chạm tô, len, giường và khay cát. Dùng cùng mèo, chỉ số và tiến độ với góc chung. Bản này giữ bé trên thảm phòng khách. Những hoạt động ở **Các phòng** vẫn có lối vào riêng.
+- Chỉ tải cảnh khi chọn **Vào nhà**. Gộp đồ nội thất theo hình học, giới hạn độ phân giải và kiểm tra vùng chạm theo tia nhìn. Tạm dừng khi mở bảng hoặc ẩn trang. Khi giảm chuyển động, chuyển phòng ngay và chỉ vẽ khi cần. Đã xem màn hình dọc 320 × 568, 390 × 844 và ngang 568 × 320, 844 × 390, 1000 × 630. Đã sửa chồng nút trên màn ngang nhỏ và thêm kiểm thử vị trí.
+
+| Kiểm tra | So với v2.17 |
+| --- | --- |
+| Hiệu năng | Ngoại tuyến, 320 × 568, bản lưu ngày mưa thứ 3, bật loa và chuyển động. Mỗi lượt 6,5 giây. Góc chung giữ P95 16,7 ms trên Chromium Metal và 18 ms trên WebKit, số khoảng trên 50 ms từ 0/391 và 0/390 thành 0/391 và 0/393. Đi từ sảnh đến bếp rồi sang phòng ngủ đạt P95 16,7 và 18 ms, 0/391 và 0/395 khoảng trên 50 ms. CLS Chromium giữ 0. Thử đường đi và va chạm ở 30, 60, 120 Hz. |
+| Tốc độ tải | JS gzip phố mưa 241,20 → 241,29 kB, Three.js 124,01 → 124,03 kB. Lại gần vẫn thêm 3,57 kB. Bản lưu vào góc chung 305,21 → 305,52 kB. Vào nhà tăng lên 312,57 kB, thêm 1 kB CSS. Từ thao tác chạm tự động tới hai nhịp vẽ sau khi canvas hiện mất 881/880 ms. Trên Chromium/WebKit, FCP phố mưa 112/95 → 84/79 ms, LCP 112/112 → 144/212 ms. Đây là một lượt ngoại tuyến, cần đo lại LCP nhiều lần trên thiết bị thật. |
+| SEO | Kiểm tra tiêu đề, mô tả, lang vi, robots.txt và khả năng lập chỉ mục ở trang chính. Giữ liên kết cũ cùng bản lưu. Bàn thử vẫn có noindex. |
+| Best Practices | 348 → 351 kiểm thử Node đạt. TypeScript, build và git diff --check đạt. Playwright liệt kê 438 → 442 ca. Chạy 18 tình huống chọn lọc trên mỗi trình duyệt so với 14 trước đây. Kiểm tra đi, kéo, hủy khi xoay, phím, bữa ăn, khay cát, ngủ, giảm chuyển động, loa, tải lại và mất WebGL. Một ca khều khay trượt thời điểm trên Chromium, đã tạm dừng đồng hồ mô phỏng lúc kiểm tra, chạy lại đạt trên cả hai trình duyệt. Không ghi nhận lỗi console hay tải tài nguyên trong các lượt đạt. |
+
+Chưa đo Lighthouse Performance, TBT, SEO, Best Practices và nhiệt máy vì chạy trực tiếp bản dựng ngoại tuyến, chưa có thiết bị thật. Trước phát hành, chạy Lighthouse trên tên miền triển khai và đối chiếu thao tác hai ngón, xoay màn hình, thời gian vào nhà và P95 trên Safari iOS, Chrome Android.
 
 ### Khi bé rảnh
 
@@ -1416,3 +1554,6 @@ Sửa ngày cập nhật và việc nên làm trước ở đầu tệp. Đánh 
 | 01/01/2027 | v2.08 · [Bé dẫn tới khay](#bé-dẫn-tới-khay) | 327/327 kiểm thử Node, build và SEO tĩnh đạt. JS tải đầu thêm 0,18 kB gzip. Chưa chạy E2E và đo trên thiết bị thật. |
 | 01/01/2027 | v2.09 · [Bụi trên lông và khay đầy](#bụi-trên-lông-và-khay-đầy) | Node 331/331, build và SEO tĩnh đạt. JS tải đầu +0,53 kB gzip. P95 ngoại tuyến 16,7–18 ms, không có khoảng trên 50 ms. Cần đo Lighthouse và kiểm tra điện thoại thật. |
 | 01/01/2027 | v2.10 · [Mười lăm giây cuối](#mười-lăm-giây-cuối) | 331/331 Node, 38/38 E2E chọn lọc, build và SEO tĩnh đạt. JS đầu giữ nguyên. P95 3D qua Metal 16,7 ms, WebKit 18 ms. SwiftShader chậm, cần thử thêm trên điện thoại thật. |
+| 02/01/2027 | v2.24 · [Chuyến tàu giấy](#chuyến-tàu-giấy) | 361/361 Node và 40/40 ca trình duyệt chọn lọc. P95 tàu 16,8/18 ms, không có khoảng trên 50 ms. JS đầu +0,16 kB gzip. SEO tĩnh đạt, cần đo Lighthouse và thử máy thật. |
+| 02/01/2027 | v2.24.1 · [Chăm trực tiếp trong nhà](#chăm-trực-tiếp-trong-nhà) | 366/366 Node, 44/44 lượt trình duyệt chọn lọc. P95 dọn sàn 16,8/18 ms, không có khoảng trên 50 ms. SEO tĩnh đạt. Chờ đo Lighthouse và máy thật. |
+| 02/01/2027 | v2.24.2 · [Đập tay và vồ bướm giấy](#đập-tay-và-vồ-bướm-giấy) | 368/368 Node, 50/50 lượt trình duyệt chọn lọc. P95 vồ bướm 16,7/18 ms, không có khoảng trên 50 ms. JS đầu +0,05 kB gzip. SEO tĩnh đạt, chờ Lighthouse và máy thật. |

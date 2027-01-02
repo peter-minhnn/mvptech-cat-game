@@ -14,6 +14,7 @@ import {
   today,
   type Game,
 } from "./game.ts"
+import type { Railway, Line } from "./railway.ts"
 import { postcardFor } from "./postcard.ts"
 import { dreamFor } from "./dream.ts"
 import { seedsFor } from "./garden.ts"
@@ -82,6 +83,21 @@ export type Panel =
 export const storageKey = "meo-oi-v1"
 export const trialKey = "meo-oi-trial-v1"
 type Save = Game & { panels?: Panel[] }
+
+export function validRailway(r: Railway) {
+  if (!r || !Array.isArray(r.stamps) || r.stamps.length > 2) return false
+  const valid = (s: Line) => s === "sea" || s === "sky"
+  if (!r.stamps.every(valid) || new Set(r.stamps).size !== r.stamps.length) return false
+  switch (r.stage) {
+    case "ticket":
+    case "carton": return !r.stamps.length && r.line === undefined
+    case "choose": return r.stamps.length < 2 && r.line === undefined
+    case "depart":
+    case "home": return !!r.line && valid(r.line) && !r.stamps.includes(r.line)
+    case "done": return !!r.line && r.line === r.stamps.at(-1)
+    default: return false
+  }
+}
 
 export function restore(raw: string, now = today(), trial = false) {
   const { panels, ...g } = JSON.parse(raw) as Save
@@ -210,6 +226,15 @@ export function restore(raw: string, now = today(), trial = false) {
       scheduleMeal(c)
     }
     if (sameDay && mealDue(c)) afterExercise(c)
+    if (c.pawPlay !== undefined) {
+      const rounds = c.pawPlay
+      delete c.pawPlay
+      for (const key of ["five", "flutter"] as const) {
+        const n = rounds?.[key]
+        if (n === 1 || n === 2) (c.pawPlay ??= {})[key] = n
+      }
+    }
+    if (c.railway !== undefined && !validRailway(c.railway)) delete c.railway
     if (c.room?.woolPhoto !== undefined) {
       const day = c.room.woolPhoto
       if (

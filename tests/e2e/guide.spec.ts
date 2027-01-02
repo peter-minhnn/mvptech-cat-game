@@ -136,7 +136,8 @@ test("Bé dẫn tới khay, chờ xúc xong rồi mới rủ chơi", async ({ pa
   await expect(tray).toBeVisible()
   await expect(page.locator(".dish-hit, .floor-spot")).toHaveCount(0)
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
-  await page.clock.runFor(500)
+  // Rendering the intervening frames must not also advance the visit timer.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500)
   await expect(page.locator(".pet.to-welcome")).toHaveAccessibleDescription(/Lông dính bụi/)
   await page.clock.runFor(3400)
   await expect(page.locator(".pet .walking")).toBeVisible()
@@ -144,6 +145,7 @@ test("Bé dẫn tới khay, chờ xúc xong rồi mới rủ chơi", async ({ pa
   await page.clock.runFor(1700)
   const cat = page.locator(".pet.to-tray.stay")
   await expect(cat).toHaveAccessibleName(/Bé khều khay cát/)
+  await page.clock.resume()
   await cat.press("Enter")
   await button(d, "Xúc cát 1").tap()
   await button(d, "Đóng").tap()

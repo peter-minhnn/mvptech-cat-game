@@ -180,13 +180,18 @@ export function Sheet({
   children,
   wide = false,
   lock = false,
+  dismiss,
 }: {
   title: string
   children: ReactNode
   wide?: boolean
   lock?: boolean
+  dismiss?: () => void
 }) {
-  const { back, close, panel, checkAction } = useGame()
+  const game = useGame()
+  const { panel, checkAction } = game
+  const back = dismiss ?? game.back
+  const close = dismiss ?? game.close
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!

@@ -2,6 +2,11 @@
 
 Mỗi khi lập kế hoạch hoặc thêm việc mới, luôn đưa **hiệu năng, tốc độ tải, SEO và Best Practices** vào kế hoạch theo [bốn mục kiểm tra trong PROGRESS.md](PROGRESS.md#kiểm-tra-cho-mỗi-thay-đổi). Khi hoàn thành, ghi kết quả so với lần đo trước. Nếu chưa đo được mục nào, ghi rõ lý do và bước cần làm tiếp.
 
+## Hướng chơi đã chốt
+
+- Tiếp tục phát triển căn nhà theo góc nhìn thứ nhất (FPP). Rê chuột xoay camera kể cả lúc cầm đồ. Tay và dụng cụ giữ vị trí theo camera, chỉ vươn ra khi có thao tác. Không gắn tay vào tọa độ con trỏ khi nhìn quanh. Chọn vật bằng tia qua tâm màn hình, chuột trái hoặc E để dùng. Giữ khóa chuột, phương án dự phòng trong cửa sổ, phím tắt và thao tác cảm ứng riêng.
+- Ưu tiên tính năng có thể chơi trực tiếp trong nhà, có phản hồi của bé, câu chuyện và kỷ vật gắn với từng bé. Lưu tiến độ qua từng chặng, hỗ trợ bản lưu cũ và chế độ thử độc lập. Kiểm tra cả đường vào, tạm dừng, quay lại và kết thúc.
+
 ## Hình ảnh và cảm giác tương tác
 
 - Dùng duy nhất phòng 3D ở `/` theo [mockup](artwork/meo-oi-3d-mockup.png), bé đầu tròn, chân ngắn, vật liệu mờ, phòng hồng ấm và giao diện pixel. Liên kết cũ `/?3d=1` mở cùng bản lưu. Giữ chế độ thử nhiều ngày và bàn kiểm tra độc lập. Nếu máy thiếu WebGL 2, hiện hướng dẫn và nút thử lại.

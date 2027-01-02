@@ -41,7 +41,7 @@ function accessory(a: Art, parent: Object3D, look: Look) {
   a.oval(bloom, "#ffaf3e", 0, 0, 2, 3, 3, 2)
 }
 
-export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: Object3D[]) {
+export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: Object3D[], floor = false) {
   const [base, , shade, stripe, , iris] = palettes[coat]
   const calico = coat === "calico",
     points = coat === "siamese",
@@ -50,6 +50,12 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
   const root = a.group(scene)
   const shadow = a.shadow(root, 2, 2, -38, 88, 18)
   const contact = a.shadow(root, 0, 1, -37, 59, 7)
+  if (floor) {
+    shadow.rotation.x = contact.rotation.x = -Math.PI / 2
+    shadow.position.z = contact.position.z = 0
+    shadow.scale.y = 64
+    contact.scale.y = 38
+  }
   const body = a.group(root, 0, 1, 0)
   const tail = a.group(body, 15, 9, -9)
   const arc = [
@@ -304,6 +310,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     curiosity?: Curiosity,
     touchZone?: string,
     face: Face | undefined = expression?.face,
+    batLift = 0.92,
   ) => {
     collar.visible = pose !== "wet"
     const snooze = pose === "sleeping"
@@ -535,7 +542,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
                       : (pose === "bat") === (side === 1))
                   ? expression?.play
                     ? expression.reach * 0.095
-                    : 0.92
+                    : batLift
                   : pose === "hungry" && !i
                     ? 0.55
                     : 0

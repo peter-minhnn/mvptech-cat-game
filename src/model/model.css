@@ -383,11 +383,11 @@
   height: 52%;
   color: #e06854;
 }
-.room-3d .care-btn svg {
+.room-3d .care-btn:nth-child(-n+4) svg {
   background: url("./care.svg") 0 50% / 400% 100% no-repeat;
   scale: 1.15;
 }
-.room-3d .care-btn svg path {
+.room-3d .care-btn:nth-child(-n+4) svg path {
   display: none;
 }
 .room-3d .care-btn:nth-child(2) svg {
