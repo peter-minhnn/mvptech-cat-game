@@ -94,7 +94,30 @@ test("Kéo nhanh xẻng 3D không để lại vệt, hủy khi rời trang và x
   await expect(tool).toHaveAttribute("data-grab", "")
   const art = await tool.locator(".tool-art").boundingBox()
   expect(Math.abs(art!.x + art!.width / 2 - to.x)).toBeLessThan(2)
-  expect((await page.screenshot({ clip })).equals(before)).toBe(true)
+  const after = await page.screenshot({ clip })
+  if (!after.equals(before)) {
+    // Metal can round a gradient channel differently after compositing.
+    // Compare every pixel so even a thin strip left by the scoop fails.
+    const delta = await page.evaluate(async (pngs) => {
+      const [a, b] = await Promise.all(pngs.map(async (png) => {
+        const image = new Image()
+        image.src = "data:image/png;base64," + png
+        await image.decode()
+        const canvas = document.createElement("canvas")
+        canvas.width = image.width
+        canvas.height = image.height
+        const ctx = canvas.getContext("2d")!
+        ctx.drawImage(image, 0, 0)
+        return ctx.getImageData(0, 0, image.width, image.height)
+      }))
+      if (a.width !== b.width || a.height !== b.height) throw Error("Kích thước khay đã đổi")
+      let max = 0
+      for (let i = 0; i < a.data.length; i++)
+        max = Math.max(max, Math.abs(a.data[i] - b.data[i]))
+      return max
+    }, [before.toString("base64"), after.toString("base64")])
+    expect(delta).toBeLessThanOrEqual(1)
+  }
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")))
   await page.mouse.up()
   await page.evaluate(() => window.dispatchEvent(new Event("pageshow")))

@@ -1,5 +1,4 @@
 import { button, expect, family, saved, test } from "./game"
-import { storageKey } from "../../src/save"
 
 test("Chơi giữ các vùng đã nựng khi tải lại, thả hụt không cộng lần", async ({ page, start }) => {
   const g = family(3)
@@ -28,21 +27,16 @@ test("Chơi giữ các vùng đã nựng khi tải lại, thả hụt không c�
   await expect.poll(async () => (await saved(page))?.cat?.house?.cuddles?.days).toBe(1)
 })
 
-test("Phòng 3D nhận vùng thả cuối, hủy khi xoay máy và tách tiến độ với bản chính", async ({
+test("Phòng 3D nhận vùng thả cuối, hủy khi xoay máy và lưu tiến độ vào bản chính", async ({
   page,
   start,
 }) => {
   const g = family(3)
   g.cat!.eventDone = g.day
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   const cat = page.locator(".pet")
-  const visit = () =>
-    page.evaluate(
-      (key) => JSON.parse(sessionStorage.getItem("3d:" + key) ?? "null")?.cat?.house?.cuddles,
-      storageKey,
-    )
+  const visit = async () => (await saved(page))?.cat?.house?.cuddles
   const rub = async () => {
     const r = (await cat.boundingBox())!
     await page.mouse.move(r.x + r.width * 0.24, r.y + r.height * 0.15)
@@ -70,6 +64,5 @@ test("Phòng 3D nhận vùng thả cuối, hủy khi xoay máy và tách tiến 
   await expect.poll(async () => (await visit())?.days).toBe(1)
   await page.reload()
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
-  expect((await visit()).days).toBe(1)
-  expect((await saved(page))?.cat?.house?.cuddles).toBeUndefined()
+  expect((await visit())?.days).toBe(1)
 })

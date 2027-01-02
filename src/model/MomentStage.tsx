@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
 import type { Coat } from "../coats"
-import { target, drawPicture } from "../picture"
+import { target } from "../picture"
 import { catFrame, paintModel, type Pose } from "../pixels"
 import type { Look } from "../houseState"
 import { moments, steps, type Moment } from "../room"
@@ -9,7 +9,7 @@ import { details, scenery } from "./memoryArt"
 import { keepsake } from "./clues"
 import "./moments.css"
 
-type Props = { moment: Moment; coat: Coat; step?: number; rolling?: boolean }
+type Props = { moment: Moment; coat: Coat; step?: number; rolling?: boolean; matching?: boolean }
 const sizes: Record<Moment, number> = {
   rain: 20,
   visitor: 19,
@@ -51,7 +51,7 @@ function photoCat(
 function subject(m: Moment, step: number) {
   if (step === steps && m === "butterfly") return [122, 44]
   if (step === steps && m === "leaf") return [68, 80]
-  return target(m, Math.min(step, steps - 1), true)
+  return target(m, Math.min(step, steps - 1))
 }
 
 function Clue({ moment, step }: { moment: Moment; step: number }) {
@@ -77,7 +77,7 @@ function Clue({ moment, step }: { moment: Moment; step: number }) {
 
 // Static photos are flattened to one canvas. During play only the cat has a
 // render loop. The scene is independent of the step and the clues move in CSS.
-export default function MomentStage({ coat, moment, step, rolling }: Props) {
+export default function MomentStage({ coat, moment, step, rolling, matching }: Props) {
   const { g } = useGame()
   const look = g.cat?.house?.look
   const backdrop = useRef<HTMLCanvasElement>(null)
@@ -105,20 +105,16 @@ export default function MomentStage({ coat, moment, step, rolling }: Props) {
     canvas.height = thumb ? 200 : 400
     const ctx = sceneContext(canvas)
     scenery(ctx, moment)
-    if (!paintModel) {
-      drawPicture(ctx, coat, moment, steps)
-      return
-    }
     if (moment === "visitor") photoCat(ctx, "grey", "normal", 36, 12, 52)
     if (!live) {
       photoCat(ctx, coat, pose, left, top, size, look)
       details(ctx, moment, steps)
-      const item = keepsake(moment)
+      const item = keepsake(moment === "ball" && matching ? "wool-" + coat : moment)
       const [px, py] = subject(moment, steps)
       const s = sizes[moment]
       if (item) ctx.drawImage(item, px - s / 2, py - s / 2, s, s)
     }
-  }, [coat, look, moment, live])
+  }, [coat, look, moment, live, matching])
   useLayoutEffect(() => {
     if (front.current) details(sceneContext(front.current), moment, step ?? steps)
   }, [moment, step])

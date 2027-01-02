@@ -1,4 +1,4 @@
-import { TorusGeometry, type Object3D } from "three"
+import type { Object3D } from "three"
 import { furniture } from "../furniture"
 import type { Sky } from "../room"
 import { Art } from "./art"
@@ -176,23 +176,4 @@ export function dish(a: Art, parent: Object3D, water: boolean, fed: boolean, amo
         10,
       )
   return bowl
-}
-
-export function yarn(a: Art, parent: Object3D) {
-  const ball = a.group(parent)
-  a.oval(ball, "#864497", 0, 0, 0, 0.98, 0.98, 0.98, 24)
-  // All fifteen strands are circles. Share one closed loop and vary the
-  // radius and height of each winding instead of tessellating fifteen paths.
-  const loop = a.shape("yarn-loop", () => new TorusGeometry(1, 0.082, 7, 28))
-  for (let i = 0; i < 3; i++) {
-    const group = a.group(ball)
-    group.rotation.set(i * 0.9, i * 0.6, 0.8 + i * 1.65)
-    const color = ["#a666be", "#c379da", "#b567cc"][i]
-    for (let j = -2; j <= 2; j++) {
-      const y = j * 0.156
-      const r = Math.sqrt(1 - y * y) + i * 0.028
-      a.solid(group, loop, color, 0, y, 0, r, r, 1).rotation.x = Math.PI / 2
-    }
-  }
-  return ball
 }

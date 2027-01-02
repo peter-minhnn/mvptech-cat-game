@@ -144,12 +144,11 @@ test("Kê gối, đổi trưng bày, phụ gói một món, thanh toán một ca
   expect((await saved(page))?.coins).toBe(g.coins + o.pay)
 })
 
-test("Sinh nhật 3D dùng lại cảnh ngày hội trong ảnh và lưu riêng bản thử", async ({ page, start }) => {
+test("Sinh nhật 3D dùng lại cảnh ngày hội trong ảnh và lưu quà vào Album", async ({ page, start }) => {
   const g = family()
   g.day = g.cat!.greeted = g.cat!.eventDone = 30
   g.cat!.house = { page: "celebrate", look: "flower" }
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Nhà của bé").tap()
   const d = page.getByRole("dialog")
@@ -160,7 +159,7 @@ test("Sinh nhật 3D dùng lại cảnh ngày hội trong ảnh và lưu riêng 
   await button(page, "Nhật ký").tap()
   await button(d, "Album").tap()
   await expect(d.getByRole("img", { name: /Sinh nhật/ })).toHaveAttribute("width", "1440")
-  expect((await saved(page))?.cat?.house?.parties).toBeUndefined()
+  expect((await saved(page))?.cat?.house?.parties).toEqual([{ day: 30, look: "flower" }])
 })
 
 test("Tặng bánh sinh nhật, tải PNG, lật ảnh cũ không mất quà", async ({ page, start }) => {

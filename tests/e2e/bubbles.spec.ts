@@ -1,4 +1,3 @@
-import { storageKey } from "../../src/save"
 import { bubbleLayout, bubbleSlot } from "../../src/bubbles"
 import { newMatch } from "../../src/play"
 import { playLayout, roomHeight } from "../../src/playLayout"
@@ -50,12 +49,11 @@ test("Nối bóng trong phòng, hủy giữa đường, tải lại và hoàn th
   await expect(page.locator(".points")).toHaveText("3 điểm")
 })
 
-test("Nối bóng bằng một nét ở bản 3D, giữ nguyên điểm ở bản chính", async ({ page, start }) => {
+test("Nối bóng bằng một nét ở bản 3D, lưu điểm vào bản chính", async ({ page, start }) => {
   const g = family(3)
   g.motion = true
   g.cat!.eventDone = g.day
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Chơi").tap()
   await button(page, "Trò chơi").tap()
@@ -69,16 +67,12 @@ test("Nối bóng bằng một nét ở bản 3D, giữ nguyên điểm ở bả
     const [x, y] = l.corners[i]
     return page.mouse.move(r.x + (x * r.height) / roomHeight, r.y + (y * r.height) / roomHeight)
   }
-  // Read the shuffled order from the isolated trial save.
-  const match = await page.evaluate(
-    (key) => JSON.parse(sessionStorage.getItem("3d:" + key)!).cat.match,
-    storageKey,
-  )
+  const match = (await saved(page))!.cat!.match!
   await move(bubbleSlot(match, 0))
   await page.mouse.down()
   await move(bubbleSlot(match, 1))
   await page.mouse.up()
   await expect(page.locator(".points")).toHaveText("1 điểm")
   await expect(page.locator(".round-caption")).toContainText("Nối từ số 1")
-  expect((await saved(page))?.cat?.match).toBeUndefined()
+  expect((await saved(page))?.cat?.match?.score).toBe(1)
 })

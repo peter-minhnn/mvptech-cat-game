@@ -2,7 +2,6 @@ import {
   lazy,
   Suspense,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -32,22 +31,19 @@ import "./home.css"
 import { afterExercise, mealDue, today, sync, advance, age, convalescence, type Game } from "./game"
 import { growth } from "./houseState"
 import { loadGame, saveGame, switchTrial, type GameStore } from "./save"
-import { AppContext, RoomPainter, type Panel } from "./shared"
+import { AppContext, type Panel } from "./shared"
 import { Opening } from "./Intro"
 
 const voicePitch = (game: Game) =>
   game.cat?.signed ? [1.07, 1, 0.89][growth(age(game))] * (1 - 0.12 * convalescence(game.cat)) : 1
 const Onboarding = lazy(() => import("./Onboarding"))
 
-// The opening only needs the street and adoption flow. Load the room and
-// its stories together when entering the game or opening a menu.
-const pixelRoom = {
-  Home: lazy(() => import("./Home").then((room) => ({ default: room.Home }))),
-  Panels: lazy(() => import("./Home").then((room) => ({ default: room.Panels }))),
-}
+// Load the room only after adoption. The street uses the same 3D painter.
+const Home = lazy(() => import("./Home").then((room) => ({ default: room.Home })))
+const Panels = lazy(() => import("./Home").then((room) => ({ default: room.Panels })))
+const PhoneCheck = lazy(() => import("./PhoneCheck"))
 
 function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
-  const { Home, Panels } = useContext(RoomPainter) ?? pixelRoom
   const [initial] = useState(() => loadGame(store))
   const [g, setGame] = useState(initial.g)
   const current = useRef(g)
@@ -360,31 +356,36 @@ function App({ store, children }: { store?: GameStore; children?: ReactNode }) {
   )
 }
 const root = createRoot(document.getElementById("root")!)
-if (new URLSearchParams(location.search).get("kiemtra") === "1") {
-  const PhoneCheck = lazy(() => import("./PhoneCheck"))
+const url = new URL(location.href)
+const checking = url.searchParams.get("kiemtra") === "1"
+if (url.searchParams.has("3d")) {
+  // Old bookmarks go to the same game. Never copy a demo over a real save.
+  url.searchParams.delete("3d")
+  history.replaceState(history.state, "", url)
+}
+
+function unavailable(message: string) {
   root.render(
-    <Suspense fallback={<div className="notice">Đang mở bàn thử…</div>}>
-      <PhoneCheck App={App} />
-    </Suspense>,
+    <main className="graphics-error">
+      <section className="box">
+        <h1>Mèo Ơi!</h1>
+        <p role="alert">{message}</p>
+        <button className="gold" onClick={() => location.reload()}>Thử lại</button>
+      </section>
+    </main>,
   )
-} else if (new URLSearchParams(location.search).get("3d") === "1") {
-  // Mount as soon as the module arrives, without waiting for a Suspense
-  // fallback to finish displaying. Keep the real save out of the error path.
-  root.render(
-    <div className="notice" role="status">
-      Đang mở phòng 3D…
-    </div>,
-  )
-  import("./model/Preview").then(
-    ({ default: Preview }) => root.render(<Preview App={App} />),
-    () =>
-      root.render(
-        <div className="notice" role="alert">
-          Chưa tải được phòng 3D.{" "}
-          <a href="./" style={{ pointerEvents: "auto" }}>
-            Về bản chính
-          </a>
-        </div>,
-      ),
-  )
-} else root.render(<App />)
+}
+
+root.render(<div className="notice" role="status">Đang mở phòng 3D…</div>)
+import("./model/Game3D").then(
+  ({ default: Game3D }) => root.render(
+    <Game3D onFailure={() => unavailable("Chưa mở được 3D. Hãy bật tăng tốc đồ họa hoặc dùng trình duyệt hỗ trợ WebGL 2.")}>
+      {checking ? (
+        <Suspense fallback={<div className="notice">Đang mở bàn thử…</div>}>
+          <PhoneCheck App={App} />
+        </Suspense>
+      ) : <App />}
+    </Game3D>,
+  ),
+  () => unavailable("Chưa tải được phòng 3D. Kiểm tra kết nối mạng rồi thử lại nhé."),
+)

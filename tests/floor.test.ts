@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { adopt, advance, care, leave, needs, newGame, revive, type Game } from "../src/game.ts"
 import { hygieneAlert, spillDelay } from "../src/careFace.ts"
-import { cleanFloor, floorWarning, pendingFloor, spill } from "../src/floor.ts"
+import { cleanFloor, floorWarning, pendingFloor, spill, wipePrint } from "../src/floor.ts"
 import { restore, saveGame, switchTrial } from "../src/save.ts"
 
 function home(day = 3) {
@@ -44,9 +44,49 @@ test("Bé khỏe chờ khay sau bữa ăn, hai kiểu sự cố đều phải d�
     assert.equal(needs(h)[1], 45)
     next(h)
     assert.equal(needs(h)[1], 100)
+    assert.equal(hygieneAlert(h)?.route, "floor")
+    for (const i of [1, 0, 2]) wipePrint(h, day, i)
     assert.equal(hygieneAlert(h), undefined)
     assert.equal(h.coins, coins)
     assert.equal(spillDelay(h), 0)
+  }
+})
+
+test("Dấu chân lau theo ý, lưu giữa lượt, ưu tiên khay và chỉ ghi nhật ký một lần", () => {
+  const g = home()
+  spill(g, g.day)
+  wipePrint(g, g.day, 1)
+  assert.equal(g.cat!.floor!.prints, undefined)
+  next(g)
+  next(g)
+  next(g)
+  assert.equal(hygieneAlert(g)?.label, "Đầy!")
+  wipePrint(g, g.day, 1)
+  const h = restore(JSON.stringify(g), g.date).g
+  const c = h.cat!
+  const before = structuredClone(c)
+  for (const i of [1, -1, 3]) wipePrint(h, h.day, i)
+  wipePrint(h, h.day - 1, 0)
+  assert.deepEqual(c.floor!.prints, [0, 2])
+  for (const i of [2, 0, 0]) wipePrint(h, h.day, i)
+  assert.deepEqual(c.floor!.prints, [])
+  assert.equal(c.log.length, before.log.length + 1)
+  assert.match(c.log[0].text, /dấu chân/)
+  assert.equal(c.missed, before.missed)
+  assert.deepEqual(c.tasks, before.tasks)
+  assert.equal(c.stamps, before.stamps)
+  assert.equal(h.coins, g.coins)
+})
+
+test("Dấu chân cũ, sai định dạng hoặc qua ngày không làm bẩn sàn trở lại", () => {
+  const g = home(1)
+  const f = { day: 1, kind: "pee", spot: "drawer", step: "done" } as const
+  for (const prints of [undefined, 4, null, [2, 2, -1, 4, "1"]]) {
+    const cat = { ...g.cat, floor: { ...f, prints } }
+    const h = restore(JSON.stringify({ ...g, cat }), g.date).g
+    assert.deepEqual(h.cat!.floor?.prints, Array.isArray(prints) ? [2] : undefined)
+    advance(h, 1)
+    assert.equal(h.cat!.floor, undefined)
   }
 })
 

@@ -139,6 +139,7 @@ export const moments = {
   },
 } as const satisfies Record<string, Entry>
 
+export const woolEnding = "Bé đặt bóng dưới cằm. Hai đứa giống nhau đến nỗi mình suýt gãi nhầm quả bóng!"
 export type Moment = keyof typeof moments
 export type WallPhoto = Moment | Trait
 export function isPair(id?: WallPhoto): id is Trait {
@@ -149,6 +150,7 @@ export type Visit = { place: Place; moment: Moment; step: number }
 export type RoomMemories = {
   shade?: { open: number; rain: boolean }
   firstMorning?: number
+  woolPhoto?: number
   explored: Place[]
   photos: Partial<Record<Moment, number>>
   frame?: WallPhoto
@@ -229,10 +231,16 @@ export function followClue(g: Game) {
     room.explored.push(place)
     remember(c, moments[moment].trait)
   }
+  const matching = moment === "ball" && c.wool === "coat" && !room.woolPhoto
   if (!room.photos[moment]) {
     room.photos[moment] = age(g)
     room.frame ??= moment
-    log(g, "Ảnh mới • " + moments[moment].title + ". " + moments[moment].ending)
+    if (!matching) log(g, "Ảnh mới • " + moments[moment].title + ". " + moments[moment].ending)
+  }
+  // Keep the original discovery date even if the first matching pass came later.
+  if (matching) {
+    room.woolPhoto = age(g)
+    log(g, "Ảnh mới • Bóng len đôi. " + woolEnding)
   }
 }
 

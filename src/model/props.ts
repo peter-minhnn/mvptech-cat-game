@@ -1,6 +1,8 @@
 import type { Object3D } from "three"
 import type { Art } from "./art"
-import { dish, yarn, plant } from "./room"
+import { dish, plant } from "./room"
+import { yarn } from "./yarn"
+import { coats } from "../coats"
 import { scratchPost } from "./interior"
 import { extra } from "./extras"
 import { sandTray } from "./sandTray"
@@ -30,8 +32,8 @@ export function prop(a: Art, parent: Object3D, name: string) {
     bowl.position.set(56, 28, 0)
     return
   }
-  if (name === "ball") {
-    const ball = yarn(a, parent)
+  if (name === "ball" || name.startsWith("wool-")) {
+    const ball = yarn(a, parent, coats.find((coat) => name === "wool-" + coat))
     ball.position.set(56, 56, 0)
     ball.scale.setScalar(49)
     return

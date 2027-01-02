@@ -138,7 +138,7 @@ function keepsake(c: Cat, week: number) {
           ? "Chiếc hộp bạn lót cho bé vẫn là góc riêng trong nhà."
           : "Từ hôm về đây, bé nhận luôn tấm thảm trước cửa sổ làm chỗ của mình.",
     )
-  return { gift, charm, frame, details }
+  return { gift, charm, frame, details, matching: frame === "ball" && !!c.room?.woolPhoto }
 }
 
 // Each card is derived only from the archived cat and the requested week.

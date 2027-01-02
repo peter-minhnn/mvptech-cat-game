@@ -1,6 +1,7 @@
 import type { Coat } from "./coats"
 import { drawCat, catFrame, ink, paper, pixels, modelSprite, type Point, type Pose } from "./pixels"
 import { plant } from "./scenes"
+import { drawWool } from "./woolArt"
 import type { Moment } from "./room"
 
 // The same 192×100 illustration is used for play, the album and the wall.
@@ -26,18 +27,18 @@ const clues: Record<Moment, Point[]> = {
     [72, 47],
   ],
   sock: [
-    [41, 23],
-    [82, 72],
-    [22, 48],
+    [46, 18],
+    [72, 61],
+    [33, 39],
   ],
   snack: [
-    [30, 70],
-    [76, 24],
-    [51, 48],
+    [37, 61],
+    [72, 18],
+    [54, 39],
   ],
   leaf: [
     [99, 84],
-    [61, 68],
+    [61, 79],
     [24, 84],
   ],
   dream: [
@@ -56,29 +57,11 @@ const clues: Record<Moment, Point[]> = {
     [64, 70],
   ],
 }
-const modelTargets: Partial<Record<Moment, Point[]>> = {
-  leaf: [
-    [99, 84],
-    [61, 79],
-    [24, 84],
-  ],
-  snack: [
-    [37, 61],
-    [72, 18],
-    [54, 39],
-  ],
-  sock: [
-    [46, 18],
-    [72, 61],
-    [33, 39],
-  ],
-}
-export function target(moment: Moment, step: number, modeled = false) {
-  if (modeled && modelTargets[moment]) return modelTargets[moment][step]
+export function target(moment: Moment, step: number) {
   return clues[moment][step]
 }
 
-export function motif(ctx: CanvasRenderingContext2D, moment: Moment, x: number, y: number) {
+export function motif(ctx: CanvasRenderingContext2D, moment: Moment, x: number, y: number, wool?: Coat) {
   ctx.save()
   ctx.translate(x, y)
   const { rect: r, ellipse: e, poly: p } = pixels(ctx)
@@ -171,24 +154,10 @@ export function motif(ctx: CanvasRenderingContext2D, moment: Moment, x: number, 
       }
       r(paper, -3, -3, 4, 3)
       break
-    case "ball": {
-      const ball = modelSprite?.("ball")
-      if (ball) {
-        ctx.drawImage(ball, -12, -12, 25, 25)
-        break
-      }
-      e(ink, 0, 0, 12, 12)
-      e("#634181", 0, 0, 11, 11)
-      e("#905ab1", -1, -1, 10, 9)
-      for (let i = 0; i < 8; i++) {
-        r("#e9bffa", i - 9, 2 - i, 3, 2)
-        r("#b887da", i - 2, 7 - i, 3, 2)
-        r("#5f4485", i, i - 8, 2, 2)
-        r("#d69de9", i + 1, i - 9, 2, 2)
-      }
-      r("#fff0fb", -7, -7, 4, 2)
-      r("#e9bffa", -8, -5, 2, 2)
-    }
+    case "ball":
+      ctx.translate(-12, -12)
+      drawWool(ctx, wool)
+      break
   }
   ctx.restore()
 }
@@ -305,7 +274,13 @@ export function drawBackdrop(ctx: CanvasRenderingContext2D, moment: Moment, step
   return { end, dream, wood }
 }
 
-export function drawPicture(ctx: CanvasRenderingContext2D, coat: Coat, moment: Moment, step = 3) {
+export function drawPicture(
+  ctx: CanvasRenderingContext2D,
+  coat: Coat,
+  moment: Moment,
+  step = 3,
+  matching = false,
+) {
   const { end, dream, wood } = drawBackdrop(ctx, moment, step)
   const { rect: r, ellipse: e } = pixels(ctx)
   const nap = dream || (end && moment === "sock")
@@ -334,7 +309,7 @@ export function drawPicture(ctx: CanvasRenderingContext2D, coat: Coat, moment: M
     motif(ctx, "leaf", 68, 80)
   } else {
     if (moment === "butterfly") motif(ctx, moment, 126, 42)
-    else motif(ctx, moment, ...clues[moment][2])
+    else motif(ctx, moment, ...clues[moment][2], matching ? coat : undefined)
     if (dream) motif(ctx, moment, 83, 24)
   }
 }

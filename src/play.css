@@ -171,7 +171,7 @@
   transform-origin: 0 0;
   max-width: none;
 }
-.preview-room .in-round .modeled ~ .pet::before {
+.room-3d .in-round .modeled ~ .pet::before {
   opacity: 1;
   clip-path: none;
   background: radial-gradient(ellipse, #4a243ac4, #48243c5e 45%, transparent 72%);

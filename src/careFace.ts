@@ -65,6 +65,8 @@ export function hygieneAlert(g: Game) {
     return { label: "Gấp!", hint: "Bé sắp đi ngoài khay. Dọn cát ngay", route: "clean" } as const
   if (clumps(c) === 3)
     return { label: "Đầy!", hint: "Khay cát đầy. Dọn cát", route: "clean" } as const
+  if (c.tasks.includes("litter") && c.floor?.prints?.length)
+    return { label: "Lau", hint: "Còn dấu chân trên sàn. Lau dấu chân", route: "floor" } as const
 }
 
 // Two gentle taps, then look back. Both renderers sample time since arrival.

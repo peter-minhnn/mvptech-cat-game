@@ -1,0 +1,73 @@
+.wool-hint {
+  min-height: 2lh;
+}
+.wool::before {
+  left: 6%;
+  width: 88%;
+  height: 27%;
+}
+.wool .cat-art {
+  position: absolute;
+  bottom: 18%;
+  left: 38%;
+  width: min(50%, calc(var(--size) * 0.87));
+}
+.wool .shuttle,
+.wool .wool-ball {
+  position: absolute;
+  translate: -50% -50%;
+  width: min(24%, calc(var(--size) * 0.44));
+  min-width: 44px;
+  aspect-ratio: 1;
+  top: 73%;
+  left: 29%;
+}
+.wool .shuttle {
+  top: 77%;
+  left: 80%;
+  z-index: 2;
+  cursor: grab;
+}
+.loose-wool {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.loose-wool:not(:has(+ .shuttle[data-carry])) { visibility: hidden }
+.shuttle svg {
+  width: 84%;
+  pointer-events: none;
+  rotate: -15deg;
+}
+.shuttle[data-carry] {
+  cursor: grabbing;
+}
+.shuttle[data-near] svg {
+  rotate: 12deg;
+}
+.wool-ball canvas {
+  width: 100%;
+  pointer-events: none;
+  scale: 0.55;
+  translate: 0 13%;
+}
+.wool-ball [data-turn="1"] { scale: 0.7; translate: 0 6%; --wrapped: -1turn }
+.wool-ball [data-turn="2"] { scale: 0.85; translate: 0 -1%; --wrapped: -2turn }
+.wool-ball [data-turn="3"] { scale: 1; translate: 0 -8%; --wrapped: -3turn }
+.room-3d .wool canvas { image-rendering: auto }
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .shuttle:not([data-carry]) {
+    transition: transform 180ms ease-out;
+  }
+  .game:not(.still) .shuttle[data-carry] svg { scale: 1.1 }
+  .game:not(.still) .wool-ball canvas {
+    rotate: var(--wrapped, 0turn);
+    transition: scale 320ms ease-out, translate 320ms ease-out, rotate 320ms ease-out;
+  }
+  .game:not(.still) .shuttle[data-carry] + .wool-ball canvas {
+    transition: none;
+    rotate: calc(var(--wrapped, 0turn) - var(--pull, 0) * 1turn);
+  }
+}

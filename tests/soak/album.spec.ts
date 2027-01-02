@@ -18,7 +18,6 @@ for (const minutes of [1, 10]) {
     }
     await start(game)
     const before = await saved(page)
-    await page.goto("/?3d=1")
     await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
     const renderer = await page.locator(".modeled canvas:last-child").evaluate((node) => {
       const gl = (node as HTMLCanvasElement).getContext("webgl2")
@@ -56,7 +55,7 @@ for (const minutes of [1, 10]) {
         await until(at + 37_500)
         await expect(button(page, "Tắt âm thanh")).toBeVisible()
         await expect(page.locator(".window-rain i").first()).toBeVisible()
-        await expect(page.locator(".model-warning")).toHaveCount(0)
+        await expect(page.locator(".graphics-error")).toHaveCount(0)
       }
       await until(begin + duration + (minutes === 10 ? 1000 : 0))
       await tap("Cài đặt")
@@ -67,6 +66,7 @@ for (const minutes of [1, 10]) {
       await info.attach(`Lượt ${pass}`, { body: text, contentType: "text/plain" })
       console.log(info.project.name, text)
     }
-    expect(await saved(page)).toEqual(before)
+    expect((await saved(page))?.cat?.tasks).toEqual(before?.cat?.tasks)
+    expect((await saved(page))?.coins).toEqual(before?.coins)
   })
 }

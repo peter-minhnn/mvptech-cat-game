@@ -381,7 +381,7 @@ export function CarePanels() {
       close()
       notify(msg)
       if (age(g) % 30 === 0) open("report")
-    } else say(completedTask && panel === "food" ? "" : msg)
+    } else say(completedTask && (panel === "food" || panel === "brush") ? "" : msg)
     return completedTask
   }
   const titles: Record<string, string> = {

@@ -276,7 +276,7 @@ export function scenery(c: Pen, m: Moment) {
 export function details(c: Pen, m: Moment, step: number) {
   const { line, box, wash, shade, oval } = tools(c)
   if (m === "sock" || m === "snack") {
-    const [, y] = target(m, Math.min(step, 2), true)
+    const [, y] = target(m, Math.min(step, 2))
     shade(56, y + 18, 52, 5)
     box("#743d32", 14, y - 5, 84, 12, 2)
     box(wash(y + 2, 15, "#ffcb83", "#e99151", "#c5713a"), 12, y + 2, 88, 15, 2)
@@ -293,6 +293,6 @@ export function details(c: Pen, m: Moment, step: number) {
   if (m === "scratch")
     for (let i = 0; i < step; i++)
       for (const j of [-2, 0, 2]) line("#ae613d", 0.9, 63 + j, 21 + i * 22, 65 + j, 29 + i * 22)
-  if (m === "leaf") for (let i = step + 1; i < 3; i++) sprite(c, "leaf", ...target(m, i, true), 20)
+  if (m === "leaf") for (let i = step + 1; i < 3; i++) sprite(c, "leaf", ...target(m, i), 20)
   if (m === "dream") quilt(c)
 }

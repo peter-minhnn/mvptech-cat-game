@@ -1,4 +1,6 @@
 import {
+  lazy,
+  useTransition,
   useContext,
   useLayoutEffect,
   useEffect,
@@ -453,20 +455,26 @@ export function Pantry({ act, tasting }: { act: Act; tasting?: Tasting }) {
   )
 }
 
+const WoolGame = lazy(() => import("./WoolGame"))
+
 function Groom({ act }: { act: Act }) {
   const { g } = useGame(),
     c = g.cat!
   const done = c.tasks.includes("brush")
+  const [winding, setWinding] = useState(false)
+  const [opening, startOpening] = useTransition()
+  const unlocked = typeof c.wool === "string"
   const [reaction, stroke] = useState<{ gesture: "right" }>()
   const brush = useTool("brush", () => {
     if (!act("brush")) return false
     stroke({ gesture: "right" })
     return true
   })
+  if (winding) return <WoolGame back={() => setWinding(false)} />
   return (
     <>
       <p className="center">
-        {done ? "Bé thơm tho rồi!" : "Cầm lược kéo dọc lưng bé hoặc vuốt nhẹ lên bộ lông."}
+        {done ? "Lông bé mềm mượt rồi!" : "Cầm lược kéo dọc lưng bé hoặc vuốt nhẹ lên bộ lông."}
       </p>
       <div className="care-scene groom">
         <button
@@ -489,10 +497,19 @@ function Groom({ act }: { act: Act }) {
         {done && <Heart className="brush-heart" fill="#df554f" />}
       </div>
       <Actions>
-        <button className="gold" onClick={() => brush.tap()} disabled={done}>
+        <button className={done ? "soft" : "gold"} onClick={() => brush.tap()} disabled={done}>
           <Brush />
           {done ? "Đã chải lông" : "Chải lông"}
         </button>
+        {(done || c.wool) && c.missed < 3 && (
+          <button
+            className={done ? "gold" : "soft"}
+            disabled={opening}
+            onClick={() => startOpening(() => setWinding(true))}
+          >
+            {opening ? "Đang lấy len…" : unlocked ? "Màu bóng len" : c.wool ? "Cuộn tiếp" : "Cuộn len"}
+          </button>
+        )}
       </Actions>
     </>
   )
@@ -551,6 +568,11 @@ function Clean({ act }: { act: Act }) {
         {done && <strong>Sạch bong!</strong>}
       </div>
       <Actions>
+        {!!c.floor?.prints?.length && (
+          <button className="soft" onClick={() => open("floor")}>
+            Lau dấu chân
+          </button>
+        )}
         <button className="soft" disabled={c.tasks.includes("brush")} onClick={() => open("brush")}>
           <Brush />
           Chải lông

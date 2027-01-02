@@ -54,6 +54,25 @@
   touch-action: none;
   z-index: 2;
 }
+.floor-stage .floor-print {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  width: max(44px, 18%);
+  color: #80472e;
+}
+.floor-print svg {
+  width: 75%;
+  height: auto;
+  rotate: 24deg;
+  opacity: 0.8;
+}
+.floor-print[data-print="1"] svg {
+  rotate: 48deg;
+}
+.floor-stage .print-towel {
+  left: 84%;
+}
 .floor-tool:active {
   cursor: grabbing;
 }
@@ -61,6 +80,10 @@
   .game:not(.still) .floor-tool[data-carry] canvas {
     scale: 1.09;
     rotate: -8deg;
+  }
+  .game:not(.still) .print-towel[data-carry][data-near] canvas {
+    rotate: 9deg;
+    scale: 0.9;
   }
 }
 .floor-stain {

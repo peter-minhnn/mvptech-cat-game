@@ -38,6 +38,7 @@ export const test = base.extend<{ start: (game?: Game) => Promise<void> }>({
         })
       }
       await page.goto("/")
+      await page.locator(".game").waitFor()
     })
     expect(errors).toEqual([])
   },

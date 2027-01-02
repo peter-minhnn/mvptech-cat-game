@@ -104,7 +104,15 @@ let renderer: WebGLRenderer | undefined,
   unavailable = false
 const camera = new OrthographicCamera(0, 112, 112, 0, 1, 1000)
 camera.position.z = 500
-function buffer() {
+let reportFailure: (() => void) | undefined
+export function stopGraphics() {
+  if (unavailable) return
+  unavailable = true
+  const notify = reportFailure
+  if (notify) queueMicrotask(notify)
+}
+
+export function buffer() {
   if (unavailable) return
   if (!renderer) {
     const canvas = document.createElement("canvas")
@@ -114,18 +122,14 @@ function buffer() {
       powerPreference: "low-power",
     })
     if (!context) {
-      unavailable = true
-      setModelPainter()
+      stopGraphics()
       return
     }
     renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
     renderer.setSize(256, 256, false)
     canvas.addEventListener(
       "webglcontextlost",
-      () => {
-        unavailable = true
-        disposePortraits()
-      },
+      stopGraphics,
       { once: true },
     )
   }
@@ -169,6 +173,7 @@ export function releaseIdleImages() {
 }
 
 export function disposePortraits() {
+  reportFailure = undefined
   setModelPainter()
   clearPrints()
   for (const model of pool) model.art.dispose()
@@ -227,10 +232,12 @@ function paintRoom(
       copy.drawImage(r.domElement, 0, 0)
       copied = true
     } catch {
+      if (ctx) stopGraphics()
       return false
     } finally {
       if (art !== roomArt) art.dispose()
       else if (!copied || rooms.size + 1 >= houseRooms.length) releaseRoomArt()
+      else art.releaseBatches() // Don't retain a flattened scene through a mesh's parent.
       renderer?.setSize(256, 256, false)
     }
   }
@@ -285,7 +292,7 @@ function paint(
   maturity: number,
   now?: number,
 ) {
-  // The live room owns its own rig and a hidden pixel fallback.
+  // The live room has its own rig. Keep only the hit target in the DOM.
   if (ctx.canvas.parentElement?.matches(".pet") && !ctx.canvas.closest(".in-round,.in-trail"))
     return false
   const key =
@@ -325,8 +332,9 @@ function paint(
     small,
   )
   const eating = f.gesture === "eat" || f.gesture === "sip"
+  const shiver = pose === "wet" && dt ? Math.sin(model.time * 35) * Math.max(0, Math.cos(model.time * 1.7)) ** 8 : f.shiver
   const x =
-    49 + (f.play ? 7 - direction * 5 : 9) * stride.weight + f.shiver + (eating ? f.lean * 1.35 : 0)
+    49 + (f.play ? 7 - direction * 5 : 9) * stride.weight + shiver + (eating ? f.lean * 1.35 : 0)
   pet.position.x += (x - pet.position.x) * blend
   if (spin) {
     // Leave space for the whiskers and tail as they turn into profile.
@@ -369,25 +377,23 @@ function paint(
   return true
 }
 
-export function installPortraits() {
-  // A saved panel may mount before the main room checks WebGL support.
-  // Choose pixel art and pixel hit targets together in that case.
+export function installPortraits(onFailure: () => void) {
   try {
-    if (!buffer()) return
+    if (!buffer()) return false
   } catch {
-    unavailable = true
     disposePortraits()
-    return
+    return false
   }
+  reportFailure = onFailure
   setModelPainter((...args) => {
     try {
       return paint(...args)
     } catch {
-      unavailable = true
-      disposePortraits()
+      stopGraphics()
       return false
     }
   }, bakedSprite)
+  return true
 }
 
 export function bakedSprite(name: string, build = prop) {

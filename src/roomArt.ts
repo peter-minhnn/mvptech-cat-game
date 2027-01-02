@@ -1,27 +1,18 @@
 import type { Coat } from "./coats"
 import { ink, paper, pixels } from "./pixels"
-import { floor, plant } from "./scenes"
-import { drawPicture, windowGuest } from "./picture"
-import { momentAt, sky, type Moment, type Sky } from "./room"
+import { drawPicture } from "./picture"
+import type { Moment } from "./room"
 import type { Trait } from "./game"
-
 import { furniture } from "./furniture"
 
 type Decoration = {
-  wall?: number
   lights?: 0 | 1
-  customBasket?: boolean
-  spilled?: boolean
-  keepsake?: boolean
   nook?: 0 | 1
   stamp?: 0 | 1
-  garden?: boolean
-  coat?: Coat
+  coat: Coat
   photo?: Moment | HTMLCanvasElement
   clip?: 0 | 1
   post?: boolean
-  day?: number
-  weather?: Sky
 }
 // Keep the postcard renderer out of the room download until a pair photo is on the wall.
 export async function pairCanvas(coat: Coat, photo: Trait) {
@@ -33,86 +24,14 @@ export async function pairCanvas(coat: Coat, photo: Trait) {
   return canvas
 }
 
-export function drawRoom(
+// Preserve the player's choices in the printed card, over the rendered room.
+export function decorateCard(
   ctx: CanvasRenderingContext2D,
   w: number,
-  {
-    nook,
-    stamp,
-    garden,
-    coat = "ginger",
-    photo,
-    clip,
-    post,
-    day,
-    spilled,
-    keepsake,
-    lights,
-    customBasket,
-    wall = 0,
-    weather = sky(1, 12),
-  }: Decoration,
+  { nook, stamp, coat, photo, clip, post, lights }: Decoration,
 ) {
-  const { rect: r, ellipse: e, poly: p } = pixels(ctx)
-  const { win, shelf, drawer, basket, scale, windowY, frameX, frameY, compact } = furniture(w)
-  const night = weather.light === "night",
-    dusk = weather.light === "sunset"
-  const tint = night
-    ? ["#78759a", "#477979", "#515484", "#997269"]
-    : ["#e7a69e", "#83bfae", "#a3b7dc", "#ebbf74"]
-  r(!wall && dusk && !night ? "#ef907b" : tint[wall], 0, 0, w, 180)
-  for (let i = 0; i < w; i += 16) {
-    r(wall ? "#61436518" : night ? "#6d678d" : dusk ? "#df806d" : "#e19c95", i, 0, 8, 180)
-    for (let j = i % 32 ? 0 : 9; j < 180; j += 18) r(night ? "#a699b2" : "#f8c5b5", i + 5, j, 2, 2)
-  }
-  floor(ctx, w, 173, night)
-  r(night ? "#c497a5" : "#ffdbad", 0, 169, w, 4)
-  p(night ? "#98b9f02e" : dusk ? "#fff0b464" : "#fff0b447", [
-    [win, 173],
-    [win + 39, 173],
-    [win + 82, 253],
-    [win + 43, 253],
-  ])
-  ctx.save()
-  ctx.translate(0, windowY - 60)
-  // A four-pane window, hills and a small plant on the sill.
-  r("#985438", win, 60, 48, 61)
-  r(paper, win + 1, 61, 46, 59)
-  const blue = weather.rain ? "#657198" : night ? "#333860" : dusk ? "#ffbd80" : "#9cd3eb"
-  r(blue, win + 4, 64, 40, 51)
-  if (!weather.rain) {
-    e("#fff6ad", win + 34, dusk ? 86 : 72, 5, 5)
-    if (night) {
-      e(blue, win + 36, 70, 4, 4)
-      for (let i = 0; i < 11; i++) r(paper, win + 6 + ((i * 7) % 32), 66 + ((i * 5) % 22))
-    } else {
-      r(paper, win + 7, 73, 13, 3)
-      r(paper, win + 10, 71, 7, 3)
-    }
-  } else {
-    for (let i = 0; i < 11; i++) r("#a0c7ef", win + 6 + ((i * 13) % 36), 67 + ((i * 11) % 28), 1, 5)
-    if (weather.storm)
-      p("#ffc962", [
-        [win + 31, 66],
-        [win + 37, 66],
-        [win + 34, 73],
-        [win + 38, 73],
-        [win + 29, 84],
-        [win + 31, 76],
-        [win + 28, 76],
-      ])
-  }
-  for (let j = 0; j < 40; j++) {
-    const hill = 94 + Math.round(Math.cos(j * 0.25) * 3)
-    r(night ? "#344e6a" : dusk ? "#b58363" : "#91c57d", win + 4 + j, hill, 1, 115 - hill)
-  }
-  r(night ? "#283e54" : dusk ? "#815745" : "#75ab61", win + 4, 105, 40, 10)
-  if (day && !weather.rain) {
-    const guest = momentAt("window", day)
-    windowGuest(ctx, guest, win + (guest === "visitor" ? 32 : 14), guest === "visitor" ? 100 : 82)
-  }
-  r(paper, win + 23, 62, 2, 54)
-  r(paper, win + 2, 88, 43, 2)
+  const { rect: r, ellipse: e } = pixels(ctx)
+  const { win, shelf, basket, frameX, frameY, compact } = furniture(w)
   if (lights !== undefined) {
     for (let i = 0; i < 48; i++) {
       const y = 58 + Math.round(4 * Math.sin((i * Math.PI) / 48))
@@ -124,24 +43,7 @@ export function drawRoom(
       }
     }
   }
-  r("#b76e52", win - 2, 121, 52)
-  r(paper, win - 2, 117, 52, 4)
-  if (keepsake) {
-    e("#a94e5a", win + 14, 80, 6, 4)
-    e("#ffaba2", win + 14, 80, 5, 3)
-    for (const i of [-1, 0, 1]) e("#ffe1ba", win + 14 + i * 5, 72 + Math.abs(i) * 2, 2, 2)
-  }
-  if (spilled) {
-    ctx.save()
-    ctx.translate(win + 7, 111)
-    ctx.rotate(Math.PI / 2)
-    plant(ctx, 0, 0, 0.81)
-    ctx.restore()
-    for (let i = 0; i < 8; i++) r("#754638", win + 13 + i * 2, 117 + ((i * 7) % 11), 2, 2)
-  } else plant(ctx, win + 16, 117, 0.81)
   if (stamp !== undefined) {
-    // Move the souvenir to the upper pane when the pot occupies the sill.
-    if (garden) ctx.translate(0, -27)
     const x = win + 29
     r(ink, x, 105, 13, 12)
     r(paper, x + 1, 106, 11, 10)
@@ -149,34 +51,6 @@ export function drawRoom(
     e(stamp ? paper : "#dc6046", x + 6, 111, 3, 3)
     if (stamp) e("#595c99", x + 8, 110, 3, 3)
   }
-  ctx.restore()
-  // Shelf below the interactive pledge.
-  r("#a0593a", shelf - 4, 120, 49, 3)
-  const colors = ["#5278c4", "#f0c95c", "#ce5e49", "#548a52", "#8066b7"]
-  colors.forEach((col, i) => {
-    const x = shelf + i * 5,
-      h = [12, 10, 14, 9, 12][i]
-    r(col, x, 120 - h, 4, h)
-    r(paper, x + 1, 122 - h, 2)
-  })
-  plant(ctx, shelf + 36, 120, 0.58)
-
-  // Keep the same furniture on a narrow phone, with a shorter chest under the sill.
-  const height = Math.round(31 * scale),
-    width = Math.round(50 * scale)
-  const top = 173 - height
-  r("#945435", drawer, top, width, height)
-  for (let i = 0; i < 2; i++) {
-    const y = top + 2 + Math.floor((i * (height - 2)) / 2)
-    r("#c67b50", drawer + 2, y, width - 4, Math.floor((height - 5) / 2))
-    r("#673f39", drawer + Math.round(width / 2) - 3, y + Math.floor(height / 5) - 1, 6, 2)
-  }
-  if (!compact) plant(ctx, drawer + 12, top, 1.35)
-  const book = drawer + width - 25
-  r("#f9db9a", book + 2, top - 5, 15, 5)
-  r("#956451", book + 1, top - 6, 16)
-  r("#dc6b59", book, top - 10, 16, 4)
-
   // A favourite nook and a separate basket. Leave a route between them on wide screens.
   if (nook !== undefined) {
     const x = compact ? w - 33 : Math.min(basket - 61, shelf + 2)
@@ -196,16 +70,6 @@ export function drawRoom(
       r("#a94949", x + 1, y + 19, 30)
     }
   }
-  if (!customBasket) {
-    const a = Math.round(25 * scale),
-      b = Math.round(12 * scale)
-    e("#9f5f44", basket, 169, a, b)
-    e("#bd7a47", basket, 167, a, b - 1)
-    e("#78433a", basket, 164, a - 1, b - 4)
-    e("#f5d2a0", basket, 164, a - 3, b - 5)
-    r("#de826c", basket, 163, a - 6, b + 2)
-    r(paper, basket, 162 + b, a - 6, 2)
-  }
   const f = compact ? 24 : 34
   r("#87453c", frameX, frameY, f, 22)
   r("#ffe1ae", frameX + 2, frameY + 2, f - 4, 18)
@@ -213,23 +77,13 @@ export function drawRoom(
     const canvas = document.createElement("canvas")
     canvas.width = 192
     canvas.height = 100
-    drawPicture(canvas.getContext("2d")!, coat, photo)
+    drawPicture(canvas.getContext("2d")!, coat, photo, undefined)
     ctx.imageSmoothingEnabled = false
     ctx.drawImage(canvas, frameX + 3, frameY + 3, f - 6, 16)
   } else if (photo) {
     ctx.imageSmoothingEnabled = false
     const crop = compact ? 132 : 176
     ctx.drawImage(photo, (216 - crop) / 2, 10, crop, 104, frameX + 3, frameY + 3, f - 6, 16)
-  } else {
-    r("#a2d4d8", frameX + 3, frameY + 3, f - 6, 16)
-    e("#ffe68e", frameX + f - 8, frameY + 8, 3, 3)
-    p("#588856", [
-      [frameX + 3, frameY + 19],
-      [frameX + 3, frameY + 15],
-      [frameX + 11, frameY + 10],
-      [frameX + f - 3, frameY + 18],
-      [frameX + f - 3, frameY + 19],
-    ])
   }
   if (clip !== undefined) {
     const x = frameX + f - 3,
@@ -262,6 +116,4 @@ export function drawRoom(
     r("#e87f69", x - 9, 144, 19, 5)
     ctx.restore()
   }
-  if (night || dusk || weather.rain)
-    r(night ? "#25195424" : dusk ? "#ec78371f" : "#48467f25", 0, 0, w, 270)
 }

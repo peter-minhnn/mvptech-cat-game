@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react"
 import { drawProp, modelSprite } from "./pixels"
 import { useGame } from "./shared"
 
-// The dock stays pixel art in both modes. Only room props use the 3D painter.
+// The dock uses a pixel icon. The room uses the rendered tray.
 export function LitterTray({ count }: { count: number }) {
   return (
     <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden>

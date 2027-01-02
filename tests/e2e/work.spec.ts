@@ -1,6 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
 import { jobs } from "../../src/game"
-import { storageKey } from "../../src/save"
 import { button, expect, family, saved, test } from "./game"
 
 async function drag(page: Page, from: Locator, to: Locator, y = 0.5) {
@@ -21,11 +20,6 @@ test("Ca 3D giữ đúng vùng đặt món và nét vẽ sau khi xoay màn hình
   const g = ready(0)
   g.motion = true
   await start(g)
-  await page.evaluate(({ key, g }) => sessionStorage.setItem("3d:" + key, JSON.stringify(g)), {
-    key: storageKey,
-    g,
-  })
-  await page.goto("/?3d=1")
   const d = page.getByRole("dialog")
   await expect(d.locator(".work-scenery").first()).toHaveAttribute("width", "576")
   await button(d, "Bắt đầu").tap()

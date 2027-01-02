@@ -552,11 +552,11 @@
     animation-timing-function: ease-in;
     animation-fill-mode: both;
   }
-  .preview-room .live .road-stripes::before,
-  .preview-room .live .road-stripes::after {
+  .room-3d .live .road-stripes::before,
+  .room-3d .live .road-stripes::after {
     animation-timing-function: linear;
   }
-  .preview-room .live .scooter .cat-art {
+  .room-3d .live .scooter .cat-art {
     animation-timing-function: ease-in-out;
   }
 }

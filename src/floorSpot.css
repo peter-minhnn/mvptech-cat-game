@@ -56,7 +56,7 @@
   .game:not(.still) .floor-spot[data-place="tray"] ~ .pet:has(.sulking) {
     animation: avoid-tray 4s steps(12) forwards;
   }
-  .preview-room
+  .room-3d
     .game:not(.still)
     .floor-spot[data-place="tray"]
     ~ .pet:is(:has(.sick), :has(.sulking)) {

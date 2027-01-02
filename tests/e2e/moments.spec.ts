@@ -1,18 +1,13 @@
 import { button, expect, family, test } from "./game"
 import { photos } from "../../src/room"
-import { storageKey } from "../../src/save"
 
 test("Tủ gỗ 3D khớp vị trí chạm khi xoay máy, tải lại và treo ảnh", async ({ page, start }) => {
   const game = family(3)
   game.motion = true
   game.mute = false
   game.cat!.room = { explored: [], photos: {}, visit: { moment: "snack", place: "drawer", step: 0 } }
-  await start(game)
-  await page.evaluate(
-    ({ key, game }) => sessionStorage.setItem(key, JSON.stringify({ ...game, panels: ["explore"] })),
-    { key: "3d:" + storageKey, game },
-  )
-  await page.goto("/?3d=1")
+  const state = { ...game, panels: ["explore"] }
+  await start(state)
   const scene = page.locator(".play-picture .moment-stage[data-scene=snack]")
   await expect(scene.locator(":scope > canvas").first()).toHaveAttribute("width", "768")
   await expect(scene.locator(".moment-pet canvas")).toHaveAttribute("width", "224")
@@ -38,12 +33,8 @@ test("Tủ gỗ 3D khớp vị trí chạm khi xoay máy, tải lại và treo �
 test("Khoảnh khắc 3D giữ đủ mười ảnh tĩnh và mở lại giỏ ngủ", async ({ page, start }) => {
   const game = family(3)
   game.cat!.room = { explored: [], photos: Object.fromEntries(photos.map((id) => [id, 2])) }
-  await start(game)
-  await page.evaluate(
-    ({ key, game }) => sessionStorage.setItem(key, JSON.stringify({ ...game, panels: ["photos"] })),
-    { key: "3d:" + storageKey, game },
-  )
-  await page.goto("/?3d=1")
+  const state = { ...game, panels: ["photos"] }
+  await start(state)
   const album = page.getByRole("dialog")
   await expect(album.locator(".print .moment-stage canvas")).toHaveCount(10)
   await expect(album.locator(".moment-pet")).toHaveCount(0)

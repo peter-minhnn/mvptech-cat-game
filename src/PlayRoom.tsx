@@ -4,7 +4,6 @@ import { flagDays } from "./houseState"
 import { age } from "./game"
 import { openAlbum } from "./albumPage"
 import { flagNames, Pennant } from "./Pennant"
-import { paintModel } from "./pixels"
 import { roundProbe } from "./roundProbe"
 import { landing, padIndex, padX, padY, showing, stepHint } from "./stepGame"
 import { fishName } from "./boatState"
@@ -144,8 +143,7 @@ function Round({
   const still = useStill()
   const coat = coatOf(c)
   const grown = c.stamps >= 14
-  const modeled = !!paintModel
-  const layout = useMemo(() => playLayout(roomWidth, grown, modeled), [roomWidth, grown, modeled])
+  const layout = useMemo(() => playLayout(roomWidth, grown), [roomWidth, grown])
   const bubbles = useMemo(() => bubbleLayout(layout), [layout])
   const trace = useRef<Trace>(undefined)
   const dirty = useRef(true)
@@ -216,18 +214,20 @@ function Round({
     if (playing || elapsed || still) return
     const start = performance.now()
     let animation = 0
-    if (paintModel) {
+    function sync() {
+      cancelAnimationFrame(animation)
+      if (document.hidden) return
       animation = requestAnimationFrame(function loop(now) {
-        if (!document.hidden) draw.current!(live.current, false, { idleTime: now - start })
+        draw.current!(live.current, false, { idleTime: now - start })
         animation = requestAnimationFrame(loop)
       })
-      return () => cancelAnimationFrame(animation)
     }
-    const id = window.setInterval(() => {
-      if (!document.hidden)
-        draw.current!(live.current, false, { idleTime: performance.now() - start })
-    }, 100)
-    return () => window.clearInterval(id)
+    sync()
+    document.addEventListener("visibilitychange", sync)
+    return () => {
+      document.removeEventListener("visibilitychange", sync)
+      cancelAnimationFrame(animation)
+    }
   }, [playing, elapsed, still])
   useLayoutEffect(() => {
     if (!playing) {

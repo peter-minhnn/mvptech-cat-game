@@ -1,7 +1,6 @@
-import { Scene } from "./scenes"
-import { useState, useRef, useEffect } from "react"
+import { useContext, useState, useRef, useEffect } from "react"
 import { PawPrint, CloudMoonRain, ChevronRight } from "./icons"
-import { CatImage, useGame } from "./shared"
+import { RoomPainter, CatImage, useGame } from "./shared"
 import { coatOf } from "./coats"
 
 function Logo() {
@@ -57,6 +56,7 @@ function Rain() {
 }
 export function Opening() {
   const { open, meow, g, panel } = useGame()
+  const { Backdrop } = useContext(RoomPainter)
   const approach = () => {
     meow()
     open("choose")
@@ -65,7 +65,7 @@ export function Opening() {
   return (
     <main className="opening">
       <div className="scenery">
-        <Scene />
+        <Backdrop />
         {g.motion && <Rain />}
 
         <button className="kitten-hit" aria-label="Đến gần bé mèo" onClick={approach}>

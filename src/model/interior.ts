@@ -1,6 +1,7 @@
 import type { Object3D } from "three"
 import type { Art } from "./art"
-import { dresser, plant, yarn } from "./room"
+import { dresser, plant } from "./room"
+import { yarn } from "./yarn"
 import type { View } from "../houseArt"
 
 const cream = "#fff1cf",

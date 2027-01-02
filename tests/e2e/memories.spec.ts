@@ -189,12 +189,12 @@ test("Chỉ tải hai bộ ảnh đã có khi mở Album và không đợi gói 
   expect(assets.has("three")).toBe(false)
 })
 
-for (const mode of ["pixel", "3D"]) {
+for (const mode of ["Phòng 3D", "Liên kết cũ"]) {
   test(`Vuốt bưu thiếp và ảnh bạn, hủy khi xoay máy · ${mode}`, async ({ page, start }) => {
     const game = illustratedAlbum()
     game.motion = true
     await start(game)
-    if (mode === "3D") await page.goto("/?3d=1")
+    if (mode === "Liên kết cũ") await page.goto("/?3d=1")
     await button(page, "Nhật ký").tap()
     await button(page, "Album").tap()
     const card = page.locator(".print-book .photo-turn")

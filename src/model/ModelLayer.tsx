@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useLayoutEffect } from "react"
 import type { Coat } from "../coats"
 import { seasonForDay, type Look } from "../houseState"
 import { age, canExplore } from "../game"
 import { useGame } from "../shared"
-import { releaseIdleImages, releasePanels, warmRoom } from "./portraits"
+import { releaseIdleImages, releasePanels, stopGraphics, warmRoom } from "./portraits"
 import { mountRoom, type ModelState } from "./view"
 
-type Props = { coat: Coat; look?: Look; state: ModelState; ready: (ok: boolean) => void }
+type Props = { coat: Coat; look?: Look; state: ModelState; ready: (ok: boolean) => void; width: (w: number) => void }
 
-export default function ModelLayer({ coat, look, state, ready }: Props) {
+export default function ModelLayer({ coat, look, state, ready, width }: Props) {
   const layer = useRef<HTMLDivElement>(null)
   const current = useRef<ReturnType<typeof mountRoom> | undefined>(undefined)
   const latest = useRef(state)
-  const [failed, setFailed] = useState(false)
   const { g } = useGame()
   const house = g.cat?.house
   const season = seasonForDay(age(g))
@@ -31,7 +30,7 @@ export default function ModelLayer({ coat, look, state, ready }: Props) {
     }
   }, [home])
   useEffect(() => {
-    if (failed || !home || !explore || (house?.page && house.page !== "rooms")) return
+    if (!home || !explore || (house?.page && house.page !== "rooms")) return
     const view = house?.room ?? "hall"
     const cancelEntrance = warmRoom(view, season, wall, post)
     const cancelNeighbor = warmRoom(view, season, wall, post, "neighbor")
@@ -39,38 +38,23 @@ export default function ModelLayer({ coat, look, state, ready }: Props) {
       cancelEntrance?.()
       cancelNeighbor?.()
     }
-  }, [failed, home, explore, house?.page, house?.room, season, wall, post])
+  }, [home, explore, house?.page, house?.room, season, wall, post])
   useEffect(() => {
     latest.current = state
     current.current?.update(state)
   }, [state])
-  useEffect(() => {
-    if (failed) return
-    let alive = true
-    const fallback = () => {
-      if (alive) {
-        setFailed(true)
-        ready(false)
-      }
-    }
+  useLayoutEffect(() => {
     try {
-      current.current = mountRoom(layer.current!, coat, look, latest.current, fallback)
+      current.current = mountRoom(layer.current!, coat, look, latest.current, stopGraphics, width)
       ready(true)
     } catch {
-      fallback()
+      stopGraphics()
     }
     return () => {
-      alive = false
       current.current?.dispose()
       current.current = undefined
       ready(false)
     }
-  }, [coat, look, ready, failed])
-  return failed ? (
-    <span className="model-warning" role="status">
-      3D chưa khả dụng · Đang dùng pixel
-    </span>
-  ) : (
-    <div ref={layer} className="model-layer" aria-hidden />
-  )
+  }, [coat, look, ready, width])
+  return <div ref={layer} className="model-layer" aria-hidden />
 }

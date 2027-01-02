@@ -311,8 +311,12 @@
   aspect-ratio: 1;
   border-radius: 50%;
   border: var(--px) solid var(--ink);
-  background: repeating-linear-gradient(135deg, #9065b9 0 18%, #c09add 18% 27%);
-  box-shadow: inset 0 calc(var(--px) * -1.5) #633b82;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--wool-mid, #9065b9) 0 18%,
+    var(--wool-light, #c09add) 18% 27%
+  );
+  box-shadow: inset 0 calc(var(--px) * -1.5) var(--wool-shadow, #633b82);
 }
 .yarn.sparkle::after {
   top: -29%;
@@ -933,21 +937,8 @@ canvas.decor-accent {
 .scratch .find-clue {
   touch-action: none;
 }
-.yarn-cat,
 .yarn-roll {
   position: absolute;
-  image-rendering: pixelated;
-}
-.yarn-cat {
-  left: calc(109 / 192 * 100%);
-  top: 11%;
-  width: calc(86 / 192 * 100%);
-  transform-origin: 50% 92%;
-}
-.yarn-cat[data-ready="true"] {
-  transform: translateX(-3%) rotate(-3deg);
-}
-.yarn-roll {
   inset: 0 auto auto 0;
   width: calc(25 / 192 * 100%);
   height: 25%;
@@ -967,7 +958,20 @@ canvas.decor-accent {
   left: 50%;
   top: 50%;
   width: 135%;
+  touch-action: none;
+  cursor: grab;
 }
+.yarn-roll[data-held] .find-clue { cursor: grabbing }
+.yarn-roll[data-held="ready"]::before { background: #2c1e3099 }
+@media (prefers-reduced-motion: no-preference) {
+  .game:not(.still) .toy.play-picture .moment-pet {
+    transition: translate 150ms ease-out;
+  }
+  .game:not(.still) .toy.play-picture:has(.yarn-roll[data-held="ready"]) .moment-pet {
+    translate: -3% 1%;
+  }
+}
+.yarn-roll[data-held] .find-clue::before,
 .yarn-roll .find-clue[aria-disabled="true"]::before {
   display: none;
 }
@@ -975,6 +979,9 @@ canvas.decor-accent {
   to {
     translate: 0 -5px;
   }
+}
+.play-picture.toy + .center p {
+  min-height: 2lh;
 }
 .play-picture + .center h3 {
   margin-bottom: 0.36em;

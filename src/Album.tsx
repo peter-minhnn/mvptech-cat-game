@@ -245,7 +245,7 @@ function Archive({ memory }: { memory: Memory }) {
           {photos
             .filter((id) => c.room?.photos[id])
             .map((id) => (
-              <Picture key={id} coat={coatOf(c)} moment={id} />
+              <Picture key={id} coat={coatOf(c)} moment={id} matching={id === "ball" && !!c.room?.woolPhoto} />
             ))}
         </div>
       )}

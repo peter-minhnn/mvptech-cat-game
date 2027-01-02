@@ -100,6 +100,8 @@ export type Cat = {
   missed: number
   floor?: Floor
   firstCleanup?: boolean
+  // Partial windings survive overnight. A finished ball can use either colour.
+  wool?: 1 | 2 | "coat" | "purple"
   rest?: "ready" | Bedding
   nap?: Bedding
   vetDue: number

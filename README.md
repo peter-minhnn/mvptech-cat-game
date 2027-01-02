@@ -1,6 +1,6 @@
 # Mèo Ơi!
 
-Game nuôi mèo tiếng Việt, chạy trong trình duyệt trên điện thoại và máy tính. Mỗi ngày bạn chăm bé, làm thêm tối đa ba ca và khám phá [sáu phòng trong nhà](#nhà-của-bé). Bạn có thể đón thêm hai bạn mèo hoặc cùng Mực dựng [Căn cứ bí mật](#căn-cứ-bí-mật).
+Game nuôi mèo 3D tiếng Việt, chạy trong trình duyệt trên điện thoại và máy tính. Mỗi ngày bạn chăm bé, làm thêm tối đa ba ca và khám phá [sáu phòng trong nhà](#nhà-của-bé). Bạn có thể đón thêm hai bạn mèo hoặc cùng Mực dựng [Căn cứ bí mật](#căn-cứ-bí-mật).
 
 ## Chạy tại máy
 
@@ -21,15 +21,33 @@ Khi [bé ngủ trên thảm](artwork/ngu-v174.png), hai chân trước đỡ c�
 
 Khi bé ngủ, chạm **Gọi bé dậy** để tiếp tục chơi trong ngày. Khi bé đi lại, các chân đổi nhịp theo quãng đường và thân nghiêng theo hướng rẽ. Trong **Dạy bé**, thử **Đập tay**, **Nằm xuống** và **Giả vờ ngủ**. Giả vờ ngủ chỉ là động tác trong bài học.
 
-Ở bản thử, sáu ca làm, quầy bánh, vườn, ao thuyền, góc nghỉ và ngày hội đã có thêm cảnh và đạo cụ theo phong cách phòng 3D. Ảnh nhóm dùng lại phông ngày hội và giữ đúng màu lông của từng bé. Một số phông được vẽ sẵn, vật dụng 3D được dựng khi cần và dùng lại để giảm tải lúc kéo thả.
+Sáu ca làm, quầy bánh, vườn, ao thuyền, góc nghỉ và ngày hội đã có thêm cảnh và đạo cụ theo phong cách phòng 3D. Ảnh nhóm dùng lại phông ngày hội và giữ đúng màu lông của từng bé. Một số phông được vẽ sẵn, vật dụng 3D được dựng khi cần và dùng lại để giảm tải lúc kéo thả.
 
-Chọn **Cài đặt → Thử 3D** hoặc mở `/?3d=1` trên máy đang chạy game. Xem [dáng đi mới](artwork/dang-di-v169.png), [clip gọi bé và đi qua sáu phòng](artwork/nha-v169.mp4), [clip thả len và đá bóng](artwork/len-3d-v168.mp4) và [clip gọi bé rồi vuốt lông](artwork/bon-chan-3d.mp4). Nút **2D** đưa bạn về bản chính.
+Mở `/` để chơi trực tiếp. Đường dẫn cũ `/?3d=1` cũng mở phòng chính. Xem [dáng đi mới](artwork/dang-di-v169.png), [clip gọi bé và đi qua sáu phòng](artwork/nha-v169.mp4), [clip thả len và đá bóng](artwork/len-3d-v168.mp4) và [clip gọi bé rồi vuốt lông](artwork/bon-chan-3d.mp4).
 
-Khi rảnh, bé tự đi dạo rồi quay về thảm. Rê chuột qua phòng sẽ để bé tiếp tục việc đang làm. Nhấc cuộn len rồi thả để bóng rơi, nảy và lăn chậm dần. Bóng nằm yên ở chỗ dừng trong phòng. Khi bàn chân bé chạm vào, bóng sẽ văng đi. Có thể nắm lại giữa đường, đổi hướng hoặc dùng phím ← và →. Hủy kéo sẽ trả bóng về chỗ vừa nhấc. Chạm nhanh để mở trò **Bóng len**. Bốn chân bước theo quãng đường, đầu và đuôi xoay theo đà. Khi ngồi yên, bé có thể giơ chân, ngáp, rửa mặt hoặc duỗi mình.
+Khi rảnh, bé tự đi dạo rồi quay về thảm. Rê chuột qua phòng sẽ để bé tiếp tục việc đang làm. Nhấc cuộn len rồi thả để bóng rơi, nảy và lăn chậm dần. Bóng nằm yên ở chỗ dừng trong phòng. Khi bàn chân bé chạm vào, bóng sẽ văng đi. Có thể nắm lại giữa đường, đổi hướng hoặc dùng phím ← và →. Hủy kéo hoặc thả lên khu vực thanh trạng thái hay hàng nút chăm bé sẽ trả bóng về chỗ vừa nhấc. Khi bé chủ động chuyền bóng, bạn có thể bắt giữa đường mà không mất lượt. Chạm nhanh để mở trò **Bóng len**. Bốn chân bước theo quãng đường, đầu và đuôi xoay theo đà. Khi ngồi yên, bé có thể giơ chân, ngáp, rửa mặt hoặc duỗi mình.
+
+Khi phòng 3D liên tục bị chậm, game tự giảm độ phân giải và bớt chi tiết ở các khối tròn cùng sợi len. Chữ và vùng chạm giữ nguyên kích thước. Sau khoảng sáu giây chạy mượt, game thử tăng lại độ nét một lần. Nếu máy vẫn chậm, phòng giữ chế độ nhẹ đến khi kích thước màn hình thay đổi. Khi mở bảng ăn, phòng phía sau đứng yên và cập nhật cả hai tô lúc bạn đóng bảng.
+
+**Bé đỡ bóng · v2.14**
+
+Chạm **Bóng len** trên thảm để vào trò chơi. Đẩy bóng sang phải về phía bé, kéo sang trái để nhận lại, rồi đẩy sang phải lần nữa. Bóng xoay theo tay và lăn nốt quãng còn lại khi thả đủ xa. Thả hụt hoặc hủy giữa chừng để thử lại. Bạn cũng có thể chạm bóng, nhấn Enter, Space hoặc phím mũi tên theo hướng chuyền.
+
+Nếu đang dùng bóng tự cuộn, chọn **Xem ảnh** sau lượt cuối. Bé sẽ có ảnh **Chuyền bóng** với cuộn len cùng màu lông. Bạn có thể treo ảnh lên tường. Ảnh vẫn giữ màu này khi đổi về bóng tím. Nếu bé từng chụp với bóng tím, ảnh màu mới sẽ xuất hiện ở cùng vị trí trong **Khoảnh khắc**.
+
+**Bóng len đôi · v2.13**
+
+Vào **Chải lông**, chải cho bé rồi chọn **Cuộn len**. Kéo con thoi gỗ bên phải đến quả bóng bên trái. Bạn cũng có thể chạm vào bóng hoặc dùng phím Enter trên nút cuộn. Mỗi vòng được lưu ngay. Nếu dừng giữa chừng, vào lại **Chải lông → Cuộn tiếp**.
+
+Đủ ba vòng, bé có một quả bóng theo màu lông của mình và một dòng Nhật ký. Thử lăn bóng trên thảm hoặc chơi **Bóng len** khi khám phá phòng. Vào **Chải lông → Màu bóng len** để đổi qua lại giữa bóng tím và màu của bé. Hoạt động này miễn phí và không bắt buộc để hoàn thành ngày.
+
+Khi đang kéo con thoi hoặc khăn lau, bấm Esc để hủy. Xoay màn hình hay chuyển ứng dụng cũng hủy lần kéo đang dở. Các bước đã hoàn thành vẫn được giữ.
+
+Trong **Cài đặt → Đo độ mượt**, dòng **Mèo trong phòng** cho biết khoảng cách giữa các lần vẽ bé khi chuyển động. Nếu game đã tự giảm chi tiết, xem thêm dòng **Mèo trong phòng (nhẹ)**. Hai dòng chỉ xuất hiện khi có đủ khung hình ở từng mức.
 
 **Bé đạp sữa · v1.94–1.96**
 
-Khi bé thức và sẵn sàng chơi, vào **Chơi** ở bản pixel hoặc bản 3D. Thử vuốt tai, má rồi cằm trên hình bé, hoặc chọn **Gãi tai**, **Xoa má**, **Gãi cằm** theo thứ tự bạn thích. Mỗi lần chỉ tính chỗ bạn nhấc tay. Dấu chân đổi màu cho biết chỗ nào đã được vuốt trong ngày.
+Khi bé thức và sẵn sàng chơi, vào **Chơi**. Thử vuốt tai, má rồi cằm trên hình bé, hoặc chọn **Gãi tai**, **Xoa má**, **Gãi cằm** theo thứ tự bạn thích. Mỗi lần chỉ tính chỗ bạn nhấc tay. Dấu chân đổi màu cho biết chỗ nào đã được vuốt trong ngày.
 
 Đủ ba chỗ trong cùng ngày, bé sẽ nhắm mắt, đạp sữa và rừ rừ. Xem tiến độ trong **Nhật ký → Những điều bé thích**. Ngày thứ 1, 3 và 7 bé đạp sữa đều có một dòng nhật ký riêng. Nghỉ vài hôm vẫn giữ số ngày đã tích lũy.
 
@@ -40,7 +58,7 @@ Khi bé thức và sẵn sàng chơi, vào **Chơi** ở bản pixel hoặc bả
 - Bấm **Bắt đầu**, nhìn Sỏi ló qua các ô cửa rồi chạm theo đúng thứ tự. Có thể kéo bé lên từng ô hoặc dùng Tab và Enter. Ba vòng có 3, 4 và 5 lượt gõ. Khi tắt loa, chữ bên dưới vẫn báo từng vị trí.
 - Thử chạm sai, kéo hụt, nhấn Escape khi đang kéo hoặc xoay máy. Các bước đã đáp đúng vẫn giữ nguyên. **Xem lại mật hiệu** phát lại cả chuỗi. Tải lại trang sẽ bắt đầu lại vòng đang chơi, các vòng đã xong được giữ.
 - Thắng đủ ba vòng để nhận ảnh đầu tiên trong **Album**. Quay lại chơi vào hai ngày khác trong game để có thêm ảnh. Không cần chơi liên tiếp. Vuốt ảnh hoặc dùng hai nút mũi tên để xem bộ ảnh. Chơi lại trong ngày chỉ để luyện tập.
-- Để thử nhanh cả bộ, dùng **Cài đặt → Chơi thử nhiều ngày** trên bản sao. Chăm bé đủ trước khi chuyển mỗi ngày. Phòng `/?3d=1` dùng dữ liệu riêng trong thẻ. Muốn đo, vào **Cài đặt → Đo độ mượt**, mở trò, đóng rồi mở lại bằng chuông. Vào lại **Cài đặt** để xem thời gian hai lần mở.
+- Để thử nhanh cả bộ, dùng **Cài đặt → Chơi thử nhiều ngày** trên bản sao. Chăm bé đủ trước khi chuyển mỗi ngày. Muốn đo, vào **Cài đặt → Đo độ mượt**, mở trò, đóng rồi mở lại bằng chuông. Vào lại **Cài đặt** để xem thời gian hai lần mở.
 
 **Thử các thay đổi v1.83–1.90 trong một lượt**
 
@@ -49,7 +67,7 @@ Khi bé thức và sẵn sàng chơi, vào **Chơi** ở bản pixel hoặc bả
 3. Bật chuyển động, để bé đi dạo sau khi ăn. Bé có thể núp trong thùng, nằm trên ghế hoặc vờn dây treo nếu nhà có trụ cào. Thử kéo nhanh qua bọt trong ca tắm mèo, kéo xe sang làn khác, thả hụt một món và thử lại bằng cách chạm. Buổi tối, chơi **Bắt đom đóm** đến 6 điểm để xem đường bay đổi dần.
 4. Để thử hồi phục, dùng **Cài đặt → Chơi thử nhiều ngày** trên bản sao. Bỏ qua ba ngày chăm khi bé đang khỏe, đưa bé đi khám, cho ăn uống, dọn khay và chuẩn bị chỗ nghỉ. Nghe giọng và quan sát dáng đầu của bé sau từng việc.
 
-**Bé rình cuộn len** · Trong `/?3d=1`, bật chuyển động, chọn bóng len và để bé nghỉ trên thảm sau khi chăm xong. Khi bóng nằm yên ở một bên, có lúc bé hạ người, ve đuôi rồi bước tới vờn bóng. Chờ bé dừng lại và chạm bé khi thấy **Lăn bóng với bé nhé?** để cùng chơi. Bạn vẫn có thể vỗ tay gọi bé về giữa chừng. Bé tự chơi không tính vào lượt chăm. Khi ghé cửa sổ, bé giơ chân và nhìn theo hạt mưa. Đến gần chậu cây hay món đồ vừa đặt, bé cúi xuống ngửi.
+**Bé rình cuộn len** · Bật chuyển động, chọn bóng len và để bé nghỉ trên thảm sau khi chăm xong. Khi bóng nằm yên ở một bên, có lúc bé hạ người, ve đuôi rồi bước tới vờn bóng. Chờ bé dừng lại và chạm bé khi thấy **Lăn bóng với bé nhé?** để cùng chơi. Bạn vẫn có thể vỗ tay gọi bé về giữa chừng. Bé tự chơi không tính vào lượt chăm. Khi ghé cửa sổ, bé giơ chân và nhìn theo hạt mưa. Đến gần chậu cây hay món đồ vừa đặt, bé cúi xuống ngửi.
 
 - **Vuốt lông** lần lượt chọn các chỗ còn thiếu. Bạn cũng có thể vuốt trực tiếp tai, má hoặc cằm trên bé trong phòng 3D. Cách này không dùng lượt chăm sóc. Chạm nhanh vẫn thực hiện hành động của bé như trước.
 - **Vỗ tay** để gọi bé về thảm. Bé nghiêng đầu và kêu đáp. Game phát tiếng vỗ tay khi bật loa, không dùng micro.
@@ -61,13 +79,13 @@ Trong **Nhà của bé**, thử đổi giữa cá và thịt gà rồi kéo nguy
 
 Chạm [Bóng len](artwork/ball-v171.png) để lăn bóng qua lại với bé. Tìm túi cá trong [Tủ gỗ](artwork/snack-v171.png) hoặc nhặt sao khi đến [Giờ ngủ](artwork/dream-v171.png). Mỗi cảnh có ba lượt. Chạm **Xem ảnh** sau lượt cuối để xem lại khoảnh khắc hoặc đổi ảnh treo tường.
 
-Lần đầu mở trong một thẻ, game sao chép bé đã nhận nuôi từ bản chính. Nếu chưa có bé hoặc đang chơi thử nhiều ngày, bạn sẽ gặp Bắp. Phòng 3D dùng `sessionStorage` riêng. Có thể tải lại trong cùng thẻ. Tiến độ thử sẽ mất khi đóng thẻ và không ghi vào bản chính.
+Game dùng bản lưu trên trình duyệt hiện tại. Bạn có thể đóng thẻ rồi mở lại cùng địa chỉ để tiếp tục. Lần đầu chơi, bạn tự chọn và đặt tên cho bé. Bản sao của phòng 3D thử nghiệm trước đây trong `sessionStorage` không được nhập tự động để tránh ghi đè tiến độ thật. **Chơi thử nhiều ngày** và `/?kiemtra=1` vẫn dùng dữ liệu riêng.
 
-Phòng chính dùng Three.js và WebGL 2. Bé trong các bảng chăm sóc, trò nhỏ và ảnh kỷ niệm dùng chung mô hình. Các dụng cụ chăm sóc, cá, hộp, chùm lông, bóng và đom đóm dùng hình dựng từ mô hình 3D. Mở **Nhà của bé** rồi vuốt hoặc dùng hai phím mũi tên để ghé sáu phòng. Phông phòng và cảnh dã ngoại được dựng một lần từ mô hình 3D. Bé vẫn chuyển động theo thời gian thực. Mỗi bé có thể nhìn, nghiêng đầu và giơ chân riêng dù hai bé cùng màu lông. Giao diện, một số tranh truyện và đạo cụ vẫn theo nét pixel. Thiết bị thiếu WebGL 2 hoặc mất ngữ cảnh đồ họa sẽ chuyển về pixel. Chế độ giảm chuyển động của thiết bị và tùy chọn trong game đều được áp dụng.
+Phòng chính dùng Three.js và WebGL 2. Bé trong các bảng chăm sóc, trò nhỏ và ảnh kỷ niệm dùng chung mô hình. Các dụng cụ chăm sóc, cá, hộp, chùm lông, bóng và đom đóm dùng hình dựng từ mô hình 3D. Mở **Nhà của bé** rồi vuốt hoặc dùng hai phím mũi tên để ghé sáu phòng. Phông phòng và cảnh dã ngoại được dựng một lần từ mô hình 3D. Bé vẫn chuyển động theo thời gian thực. Mỗi bé có thể nhìn, nghiêng đầu và giơ chân riêng dù hai bé cùng màu lông. Giao diện, một số tranh truyện và đạo cụ vẫn theo nét pixel. Game cần WebGL 2. Nếu mất kết nối với bộ xử lý đồ họa, chọn **Thử lại** để mở lại bản lưu. Chế độ giảm chuyển động của thiết bị và tùy chọn trong game đều được áp dụng.
 
-Khi bạn chọn 3D, game tải phòng, mèo và phần nhận thao tác vuốt lông, kéo len cùng lúc. Khi có thể vào **Nhà của bé**, game tranh thủ lúc rảnh để chuẩn bị phòng đang chọn và phòng kế tiếp. Trong Nhà, game chuẩn bị trước theo hướng bạn vừa đi và giữ tối đa sáu phông. Sau một giây ở màn hình chính, game giữ tối đa hai phông và giải phóng mô hình của các bảng đã đóng. Album giữ tối đa 12 ảnh mèo nền trong suốt để mở lại nhanh. Khi bạn chuyển sang thẻ khác hoặc ở màn hình chính 30 giây, game chỉ giữ tối đa một phông và xóa ảnh tạm. Ảnh kỷ niệm đã lưu vẫn còn nguyên. Nếu đường truyền bị ngắt khi tải gói 3D, chọn **Về bản chính** để mở lại game pixel.
+Trình duyệt tải trước Three.js và mô hình khi mở trang. Phần chơi trong nhà tải khi bạn đã nhận bé. Khi có thể vào **Nhà của bé**, game tranh thủ lúc rảnh để chuẩn bị phòng đang chọn và phòng kế tiếp. Trong Nhà, game chuẩn bị trước theo hướng bạn vừa đi và giữ tối đa sáu phông. Sau một giây ở màn hình chính, game giữ tối đa hai phông và giải phóng mô hình của các bảng đã đóng. Album giữ tối đa 12 ảnh mèo nền trong suốt để mở lại nhanh. Khi bạn chuyển sang thẻ khác hoặc ở màn hình chính 30 giây, game chỉ giữ tối đa một phông và xóa ảnh tạm. Ảnh kỷ niệm đã lưu vẫn còn nguyên. Nếu đường truyền bị ngắt khi tải gói 3D, kết nối lại rồi chọn **Thử lại**.
 
-Để so sánh hai lượt chơi trên điện thoại, vào **Cài đặt → Đo độ mượt** trong bản 3D. Thử mở **Nhà của bé**, bấm các mũi tên đổi phòng, rồi vào **Nhật ký → Album**. Mở lại **Cài đặt** để kết thúc và xem kết quả. Bấm **Đo lại** rồi lặp lại các thao tác trong cùng điều kiện. Game chỉ giữ hai lượt gần nhất trong thẻ đến khi tải lại. Mỗi lượt tự dừng sau 10 phút.
+Để so sánh hai lượt chơi trên điện thoại, vào **Cài đặt → Đo độ mượt**. Thử mở **Nhà của bé**, bấm các mũi tên đổi phòng, rồi vào **Nhật ký → Album**. Mở lại **Cài đặt** để kết thúc và xem kết quả. Bấm **Đo lại** rồi lặp lại các thao tác trong cùng điều kiện. Game chỉ giữ hai lượt gần nhất trong thẻ đến khi tải lại. Mỗi lượt tự dừng sau 10 phút.
 
 Thời gian chơi hiển thị theo phút và giây, bỏ qua lúc thẻ bị ẩn. P95 là khoảng thời gian mà 95% các lần chuyển khung hình không vượt quá. Dòng kế tiếp cho biết bao nhiêu khoảng dài hơn 50 ms trên tổng số đã đo. Nếu có thao tác tương ứng, game hiện thời gian từ khi bấm đến khung hình trình duyệt nhận ra bảng hoặc phông mới. **Vào nhà** tính lần đầu, **Đổi phòng** và **Album** lấy trung vị. Các số này không đo thời điểm màn hình thực sự hiển thị hình ảnh, nhiệt độ hay dung lượng bộ nhớ GPU.
 
@@ -108,7 +126,7 @@ Khi so sánh, dùng cùng máy và cùng trình dựng hình, đóng các tác v
 
 ## Thử trên điện thoại
 
-Để thử riêng phòng 3D, mở `/?3d=1` trên Safari iOS hoặc Chrome Android. Giữ nguyên thẻ khi chuyển ứng dụng.
+Mở `/` trên Safari iOS hoặc Chrome Android. Giữ nguyên thẻ khi chuyển ứng dụng.
 
 1. Khi khay còn bẩn, mở **Dọn cát**, kéo nhanh xẻng ngang khay nhiều lần rồi giữ ở mép trái. Kiểm tra vùng vừa đi qua có sạch vệt không. Đổi ứng dụng giữa lúc giữ xẻng, quay lại và kiểm tra số xu cùng số cục cát.
 2. Trên thảm, thử hất bóng len nhanh rồi thử giữ yên trước khi buông. Khi thả chậm, bóng lăn gần chỗ thả hơn. Đổi ứng dụng giữa lúc kéo, trở lại rồi nhấc bóng lần nữa.
@@ -236,7 +254,7 @@ Mực **Bụng** theo thời gian chờ bữa tới. Sau khi được chăm, **S
 | Cúi mặt, nhìn xuống sàn | Nếu [bé lỡ đi ngoài khay](#khi-bé-đi-ngoài-khay), chạm vết bẩn để dọn. |
 | Cụp tai, lim dim và ngáp | Xem **Khỏe**. Nếu bé vừa khỏi ốm hoặc hết dỗi, ghé **Góc nghỉ** chọn khăn hay gối. |
 
-Ở cả bản pixel và 3D, bé có thể đổi nét mặt trong chốc lát khi nhiều việc cần làm cùng lúc. Khi giảm chuyển động, bé giữ nét mặt chính. Bụi vẫn bám trên lông khi bé đi quanh phòng, quay lại, nằm nghỉ hoặc được vuốt ve. Chải lông hoặc dọn sạch khay sẽ làm sạch bụi. Chải lông vẫn để nguyên số cục trong khay.
+Bé có thể đổi nét mặt trong chốc lát khi nhiều việc cần làm cùng lúc. Khi giảm chuyển động, bé giữ nét mặt chính. Bụi vẫn bám trên lông khi bé đi quanh phòng, quay lại, nằm nghỉ hoặc được vuốt ve. Chải lông hoặc dọn sạch khay sẽ làm sạch bụi. Chải lông vẫn để nguyên số cục trong khay.
 
 ![Bé đói, khát, mệt và được chăm đủ](artwork/nhin-be-doan-y.png)
 
@@ -438,6 +456,10 @@ Trong game chính, thỉnh thoảng bé đang dỗi sẽ cào cạnh khay bẩn,
 Nếu bé lỡ đi ngoài khay, chạm thanh **Sạch**, [vết trên sàn](artwork/floor.png) hoặc lời nhắc trên đầu bé. Với vũng tè, kéo khăn để thấm rồi lau khô. Với phân, dùng xẻng hốt, đưa vào túi rồi lau lại. Có thể chạm vào dụng cụ, chạm đích hoặc dùng Tab và Enter ở các nút cuối bảng. Kéo hụt hay hủy kéo vẫn giữ nguyên bước. Dù đã thay cát, chỉ số Sạch vẫn thấp cho đến khi lau xong sàn.
 
 Dọn sàn miễn phí, không tính là thay cát hay khám bệnh. Bạn có thể khám trước khi dọn, kể cả lúc hết xu. Viện phí được ghi lại để trả dần. Nếu bé dỗi, kiểm tra khay, dỗ bé rồi để bé nghỉ. Lần đầu dọn xong có một dòng trong Nhật ký.
+
+**Dấu chân về thảm** · Sau khi lau khô sàn, bé để lại ba dấu chân nhỏ. Kéo khăn tới từng dấu theo thứ tự bạn thích, chạm trực tiếp hoặc dùng Tab và Enter. Lau hết cả ba để xem phản ứng của bé và đọc mẩu chuyện trong Nhật ký. Góc tủ và cạnh thảm có hai đoạn kết khác nhau.
+
+Bạn có thể bỏ qua hoặc quay lại trong ngày bằng **Dọn cát → Lau dấu chân**. Khi khay đã sạch, chạm chữ **Lau** trên thanh **Sạch** để tiếp tục. Từng dấu đã lau được lưu riêng. Sang ngày mới, các dấu còn lại tự mờ đi. Việc này miễn phí và không tính vào bốn chỉ số chăm bé.
 
 Mỗi ngày có tối đa một sự cố. Bước đang dọn được lưu riêng cho từng bé, kể cả khi qua ngày. Không phát sinh thêm khi còn vết cũ, khi bạn vắng, khi bé ngủ, nằm viện, có người trông hay đã chuyển nhà. Để thử nhanh mà vẫn giữ nguyên bản chính, mở hai [cảnh thử](#thử-trên-điện-thoại) đã có sẵn vết trên sàn.
 
@@ -654,13 +676,13 @@ Chạm **Tạm dừng** ở cuối màn hình để nghỉ. Khi ẩn trang, trò
 
 ### Tập thử và Hội chân mèo
 
-Vào **Chơi → Trò chơi** trên bản pixel hoặc 3D. Chọn một trong tám trò khi trò đó đang mở rồi nhấn **Tập thử** để chơi tùy thích. Trò Bắt đom đóm vẫn mở từ 19 giờ đến trước 6 giờ. Lượt tập giữ điểm riêng trong ngày, không tính kỷ lục, quà, mục Vui hay cờ. Bấm **Tạm dừng** rồi chọn **Tiếp tục**, **Dừng tập** để về danh sách hoặc **Thi 20s** để chuẩn bị thi từ 0 điểm.
+Vào **Chơi → Trò chơi**. Chọn một trong tám trò khi trò đó đang mở rồi nhấn **Tập thử** để chơi tùy thích. Trò Bắt đom đóm vẫn mở từ 19 giờ đến trước 6 giờ. Lượt tập giữ điểm riêng trong ngày, không tính kỷ lục, quà, mục Vui hay cờ. Bấm **Tạm dừng** rồi chọn **Tiếp tục**, **Dừng tập** để về danh sách hoặc **Thi 20s** để chuẩn bị thi từ 0 điểm.
 
 Hội có 21 cặp trò luân phiên theo ngày nuôi. Hai trò có cờ ghi số điểm cần đạt trong một lượt thi. Ngày đầu bé rủ bạn chơi **Cần câu mèo** (3 điểm) và **Nối bong bóng** (2 điểm). Chơi theo thứ tự nào cũng được. Đợi hết giờ để ghi nhận kết quả rồi chọn **Trò tiếp**. Nếu chưa đủ điểm, có thể thi lại. Sang ngày khác, hai trò đổi mới. Trò Bắt đom đóm ở ngoài lịch thi để bạn chơi Hội được cả ban ngày.
 
 Mỗi ngày đạt cả hai mốc được tính một lần. Thắng tổng cộng **1, 3 và 5 ngày** để nhận lần lượt cờ **Nắng sớm**, **Diều giấy** và **Trăng non**. Nghỉ vài ngày vẫn giữ số ngày thắng. Chạm các lá cờ trong danh sách trò chơi hoặc vào **Nhật ký → Xem cờ**. Vuốt ảnh, dùng phím trái/phải hoặc chọn tên từng lá cờ để xem lại bé hôm nhận cờ. Ảnh cũng được giữ trong Album sau khi bé về nhà mới.
 
-Ở `/?3d=1`, mở **Cài đặt → Độ mượt 3D → Đo độ mượt**, bật chuyển động rồi thử cả lượt tập và lượt thi. Mở lại Cài đặt để xem P95 và số khoảng khung hình trên 50 ms riêng từng trò và từng chế độ. Chỉ những lượt có ít nhất hai khung hình chuyển động mới có số đo riêng.
+Mở **Cài đặt → Độ mượt 3D → Đo độ mượt**, bật chuyển động rồi thử cả lượt tập và lượt thi. Mở lại Cài đặt để xem P95 và số khoảng khung hình trên 50 ms riêng từng trò và từng chế độ. Chỉ những lượt có ít nhất hai khung hình chuyển động mới có số đo riêng.
 
 ### Nhảy đệm
 
@@ -672,7 +694,7 @@ Mỗi chuỗi đúng được một điểm. Chuỗi đầu dài hai bước, sa
 
 ### Nối bong bóng
 
-Mở **Chơi → Trò chơi → Nối bong bóng** ở bản pixel hoặc phòng 3D. Nếu đang chơi dở trò khác, hãy hoàn tất lượt đó trước. Trong 20 giây, mỗi chuỗi đúng được một điểm. Hai chuỗi đầu có hai bóng, hai chuỗi tiếp có ba, rồi mỗi chuỗi có bốn bóng. Lần đầu kết thúc ván với ít nhất 5 điểm, mở **Nhật ký** để đọc chuyện quả bóng vỡ trên mũi bé.
+Mở **Chơi → Trò chơi → Nối bong bóng**. Nếu đang chơi dở trò khác, hãy hoàn tất lượt đó trước. Trong 20 giây, mỗi chuỗi đúng được một điểm. Hai chuỗi đầu có hai bóng, hai chuỗi tiếp có ba, rồi mỗi chuỗi có bốn bóng. Lần đầu kết thúc ván với ít nhất 5 điểm, mở **Nhật ký** để đọc chuyện quả bóng vỡ trên mũi bé.
 
 Chạm từng số để giữ từng bước hoặc vuốt qua nhiều số rồi thả trên bóng vừa nối. Nếu thả hụt, hủy hoặc xoay máy, bé vẫn nhớ các số đã xác nhận trước khi bắt đầu đường vuốt đó. Để thử lưu giữa chừng, chạm số 1, tạm dừng, tải lại rồi chọn **Tiếp tục**. Khi tắt chuyển động, các bóng đứng yên và bé phản hồi ngay khi nối xong.
 
@@ -890,5 +912,5 @@ Trong cùng ngày, mở lại trang sẽ trở về màn hình trước đó. Ga
 
 - [src/pixel.css](src/pixel.css) định nghĩa bảng màu, đơn vị lưới `--px`, phông VT323 hỗ trợ tiếng Việt, nút, khung, thanh công cụ và hộp thoại. Dùng `.box` cho khung, `.gold` cho hành động chính, `.soft` cho nút phụ. Dùng `Sheet`, `Line` và `Actions` từ [src/shared.tsx](src/shared.tsx) khi thêm màn mới.
 - [src/style.css](src/style.css) bố trí màn mở đầu và đón mèo. [src/home.css](src/home.css) bố trí phòng và nhật ký. [src/care.css](src/care.css) và [src/work.css](src/work.css) đi cùng các cảnh tương tác khi mở từng hoạt động.
-- [src/pixels.ts](src/pixels.ts) vẽ mèo trên lưới 112 × 112. [src/scenes.tsx](src/scenes.tsx) vẽ cảnh mưa và quản lý kích thước Canvas. [src/roomArt.ts](src/roomArt.ts) vẽ phòng khách. [src/icons.tsx](src/icons.tsx) chứa biểu tượng SVG theo lưới 16 × 16. Tranh WebP cũ được giữ trong `artwork/original/`, ngoài bản build.
+- [src/model/kitten.ts](src/model/kitten.ts) dựng mèo, [src/model/Backdrop3D.tsx](src/model/Backdrop3D.tsx) dựng phố mưa và phông phòng, [src/model/view.ts](src/model/view.ts) cập nhật phòng khi chơi. [src/icons.tsx](src/icons.tsx) chứa biểu tượng SVG theo lưới 16 × 16. Tranh WebP cũ được giữ trong `artwork/original/`, ngoài bản build.
 - [src/audio.ts](src/audio.ts) giải mã tiếng mưa bằng Web Audio, bỏ 80 ms ở hai đầu, trộn chồng 1,25 giây và lặp trực tiếp trên bộ đệm. Các lần kêu dùng lại cùng bản ghi với âm lượng, cao độ và khoảng nghỉ tùy trạng thái. Hai tệp MP3 gốc trong `public/sounds/` được tạo bằng Sound.

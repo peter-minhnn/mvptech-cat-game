@@ -98,6 +98,25 @@ class Unpainted extends Art {
   }
 }
 
+test("Bé ngoài mưa còn ướt, sau khi được đón về mới đeo vòng cổ", () => {
+  const art = new Unpainted()
+  const root = new Group()
+  const animate = kitten(art, root, "ginger")
+  const stride = new Stride()
+  function visible(pose: "wet" | "normal") {
+    animate(pose, 0, 0, 0, 0, false, false, stride)
+    const colors = new Set<number>()
+    root.traverseVisible((m) => {
+      if (m instanceof Mesh && m.material instanceof MeshLambertMaterial)
+        colors.add(m.material.color.getHex())
+    })
+    return { rain: colors.has(0x69c6ec), collar: colors.has(0x386cc3) }
+  }
+  assert.deepEqual(visible("wet"), { rain: true, collar: false })
+  assert.deepEqual(visible("normal"), { rain: false, collar: true })
+  art.dispose()
+})
+
 test("Bụi 3D trên cả hai má và ngực theo bé đi hai chiều, nằm xuống rồi sạch khi chải", () => {
   const art = new Unpainted()
   const root = new Group()

@@ -1,4 +1,3 @@
-import { storageKey } from "../../src/save"
 import { newMatch } from "../../src/play"
 import { padAt, padX, padY } from "../../src/stepGame"
 import { playLayout, roomHeight } from "../../src/playLayout"
@@ -26,7 +25,7 @@ test("Nhảy đệm bằng bàn phím, xem lại và giữ bước qua lần t�
   await expect(page.locator(".points")).toHaveText("1 điểm")
 })
 
-test("Nhảy đệm 3D, hủy và xoay màn hình không mất bước hay ghi vào bản chính", async ({
+test("Nhảy đệm 3D, hủy và xoay màn hình vẫn giữ bước trong bản chính", async ({
   page,
   start,
 }) => {
@@ -34,7 +33,6 @@ test("Nhảy đệm 3D, hủy và xoay màn hình không mất bước hay ghi v
   g.motion = true
   g.cat!.eventDone = g.day
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Chơi").tap()
   await button(page, "Trò chơi").tap()
@@ -42,10 +40,7 @@ test("Nhảy đệm 3D, hủy và xoay màn hình không mất bước hay ghi v
   await button(page, "Tập thử").tap()
   await expect(button(page, "Xem lại")).toBeEnabled()
   const board = page.locator(".play-board")
-  const match = await page.evaluate(
-    (key) => JSON.parse(sessionStorage.getItem("3d:" + key)!).cat.match,
-    storageKey,
-  )
+  const match = (await saved(page))!.cat!.match!
   const target = async (i: number) => {
     const r = (await board.boundingBox())!
     const w = Math.round((r.width * roomHeight) / r.height)
@@ -68,5 +63,5 @@ test("Nhảy đệm 3D, hủy và xoay màn hình không mất bước hay ghi v
   await expect.poll(async () => (await board.boundingBox())!.width).toBeGreaterThan(rect.width)
   await board.tap({ position: await target(1) })
   await expect(page.locator(".points")).toHaveText("1 điểm")
-  expect((await saved(page))?.cat?.match).toBeUndefined()
+  expect((await saved(page))?.cat?.match?.score).toBe(1)
 })

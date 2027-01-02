@@ -1,7 +1,7 @@
 import { useLayoutEffect, type RefObject } from "react"
 import { meowTime } from "./audio"
 import type { Coat } from "./coats"
-import { catFrame, drawCat, paintModel, type Pose } from "./pixels"
+import { catFrame, drawCat, type Pose } from "./pixels"
 import { crossing, trailLayout, type Stop } from "./trailPath"
 import type { Hideout } from "./trail"
 import type { PawInk } from "./postcard"
@@ -34,7 +34,6 @@ export function useTrailCat(
     const outward = visit && crossing(layout.at(visit.from), layout.at(visit.to))
     const homeward = visit?.parcel && crossing(layout.at(visit.to), layout.home)
     let id = 0,
-      idle = 0,
       previous = "",
       done = false
     function paint(
@@ -45,7 +44,7 @@ export function useTrailCat(
       smelling = false,
       parcel?: PawInk,
     ) {
-      const live = !!paintModel && motion && !media.matches
+      const live = motion && !media.matches
       const dx = pose === "walking" && !live ? 57 : 49
       const scale = size / 112
       holder.style.transform =
@@ -99,7 +98,6 @@ export function useTrailCat(
     }
     function stop() {
       cancelAnimationFrame(id)
-      clearInterval(idle)
     }
     function sync() {
       stop()
@@ -119,12 +117,10 @@ export function useTrailCat(
         )
       rest()
       if (!still && !document.hidden) {
-        if (paintModel)
-          id = requestAnimationFrame(function loop() {
-            rest()
-            id = requestAnimationFrame(loop)
-          })
-        else idle = window.setInterval(rest, 100)
+        id = requestAnimationFrame(function loop() {
+          rest()
+          id = requestAnimationFrame(loop)
+        })
       }
     }
     sync()

@@ -1,15 +1,16 @@
 import { coatOf, type Coat } from "./coats"
-import { lazy, startTransition, useLayoutEffect, useRef, useState } from "react"
+import { lazy, startTransition, useRef, useState } from "react"
 import { canMeet, hungryAgain } from "./game"
 import { canSail, boatPage } from "./boatState"
 import { Camera, Check, PawPrint } from "./icons"
 import { Actions, Sheet, useGame, useMomentStage } from "./shared"
-import { drawPicture, target } from "./picture"
+import { target } from "./picture"
 import { YarnRoll } from "./YarnRoll"
 import { inProgress, offerGame } from "./match"
 import {
   followClue,
   hangPhoto,
+  woolEnding,
   isPair,
   moments,
   photos,
@@ -22,24 +23,18 @@ import { gamesWithMuc, pairPhotos } from "./friend"
 
 export const Friend = lazy(() => import("./FriendPanel"))
 
-export function Picture({ coat, moment, step }: { coat: Coat; moment: Moment; step?: number }) {
+type PictureProps = { coat: Coat; moment: Moment; step?: number; matching?: boolean }
+
+export function Picture({ coat, moment, step, matching }: PictureProps) {
   const MomentStage = useMomentStage()
-  const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => {
-    if (!MomentStage) drawPicture(ref.current!.getContext("2d")!, coat, moment, step)
-  }, [coat, moment, step, MomentStage])
-  if (MomentStage) return <MomentStage coat={coat} moment={moment} step={step} />
-  return (
-    <canvas
-      ref={ref}
-      className="picture"
-      width={192}
-      height={100}
-      aria-label={moments[moment].title}
-      role="img"
-    />
-  )
+  return <MomentStage coat={coat} moment={moment} step={step} matching={matching} />
 }
+
+const passes = [
+  "Kéo bóng sang phải cho bé, hoặc chạm để lăn.",
+  "Bé đỡ được rồi! Kéo sang trái hoặc chạm để bé chuyền lại.",
+  "Thêm một lần sang phải nhé! Bé sẽ đẩy bóng về cho bạn.",
+]
 
 export function Explore() {
   const { g, update, meow, close, open } = useGame()
@@ -49,8 +44,11 @@ export function Explore() {
   const info = moments[moment]
   const [rolling, setRolling] = useState(false)
   const done = step === steps && !rolling
+  // Keep the current line in place until the ball has stopped moving.
+  const action = moment === "ball" ? passes[rolling ? step - 1 : step] : info.action
+  const ending = moment === "ball" && c.wool === "coat" ? woolEnding : info.ending
   const MomentStage = useMomentStage()
-  const point = target(moment, step, !!MomentStage)
+  const point = target(moment, step)
   const swipe = useRef<{ start: number; progress: number; height: number } | null>(null)
   const advance = (count = 1) => {
     update((s) => {
@@ -69,7 +67,7 @@ export function Explore() {
             rolling={rolling}
             setRolling={setRolling}
           >
-            {MomentStage && <MomentStage coat={coatOf(c)} moment="ball" step={step} rolling={rolling} />}
+            <MomentStage coat={coatOf(c)} moment="ball" step={step} rolling={rolling} />
           </YarnRoll>
         ) : (
           <Picture coat={coatOf(c)} moment={moment} step={step} />
@@ -94,11 +92,10 @@ export function Explore() {
               const distance = drag.height * 0.18
               const delta = Math.max(0, e.clientY - drag.start)
               const progress = Math.floor(delta / distance)
-              if (MomentStage)
-                e.currentTarget.parentElement!.style.setProperty(
-                  "--scratch-y",
-                  Math.max(0, delta - Math.max(progress, drag.progress) * distance) + "px",
-                )
+              e.currentTarget.parentElement!.style.setProperty(
+                "--scratch-y",
+                Math.max(0, delta - Math.max(progress, drag.progress) * distance) + "px",
+              )
               if (progress <= drag.progress) return
               advance(Math.min(steps - step, progress - drag.progress))
               drag.progress = progress
@@ -133,7 +130,7 @@ export function Explore() {
             ))
           )}
         </h3>
-        <p>{done ? info.ending : info.action}</p>
+        <p>{done ? ending : action}</p>
       </div>
       {(done || place === "window") && (
         <Actions>
@@ -210,8 +207,11 @@ export function Photos() {
   const pinned = c.room?.frame === selected
   const info = (id: WallPhoto) => (isPair(id) ? gamesWithMuc[id] : moments[id])
   const picture = (id: WallPhoto) =>
-    isPair(id) ? <Friend mode="picture" id={id} cat={c} /> : <Picture coat={coatOf(c)} moment={id} />
-  const date = selected && (isPair(selected) ? c.pairPhotos?.[selected] : earned?.[selected])
+    isPair(id) ? <Friend mode="picture" id={id} cat={c} /> : (
+      <Picture coat={coatOf(c)} moment={id} matching={id === "ball" && !!c.room?.woolPhoto} />
+    )
+  const woolDay = selected === "ball" && c.room?.woolPhoto
+  const date = woolDay || (selected && (isPair(selected) ? c.pairPhotos?.[selected] : earned?.[selected]))
   const grid = (list: WallPhoto[]) => (
     <div className="photo-grid">
       {list.map((id) => (
@@ -242,7 +242,7 @@ export function Photos() {
               Ngày {date} bên {c.name}
               {pinned ? " · Đang treo trên tường" : ""}
             </small>
-            <p>{info(selected).ending}</p>
+            <p>{woolDay ? woolEnding : info(selected).ending}</p>
           </div>
         </>
       ) : (

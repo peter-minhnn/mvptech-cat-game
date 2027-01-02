@@ -76,6 +76,36 @@ function finish(g: Game, place: Place) {
   for (let i = 0; i < steps; i++) followClue(g)
 }
 
+test("Bóng len đôi có ngày chụp riêng, đổi bóng hoặc chơi lại vẫn giữ kỷ niệm đầu", () => {
+  const g = home()
+  const c = g.cat!
+  finish(g, "toy")
+  assert.equal(c.room?.woolPhoto, undefined)
+  advance(g, 1)
+  c.wool = "coat"
+  visitRoom(g, "toy")
+  followClue(g)
+  followClue(g)
+  assert.equal(c.room?.woolPhoto, undefined)
+  const h = restore(JSON.stringify(g), g.date).g
+  followClue(h)
+  finish(h, "toy")
+  h.cat!.wool = "purple"
+  finish(h, "toy")
+  const saved = restore(JSON.stringify(h), h.date).g.cat!
+  assert.equal(saved.room?.photos.ball, 1)
+  assert.equal(saved.room?.woolPhoto, 2)
+  assert.equal(saved.room?.frame, "ball")
+  assert.equal(saved.log.filter((l) => l.text.includes("Bóng len đôi")).length, 1)
+  for (const invalid of [0, 1.5, 3, "1", true]) {
+    const raw: string = JSON.stringify({
+      ...h,
+      cat: { ...saved, room: { ...saved.room, woolPhoto: invalid } },
+    })
+    assert.equal(restore(raw, h.date).g.cat?.room?.woolPhoto, undefined)
+  }
+})
+
 test("Bản lưu cũ có tính cách ban đầu, chỉ thay đổi sau lần chăm thành công", () => {
   for (const [origin, trait] of ["close", "timid", "playful"].entries()) {
     const g = home(origin)

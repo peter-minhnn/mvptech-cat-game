@@ -14,8 +14,10 @@ import { Turn } from "./turn"
 import { Lesson } from "./lesson"
 import type { Trick } from "../skills"
 import { Resolution } from "./resolution"
+import { roundProbe } from "../roundProbe"
 import { kickYarn } from "./roll"
-import { dish, mat, room, yarn } from "./room"
+import { dish, mat, room } from "./room"
+import { yarn } from "./yarn"
 
 export type ModelState = {
   stage: boolean
@@ -27,6 +29,7 @@ export type ModelState = {
   weakness: number
   hasDish: boolean
   active: boolean
+  matching: boolean
   motion: boolean
   pose: Pose
   activity?: Trip
@@ -47,6 +50,7 @@ export function mountRoom(
   look: Look | undefined,
   initial: ModelState,
   fail: () => void,
+  onWidth: (w: number) => void,
 ) {
   const home = layer.closest<HTMLElement>(".home")!
   const pet = home.querySelector<HTMLButtonElement>(".pet")!
@@ -78,7 +82,7 @@ export function mountRoom(
   const lesson = new Lesson()
   let cueStart = 0
   const resolution = new Resolution()
-  const ball = yarn(art, live)
+  const ball = yarn(art, live, initial.matching ? coat : undefined)
   const ballShadow = art.shadow(live, 0, 0, 0, 1, 1)
   let state = initial,
     width = 0,
@@ -117,21 +121,25 @@ export function mountRoom(
     }
   }
   function scaleBuffer() {
-    const { ratio } = resolution
+    const { ratio, reduced } = resolution
+    art.simplify(live, reduced)
     const w = Math.max(1, Math.round(width * ratio))
     const h = Math.max(1, Math.round(height * ratio))
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false)
   }
   function resize() {
     stride.size = 0
+    const viewportChanged = width !== home.clientWidth || height !== home.clientHeight
     width = home.clientWidth
     height = home.clientHeight
     if (!width || !height) return
+    if (viewportChanged) onWidth(Math.round((270 * width) / height))
     const rect = home.querySelector<HTMLElement>(".rug")?.getBoundingClientRect()
     size = parseFloat(getComputedStyle(pet).width) / (pet.classList.contains("grown") ? 1.035 : 1)
     ground = rect?.bottom ?? pet.getBoundingClientRect().bottom
     visits.layout(width, height, state.post)
-    resolution.reset(width, height, devicePixelRatio)
+    layoutPending = false
+    if (viewportChanged) resolution.reset(width, height, devicePixelRatio)
     scaleBuffer()
     camera.right = width
     camera.bottom = -height
@@ -152,9 +160,11 @@ export function mountRoom(
     frame = 0
     if (disposed || away || document.hidden || state.stage || !width || !height) return
     const quiet = still()
+    const first = !last || resumed
     const delta = last && !quiet ? (resumed ? 1000 / 60 : Math.max(0, now - last)) : 0
     resumed = false
-    if (resolution.adapt(delta)) scaleBuffer()
+    if (quiet || !state.active) resolution.pause()
+    else if (resolution.adapt(delta)) scaleBuffer()
     const step = Math.min(delta / 1000, 0.05)
     last = now
     clock += step
@@ -247,8 +257,16 @@ export function mountRoom(
     )
     visits.pose(state.visit, !!state.activity, curiosity.paw, curiosity.down)
     renderer.render(live, camera)
+    // Sample only submitted animated frames. Keep the same display clock
+    // as the mini-games and break the interval across pauses or remounts.
+    if (roundProbe && state.active && !quiet) {
+      const label = resolution.reduced ? "Mèo trong phòng (nhẹ)" : "Mèo trong phòng"
+      if (first) roundProbe(label)
+      roundProbe(label, now)
+    }
     const contact =
       walk &&
+      state.visit !== "nudge" &&
       step > 0 &&
       free &&
       !moving &&
@@ -264,6 +282,7 @@ export function mountRoom(
     cancelAnimationFrame(frame)
     frame = 0
     away = true
+    resolution.pause()
     // The CSS travel can reset while away. Don't chase the old position
     // or count the distance across the room as a kick.
     stride.size = 0
@@ -280,7 +299,6 @@ export function mountRoom(
     if (document.hidden || !away) return
     away = false
     if (layoutPending || width !== home.clientWidth || height !== home.clientHeight) {
-      layoutPending = false
       resize()
     }
     wake()
@@ -342,8 +360,8 @@ export function mountRoom(
   return {
     dispose,
     update(next: ModelState) {
-      const relayout =
-        state.stage !== next.stage || state.cleaning !== next.cleaning || state.post !== next.post
+      const stageChanged = state.stage !== next.stage
+      const relayout = stageChanged || state.cleaning !== next.cleaning || state.post !== next.post
       const redraw =
         state.hasDish !== next.hasDish ||
         state.bell !== next.bell ||
@@ -353,18 +371,22 @@ export function mountRoom(
         state.weather.rain !== next.weather.rain
       const restart = state.active !== next.active || state.motion !== next.motion || still()
       if (state.trick !== next.trick) cueStart = clock
+      if (state.matching !== next.matching) ball.dye(next.matching ? coat : undefined)
       state = next
-      if (away || document.hidden) {
+      // Keep the last frame under a dialog. A meal can change both bowls
+      // several times. Render the final state only once on return. Embedded
+      // games still need their own room backdrop when entering or leaving.
+      if (away || document.hidden || (!state.active && !state.stage && !stageChanged)) {
         layoutPending ||= relayout || redraw
-        return
-      }
-      if (relayout) resize()
-      else if (redraw) furnish()
-      if (restart && !state.active && !redraw && !relayout) {
-        // Freeze the actual last frame under the dialog, including mid-stride.
         cancelAnimationFrame(frame)
         frame = 0
-      } else if (restart || redraw || relayout) wake()
+        resolution.pause()
+        return
+      }
+      const layout = relayout || layoutPending
+      if (layout) resize()
+      else if (redraw) furnish()
+      if (restart || redraw || layout) wake()
     },
   }
 }

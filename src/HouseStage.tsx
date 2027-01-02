@@ -13,7 +13,7 @@ import { CatImage, RoomPainter, useGame } from "./shared"
 import type { Coat } from "./coats"
 import type { Look, RoomId } from "./houseState"
 import { modelSprite, type Pose, type Gesture } from "./pixels"
-import { prop, backdrop, type View } from "./houseArt"
+import { prop, type View } from "./houseArt"
 import { season, type Beat, type Item } from "./house"
 
 const modeledItems = new Set<Item>([
@@ -117,20 +117,15 @@ export default function HouseStage({
   const quiet = () => !g.motion || matchMedia("(prefers-reduced-motion: reduce)").matches
   const wall = g.cat?.house?.furnishing?.wall
   const customPost = !!g.cat?.house?.furnishing?.pieces.rope
-  const { paintRoom, warmRoom } = useContext(RoomPainter) ?? {}
+  const { paintRoom, warmRoom } = useContext(RoomPainter)
   useEffect(() => {
-    if (nextRoom) return warmRoom?.(nextRoom, s, wall, customPost, "tour")
+    if (nextRoom) return warmRoom(nextRoom, s, wall, customPost, "tour")
   }, [warmRoom, nextRoom, s, wall, customPost])
-  const density = paintRoom ? 3 : 1
   useLayoutEffect(() => {
     const ctx = bg.current!.getContext("2d")!
     const night = dark || view === "bed"
-    if (paintRoom?.(ctx, view, s, night, wall ?? 0, customPost)) return
-    ctx.save()
-    ctx.scale(density, density)
-    backdrop(ctx, view, s, night, wall, customPost)
-    ctx.restore()
-  }, [view, s, dark, wall, customPost, density, paintRoom])
+    paintRoom(ctx, view, s, night, wall ?? 0, customPost)
+  }, [view, s, dark, wall, customPost, paintRoom])
   function transform(d: Grip, x: number, y: number, held: boolean) {
     const angle = move?.roll ? (x * 360) / (Math.PI * d.size) : held ? -10 : 0
     return (
@@ -313,7 +308,7 @@ export default function HouseStage({
         onLostPointerCapture={(e) => release(e, true)}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <canvas className="house-bg" ref={bg} aria-hidden width={240 * density} height={144 * density} />
+        <canvas className="house-bg" ref={bg} aria-hidden width={720} height={432} />
         {children}
         <CatImage
           className="actor main-cat"

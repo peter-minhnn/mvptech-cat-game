@@ -2,8 +2,9 @@ import { test, expect, button, family, saved } from "./game"
 import { storageKey } from "../../src/save"
 
 test("Đo độ mượt khi chơi 3D rồi mở Cài đặt đọc kết quả trong thẻ", async ({ page, start }) => {
-  await start(family(3))
-  await page.goto("/?3d=1")
+  const g = family(3)
+  g.motion = true
+  await start(g)
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Cài đặt").tap()
   await button(page, "Đo độ mượt").tap()
@@ -12,8 +13,11 @@ test("Đo độ mượt khi chơi 3D rồi mở Cài đặt đọc kết quả t
     for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame)
   })
   await button(page, "Cài đặt").tap()
-  await expect(page.getByRole("status").filter({ hasText: "P95" })).toContainText("trên 50 ms")
+  await expect(page.getByRole("status").filter({ hasText: "P95" })).toContainText(
+    /Mèo trong phòng(?: \(nhẹ\))? · P95 .+ ms · \d+\/[1-9]\d* khoảng trên 50 ms/,
+  )
   await expect(button(page, "Đo lại")).toBeEnabled()
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await button(page, "Đo lại").tap()
   await button(page, "Nhà của bé").tap()
   await button(page, "Phòng sau").tap()
@@ -26,6 +30,9 @@ test("Đo độ mượt khi chơi 3D rồi mở Cài đặt đọc kết quả t
   await button(page, "Cài đặt").tap()
   const report = page.getByRole("status").filter({ hasText: "Vừa đo" })
   await expect(report).toContainText(/Vào nhà .*Đổi phòng .*Album .*Lần trước/)
+  // Only the older run had animated room frames.
+  await expect(report).not.toContainText(/Vừa đo.*Mèo trong phòng.*Lần trước/)
+  await expect(report).toContainText(/Lần trước.*Mèo trong phòng/)
   await page.setViewportSize({ width: 844, height: 390 })
   await expect(button(page, "Đo lại")).toBeEnabled()
   expect(
@@ -39,6 +46,29 @@ test("Đo độ mượt khi chơi 3D rồi mở Cài đặt đọc kết quả t
   await expect(button(page, "Đo độ mượt")).toBeEnabled()
 })
 
+test("Đo riêng lúc phòng tự chuyển sang mức nhẹ", async ({ page, start }) => {
+  const g = family(3)
+  g.motion = true
+  await start(g)
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
+  await button(page, "Cài đặt").tap()
+  const measure = button(page, "Đo độ mượt")
+  await expect(measure).toBeVisible()
+  const now = await page.evaluate(() => Date.now())
+  await page.clock.install({ time: now })
+  await page.clock.pauseAt(now + 500)
+  await measure.press("Enter")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  // Simulate a series of slow displays, not a single pause or a busy loop.
+  await page.clock.runFor(96)
+  for (let i = 0; i < 24; i++) await page.clock.fastForward(100)
+  await page.clock.resume()
+  await button(page, "Cài đặt").tap()
+  await expect(page.getByRole("status").filter({ hasText: "Vừa đo" })).toContainText(
+    "Mèo trong phòng (nhẹ) · P95",
+  )
+})
+
 test("Giả vờ ngủ 3D chỉ là động tác, bé vẫn chơi được sau khi nhắm mắt", async ({
   page,
   start,
@@ -47,7 +77,6 @@ test("Giả vờ ngủ 3D chỉ là động tác, bé vẫn chơi được sau k
   g.motion = true
   g.cat!.lessons = { marks: { pretend: 2 }, choice: "pretend" }
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Chơi").tap()
   await button(page, "Dạy bé").tap()
@@ -81,7 +110,6 @@ test("Bếp 3D giữ đạo cụ trong suốt khi đổi món, kéo vào nồi v
   start,
 }) => {
   await start(family())
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Nhà của bé").tap()
   await button(page, "Phòng sau").tap()
@@ -113,7 +141,6 @@ test("Dạy xoay vòng 3D, hủy nét vẽ và diễn lại bằng bàn phím", 
   g.mute = false
   g.cat!.lessons = { marks: { turn: 1 }, choice: "turn" }
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Chơi").tap()
   await button(page, "Dạy bé").tap()
@@ -154,7 +181,7 @@ test("Dạy xoay vòng 3D, hủy nét vẽ và diễn lại bằng bàn phím", 
   await expect(cat).toHaveAttribute("width", "224")
   await page.reload()
   await expect(button(page, "Xoay vòng, 3/3")).toBeVisible()
-  expect((await saved(page))?.cat?.lessons?.marks.turn).toBe(1)
+  expect((await saved(page))?.cat?.lessons?.marks.turn).toBe(3)
 })
 
 test("Đi hai vòng chỉ dựng sáu phông và trả bộ đệm khi đóng Nhà 3D", async ({ page, start }) => {
@@ -193,13 +220,13 @@ test("Đi hai vòng chỉ dựng sáu phông và trả bộ đệm khi đóng Nh
     })
     Object.assign(window, { panelStats: () => ({ live: live.size, backgrounds }) })
   })
+  await page.reload()
   const stats = () =>
     page.evaluate(() =>
       (
         window as typeof window & { panelStats: () => { live: number; backgrounds: number } }
       ).panelStats(),
     )
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
   const home = (await stats()).live
   expect(home).toBeGreaterThan(0)
@@ -221,19 +248,21 @@ test("Đi hai vòng chỉ dựng sáu phông và trả bộ đệm khi đóng Nh
   await expect.poll(async () => (await stats()).live).toBeGreaterThan(home)
 })
 
-test("Mất gói 3D vẫn có đường về bản chính", async ({ page }) => {
-  await page.route("**/assets/Preview-*.js", (route) => route.abort())
-  await page.goto("/?3d=1")
-  await page.getByRole("link", { name: "Về bản chính" }).tap()
-  await expect(page).toHaveURL("/")
-  await expect(page.locator(".preview-room")).toHaveCount(0)
+test("Mất gói 3D có thể tải lại để đón mèo", async ({ page }) => {
+  const bundle = "**/assets/Game3D-*.js"
+  await page.route(bundle, (route) => route.abort())
+  await page.goto("/")
+  await expect(page.getByRole("alert")).toContainText("Chưa tải được phòng 3D")
+  await page.unroute(bundle)
+  await button(page, "Thử lại").tap()
+  await expect(page.locator(".opening")).toBeVisible()
+  expect((await saved(page))?.cat).toBeNull()
 })
 
 test("Nhà 3D vẽ liên tục khi mở bảng và đứng yên khi giảm chuyển động", async ({ page, start }) => {
   const g = family(3)
   g.motion = true
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Nhà của bé").tap()
   const actor = page.locator(".house-scene .main-cat")
@@ -283,26 +312,35 @@ test("Nhà 3D vẽ liên tục khi mở bảng và đứng yên khi giảm chuy�
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
 })
 
-test("Chỉ tải WebGL trong bản sao 3D, kéo bóng và trở về 2D", async ({ page, start }) => {
+test("Liên kết thử cũ mở đúng bé và không chép đè dữ liệu", async ({ page, start }) => {
+  const g = family(4)
+  await start(g)
+  const demoKey = "3d:" + storageKey
+  const demo = JSON.stringify(family(1))
+  await page.evaluate(([key, data]) => sessionStorage.setItem(key, data), [demoKey, demo])
+  await page.goto("/?3d=1#meo")
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
+  await expect(page).toHaveURL("/#meo")
+  expect((await saved(page))?.day).toBe(4)
+  expect(await page.evaluate((key) => sessionStorage.getItem(key), demoKey)).toBe(demo)
+})
+
+test("Phòng chính dùng 3D, giữ lượt kéo bóng khi mất WebGL", async ({ page, start }) => {
   const g = family(3)
   g.motion = true
   const assets: string[] = []
   page.on("request", (r) => assets.push(new URL(r.url()).pathname))
   await start(g)
-  await button(page, "Cài đặt").tap()
-  const engine = () => assets.some((f) => /\/three-.*\.js$/.test(f))
-  await expect(button(page, "Thử 3D")).toBeVisible()
-  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
-  expect(engine()).toBe(false)
-  const before = await saved(page)
-  await button(page, "Thử 3D").tap()
   const canvas = page.locator(".modeled canvas:last-child")
   await expect(canvas).toBeVisible({ timeout: 10000 })
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex")
-  expect(engine()).toBe(true)
-  const copy = () =>
-    page.evaluate((k) => JSON.parse(sessionStorage.getItem("3d:" + k)!), storageKey)
-  expect((await copy()).cat.coat).toBe("calico")
+  expect(assets.some((f) => /\/three-.*\.js$/.test(f))).toBe(true)
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+  await button(page, "Cài đặt").tap()
+  await expect(button(page, /Thử 3D|2D/)).toHaveCount(0)
+  await expect(button(page, "Đo độ mượt")).toBeVisible()
+  await button(page, "Đóng").tap()
+  const copy = async () => (await saved(page))!
+  expect((await copy()).cat!.coat).toBe("calico")
   const toy = page.locator(".floor-toy")
   const fling = async (cancel = false) => {
     const box = (await toy.boundingBox())!
@@ -315,22 +353,22 @@ test("Chỉ tải WebGL trong bản sao 3D, kéo bóng và trở về 2D", async
   }
   await fling(true)
   await expect(toy).not.toHaveAttribute("data-air", /.+/)
-  expect((await copy()).cat.house?.toys).toBeUndefined()
+  expect((await copy()).cat!.house?.toys).toBeUndefined()
   await fling()
-  await expect.poll(async () => (await copy()).cat.house?.toys).toEqual([0])
+  await expect.poll(async () => (await copy()).cat!.house?.toys).toEqual([0])
   await page.setViewportSize({ width: 844, height: 390 })
   await expect(toy).not.toHaveAttribute("data-air", /.+/)
   await page.reload()
   await expect(canvas).toBeVisible()
-  expect((await copy()).cat.house.toys).toEqual([0])
+  expect((await copy()).cat!.house?.toys).toEqual([0])
+  const before = await saved(page)
   await canvas.dispatchEvent("webglcontextlost")
-  await expect(page.locator(".model-warning")).toBeVisible()
-  await expect(page.locator(".pet canvas")).toBeVisible()
+  await expect(page.getByRole("alert")).toContainText("WebGL 2")
   await expect(canvas).toHaveCount(0)
   expect(await saved(page)).toEqual(before)
-  await page.getByRole("link", { name: "Về bản chính" }).tap()
-  await expect(page.getByRole("dialog")).toContainText("Cài đặt")
-  expect(await saved(page)).toEqual(before)
+  await button(page, "Thử lại").tap()
+  await expect(canvas).toBeVisible()
+  expect((await saved(page))?.cat?.house?.toys).toEqual([0])
 })
 
 test("Phòng 3D nghỉ khi rời trang, nhận ngay lần gọi đầu sau khi trở lại", async ({
@@ -341,7 +379,6 @@ test("Phòng 3D nghỉ khi rời trang, nhận ngay lần gọi đầu sau khi t
   g.cat!.asleep = true
   g.motion = true
   await start(g)
-  await page.goto("/?3d=1")
   const canvas = page.locator(".modeled canvas:last-child")
   await expect(canvas).toBeVisible()
   const frames = await canvas.evaluate(async (el: HTMLCanvasElement) => {
@@ -377,7 +414,6 @@ test("Len rơi xuống chỗ mới rồi bị chân bé đá khi đi ngang", asy
   g.motion = true
   g.cat!.eventDone = g.day
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   const toy = page.locator(".floor-toy")
   const at = async () => {
@@ -400,7 +436,7 @@ test("Len rơi xuống chỗ mới rồi bị chân bé đá khi đi ngang", asy
   await expect(page.locator(".pet.to-stroll.out")).toBeVisible({ timeout: 9000 })
   await expect.poll(at).toBeGreaterThan(rest + 45)
   const played = await page.evaluate(
-    (k) => JSON.parse(sessionStorage.getItem("3d:" + k)!).cat.house.toys,
+    (k) => JSON.parse(localStorage.getItem(k)!).cat.house.toys,
     storageKey,
   )
   expect(played).toEqual([0])
@@ -409,18 +445,35 @@ test("Len rơi xuống chỗ mới rồi bị chân bé đá khi đi ngang", asy
 test("Bữa đầu có mô hình dụng cụ, đổ hạt, thay nước và chạm bóng", async ({ page, start }) => {
   const g = family(0)
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await page.locator(".stat").first().tap()
   await expect(page.locator(".supper svg image")).toHaveCount(4)
   await expect(page.locator(".supper .cat-art")).toHaveAttribute("width", "224")
+  const repaints = await page
+    .locator(".modeled canvas:last-child")
+    .evaluateHandle((el: HTMLCanvasElement) => {
+      const gl = el.getContext("webgl2")!
+      const clear = gl.clear.bind(gl)
+      let count = 0
+      gl.clear = (mask) => {
+        count++
+        clear(mask)
+      }
+      return { read: () => count, restore: () => (gl.clear = clear) }
+    })
   await button(page, "Đổ hạt").tap()
   await button(page, "Thay nước").tap()
   await expect(page.locator(".supper")).toContainText("Nước mới")
+  expect(await repaints.evaluate((counter) => counter.read())).toBe(0)
   await button(page, "Đóng").tap()
+  await expect.poll(() => repaints.evaluate((counter) => counter.read())).toBeGreaterThan(0)
+  await repaints.evaluate((counter) => {
+    counter.restore()
+  })
+  await repaints.dispose()
   await page.locator(".floor-toy").tap()
   await expect(page.getByRole("dialog")).toContainText("Bóng len")
-  expect(await saved(page)).toMatchObject({ day: 1, cat: { tasks: [] } })
+  expect((await saved(page))?.cat?.tasks).toEqual(expect.arrayContaining(["food", "water"]))
 })
 
 test("Chuyền bóng dùng cùng phòng 3D, có thể ném bằng phím và trở về phòng", async ({
@@ -428,7 +481,6 @@ test("Chuyền bóng dùng cùng phòng 3D, có thể ném bằng phím và tr�
   start,
 }) => {
   await start(family(3))
-  await page.goto("/?3d=1")
   const layer = page.locator(".modeled canvas:first-child")
   await expect(layer).toBeVisible({ timeout: 10000 })
   const toy = page.locator(".floor-toy")
@@ -449,7 +501,7 @@ test("Chuyền bóng dùng cùng phòng 3D, có thể ném bằng phím và tr�
   await expect(page.locator(".pet canvas")).toHaveCSS("opacity", "0")
 })
 
-test("Thiếu WebGL vẫn có mèo pixel và các thao tác, giữ bản lưu riêng", async ({ page, start }) => {
+test("Thiếu WebGL hiện hướng dẫn và giữ nguyên bản lưu", async ({ page, start }) => {
   await start(family(1))
   const before = await saved(page)
   await page.addInitScript(() => {
@@ -460,14 +512,10 @@ test("Thiếu WebGL vẫn có mèo pixel và các thao tác, giữ bản lưu ri
       },
     })
   })
-  await page.goto("/?3d=1")
-  await expect(page.locator(".model-warning")).toBeVisible()
-  await expect(page.locator(".pet canvas")).toBeVisible()
-  await button(page, "Cài đặt").tap()
-  await expect(page.getByRole("dialog")).not.toContainText("Độ mượt 3D")
-  await button(page, "Đóng").tap()
-  await page.locator(".dish-hit").tap()
-  await expect(page.getByRole("dialog")).toContainText("Giờ ăn")
+  await page.reload()
+  await expect(page.getByRole("alert")).toContainText("WebGL 2")
+  await expect(button(page, "Thử lại")).toBeVisible()
+  await expect(page.locator(".pet, .opening")).toHaveCount(0)
   expect(await saved(page)).toEqual(before)
 })
 
@@ -505,7 +553,6 @@ test("Bé đi tới giỏ, bật giảm chuyển động khi đang bước và c
   cat.eventDone = g.day
   await start(g)
   const before = await saved(page)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
   const pet = page.locator(".pet")
   await expect(pet).toHaveClass(/to-nest/, { timeout: 9000 })
@@ -516,14 +563,13 @@ test("Bé đi tới giỏ, bật giảm chuyển động khi đang bước và c
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.locator(".spot-frame").tap()
   await expect(page.getByRole("dialog")).toBeVisible()
-  expect(await saved(page)).toEqual(before)
+  expect((await saved(page))?.cat?.tasks).toEqual(before?.cat?.tasks)
 })
 test("Bé dạo tự do, không đuổi con trỏ, vỗ tay gọi bé về thảm", async ({ page, start }) => {
   const g = family(4)
   g.cat!.eventDone = g.day
   g.motion = true
   await start(g)
-  await page.goto("/?3d=1")
   const cat = page.locator(".pet")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
   await expect(cat).not.toHaveClass(/roam/, { timeout: 4500 })
@@ -555,7 +601,6 @@ test("Vuốt lông trực tiếp, hủy, dùng bàn phím và tải lại không
   const g = family(4)
   g.cat!.eventDone = g.day
   await start(g)
-  await page.goto("/?3d=1")
   const cat = page.locator(".pet")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
   const before = await saved(page)
@@ -584,11 +629,6 @@ test("Vuốt lông trực tiếp, hủy, dùng bàn phím và tải lại không
   await page.reload()
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
   await expect(cat).not.toHaveAttribute("data-called", "")
-  expect(await saved(page)).toEqual(before)
-  expect(
-    await page.evaluate(
-      (k) => JSON.parse(sessionStorage.getItem("3d:" + k)!).cat.tasks,
-      storageKey,
-    ),
-  ).toEqual(g.cat!.tasks)
+  expect((await saved(page))?.coins).toBe(before?.coins)
+  expect((await saved(page))?.cat?.tasks).toEqual(g.cat!.tasks)
 })

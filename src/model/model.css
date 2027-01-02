@@ -1,23 +1,23 @@
-.preview-room .sheet[open] {
+.room-3d .sheet[open] {
   animation: enter 170ms cubic-bezier(0.2, 0.7, 0.25, 1);
 }
-.preview-room .game .sheet .house-scene:not(:has([data-held])) .hold-this::after,
-.preview-room .game .sheet .house-scene :is(.main-cat, .little-bird, .tent-prize),
-.preview-room .game .sheet :is(.brush-heart, .clean-tray strong),
-.preview-room .game:not(.still) .sheet .supper:has([data-using]) [data-drop] span::before {
+.room-3d .game .sheet .house-scene:not(:has([data-held])) .hold-this::after,
+.room-3d .game .sheet .house-scene :is(.main-cat, .little-bird, .tent-prize),
+.room-3d .game .sheet :is(.brush-heart, .clean-tray strong),
+.room-3d .game:not(.still) .sheet .supper:has([data-using]) [data-drop] span::before {
   animation-timing-function: ease-in-out;
 }
-.preview-room .floor-bg,
-.preview-room .floor-mark[width="120"],
-.preview-room .house-object[width="112"],
-.preview-room .night-light,
-.preview-room .porch-view,
-.preview-room canvas:has(+ .moment-controls),
-.preview-room
+.room-3d .floor-bg,
+.room-3d .floor-mark[width="120"],
+.room-3d .house-object[width="112"],
+.room-3d .night-light,
+.room-3d .porch-view,
+.room-3d canvas:has(+ .moment-controls),
+.room-3d
   :is(.stage-card, .picture, .friend-photo canvas, .garden-photo canvas, .river-photo canvas),
-.preview-room :is(.fair-stage, .fair-photo, .stall) canvas,
-.preview-room :is(.garden-pot, .cleanup-tool, .pond-piece canvas, .racer canvas, .guest-flight canvas),
-.preview-room
+.room-3d :is(.fair-stage, .fair-photo, .stall) canvas,
+.room-3d :is(.garden-pot, .cleanup-tool, .pond-piece canvas, .racer canvas, .guest-flight canvas),
+.room-3d
   :is(
     .work-scenery,
     .job-charm,
@@ -28,7 +28,7 @@
     .rest-wall,
     [data-model-piece]
   ),
-.preview-room
+.room-3d
   :is(
     .work-prop,
     .dream canvas,
@@ -36,29 +36,29 @@
     canvas[width="144"][height="84"],
     canvas[width="112"][height="80"]
   ),
-.preview-room .house-bg,
-.preview-room .bond-picture canvas,
-.preview-room .lesson-mat canvas,
-.preview-room canvas.cat-art,
-.preview-room .play-board canvas,
-.preview-room .yarn-roll canvas,
-.preview-room .yarn-cat {
+.room-3d .house-bg,
+.room-3d .bond-picture canvas,
+.room-3d .lesson-mat canvas,
+.room-3d canvas.cat-art,
+.room-3d .play-board canvas,
+.room-3d .yarn-roll canvas,
+.room-3d .yarn-cat {
   image-rendering: auto;
 }
-.preview-room .lesson-mat > canvas:first-child {
+.room-3d .lesson-mat > canvas:first-child {
   aspect-ratio: 7 / 4;
 }
-.preview-room .garden-world .guest-flight canvas[width="144"] {
+.room-3d .garden-world .guest-flight canvas[width="144"] {
   width: 100%;
   animation-name: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .preview-room .game:not(.still) .garden-world .guest-flight canvas[width="144"] {
+  .room-3d .game:not(.still) .garden-world .guest-flight canvas[width="144"] {
     animation-name: garden-flutter;
     animation-timing-function: ease-in-out;
   }
-  .preview-room .game .garden-world[data-stage] .garden-plant canvas,
-  .preview-room .game .garden .dew svg {
+  .room-3d .game .garden-world[data-stage] .garden-plant canvas,
+  .room-3d .game .garden .dew svg {
     animation-timing-function: ease-in-out;
   }
 }
@@ -67,33 +67,33 @@
     transform: scale(0.82, 1.04) translateY(-3%);
   }
 }
-.preview-room .rest-room[data-choice="pillow"][data-phase="walk"] .rest-pet canvas {
+.room-3d .rest-room[data-choice="pillow"][data-phase="walk"] .rest-pet canvas {
   scale: 1;
   left: 36%;
 }
-.preview-room .rest-room[data-choice="blanket"][data-phase="walk"] .rest-pet canvas {
+.room-3d .rest-room[data-choice="blanket"][data-phase="walk"] .rest-pet canvas {
   scale: -1 1;
   left: 34%;
 }
-.preview-room .game:not(.still) .rest-room[data-phase="walk"] .rest-pet,
-.preview-room
+.room-3d .game:not(.still) .rest-room[data-phase="walk"] .rest-pet,
+.room-3d
   .game
   .work-scene
   :is(.work-hit, .served, .snapshot, .scrub, .scooter .cat-art, .soap-target),
-.preview-room .game .dream :is(.dream-piece:enabled, .dream-school, .mark-heart) canvas,
-.preview-room .game .dream .dream-piece:enabled::before,
-.preview-room .game .dream .dream-school {
+.room-3d .game .dream :is(.dream-piece:enabled, .dream-school, .mark-heart) canvas,
+.room-3d .game .dream .dream-piece:enabled::before,
+.room-3d .game .dream .dream-school {
   animation-timing-function: ease-in-out;
 }
-.preview-room .game .live .road-stripes::before,
-.preview-room .game .live .road-stripes::after {
+.room-3d .game .live .road-stripes::before,
+.room-3d .game .live .road-stripes::after {
   animation-timing-function: linear;
 }
-.preview-room .game .courier .scooter {
+.room-3d .game .courier .scooter {
   transition-timing-function: cubic-bezier(0.24, 0.7, 0.26, 1);
 }
-.preview-room .game:not(.still) .pack-stage::after,
-.preview-room
+.room-3d .game:not(.still) .pack-stage::after,
+.room-3d
   .game:not(.still)
   :is(
     .trail-gift button,
@@ -105,33 +105,33 @@
   ) {
   animation-timing-function: ease-in-out;
 }
-.preview-room .game:not(.still) .airmail > span {
+.room-3d .game:not(.still) .airmail > span {
   transition-timing-function: ease-in-out, linear;
 }
-.preview-room .game:not(.still) :is(.lesson-drizzle i, .window-rain i, .storm-drips) {
+.room-3d .game:not(.still) :is(.lesson-drizzle i, .window-rain i, .storm-drips) {
   animation-timing-function: linear;
 }
-.preview-room .lesson-drizzle {
+.room-3d .lesson-drizzle {
   inset: 11% 75% 47% 11%;
 }
 /* Keep the window and arrows still while the text below changes rooms. */
-.preview-room .sheet:has(.dayhouse .room-switch) {
+.room-3d .sheet:has(.dayhouse .room-switch) {
   height: min(90dvh, 700px);
 }
-.preview-room .sheet:has(.dayhouse .room-switch) > .paper {
+.room-3d .sheet:has(.dayhouse .room-switch) > .paper {
   min-height: 100%;
 }
 @media (max-width: 710px) {
-  .preview-room .sheet:has(.dayhouse .room-switch) {
+  .room-3d .sheet:has(.dayhouse .room-switch) {
     height: min(96dvh, 600px);
   }
 }
 @media (min-height: 601px) {
-  .preview-room .sheet:has(.dayhouse) .panorama {
+  .room-3d .sheet:has(.dayhouse) .panorama {
     width: min(100%, max(300px, calc(155dvh - 570px)));
   }
 }
-.preview-room .home.in-round .rug:not(.woven) {
+.room-3d .home.in-round .rug:not(.woven) {
   border: 0;
   border-radius: 50%;
   clip-path: none;
@@ -146,10 +146,10 @@
     0 5px #465a85,
     0 8px 7px #60323452;
 }
-.preview-room .home.in-round .rug:not(.woven)::before {
+.room-3d .home.in-round .rug:not(.woven)::before {
   display: none;
 }
-.preview-room .clean-tray {
+.room-3d .clean-tray {
   background:
     radial-gradient(ellipse 2px 1px, #b6784552 90%, transparent) 4px 9px / 27px 21px,
     radial-gradient(ellipse 2px 2px, #fffcdeaa 75%, transparent) 8px 5px / 23px 19px,
@@ -161,7 +161,7 @@
     inset 0 12px 14px #8546205e,
     inset 0 -5px #a8ded0;
 }
-.preview-room .care-scene:not(.clean-tray) {
+.room-3d .care-scene:not(.clean-tray) {
   background:
     linear-gradient(
       to top,
@@ -190,29 +190,29 @@
   from { opacity: 1; }
   to { opacity: 0; }
 }
-.preview-room .supper .cat-art {
+.room-3d .supper .cat-art {
   bottom: 23%;
 }
-.preview-room .supper[data-meal] .cat-art {
+.room-3d .supper[data-meal] .cat-art {
   transform-origin: 50% 95%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .preview-room
+  .room-3d
     .game:not(.still)
     .supper
     .snack-cat:is([data-reaction="sip"], [data-reaction="eat"], [data-reaction="love"]:has(~ [data-drop="food"]:disabled))
     > .cat-art,
-  .preview-room .game:not(.still) .supper[data-meal] > .cat-art {
+  .room-3d .game:not(.still) .supper[data-meal] > .cat-art {
     animation: taste-bowl 1.35s ease-in-out;
   }
-  .preview-room .game:not(.still) .supper .cat-art {
+  .room-3d .game:not(.still) .supper .cat-art {
     transition: translate 0.22s ease-out;
   }
-  .preview-room .game:not(.still) .supper:has([data-drop][data-over]) .cat-art {
+  .room-3d .game:not(.still) .supper:has([data-drop][data-over]) .cat-art {
     translate: var(--toward, -14%) 6%;
     animation: sniff-bowl 0.58s ease-in-out infinite alternate;
   }
-  .preview-room
+  .room-3d
     .supper:is(
       [data-meal="sip"],
       :has([data-drop="water"][data-over], .snack-cat[data-reaction="sip"])
@@ -239,13 +239,11 @@
     translate: var(--toward, -17%) 8%;
   }
 }
-.model-warning {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
-  font-size: min(2dvh, 16px);
-  white-space: nowrap;
+.room-3d .scenery .scene { image-rendering: auto; height: 100% }
+.room-3d .kitten-hit::before {
+  background: radial-gradient(ellipse, #1715349c, transparent 70%);
+  height: 10%;
+  box-shadow: none;
 }
 .model-layer canvas {
   position: absolute;
@@ -275,13 +273,13 @@
 .modeled ~ .pet::before {
   opacity: 0;
 }
-.preview-room .modeled ~ .pet.roam:is(.out, .back, .to-paw.stay) {
+.room-3d .modeled ~ .pet.roam:is(.out, .back, .to-paw.stay) {
   animation-timing-function: cubic-bezier(0.36, 0, 0.54, 1);
 }
-.preview-room .modeled ~ :is(.jump-seat.bench, .bench-pad, .ambush-edge) {
+.room-3d .modeled ~ :is(.jump-seat.bench, .bench-pad, .ambush-edge) {
   display: none;
 }
-.preview-room .modeled ~ .pet.to-ambush.stay {
+.room-3d .modeled ~ .pet.to-ambush.stay {
   animation-name: carton-peek;
 }
 @keyframes carton-peek {
@@ -289,7 +287,7 @@
   35%, 65% { transform: var(--rest) translateY(6%); }
   80% { transform: var(--rest) translateY(-8%); }
 }
-.preview-room .modeled ~ .pet.roam.out[data-hunt] {
+.room-3d .modeled ~ .pet.roam.out[data-hunt] {
   animation-name: stalk-yarn;
 }
 @keyframes stalk-yarn {
@@ -301,33 +299,33 @@
     transform: var(--rest);
   }
 }
-.preview-room .modeled ~ .pet:not(.roam) {
+.room-3d .modeled ~ .pet:not(.roam) {
   transition-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
 }
-.preview-room .courier .scooter .cat-art {
+.room-3d .courier .scooter .cat-art {
   width: 112%;
   left: 1%;
   bottom: 18%;
 }
-.preview-room .home:not(.in-round, .in-trail) {
+.room-3d .home:not(.in-round, .in-trail) {
   --ground: calc(var(--base) + max(44px, var(--job)) + var(--care) + var(--gap) + 3.4dvh);
 }
-.preview-room .home:not(.in-round, .in-trail) .floor-toy {
+.room-3d .home:not(.in-round, .in-trail) .floor-toy {
   width: max(44px, calc(var(--size) * 0.21));
 }
 @media (max-height: 420px) and (orientation: landscape) {
-  .preview-room .home:not(.in-round, .in-trail) {
+  .room-3d .home:not(.in-round, .in-trail) {
     --ground: 22dvh;
   }
 }
 .home.night .model-layer canvas {
   filter: brightness(0.84);
 }
-.preview-room .sheet {
+.room-3d .sheet {
   scrollbar-width: thin;
   scrollbar-color: #a76a5a transparent;
 }
-.preview-room .sheet .paper > footer.actions:last-child {
+.room-3d .sheet .paper > footer.actions:last-child {
   padding-bottom: max(0.88rem, env(safe-area-inset-bottom));
 }
 .framed-moment {
@@ -351,53 +349,12 @@
 .modeled ~ .spot-basket {
   z-index: 3;
 }
-.preview-room .home:has(.pet.to-nest.stay, .pet.to-basket.stay) .spot-basket {
+.room-3d .home:has(.pet.to-nest.stay, .pet.to-basket.stay) .spot-basket {
   z-index: 1;
 }
-.preview-room .modeled ~ .pet:focus-visible,
-.preview-room .modeled ~ .floor-toy:focus-visible {
+.room-3d .modeled ~ .pet:focus-visible,
+.room-3d .modeled ~ .floor-toy:focus-visible {
   outline: var(--px) dashed var(--ink);
-}
-.preview-room .exit-preview {
-  position: absolute;
-  top: calc(var(--edge) + var(--tool) * 1.25 + env(safe-area-inset-top));
-  right: var(--edge);
-  padding: 4px 7px;
-  text-decoration: none;
-  color: var(--ink);
-  font-size: 18px;
-}
-.preview-room:has([role="dialog"], .in-round, .in-trail) .exit-preview {
-  display: none;
-}
-@media (max-width: 830px) and (orientation: portrait) {
-  .preview-room .exit-preview {
-    left: calc(50% + clamp(36px, 4.8dvh, 48px) + 12px);
-    right: auto;
-    translate: -50% 0;
-    top: calc(2.3dvh + env(safe-area-inset-top));
-    font-size: 18px;
-  }
-}
-@media (max-width: 390px) and (orientation: portrait) {
-  .preview-room .exit-preview {
-    font-size: 16px;
-    padding: 4px;
-  }
-  .preview-room .home,
-  .preview-room .home + .tools {
-    --tool: 34px;
-    --gap: 9px;
-  }
-  .preview-room .exit-preview {
-    left: calc(50% + 43px);
-  }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .preview-room .exit-preview {
-    top: calc(var(--edge) + 52px);
-    font-size: 15px;
-  }
 }
 /* The promise is pinned above the books. Keep its existing hit target. */
 .home:has(.modeled) .pledge {
@@ -426,23 +383,23 @@
   height: 52%;
   color: #e06854;
 }
-.preview-room .care-btn svg {
+.room-3d .care-btn svg {
   background: url("./care.svg") 0 50% / 400% 100% no-repeat;
   scale: 1.15;
 }
-.preview-room .care-btn svg path {
+.room-3d .care-btn svg path {
   display: none;
 }
-.preview-room .care-btn:nth-child(2) svg {
+.room-3d .care-btn:nth-child(2) svg {
   background-position-x: 33.333%;
 }
-.preview-room .care-btn:nth-child(3) svg {
+.room-3d .care-btn:nth-child(3) svg {
   background-position-x: 66.667%;
 }
-.preview-room .care-btn:nth-child(4) svg {
+.room-3d .care-btn:nth-child(4) svg {
   background-position-x: 100%;
 }
-.preview-room .status-panel .summary {
+.room-3d .status-panel .summary {
   border-bottom: var(--px) solid #642e3540;
   padding-bottom: 0.28em;
 }
@@ -451,22 +408,22 @@
     top: 32%;
     left: calc(50% + var(--spread) - 5.4dvh);
   }
-  .preview-room .status-panel .summary {
+  .room-3d .status-panel .summary {
     padding-bottom: 0;
     border: 0;
   }
 }
-.preview-room .pet {
+.room-3d .pet {
   cursor: grab;
   transform-origin: 44% 96%;
   touch-action: none;
 }
-.preview-room .dock:has(.pet-contact) .job {
+.room-3d .dock:has(.pet-contact) .job {
   grid-column: 3/-1;
   font-size: clamp(16px, 2.5dvh, 22px);
   white-space: nowrap;
 }
-.preview-room .pet[data-caress] {
+.room-3d .pet[data-caress] {
   cursor: grabbing;
 }
 .pet-contact {
@@ -495,20 +452,20 @@
     gap: 0;
     font-size: clamp(15px, 4.7vw, 19px);
   }
-  .preview-room .dock:has(.pet-contact) .job {
+  .room-3d .dock:has(.pet-contact) .job {
     font-size: clamp(15px, 4.6vw, 20px);
   }
 }
 @media (max-height: 420px) and (orientation: landscape) {
-  .preview-room .dock:has(.pet-contact) {
+  .room-3d .dock:has(.pet-contact) {
     grid-template-columns: repeat(6, 1fr) 1.65fr;
     gap: 6px;
   }
-  .preview-room .dock:has(.pet-contact) .job {
+  .room-3d .dock:has(.pet-contact) .job {
     grid-column: auto;
     font-size: 15px;
   }
-  .preview-room .dock:has(.pet-contact) button {
+  .room-3d .dock:has(.pet-contact) button {
     min-height: 0;
     height: 40px;
     font-size: 15px;
@@ -519,7 +476,7 @@
   }
 }
 @media (max-width: 650px) {
-  .preview-room .dock:has(.pet-contact) .job svg {
+  .room-3d .dock:has(.pet-contact) .job svg {
     display: none;
   }
 }

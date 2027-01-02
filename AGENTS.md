@@ -4,8 +4,8 @@ Mỗi khi lập kế hoạch hoặc thêm việc mới, luôn đưa **hiệu nă
 
 ## Hình ảnh và cảm giác tương tác
 
-- Giữ phòng 3D thử nghiệm ở `/?3d=1` theo [mockup](artwork/meo-oi-3d-mockup.png), bé đầu tròn, chân ngắn, vật liệu mờ, phòng hồng ấm và giao diện pixel. Giữ bản pixel ở `/` và dùng chung luật chăm bé. Chỉ tải mã 3D khi người chơi chọn, dự phòng bằng pixel nếu máy không hỗ trợ.
-- Ưu tiên chuyển động mượt và code dễ bảo trì. Tách dựng hình, điều khiển chuyển động và dữ liệu game. Dùng thời gian thực cho hoạt ảnh, tránh cấp phát và render React từng khung hình, giới hạn độ phân giải, dừng khi khuất và giải phóng tài nguyên GPU. So riêng độ mượt, tải đầu và tải 3D sau mỗi thay đổi. Kiểm tra thiết bị thật trước khi bật mặc định.
+- Dùng duy nhất phòng 3D ở `/` theo [mockup](artwork/meo-oi-3d-mockup.png), bé đầu tròn, chân ngắn, vật liệu mờ, phòng hồng ấm và giao diện pixel. Liên kết cũ `/?3d=1` mở cùng bản lưu. Giữ chế độ thử nhiều ngày và bàn kiểm tra độc lập. Nếu máy thiếu WebGL 2, hiện hướng dẫn và nút thử lại.
+- Ưu tiên chuyển động mượt và code dễ bảo trì. Tách dựng hình, điều khiển chuyển động và dữ liệu game. Dùng thời gian thực cho hoạt ảnh, tránh cấp phát và render React từng khung hình, giới hạn độ phân giải, dừng khi khuất và giải phóng tài nguyên GPU. So riêng độ mượt, tải đầu và tải 3D sau mỗi thay đổi. Kiểm tra trên thiết bị thật trước khi phát hành.
 
 - Giữ nét pixel, bảng màu, phông chữ và đúng bé mèo của người chơi. Vẽ vật phẩm trên nền trong suốt để hòa vào cảnh. Tránh nền vuông, viền thẻ quanh từng món, lớp màu phủ, hiệu ứng sáng và trang trí rập khuôn. Chỉ dùng nền khi cần cho bối cảnh hoặc để nội dung dễ đọc.
 - Với thao tác nắm, kéo, trượt, lăn hoặc thả, luôn có phản hồi theo chuyển động của tay. Thể hiện lúc nhấc lên, bám ngón tay hoặc chuột, đến đúng chỗ và đặt xuống. Vật lăn xoay theo quãng đường. Khi thả hụt hoặc hủy, vật trở lại nhẹ nhàng, giữ nguyên tiến độ.

@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useRef, useState } from "react"
 import { coatOf } from "./coats"
-import { cleanFloor } from "./floor"
+import { cleanFloor, wipePrint } from "./floor"
 import { corner, drawTool, type Tool } from "./floorArt"
 import { FloorMark } from "./FloorMark"
 import { PawPrint } from "./icons"
@@ -21,6 +21,30 @@ function Sprite({ tool }: { tool: Tool }) {
   return <canvas className="cleanup-tool" ref={ref} width={40 * k} height={32 * k} aria-hidden />
 }
 
+// Share the same scene coordinates for hit testing, the ink and the wipe.
+const tracks = [
+  { left: 16, top: 80 },
+  { left: 37, top: 64 },
+  { left: 58, top: 76 },
+]
+
+function trackStyle(index: number) {
+  const { left, top } = tracks[index]
+  return { left: left + "%", top: top + "%" }
+}
+
+function Footprint() {
+  if (!modelSprite) return <PawPrint />
+  return (
+    <svg viewBox="0 0 40 36" aria-hidden>
+      <path fill="currentColor" d="M6 29C6 24 14 16 20 16S34 24 34 29Q34 35 25 33Q20 31 15 33Q6 35 6 29" />
+      {[6, 15, 25, 34].map((x, i) => (
+        <ellipse key={x} fill="currentColor" cx={x} cy={i === 0 || i === 3 ? 15 : 8} rx="3.9" ry="5.5" />
+      ))}
+    </svg>
+  )
+}
+
 export default function FloorCleanup() {
   const { g, open, close, update, panel } = useGame()
   const c = g.cat!,
@@ -28,6 +52,8 @@ export default function FloorCleanup() {
   const sick = c.missed >= 3,
     sulking = c.missed === 2,
     dry = f.step === "done"
+  const prints = f.prints
+  const trailing = dry && !!prints?.length
   const drawer = f.spot === "drawer",
     wet = f.kind === "pee",
     bag = f.step === "bag",
@@ -42,15 +68,16 @@ export default function FloorCleanup() {
       : wet
         ? "Lau khô"
         : "Lau sàn"
-  const after = sick
-    ? "Bé vẫn mệt. Đưa bé đi khám nhé, có thể trả dần."
-    : sulking
-      ? c.tasks.includes("litter")
-        ? "Khay sạch rồi. Dỗ bé bằng pate rồi cho bé chút yên tĩnh."
-        : "Kiểm tra khay, dỗ bé rồi để bé nghỉ một lát."
-      : !c.tasks.includes("litter")
-        ? "Giờ mình dọn khay để lần sau bé có chỗ sạch nhé!"
-        : "Bé rúc vào thảm, khẽ chớp mắt với bạn."
+  function after() {
+    if (sick) return "Bé vẫn mệt. Đưa bé đi khám nhé, có thể trả dần."
+    if (sulking) return "Dỗ bé bằng pate rồi để bé nghỉ một lát nhé."
+    if (trailing) return "Bé vừa rón rén về thảm. Kéo khăn hoặc chạm từng dấu để lau."
+    if (!c.tasks.includes("litter")) return "Giờ mình dọn khay để lần sau bé có chỗ sạch nhé!"
+    if (!prints) return "Bé rúc vào thảm, khẽ chớp mắt với bạn."
+    return drawer
+      ? "Bé giữ góc khăn, nhất quyết không cho bạn cất."
+      : "Bé chìa chân ra khoe đệm thịt đã khô."
+  }
   const hint = bag
     ? "Kéo xẻng tới miệng túi xanh."
     : fresh
@@ -63,6 +90,7 @@ export default function FloorCleanup() {
   const target = useRef<HTMLButtonElement>(null)
   const [miss, setMiss] = useState(false)
   const [used, setUsed] = useState<Tool>()
+  const [wiped, setWiped] = useState<number>()
   const painter = useContext(RoomPainter)
   useLayoutEffect(() => {
     const ctx = canvas.current!.getContext("2d")!
@@ -76,7 +104,24 @@ export default function FloorCleanup() {
     setUsed(tool)
     update((s) => cleanFloor(s, f))
   }
+  function wipe(index: number) {
+    setMiss(false)
+    setUsed(undefined)
+    setWiped(index)
+    update((s) => wipePrint(s, f.day, index))
+  }
+  const nearPrint = (x: number, y: number) =>
+    prints?.find((i) => {
+      const { left, top } = tracks[i]
+      return Math.abs(100 * x - left) <= 10 && Math.abs(100 * y - top) <= 16
+    })
   const { handlers, moved } = useCarry((x, y) => {
+    if (dry) {
+      const i = nearPrint(x, y)
+      if (i === undefined) setMiss(true)
+      else wipe(i)
+      return i !== undefined
+    }
     const area = stage.current!.getBoundingClientRect(),
       box = target.current!.getBoundingClientRect()
     const dx = x * area.width + area.left - box.left,
@@ -85,14 +130,14 @@ export default function FloorCleanup() {
     if (hit) finishStep()
     else setMiss(true)
     return hit
-  }, stage)
-  const count = wet ? 2 : 3
-  const index = dry ? count : fresh ? 0 : bag ? 1 : count - 1
+  }, stage, trailing ? (x, y) => nearPrint(x, y) !== undefined : undefined)
+  const count = prints ? tracks.length : wet ? 2 : 3
+  const index = dry ? count - (prints?.length ?? 0) : fresh ? 0 : bag ? 1 : count - 1
   return (
     <Sheet title="Dọn sàn">
       <section className="floor-clean">
         <div className="floor-info">
-          <span>{drawer ? "Cạnh chân tủ" : "Cạnh thảm"}</span>
+          <span>{prints ? "Dấu chân của bé" : drawer ? "Cạnh chân tủ" : "Cạnh thảm"}</span>
           <span aria-label={index + " trên " + count + " bước"}>
             {Array.from({ length: count }, (_, i) => (
               <PawPrint
@@ -114,6 +159,9 @@ export default function FloorCleanup() {
           <CatImage
             coat={coatOf(c)}
             own
+            accessory={c.house?.look}
+            gaze={trailing ? { x: (wiped ?? 0) - 2, y: 2 } : undefined}
+            reaction={wiped !== undefined && !trailing && !sick && !sulking ? { gesture: "right" } : undefined}
             animated={panel === "floor"}
             pose={sick ? "sick" : sulking ? "sulking" : dry ? "happy" : "lying"}
           />
@@ -122,7 +170,32 @@ export default function FloorCleanup() {
               <FloorMark mark="damp" />
             </span>
           )}
-          {dry ? (
+          {trailing ? (
+            <>
+              {prints.map((i) => (
+                <button
+                  key={i}
+                  className="floor-print"
+                  data-print={i}
+                  style={trackStyle(i)}
+                  aria-label={"Lau dấu chân " + (i + 1)}
+                  onClick={() => wipe(i)}
+                >
+                  <Footprint />
+                </button>
+              ))}
+              <button
+                className="floor-tool print-towel"
+                aria-label="Khăn lau dấu chân"
+                {...handlers}
+                onClick={(e) => {
+                  if (!e.detail || !moved.current) wipe(prints[0])
+                }}
+              >
+                <Sprite tool="towel" />
+              </button>
+            </>
+          ) : dry ? (
             <span className="floor-stain">
               <FloorMark mark="shine" />
             </span>
@@ -148,6 +221,11 @@ export default function FloorCleanup() {
               </button>
             </>
           )}
+          {wiped !== undefined && (
+            <span key={wiped} className="floor-finish floor-print" style={trackStyle(wiped)} data-tool="towel">
+              <Sprite tool="towel" />
+            </span>
+          )}
           {used && (
             <span
               key={f.step}
@@ -161,12 +239,14 @@ export default function FloorCleanup() {
         <div role="status" className="floor-hint">
           <strong>
             {dry
-              ? "Sàn sạch rồi!"
+              ? trailing
+                ? "Sàn sạch rồi! Còn " + prints.length + " dấu chân."
+                : "Sàn sạch rồi!"
               : miss
                 ? "Chưa tới, thử lại nhé!"
                 : "Bước " + (index + 1) + "/" + count + " · " + label}
           </strong>
-          <p>{dry ? after : hint}</p>
+          <p>{trailing && miss ? "Hụt rồi! Chạm dấu chân hoặc kéo khăn tới đó." : dry ? after() : hint}</p>
         </div>
       </section>
       <Actions>

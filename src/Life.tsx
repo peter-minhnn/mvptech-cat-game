@@ -1,9 +1,10 @@
 import { coatOf } from "./coats"
 import { greeting } from "./trust"
-import { drawCat, ink, modelSprite, paper } from "./pixels"
-import { drawRoom, pairCanvas } from "./roomArt"
+import { drawCat, ink, paper } from "./pixels"
+import { renderBackdrop } from "./model/Backdrop3D"
+import { decorateCard, pairCanvas } from "./roomArt"
 import { Explore, Friend, Photos } from "./RoomPanels"
-import { isPair, photos } from "./room"
+import { isPair, photos, sky } from "./room"
 import { lazy, Suspense, useState, useTransition } from "react"
 import { Notes } from "./Notes"
 import { canInviteMuc, flavors } from "./flavor"
@@ -615,10 +616,11 @@ async function saveCard(cat: Cat, r: Report) {
   ctx.fillStyle = "#e3a095"
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   const room = document.createElement("canvas")
-  room.width = 285
-  room.height = 270
+  renderBackdrop(room, 1140, 1080, sky(1, 12))
+  const detail = room.getContext("2d")!
+  detail.scale(4, 4)
   const frame = cat.room?.frame
-  drawRoom(room.getContext("2d")!, 285, {
+  decorateCard(detail, 285, {
     nook: cat.choices?.[1],
     stamp: cat.choices?.[14],
     coat: coatOf(cat),
@@ -627,7 +629,7 @@ async function saveCard(cat: Cat, r: Report) {
     post: !!cat.items.post,
     lights: festival(cat),
   })
-  ctx.drawImage(room, 0, 55, 285, 145, 0, 0, 1140, 580)
+  ctx.drawImage(room, 0, 220, 1140, 580, 0, 0, 1140, 580)
   const charm = windowCharm(cat)
   if (charm) {
     // Draw on the final pixel grid, above the title panel.
@@ -639,9 +641,10 @@ async function saveCard(cat: Cat, r: Report) {
     ctx.restore()
   }
   const pet = document.createElement("canvas")
-  pet.width = 112
-  pet.height = 112
-  drawCat(pet.getContext("2d")!, coatOf(cat), "happy")
+  pet.width = pet.height = 224
+  const portrait = pet.getContext("2d")!
+  portrait.scale(2, 2)
+  drawCat(portrait, coatOf(cat), "happy", undefined, undefined, cat.house?.look)
   ctx.drawImage(pet, 690, 60, 448, 448)
   function block(x: number, y: number, w: number, h: number) {
     ctx.fillStyle = ink
@@ -800,7 +803,6 @@ const SessionMeter = lazy(() =>
 function SettingsPanel() {
   const { g, update, open, toggleTrial } = useGame()
   const params = new URLSearchParams(location.search)
-  const preview = params.get("3d") === "1"
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState(false)
   const change = () => {
@@ -876,14 +878,7 @@ function SettingsPanel() {
               Sang ngày mới
             </button>
           )}
-          {!params.has("kiemtra") && !g.quick && (
-            <Line title="Phòng 3D" note="Bản 3D chơi trên bản sao riêng, chỉ lưu trong thẻ này.">
-              <button className="soft" onClick={() => location.assign(preview ? "./" : "?3d=1")}>
-                {preview ? "Về 2D" : "Thử 3D"}
-              </button>
-            </Line>
-          )}
-          {preview && modelSprite && !params.has("kiemtra") && (
+          {!params.has("kiemtra") && (
             <Suspense fallback={<Line title="Độ mượt 3D" note="Đang tải công cụ đo…" />}>
               <SessionMeter />
             </Suspense>

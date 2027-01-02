@@ -8,7 +8,7 @@ export const roomHeight = 270
 export const pawsY = 201
 export const serveY = 205
 export const catchY = 171
-export function playLayout(w: number, grown = false, modeled = false) {
+export function playLayout(w: number, grown = false) {
   const { win, windowY, shelf, drawer, scale, basket } = furniture(w)
   const span = Math.min(350, w * 0.91)
   const centre = w / 2
@@ -21,10 +21,10 @@ export function playLayout(w: number, grown = false, modeled = false) {
   const catX = (n: number, s = size) => Math.max(0.45 * s, Math.min(w - 0.45 * s, xAt(n)))
   // Each point is the rim the cat peeks over. The last is the play box on the rug.
   const rims: Point[] = [
-    [win + 32, windowY + (modeled ? 55 : 57)],
-    [shelf + 15, modeled ? 118 : 107],
-    [drawer + Math.round(25 * scale), modeled ? 173 - 37 * scale : 173 - Math.round(31 * scale) - 7],
-    [basket, modeled ? 168 - 12 * scale : 163],
+    [win + 32, windowY + 55],
+    [shelf + 15, 118],
+    [drawer + Math.round(25 * scale), 173 - 37 * scale],
+    [basket, 168 - 12 * scale],
     [centre, pawsY - 32 * hideScale],
   ]
   const spots: Point[] = rims.map(([x, y]) => [x, y - 8])

@@ -1,6 +1,6 @@
 import type { Coat } from "./coats"
 import type { Look } from "./houseState"
-import { catFrame, drawCat, paintModel, sameFrame, type Gesture, type Pose } from "./pixels"
+import { catFrame, drawCat, sameFrame, type Gesture, type Pose } from "./pixels"
 import { dirtyCoat } from "./careFace"
 import { meowTime, type Voice } from "./audio"
 import { createContext, useContext, useRef, useEffect, type ReactNode, type RefObject } from "react"
@@ -30,8 +30,7 @@ export const PropPainter = createContext<((name: string) => string | undefined) 
   undefined,
 )
 type Painter = typeof import("./model/portraits").roomPainter & {
-  Home: typeof import("./Home").Home
-  Panels: typeof import("./Home").Panels
+  Backdrop: typeof import("./model/Backdrop3D").default
   ModelLayer: typeof import("./model/ModelLayer").default
   Contact: typeof import("./model/Contact").default
   FloorYarn: typeof import("./model/FloorYarn").default
@@ -39,14 +38,14 @@ type Painter = typeof import("./model/portraits").roomPainter & {
   sets: typeof import("./model/sets")
   MomentStage: typeof import("./model/MomentStage").default
 }
-export const RoomPainter = createContext<Painter | undefined>(undefined)
+export const RoomPainter = createContext<Painter>(null!)
 export function useSets() {
   const painter = useContext(RoomPainter)
-  return paintModel && painter?.sets
+  return painter.sets
 }
 export function useMomentStage() {
   const painter = useContext(RoomPainter)
-  return paintModel && painter?.MomentStage
+  return painter.MomentStage
 }
 
 export function CatImage({
@@ -122,7 +121,6 @@ export function CatImage({
     let id = 0,
       timer = 0
     const animate = (now: number): void => {
-      if (!paintModel) return sync()
       paint(Math.max(0, now - start), meowTime(), now)
       id = requestAnimationFrame(animate)
     }
@@ -134,7 +132,7 @@ export function CatImage({
       stop()
       if (document.hidden) return
       if (reduced.matches) return paint()
-      if (paintModel && ctx.canvas.closest("dialog")) return animate(performance.now())
+      if (ctx.canvas.closest("dialog, .kitten-hit")) return animate(performance.now())
       const tick = () => paint(performance.now() - start, meowTime())
       tick()
       timer = window.setInterval(tick, 100)
@@ -169,8 +167,8 @@ export function CatImage({
   return (
     <canvas
       ref={stage ?? canvas}
-      width={paintModel ? 224 : 112}
-      height={paintModel ? 224 : 112}
+      width={224}
+      height={224}
       aria-hidden
       className={"cat-art " + state + " " + className}
       style={{ width: size }}

@@ -81,7 +81,7 @@ export default function SessionMeter() {
       )}
     </>
   ) : (
-    "Chơi như thường rồi mở lại Cài đặt để xem kết quả. Tự dừng sau 10 phút."
+    "Bật chuyển động, chơi rồi mở lại Cài đặt. Nếu phòng tự giảm tải, xem riêng dòng “Mèo trong phòng (nhẹ)”. Tự dừng sau 10 phút."
   )
   return (
     <Line title="Độ mượt 3D" note={<span role="status">{note}</span>}>

@@ -1,4 +1,4 @@
-.preview-room .moment-stage {
+.room-3d .moment-stage {
   position: relative;
   display: block;
   overflow: hidden;
@@ -30,20 +30,20 @@
 .moment-stage[data-scene="dream"] .moment-pet {
   filter: saturate(0.88);
 }
-.preview-room .play-picture:has(.moment-stage) .find-clue::before {
+.room-3d .play-picture:has(.moment-stage) .find-clue::before {
   display: none;
 }
-.preview-room .play-picture:has(.moment-stage) .find-clue:focus-visible {
+.room-3d .play-picture:has(.moment-stage) .find-clue:focus-visible {
   outline: 2px dashed #fff3bb;
   outline-offset: -4px;
   border-radius: 50%;
 }
-.preview-room .yarn-roll::before {
+.room-3d .yarn-roll::before {
   inset: 84% -4% -5%;
   clip-path: none;
   background: radial-gradient(ellipse, #48274199, transparent 70%);
 }
-.preview-room .yarn-roll canvas {
+.room-3d .yarn-roll canvas {
   scale: 1.1;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -62,7 +62,7 @@
   .game:not(.still) .moment-stage:is([data-scene="leaf"], [data-scene="scratch"]) .moment-clue {
     animation: clue-tap 1s ease-in-out infinite alternate;
   }
-  .preview-room .game:not(.still) .play-picture + .center svg[data-filled] {
+  .room-3d .game:not(.still) .play-picture + .center svg[data-filled] {
     animation: stamp-paw 0.25s ease-out;
   }
   .game:not(.still) .moment-stage:is([data-scene="snack"], [data-scene="sock"]) .moment-clue {

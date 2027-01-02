@@ -1,4 +1,5 @@
 import { coatOf } from "./coats"
+import { woolStyle } from "./wool"
 import { LitterTray } from "./LitterTray"
 import { reactions, type ContactKind } from "./cuddles"
 import { canSail } from "./boatState"
@@ -376,6 +377,7 @@ export function Home() {
   )
   return (
     <main
+      style={c?.wool === "coat" ? woolStyle(coatOf(c)) : undefined}
       className={
         "home" +
         (panel === "trail" ? " in-trail" : "") +

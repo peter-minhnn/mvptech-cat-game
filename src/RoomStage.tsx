@@ -7,7 +7,6 @@ import {
   lazy,
   startTransition,
   Suspense,
-  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -25,8 +24,7 @@ import { learned, names, showOff, type Trick } from "./skills"
 import { TrickCat } from "./TrickCat"
 import { designs, furnishings } from "./decor"
 import { CatImage, RoomPainter, useGame, useMomentStage } from "./shared"
-import { Scene } from "./scenes"
-import { drawRoom, pairCanvas } from "./roomArt"
+import { pairCanvas } from "./roomArt"
 import { furniture } from "./furniture"
 import { CarriedWand } from "./Wand"
 import { windowCharm } from "./events"
@@ -47,9 +45,6 @@ import type { Pose, Gesture } from "./pixels"
 import "./room.css"
 
 const PlayRoom = lazy(() => import("./PlayRoom"))
-export const preview =
-  new URLSearchParams(location.search).get("3d") === "1" &&
-  !new URLSearchParams(location.search).has("kiemtra")
 const HouseGuests = lazy(() => import("./HouseGuests"))
 const FloorSpot = lazy(() => import("./FloorSpot"))
 const tray = { gesture: "tray" } as const
@@ -160,7 +155,7 @@ export function useWeather(day: number) {
   return sky(day, hour)
 }
 
-// Only phase changes render React. Each renderer animates the gait independently.
+// Only phase changes render React. The rig handles the gait between phases.
 export function useRoaming(
   cat: Cat | null,
   weather: Sky,
@@ -187,7 +182,6 @@ export function useRoaming(
   const signal =
     cat && lead && meal && [g.day, cat.arrival, lead, meal.round, meal.food, meal.water].join("/")
   const shown = useRef<string | null>(null)
-  const ready = !!(preview || lead || fed || age(g) > 1 || g.shifts)
   const enabled = !!(cat && canExplore(cat) && panel === "intro" && g.motion && !engaged)
   const { light, storm, rain } = weather
   const trait = cat && personality(cat)
@@ -218,7 +212,7 @@ export function useRoaming(
     previous.current = { basket, rug }
     if (!placement) inspected.current = ""
     let inspect = placement !== inspected.current
-    if (!cat || !enabled || (!ready && !placed && !inspect)) {
+    if (!cat || !enabled) {
       move(null)
       return
     }
@@ -237,7 +231,7 @@ export function useRoaming(
       if (!i && rain && friends) return "huddle"
       if (!i && age(g) % 4 === 2 && !cared) return "sneeze"
       if (!i && cat!.house?.toys?.length) return "fetch"
-      if (preview && fed && post && !storm && i % 12 === 5) return "scratch"
+      if (fed && post && !storm && i % 12 === 5) return "scratch"
       if (i % 6 === 3)
         return growth(age(g)) === 2
           ? "bench"
@@ -277,7 +271,6 @@ export function useRoaming(
       else if (welcome.current) trip = "welcome"
       else if (guide) trip = guide
       else if (
-        preview &&
         !storm &&
         !isTired(g) &&
         turn.current % 3 === 0 &&
@@ -294,7 +287,7 @@ export function useRoaming(
       // Alternate with ordinary walks. Keep a single destination for the
       // whole trip, even after contact sends the yarn somewhere else.
       const hunt =
-        trip === "stroll" && turn.current % 6 === 0 ? painter?.yarnRoute(pet.current) : undefined
+        trip === "stroll" && turn.current % 6 === 0 ? painter.yarnRoute(pet.current) : undefined
       if (!guide && !placed && !welcome.current) turn.current++
       placed = undefined
       welcome.current = false
@@ -309,17 +302,7 @@ export function useRoaming(
       const duration = travelTime(trip, age(g))
       function rest() {
         move(null)
-        if (ready)
-          id = window.setTimeout(
-            start,
-            waiting()
-              ? 1700
-              : preview
-                ? 2200 + Math.random() * 2400
-                : trip === "welcome"
-                  ? 5900
-                  : 10500 + Math.random() * 5500,
-          )
+        id = window.setTimeout(start, waiting() ? 1700 : 2200 + Math.random() * 2400)
       }
       if (
         trip === "show" ||
@@ -370,7 +353,7 @@ export function useRoaming(
       }
       move(null)
       if (document.hidden) welcome.current = returning.current = true
-      if (!reduced.matches && !document.hidden && (ready || placed || inspect))
+      if (!reduced.matches && !document.hidden)
         id = window.setTimeout(
           start,
           placed || welcome.current
@@ -379,9 +362,7 @@ export function useRoaming(
               ? 450
               : waiting()
                 ? 1700
-                : preview
-                  ? 3100
-                  : 8500,
+                : 3100,
         )
     }
     reset()
@@ -398,7 +379,6 @@ export function useRoaming(
     painter,
     pet,
     signal,
-    ready,
     basket,
     rug,
     fed,
@@ -537,8 +517,6 @@ export function Room({
   const day = cat ? age(g) : undefined
   const [w, resize] = useState(270)
   const nook = cat?.choices?.[1],
-    stamp = cat?.choices?.[14],
-    clip = cat?.choices?.[52],
     frame = cat?.room?.frame
   const post = !!cat?.items.post,
     coat = cat ? coatOf(cat) : undefined
@@ -555,55 +533,12 @@ export function Room({
     }
   }, [coat, frame])
   const photo = isPair(frame) ? pair : frame
-  const { light, rain, storm } = weather
-  const spilled = roam?.trip === "plant" && roam.phase !== "out"
-  const keepsake = !!cat?.lessons?.keepsake
+  const matching = photo === "ball" && !!cat?.room?.woolPhoto
   const lights = cat && festival(cat)
   const plots = cat?.postcard?.trail?.opened ? plotsFor(cat, day!) : []
-  const garden = plots.length > 0
   const { basket: bed, rug } = furnishings(g)
   const customBasket = !!cat && bed !== "wicker"
-  const wall = cat?.house?.furnishing?.wall
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, width: number) => {
-      resize(width)
-      drawRoom(ctx, width, {
-        nook,
-        stamp,
-        garden,
-        clip,
-        weather: { light, rain, storm },
-        coat,
-        photo,
-        post,
-        day,
-        spilled,
-        keepsake,
-        lights: lights ?? undefined,
-        customBasket,
-        wall,
-      })
-    },
-    [
-      nook,
-      stamp,
-      garden,
-      clip,
-      light,
-      rain,
-      storm,
-      coat,
-      photo,
-      post,
-      day,
-      spilled,
-      keepsake,
-      lights,
-      customBasket,
-      wall,
-    ],
-  )
-  if (!cat) return <Scene draw={draw} />
+  if (!cat) return <painter.Backdrop weather={weather} />
   const charm = windowCharm(cat)
   const mail = lights !== undefined && mailFor(g)
   const letter =
@@ -637,7 +572,7 @@ export function Room({
   const plot = currentPlot(cat, plots)
   const sill = sillFor(cat, plots)
   const display = cat.regulars?.display
-  // Sit on the two books in drawRoom. Under the window, leave the sill clear.
+  // Sit on the two books by the chest. Under the window, leave the sill clear.
   const bookX = drawer + Math.round(50 * scale) - 17
   const bookTop = 163 - Math.round(31 * scale)
   const charmSize = bookX + 10 <= win - 2 ? 20 : Math.min(20, bookTop - windowY - 62)
@@ -721,7 +656,6 @@ export function Room({
           ? "walking"
           : waitingPose
         : pose)
-  const model = !!painter && !!coat
   const size = Math.min(k, (Math.min(x, w - x) * 2) / Math.min(w * 0.75, 119))
   const style = roam
     ? ({
@@ -751,43 +685,42 @@ export function Room({
     : undefined
   return (
     <>
-      <Scene draw={draw} />
-      {model && (
-        <painter.ModelLayer
-          coat={coat}
-          look={cat.house?.look}
-          ready={setModeled}
-          state={{
-            active: panel === "intro",
-            stage: !!(round || tracking),
-            cleaning: !!(warning || dirty),
-            tray: warning,
-            visit: roam?.trip,
-            bell: cat.house?.bellTrail?.path.length === 3 ? cat.house.bellTrail.path : undefined,
-            post,
-            weakness: convalescence(cat),
-            hasDish:
-              !showTray &&
-              !round &&
-              !tracking &&
-              !warning &&
-              !dirty &&
-              !(cat.asleep && cat.house?.theatre?.lamp !== undefined),
-            pose: shownPose,
-            activity: staying ? roam.trip : undefined,
-            hunting: roam?.hunt !== undefined && roam.phase !== "back",
-            trick: staying ? roam.trick : undefined,
-            motion: g.motion,
-            weather,
-            tired: !!signs?.tired,
-            dusty: dirtyCoat(cat, leftInTray),
-            concern: signs?.concern,
-            full: !!signs?.full,
-            water: thirsty,
-            fed: meal.food,
-          }}
-        />
-      )}
+      <painter.ModelLayer
+        coat={coat!}
+        look={cat.house?.look}
+        ready={setModeled}
+        width={resize}
+        state={{
+          active: panel === "intro",
+          matching: cat.wool === "coat",
+          stage: !!(round || tracking),
+          cleaning: !!(warning || dirty),
+          tray: warning,
+          visit: roam?.trip,
+          bell: cat.house?.bellTrail?.path.length === 3 ? cat.house.bellTrail.path : undefined,
+          post,
+          weakness: convalescence(cat),
+          hasDish:
+            !showTray &&
+            !round &&
+            !tracking &&
+            !warning &&
+            !dirty &&
+            !(cat.asleep && cat.house?.theatre?.lamp !== undefined),
+          pose: shownPose,
+          activity: staying ? roam.trip : undefined,
+          hunting: roam?.hunt !== undefined && roam.phase !== "back",
+          trick: staying ? roam.trick : undefined,
+          motion: g.motion,
+          weather,
+          tired: !!signs?.tired,
+          dusty: dirtyCoat(cat, leftInTray),
+          concern: signs?.concern,
+          full: !!signs?.full,
+          water: thirsty,
+          fed: meal.food,
+        }}
+      />
       {display !== undefined && !round && !tracking && (
         <Suspense fallback={null}>
           <div
@@ -849,7 +782,7 @@ export function Room({
           style={area(w, [frameX + (compact ? 12 : 17), frameY + 11, compact ? 14 : 30, 16])}
         >
           {typeof photo === "string" ? (
-            <FramedMoment coat={coat} moment={photo} />
+            <FramedMoment coat={coat} moment={photo} matching={matching} />
           ) : (
             <canvas
               width={216}
@@ -982,8 +915,7 @@ export function Room({
       ) : (
         <div className="dish" />
       )}
-      {model &&
-      reach &&
+      {reach &&
       !warning &&
       !dirty &&
       toy === 0 &&
@@ -1077,7 +1009,7 @@ export function Room({
           <TrickCat coat={coatOf(cat)} trick={roam.trick ?? "five"} />
         ) : (
           <CatImage
-            animated={panel === "intro" && !(model && modeled)}
+            animated={false}
             signs={signs}
             own
             accessory={cat.house?.look}

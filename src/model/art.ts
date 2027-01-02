@@ -7,6 +7,46 @@ export class Art {
   private shapes = new Map<string, T.BufferGeometry>()
   private paints = new Map<string, T.Material>()
   private textures = new Set<T.Texture>()
+  private batches = new Set<T.InstancedMesh>()
+  private originals = new Map<T.Mesh, T.BufferGeometry>()
+
+  // Swap only shared primitives, never the painted face or deformed ears,
+  // collar and limbs. No traversal or buffer creation during normal frames.
+  simplify(root: T.Object3D, enabled: boolean) {
+    if (enabled === (this.originals.size > 0)) return
+    if (!enabled) {
+      for (const [mesh, geometry] of this.originals) mesh.geometry = geometry
+      this.originals.clear()
+      return
+    }
+    root.traverse((mesh) => {
+      if (!(mesh instanceof T.Mesh)) return
+      const geometry = mesh.geometry
+      if (geometry instanceof T.SphereGeometry) {
+        const steps = geometry.parameters.widthSegments
+        if (geometry !== this.shapes.get("oval" + steps)) return
+        const n = steps <= 16 ? 12 : steps <= 24 ? 16 : 20
+        if (steps <= n) return
+        mesh.geometry = this.shape("light" + n, () => new T.SphereGeometry(1, n, n / 2))
+      } else if (geometry instanceof T.TorusGeometry) {
+        const { radius, tube, arc, tubularSegments } = geometry.parameters
+        if (tubularSegments <= 20) return
+        mesh.geometry = this.shape(
+          "light" + geometry.uuid,
+          () => new T.TorusGeometry(radius, tube, 5, 20, arc),
+        )
+      } else return
+      this.originals.set(mesh, geometry)
+    })
+  }
+
+  batch(parent: T.Object3D, geometry: T.BufferGeometry, count: number) {
+    if (!this.paints.has("batch")) this.paints.set("batch", new T.MeshLambertMaterial())
+    const mesh = new T.InstancedMesh(geometry, this.paints.get("batch"), count)
+    this.batches.add(mesh)
+    parent.add(mesh)
+    return mesh
+  }
   painted(
     parent: T.Object3D,
     geometry: T.BufferGeometry,
@@ -36,6 +76,10 @@ export class Art {
     if (!this.shapes.has(key)) this.shapes.set(key, create())
     return this.shapes.get(key)!
   }
+  pigment(color: string) {
+    if (!this.paints.has(color)) this.paints.set(color, new T.MeshLambertMaterial({ color }))
+    return this.paints.get(color)!
+  }
   solid(
     parent: T.Object3D,
     geometry: T.BufferGeometry,
@@ -47,8 +91,7 @@ export class Art {
     h: number,
     d: number,
   ) {
-    if (!this.paints.has(color)) this.paints.set(color, new T.MeshLambertMaterial({ color }))
-    const m = new T.Mesh(geometry, this.paints.get(color))
+    const m = new T.Mesh(geometry, this.pigment(color))
     m.position.set(x, y, z)
     m.scale.set(w, h, d)
     parent.add(m)
@@ -147,7 +190,13 @@ export class Art {
       1,
     )
   }
+  releaseBatches() {
+    for (const batch of this.batches) batch.dispose()
+    this.batches.clear()
+  }
   dispose() {
+    this.releaseBatches()
+    this.originals.clear()
     for (const group of [this.shapes, this.paints, this.textures])
       for (const entry of group.values()) entry.dispose()
   }

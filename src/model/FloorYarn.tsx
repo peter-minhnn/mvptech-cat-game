@@ -14,6 +14,13 @@ type Props = {
 export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
   const { g, panel, update, meow } = useGame()
   const button = useRef<HTMLButtonElement>(null)
+  const pass = useRef<(() => void) | undefined>(undefined)
+  useEffect(() => {
+    if (!nudge) return
+    // Wait for the paw to lower, then let the same ball roll into reach.
+    const timer = window.setTimeout(() => pass.current?.(), 400)
+    return () => clearTimeout(timer)
+  }, [nudge])
   const latest = useRef({ update, meow, busy, explore })
   useEffect(() => {
     latest.current = { update, meow, busy, explore }
@@ -65,6 +72,7 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
       ball.width = innerWidth
       ball.ceiling = Math.max(1, floor - ball.radius)
       ball.move(parked.current === undefined ? origin : parked.current * innerWidth, 0)
+      ball.angle = (ball.x - origin) / ball.radius
       rest = ball.x
       paint()
     }
@@ -100,8 +108,13 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
       })
       latest.current.meow("happy")
     }
+    const atRest = () =>
+      grip === -1 && !frame && !restoring && !quiet() && !document.hidden && !el.disabled
+    pass.current = () => {
+      if (atRest() && ball.pass(origin)) launch()
+    }
     function kick(side: number, speed: number) {
-      if (grip !== -1 || frame || restoring || quiet() || document.hidden || el.disabled) return
+      if (!atRest()) return
       ball.kick(side, speed)
       launch()
     }
@@ -116,6 +129,7 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
       suppress = false
       grip = e.pointerId
       el.setPointerCapture(grip)
+      rest = ball.x
       dx = e.clientX - ball.x
       dy = e.clientY + ball.height
       prev = e.timeStamp
@@ -137,6 +151,14 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
     function up(e: PointerEvent) {
       if (grip !== e.pointerId) return
       if (Math.abs(e.clientX - dx - ball.x) > 1 || Math.abs(dy - e.clientY - ball.height) > 1) move(e)
+      // Pointer capture keeps the toy under the finger. Check the room's
+      // playable bounds on release, without measuring layout on every move.
+      if (dragged) {
+        const home = el.closest(".home")
+        const top = home?.querySelector(".status-panel")?.getBoundingClientRect().bottom ?? 0
+        const bottom = home?.querySelector(".dock")?.getBoundingClientRect().top ?? innerHeight
+        if (e.clientY < top || e.clientY > bottom) return cancel()
+      }
       grip = -1
       if (!dragged) {
         if (ball.height) launch()
@@ -203,6 +225,7 @@ export default function FloorYarn({ parked, busy, explore, nudge }: Props) {
     reduced.addEventListener("change", off)
     return () => {
       off()
+      pass.current = undefined
       kickYarn.delete(el)
       el.removeEventListener("pointerdown", down)
       el.removeEventListener("pointermove", move)

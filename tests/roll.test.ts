@@ -2,6 +2,21 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { Roll } from "../src/model/roll.ts"
 
+test("Bé chuyền len đủ gần để bắt, không đẩy bóng đã nằm ngoài tầm chân", () => {
+  for (const fps of [30, 60, 120]) {
+    const ball = new Roll()
+    ball.width = 390
+    ball.radius = 25
+    ball.move(330, 0)
+    assert.equal(ball.pass(330), true)
+    for (let i = 0; i < fps * 2; i++) ball.step(1 / fps)
+    assert.ok(ball.x > 130 && ball.x < 145)
+    assert.equal(ball.height, 0)
+    assert.equal(ball.pass(330), false)
+    assert.equal(ball.vx, 0)
+  }
+})
+
 function drop(fps: number, vx: number) {
   const ball = new Roll()
   ball.radius = 24

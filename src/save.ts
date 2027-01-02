@@ -146,6 +146,7 @@ export function restore(raw: string, now = today(), trial = false) {
   const c = g.cat
   if (c) {
     if (c.recovering !== true || !c.tasks.includes("health") || c.missed >= 3) delete c.recovering
+    if (c.wool !== 1 && c.wool !== 2 && c.wool !== "coat" && c.wool !== "purple") delete c.wool
     const validFlavor = (v: unknown) => v === "tuna" || v === "chicken"
     const taste = c.taste
     if (
@@ -209,6 +210,14 @@ export function restore(raw: string, now = today(), trial = false) {
       scheduleMeal(c)
     }
     if (sameDay && mealDue(c)) afterExercise(c)
+    if (c.room?.woolPhoto !== undefined) {
+      const day = c.room.woolPhoto
+      if (
+        (c.wool !== "coat" && c.wool !== "purple") ||
+        !Number.isSafeInteger(day) || !c.room.photos?.ball ||
+        day < c.room.photos.ball || day > age(g)
+      ) delete c.room.woolPhoto
+    }
     const shade = c.room?.shade
     if (
       shade !== undefined &&
@@ -266,6 +275,10 @@ export function restore(raw: string, now = today(), trial = false) {
       ))
   )
     delete g.cat.floor
+  else if (floor && floor.prints !== undefined) {
+    if (floor.step !== "done" || !Array.isArray(floor.prints)) delete floor.prints
+    else floor.prints = [0, 1, 2].filter((i) => floor.prints!.includes(i))
+  }
   if (g.stall && !validStall(g, g.stall)) delete g.stall
 
   // A new calendar day may have changed the cat's needs or even its home.

@@ -1,14 +1,12 @@
 import { receiver } from "../../src/play"
 import { catchY, playLayout, roomHeight, serveY } from "../../src/playLayout"
 import { button, expect, family, saved, test } from "./game"
-import { storageKey } from "../../src/save"
 
 test("Vồ lông vũ hai phía trong phòng 3D, đổi hướng và lưu chuỗi trúng", async ({ page, start }) => {
   const g = family(3)
   g.motion = true
   g.mute = false
   await start(g)
-  await page.goto("/?3d=1")
   await expect(page.locator(".modeled canvas:last-child")).toBeVisible({ timeout: 10000 })
   await button(page, "Chơi").tap()
   await button(page, "Trò chơi").tap()
@@ -34,9 +32,7 @@ test("Vồ lông vũ hai phía trong phòng 3D, đổi hướng và lưu chuỗi
   await button(page, "Tạm dừng").tap()
   await page.reload()
   await expect(button(page, "Tiếp tục")).toBeVisible()
-  expect(
-    await page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)!).cat.match, "3d:" + storageKey),
-  ).toMatchObject({ score: 2, streak: 2, bestStreak: 2 })
+  expect((await saved(page))?.cat?.match).toMatchObject({ score: 2, streak: 2, bestStreak: 2 })
 })
 
 test("Kéo len thấy bóng dịch theo tay, thả về phía bé rồi giữ điểm khi tạm dừng", async ({

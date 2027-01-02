@@ -1,4 +1,6 @@
 // Positions in CSS pixels, time in seconds. Keep the integrator independent of DOM and WebGL.
+const floorDrag = 3.75
+
 export class Roll {
   x = 0
   height = 0
@@ -40,6 +42,18 @@ export class Roll {
     this.vy = Math.min(250, this.radius * 7)
   }
 
+  // A deliberate pass stays on the floor. With exponential friction the
+  // stopping distance is approximately the starting speed divided by drag.
+  pass(origin: number) {
+    const centre = this.width / 2
+    const reach = origin - centre
+    if (reach <= 0 || Math.abs(origin - this.x) > this.radius * 2) return false
+    const space = Math.max(0, reach - this.radius * 2.6 - 4)
+    this.vx = (centre - Math.min(reach * 0.44, space) - this.x) * floorDrag
+    this.vy = 0
+    return true
+  }
+
   step(seconds: number) {
     // Integrate in short substeps so impacts don't depend on display refresh.
     for (let left = Math.min(seconds, 0.08); left > 0;) {
@@ -52,7 +66,7 @@ export class Roll {
       if (x !== this.x) this.vx *= -0.54
       if (h >= this.ceiling) this.vy = -Math.abs(this.vy) * 0.35
       if (h <= 0) this.vy = this.vy < -115 ? -this.vy * 0.36 : 0
-      this.vx *= Math.exp(-(this.height ? 0.95 : 3.75) * dt)
+      this.vx *= Math.exp(-(this.height ? 0.95 : floorDrag) * dt)
       if (!this.height && Math.abs(this.vx) < 9) this.vx = 0
     }
     return !!(this.vx || this.vy || this.height)

@@ -428,3 +428,18 @@
     font-size: 19px;
   }
 }
+
+.graphics-error {
+  min-height: 100dvh;
+  padding: 1rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.graphics-error section {
+  width: min(100%, 21rem);
+  padding: 1.4rem;
+}
+.graphics-error p {
+  margin: 1rem 0;
+}

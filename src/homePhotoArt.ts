@@ -28,7 +28,7 @@ function photoFrame(ctx: CanvasRenderingContext2D, photo: HomePhoto) {
     image.height = pair ? 120 : 100
     const surface = image.getContext("2d")!
     if (pair) drawPostcard(surface, coat, frame)
-    else drawPicture(surface, coat, frame)
+    else drawPicture(surface, coat, frame, undefined, photo.matching)
     ctx.drawImage(image, 179, 17, 44, 24)
   } else {
     r("#ffdf9c", 179, 17, 44, 24)

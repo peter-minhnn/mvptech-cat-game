@@ -53,7 +53,7 @@ test("Bắt bóng bé vừa đẩy, hủy, thả hụt và xoay máy không ghi 
   const rolling = page.locator(".floor-toy[data-nudge]")
   const held = async () => {
     await expect(rolling).toBeVisible({ timeout: 9000 })
-    await expect.poll(async () => (await toy.boundingBox())!.x).toBeLessThan(142)
+    await expect.poll(async () => (await toy.boundingBox())!.x).toBeLessThan(page.viewportSize()!.width / 2 - 25)
     const rect = (await toy.boundingBox())!
     const bowl = (await page.locator(".dish-hit").boundingBox())!
     expect(rect.x).toBeGreaterThan(bowl.x + bowl.width)
@@ -135,21 +135,12 @@ test("Bé dẫn tới khay, chờ xúc xong rồi mới rủ chơi", async ({ pa
   const d = page.getByRole("dialog")
   await expect(tray).toBeVisible()
   await expect(page.locator(".dish-hit, .floor-spot")).toHaveCount(0)
-  const hasDust = () =>
-    page.locator(".pet canvas").evaluate((el) => {
-      const canvas = el as HTMLCanvasElement
-      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height)
-      // Look for the same clay pigment on the coat across pose changes.
-      for (let i = 0; i < data.length; i += 4)
-        if (data[i] === 0xb6 && data[i + 1] === 0x77 && data[i + 2] === 0x4e) return true
-      return false
-    })
+  await expect(page.locator(".modeled canvas:last-child")).toBeVisible()
   await page.clock.runFor(500)
   await expect(page.locator(".pet.to-welcome")).toHaveAccessibleDescription(/Lông dính bụi/)
-  expect(await hasDust()).toBe(true)
   await page.clock.runFor(3400)
   await expect(page.locator(".pet .walking")).toBeVisible()
-  expect(await hasDust()).toBe(true)
+  await expect(page.locator(".pet")).toHaveAccessibleDescription(/Lông dính bụi/)
   await page.clock.runFor(1700)
   const cat = page.locator(".pet.to-tray.stay")
   await expect(cat).toHaveAccessibleName(/Bé khều khay cát/)
@@ -169,20 +160,18 @@ test("Bé dẫn tới khay, chờ xúc xong rồi mới rủ chơi", async ({ pa
   await button(d, "Xúc cát 3").tap()
   await button(d, "Đóng").tap()
   await expect(tray).toHaveCount(0)
-  await expect.poll(hasDust).toBe(false)
+  await expect(page.locator(".pet")).not.toHaveAccessibleDescription(/Lông dính bụi/)
   await expect(page.locator(".dish-hit")).toBeVisible()
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.clock.runFor(5500)
   await expect(page.locator(".pet.to-nudge.stay")).toBeVisible()
 })
 
-test("Khay 3D đổi hình sau khi xúc và giữ nguyên bản lưu pixel", async ({ page, start }) => {
+test("Khay 3D đổi hình sau khi xúc và nhớ cục đã xúc trong bản lưu", async ({ page, start }) => {
   const g = readyToPlay()
   g.motion = false
   g.cat!.tasks = g.cat!.tasks.filter((task) => task !== "litter")
   await start(g)
-  const before = await saved(page)
-  await page.goto("/?3d=1")
   const tray = button(page, "Khay cát của bé")
   const image = tray.locator(".sand-art")
   const snapshot = () => image.evaluate((el) => (el as HTMLCanvasElement).toDataURL())
@@ -196,7 +185,7 @@ test("Khay 3D đổi hình sau khi xúc và giữ nguyên bản lưu pixel", asy
   await expect.poll(snapshot).not.toBe(full)
   await page.reload()
   await expect(tray).toHaveAccessibleDescription("Còn 2 cục cát")
-  expect(await saved(page)).toEqual(before)
+  expect((await saved(page))?.cat?.scooped).toEqual([0])
 })
 
 test("Ba cảnh Bé dẫn đường trên điện thoại giữ nguyên bản lưu chính", async ({ page, start }) => {

@@ -304,6 +304,7 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
     touchZone?: string,
     face: Face | undefined = expression?.face,
   ) => {
+    collar.visible = pose !== "wet"
     const snooze = pose === "sleeping"
     const { phase, weight } = spin ?? stride
     // Finish lowering the hips before curling around the forepaws.
@@ -458,13 +459,13 @@ export function kitten(a: Art, scene: Object3D, coat: Coat, look?: Look, feet?: 
       "YXZ",
     )
     nose.position.y = -7.5 + squeeze * 0.85
-    const unhappy = tense || pinch || face === "accident"
+    const unhappy = tense || pinch || face === "accident" || pose === "wet"
     pout.visible = unhappy
     open.visible = hungry
     if (hungry) open.scale.y = 2.8 + 0.75 * idle
-    bead.visible = tense
-    if (tense) {
-      const y = 8 + 3.3 * Math.cos(time * 3)
+    bead.visible = tense || pose === "wet"
+    if (bead.visible) {
+      const y = pose === "wet" ? -9 + 1.5 * idle : 8 + 3.3 * Math.cos(time * 3)
       bead.position.set(26, y, skin(26, y) + 1.4)
     }
     tongue.visible =
